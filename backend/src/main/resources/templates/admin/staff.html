@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Tài khoản Quản trị & Giảng viên | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--line);
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+        .tab-btn:hover {
+            color: var(--ink);
+        }
+        .tab-btn.active {
+            color: #0ea5e9;
+            border-bottom-color: #0ea5e9;
+        }
+        .perm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            background: #f0f7ff;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+        }
+        .perm-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Header -->
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý Tài khoản Quản trị & Giảng viên</h1>
+                    <p>Quản lý danh sách nhân sự, phân quyền chi tiết, cấp phát tài khoản Giảng viên và Quản trị viên hệ thống.</p>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" onclick="openCreateModal('INSTRUCTOR')" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-chalkboard-user"></i> Cấp tài khoản Giảng viên
+                    </button>
+                    <button type="button" onclick="openCreateModal('ADMIN')" class="btn btn-sm btn-primary">
+                        <i class="fa-solid fa-user-shield"></i> Thêm mới Quản trị viên
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Overview Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${adminCount != null ? adminCount : 0}">0</h3>
+                        <span>Quản trị viên (Admin)</span>
+                        <div class="trend up"><i class="fa-solid fa-shield"></i> Toàn quyền hệ thống</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${instructorCount != null ? instructorCount : 0}">0</h3>
+                        <span>Giảng viên (Instructor)</span>
+                        <div class="trend up"><i class="fa-solid fa-book-open"></i> Đang giảng dạy</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-users-gear"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${(adminCount != null ? adminCount : 0) + (instructorCount != null ? instructorCount : 0)}">0</h3>
+                        <span>Tổng Nhân sự</span>
+                        <div class="trend up"><i class="fa-solid fa-check"></i> CSDL PostgreSQL</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-key"></i></div>
+                    <div class="stat-info">
+                        <h3>SHA-256</h3>
+                        <span>Mã hóa Mật khẩu</span>
+                        <div class="trend up"><i class="fa-solid fa-lock"></i> Chuẩn an toàn</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs: All Staff / Admins / Instructors -->
+            <div class="tabs-nav">
+                <button class="tab-btn active" onclick="switchTab('all', this)">
+                    <i class="fa-solid fa-users"></i> Tất cả nhân sự (<span th:text="${staffList != null ? staffList.size() : 0}">0</span>)
+                </button>
+                <button class="tab-btn" onclick="switchTab('admin', this)">
+                    <i class="fa-solid fa-shield-halved"></i> Quản trị viên (<span th:text="${adminCount != null ? adminCount : 0}">0</span>)
+                </button>
+                <button class="tab-btn" onclick="switchTab('instructor', this)">
+                    <i class="fa-solid fa-graduation-cap"></i> Giảng viên (<span th:text="${instructorCount != null ? instructorCount : 0}">0</span>)
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <input type="text" id="staffSearchInput" onkeyup="filterStaff()" placeholder="Tìm theo Tên, Email, Username..." style="width:300px;">
+                <select id="staffStatusFilter" onchange="filterStaff()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="ACTIVE">Đang hoạt động (Active)</option>
+                    <option value="SUSPENDED">Đã bị khóa (Banned)</option>
+                </select>
+            </div>
+
+            <!-- Staff Data Table -->
+            <div class="admin-card">
+                <div class="data-table-wrap">
+                    <table class="data-table" id="staffTable">
+                        <thead>
+                            <tr>
+                                <th>Nhân sự</th>
+                                <th>Email</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${staffList}" class="row-staff"
+                                th:classappend="${s.role == 'ADMIN'} ? ' row-admin' : ' row-instructor'"
+                                th:data-status="${s.isActive != false ? 'ACTIVE' : 'SUSPENDED'}">
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:12px;">
+                                        <div class="avatar-sm"
+                                             th:style="${s.role == 'ADMIN'} ? 'background:linear-gradient(135deg, #0ea5e9, #0284c7);' : 'background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe;'"
+                                             th:text="${s.fullName != null && !#strings.isEmpty(s.fullName) ? #strings.substring(s.fullName,0,1) : (#strings.substring(s.userName,0,1))}">U</div>
+                                        <div>
+                                            <b style="font-size:0.92rem; color:var(--ink);" th:text="${s.fullName != null && !#strings.isEmpty(s.fullName) ? s.fullName : s.userName}">Họ tên</b>
+                                            <div style="font-size:0.75rem; color:var(--muted);" th:text="'@' + ${s.userName}">@username</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${s.email}">email@domain.com</td>
+                                <td>
+                                    <span th:if="${s.role == 'ADMIN'}" class="badge-status role-admin"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+                                    <span th:if="${s.role == 'INSTRUCTOR'}" class="badge-status role-instructor"><i class="fa-solid fa-chalkboard-user"></i> GIẢNG VIÊN</span>
+                                </td>
+                                <td>
+                                    <span th:if="${s.isActive != false}" class="badge-status active">Hoạt động</span>
+                                    <span th:if="${s.isActive == false}" class="badge-status banned">Đã khóa</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex; gap:6px;">
+                                        <!-- Button Edit Staff -->
+                                        <button type="button" class="btn-action edit" title="Sửa thông tin nhân sự"
+                                                th:data-id="${s.id}"
+                                                th:data-fullname="${s.fullName}"
+                                                th:data-username="${s.userName}"
+                                                th:data-email="${s.email}"
+                                                th:data-role="${s.role}"
+                                                th:data-isactive="${s.isActive}"
+                                                onclick="openEditStaffModal(this)">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+
+                                        <!-- Form Toggle Status (Ban / Unban) -->
+                                        <form method="post" th:action="@{/admin/users/toggle-status}" style="display:inline;">
+                                            <input type="hidden" name="userId" th:value="${s.id}">
+                                            <input type="hidden" name="redirect" value="/admin/staff">
+                                            <button type="submit" class="btn-action" th:classappend="${s.isActive != false} ? ' danger' : ' success'"
+                                                    th:title="${s.isActive != false} ? 'Tạm khóa quyền' : 'Mở khóa'">
+                                                <i class="fa-solid" th:classappend="${s.isActive != false} ? ' fa-user-lock' : ' fa-lock-open'"></i>
+                                            </button>
+                                        </form>
+
+                                        <button type="button" class="btn-action" title="Cấu hình quyền hạn"
+                                                th:data-username="${s.userName}"
+                                                th:data-role="${s.role}"
+                                                onclick="openPermissionModal(this)">
+                                            <i class="fa-solid fa-key"></i>
+                                        </button>
+
+                                        <!-- Button Delete Staff -->
+                                        <button type="button" class="btn-action danger" title="Xóa tài khoản nhân sự"
+                                                th:data-id="${s.id}"
+                                                th:data-username="${s.userName}"
+                                                onclick="confirmDeleteStaff(this)">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${staffList == null || staffList.isEmpty()}">
+                                <td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">Chưa có tài khoản quản trị/giảng viên nào khác.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Tạo Tài khoản Quản trị / Giảng viên -->
+            <div id="createStaffModal" class="admin-modal" onclick="if(event.target === this) closeModal('createStaffModal')">
+                <div class="admin-modal-dialog" style="max-width: 600px; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: none;">
+                    <!-- Modal Header -->
+                    <div class="admin-card-header" style="padding: 20px 24px; border-bottom: 1px solid #edf6ff; display: flex; align-items: center; justify-content: space-between; background: #fff;">
+                        <h3 id="modalStaffTitle" style="font-size: 1.25rem; font-weight: 700; color: #0c4a6e; display: flex; align-items: center; gap: 10px; margin: 0;">
+                            <i class="fa-solid fa-user-plus" style="color: #0ea5e9; font-size: 1.4rem;"></i>
+                            Cấp mới tài khoản Nhân sự
+                        </h3>
+                        <button type="button" class="btn-action" onclick="closeModal('createStaffModal')" title="Đóng" style="border: none; background: #f0f7ff; color: #0ea5e9; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; transition: all 0.2s;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Modal Form -->
+                    <form method="post" th:action="@{/admin/users/create}">
+                        <input type="hidden" name="redirect" value="/admin/staff">
+                        <div class="admin-card-body" style="padding: 24px; display: flex; flex-direction: column; gap: 18px; background: #fff; max-height:70vh; overflow-y:auto;">
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <!-- Full Name -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Họ và Tên nhân sự *</label>
+                                    <input type="text" name="fullName" placeholder="VD: PGS.TS Nguyễn Văn B" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                </div>
+                                <!-- Email -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Email công tác *</label>
+                                    <input type="email" name="email" placeholder="name@school.edu.vn" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <!-- Username -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Tên đăng nhập (Username) *</label>
+                                    <input type="text" name="username" placeholder="giangvien_abc" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                </div>
+                                <!-- Role -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Vai trò chức danh *</label>
+                                    <select name="role" id="staffRoleSelect" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-weight: 600; color: #0c4a6e; outline: none; background: #fff; cursor: pointer; transition: all 0.2s;">
+                                        <option value="INSTRUCTOR" selected>👨‍🏫 Giảng viên (Instructor)</option>
+                                        <option value="ADMIN">🛡️ Quản trị viên (Admin)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Password -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Mật khẩu khởi tạo *</label>
+                                <div style="position: relative;">
+                                    <input type="password" name="password" id="modalPasswordInput" value="12345678" required style="width: 100%; padding: 11px 40px 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                    <button type="button" onclick="toggleModalPasswordVisibility()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #527a9a; cursor: pointer; font-size: 1rem; padding: 0;">
+                                        <i class="fa-solid fa-eye" id="modalPasswordEyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Permissions Grid -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 8px;">Phân quyền chi tiết (Permissions)</label>
+                                <div class="perm-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f0f7ff; padding: 14px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                                    <label class="perm-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;"><input type="checkbox" checked style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9;"> Tạo & Quản lý Khóa học</label>
+                                    <label class="perm-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;"><input type="checkbox" checked style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9;"> Chấm điểm & Đánh giá</label>
+                                    <label class="perm-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;"><input type="checkbox" checked style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9;"> Tạo Coding Challenges</label>
+                                    <label class="perm-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;"><input type="checkbox" checked style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9;"> Soạn đề thi Quiz trắc nghiệm</label>
+                                    <label class="perm-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;"><input type="checkbox" style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9;"> Duyệt xuất bản khóa học</label>
+                                    <label class="perm-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;"><input type="checkbox" style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9;"> Quản trị & Phân quyền</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="padding: 16px 24px; background: #f0f7ff; border-top: 1px solid #edf6ff; display: flex; justify-content: flex-end; gap: 12px; border-radius: 0 0 16px 16px;">
+                            <button type="button" class="btn" onclick="closeModal('createStaffModal')" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #2b5b7c; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s;">
+                                Hủy bỏ
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                Cấp tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Sửa Thông Tin Nhân Sự -->
+            <div id="editStaffModal" class="admin-modal" onclick="if(event.target === this) closeModal('editStaffModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-user-pen" style="color:#0ea5e9; margin-right:6px;"></i> Chỉnh sửa tài khoản Nhân sự</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('editStaffModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/users/update}">
+                        <input type="hidden" name="userId" id="editStaffId">
+                        <input type="hidden" name="redirect" value="/admin/staff">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Họ và Tên *</label>
+                                <input type="text" name="fullName" id="editStaffFullName" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên đăng nhập (Username) *</label>
+                                    <input type="text" name="username" id="editStaffUsername" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Email công tác *</label>
+                                    <input type="email" name="email" id="editStaffEmail" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Vai trò chức danh</label>
+                                    <select name="role" id="editStaffRole" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="INSTRUCTOR">Giảng viên (INSTRUCTOR)</option>
+                                        <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Trạng thái hoạt động</label>
+                                    <select name="isActive" id="editStaffIsActive" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="true">Đang hoạt động (Active)</option>
+                                        <option value="false">Tạm khóa quyền (Suspended)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Đặt lại Mật khẩu (Bỏ trống nếu không đổi)</label>
+                                <input type="password" name="password" placeholder="Nhập mật khẩu mới nếu muốn reset..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('editStaffModal')">Đóng</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Xác Nhận Xóa Nhân Sự -->
+            <div id="deleteStaffModal" class="admin-modal" onclick="if(event.target === this) closeModal('deleteStaffModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; margin-right:6px;"></i> Xác nhận xóa tài khoản Nhân sự</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('deleteStaffModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/users/delete}">
+                        <input type="hidden" name="userId" id="deleteStaffId">
+                        <input type="hidden" name="redirect" value="/admin/staff">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <p style="font-size:0.95rem; color:var(--ink); margin:0;">
+                                Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản nhân sự <b id="deleteStaffUsername" style="color:#ef4444;"></b> không? Hành động này không thể hoàn tác!
+                            </p>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('deleteStaffModal')">Hủy bỏ</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#dc2626; border-color:#dc2626;">Xóa vĩnh viễn</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Cấu hình Quyện chi tiết (Permission Modal) -->
+            <div id="permissionModal" class="admin-modal" onclick="if(event.target === this) closeModal('permissionModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-key" style="color:#0ea5e9; margin-right:6px;"></i> Phân quyền: <span id="permTargetName">Ngô Quang Hiếu</span></h3>
+                        <button type="button" class="btn-action" onclick="closeModal('permissionModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                        <div style="font-size:0.85rem; color:var(--muted);">
+                            Điều chỉnh nhóm quyền truy cập tài nguyên cho tài khoản này trên toàn hệ thống.
+                        </div>
+
+                        <div class="perm-grid" style="grid-template-columns: 1fr;">
+                            <label class="perm-item"><input type="checkbox" checked> <b>Quản lý Khóa học & Giáo trình</b> (Được phép tạo, sửa, xóa bài giảng)</label>
+                            <label class="perm-item"><input type="checkbox" checked> <b>Chấm điểm Coding & Bài thi</b> (Xem mã nguồn, nộp kết quả điểm số)</label>
+                            <label class="perm-item"><input type="checkbox" checked> <b>Quản lý Học viên</b> (Xem danh sách học viên, tiến độ hoàn thành)</label>
+                            <label class="perm-item"><input type="checkbox" id="permModeration"> <b>Kiểm duyệt Nội dung</b> (Duyệt xuất bản bài giảng, kiểm duyệt blog)</label>
+                            <label class="perm-item"><input type="checkbox" id="permUserManage"> <b>Quản lý Người dùng & Tài khoản</b> (Thêm, sửa, ban/unban)</label>
+                            <label class="perm-item"><input type="checkbox" id="permSystemConfig"> <b>Cấu hình Hệ thống & Backup</b> (SMTP, Database, API keys)</label>
+                        </div>
+                    </div>
+                    <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('permissionModal')">Hủy</button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="closeModal('permissionModal')">Lưu thay đổi quyền</button>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.add('open');
+                        el.style.display = 'grid';
+                        document.body.style.overflow = 'hidden';
+                    }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.remove('open');
+                        el.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                }
+
+                function openCreateModal(role) {
+                    var select = document.getElementById('staffRoleSelect');
+                    if (select) select.value = role;
+                    var title = document.getElementById('modalStaffTitle');
+                    if (title) {
+                        title.innerHTML = role === 'ADMIN' ? '<i class="fa-solid fa-user-shield" style="color:#0ea5e9; margin-right:6px;"></i> Thêm mới Quản trị viên' : '<i class="fa-solid fa-chalkboard-user" style="color:#0ea5e9; margin-right:6px;"></i> Cấp tài khoản Giảng viên';
+                    }
+                    openModal('createStaffModal');
+                }
+
+                function openEditStaffModal(id, fullName, username, email, role, isActive) {
+                    if (typeof id === 'object' && id !== null) {
+                        var btn = id;
+                        id = btn.getAttribute('data-id');
+                        fullName = btn.getAttribute('data-fullname');
+                        username = btn.getAttribute('data-username');
+                        email = btn.getAttribute('data-email');
+                        role = btn.getAttribute('data-role');
+                        isActive = btn.getAttribute('data-isactive') === 'true';
+                    }
+                    document.getElementById('editStaffId').value = id || '';
+                    document.getElementById('editStaffFullName').value = fullName || '';
+                    document.getElementById('editStaffUsername').value = username || '';
+                    document.getElementById('editStaffEmail').value = email || '';
+                    document.getElementById('editStaffRole').value = role ? role.toUpperCase() : 'INSTRUCTOR';
+                    document.getElementById('editStaffIsActive').value = (isActive === true || isActive === 'true') ? 'true' : 'false';
+                    openModal('editStaffModal');
+                }
+
+                function confirmDeleteStaff(userId, username) {
+                    if (typeof userId === 'object' && userId !== null) {
+                        var btn = userId;
+                        userId = btn.getAttribute('data-id');
+                        username = btn.getAttribute('data-username');
+                    }
+                    document.getElementById('deleteStaffId').value = userId || '';
+                    document.getElementById('deleteStaffUsername').innerText = username || '';
+                    openModal('deleteStaffModal');
+                }
+
+                function openPermissionModal(name, role) {
+                    if (typeof name === 'object' && name !== null) {
+                        var btn = name;
+                        name = btn.getAttribute('data-username');
+                        role = btn.getAttribute('data-role');
+                    }
+                    document.getElementById('permTargetName').innerText = (name || '') + ' (' + (role || '') + ')';
+                    var isSuper = role ? (role.indexOf('ADMIN') !== -1) : false;
+                    document.getElementById('permModeration').checked = isSuper;
+                    document.getElementById('permUserManage').checked = isSuper;
+                    document.getElementById('permSystemConfig').checked = isSuper;
+                    openModal('permissionModal');
+                }
+
+                // Close when pressing Escape
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.admin-modal.open').forEach(function(modal) {
+                            modal.classList.remove('open');
+                            modal.style.display = 'none';
+                        });
+                        document.body.style.overflow = '';
+                    }
+                });
+
+                function filterStaff() {
+                    var input = document.getElementById('staffSearchInput').value.toLowerCase();
+                    var statusFilter = document.getElementById('staffStatusFilter').value.toUpperCase();
+
+                    var rows = document.querySelectorAll('#staffTable tbody tr.row-staff');
+                    rows.forEach(function(row) {
+                        var text = row.innerText.toLowerCase();
+                        var status = row.getAttribute('data-status');
+
+                        var matchText = text.includes(input);
+                        var matchStatus = !statusFilter || status === statusFilter;
+
+                        if (matchText && matchStatus) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                }
+
+                function switchTab(tab, btn) {
+                    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+
+                    var rows = document.querySelectorAll('#staffTable tbody tr.row-staff');
+                    rows.forEach(function(row) {
+                        if (tab === 'all') {
+                            row.style.display = '';
+                        } else if (tab === 'admin') {
+                            row.style.display = row.classList.contains('row-admin') ? '' : 'none';
+                        } else if (tab === 'instructor') {
+                            row.style.display = row.classList.contains('row-instructor') ? '' : 'none';
+                        }
+                    });
+                }
+                function toggleModalPasswordVisibility() {
+                    const passInput = document.getElementById('modalPasswordInput');
+                    const eyeIcon = document.getElementById('modalPasswordEyeIcon');
+                    if (passInput && eyeIcon) {
+                        if (passInput.type === 'password') {
+                            passInput.type = 'text';
+                            eyeIcon.classList.remove('fa-eye');
+                            eyeIcon.classList.add('fa-eye-slash');
+                        } else {
+                            passInput.type = 'password';
+                            eyeIcon.classList.remove('fa-eye-slash');
+                            eyeIcon.classList.add('fa-eye');
+                        }
+                    }
+                }
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

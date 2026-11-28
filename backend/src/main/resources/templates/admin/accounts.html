@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Tài khoản | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+        .action-btn.btn-edit {
+            background: #f0f7ff;
+            border-color: #0284c7;
+            color: #0ea5e9;
+        }
+        .action-btn.btn-edit:hover {
+            background: #0ea5e9;
+            color: #ffffff;
+        }
+        .action-btn.btn-lock {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #ea580c;
+        }
+        .action-btn.btn-lock:hover {
+            background: #ea580c;
+            color: #ffffff;
+        }
+        .action-btn.btn-unlock {
+            background: #f0f7ff;
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .action-btn.btn-unlock:hover {
+            background: #0284c7;
+            color: #ffffff;
+        }
+        .action-btn.btn-delete {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .action-btn.btn-delete:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+        .tab-filter-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+            background: #ffffff;
+            color: #2b5b7c;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .tab-filter-btn.active {
+            background: #0ea5e9;
+            color: #ffffff;
+            border-color: #0ea5e9;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Page Title -->
+            <div class="page-title-wrap">
+                <div>
+                    <h1><i class="fa-solid fa-users-gear" style="color:#0ea5e9; margin-right:8px;"></i>Quản lý Tài khoản Hệ thống</h1>
+                    <p>Thêm mới, chỉnh sửa, phân quyền và quản lý toàn bộ tài khoản (Học viên, Giảng viên, Quản trị viên).</p>
+                </div>
+                <button type="button" onclick="openAddModal()" class="btn btn-primary" style="padding:11px 22px; font-size:0.92rem;">
+                    <i class="fa-solid fa-user-plus"></i> Thêm tài khoản mới
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); gap: 18px;">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalUsers != null ? totalUsers : 0}">0</h3>
+                        <span>Tổng tài khoản</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${studentCount != null ? studentCount : 0}">0</h3>
+                        <span>Học viên</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${instructorCount != null ? instructorCount : 0}">0</h3>
+                        <span>Giảng viên</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${adminCount != null ? adminCount : 0}">0</h3>
+                        <span>Quản trị viên</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Card -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fa-solid fa-list-check" style="color:#0ea5e9; margin-right:8px;"></i>Danh sách tài khoản người dùng</h3>
+                    <!-- Tab Filters -->
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="tab-filter-btn active" onclick="setRoleTab('ALL', this)">Tất cả</button>
+                        <button type="button" class="tab-filter-btn" onclick="setRoleTab('STUDENT', this)">Học viên</button>
+                        <button type="button" class="tab-filter-btn" onclick="setRoleTab('INSTRUCTOR', this)">Giảng viên</button>
+                        <button type="button" class="tab-filter-btn" onclick="setRoleTab('ADMIN', this)">Quản trị viên</button>
+                    </div>
+                </div>
+
+                <!-- Search & Status Filter Bar -->
+                <div style="padding:14px 22px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; background:#fafbfc;">
+                    <div style="position:relative; flex:1; min-width:240px;">
+                        <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color: #527a9a; font-size:0.85rem;"></i>
+                        <input type="text" id="filterSearchInput" oninput="applyAccountFilters()" placeholder="Tìm theo Họ tên, Username hoặc Email..." style="width:100%; padding:9px 12px 9px 36px; border-radius:8px; border:1px solid #cbd5e1; font-size:0.875rem; outline:none; background:#fff;">
+                    </div>
+                    <select id="filterStatusSelect" onchange="applyAccountFilters()" style="padding:9px 14px; border-radius:8px; border:1px solid #cbd5e1; font-size:0.875rem; outline:none; background:#fff; color:#1e4e68; font-weight:500;">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="ACTIVE">Đang hoạt động</option>
+                        <option value="BANNED">Đã khóa</option>
+                    </select>
+                </div>
+
+                <!-- Table -->
+                <div class="data-table-wrap">
+                    <table class="data-table" id="accountTable">
+                        <thead>
+                            <tr>
+                                <th style="width:50px;">#</th>
+                                <th>Tài khoản</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th style="text-align:center; width:140px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u, stat : ${users}"
+                                class="account-row"
+                                th:data-role="${u.role != null ? #strings.toUpperCase(u.role) : 'STUDENT'}"
+                                th:data-status="${u.isActive != null and u.isActive ? 'ACTIVE' : 'BANNED'}">
+                                <td style="color: #527a9a; font-size:0.85rem; font-weight:600;" th:text="${stat.index + 1}">1</td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <div th:style="'width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-weight:700; font-size:0.95rem; color:#fff; background:' + (${u.role != null and #strings.equalsIgnoreCase(u.role,'ADMIN')} ? 'linear-gradient(135deg, #0ea5e9, #0284c7)' : (${u.role != null and #strings.equalsIgnoreCase(u.role,'INSTRUCTOR')} ? 'linear-gradient(135deg, #0284c7, #0369a1)' : 'linear-gradient(135deg, #38bdf8, #0ea5e9)'))"
+                                             th:text="${u.fullName != null and !#strings.isEmpty(u.fullName) ? #strings.toUpperCase(#strings.substring(u.fullName,0,1)) : 'U'}">A</div>
+                                        <div>
+                                            <div style="font-weight:600; color:#0c4a6e;" th:text="${u.fullName != null and !#strings.isEmpty(u.fullName) ? u.fullName : u.userName}">Tên</div>
+                                            <div style="font-size:0.75rem; color:#527a9a;" th:text="'ID: ' + ${u.id}">ID: 1</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="font-family:monospace; font-size:0.88rem; color:#0ea5e9; font-weight:600;" th:text="${u.userName}">username</td>
+                                <td style="font-size:0.88rem; color:#2b5b7c;" th:text="${u.email}">email@domain.com</td>
+                                <td>
+                                    <span th:if="${u.role != null and #strings.equalsIgnoreCase(u.role,'ADMIN')}" class="badge-status role-admin"><i class="fa-solid fa-user-shield"></i> Admin</span>
+                                    <span th:if="${u.role != null and #strings.equalsIgnoreCase(u.role,'INSTRUCTOR')}" class="badge-status role-instructor"><i class="fa-solid fa-chalkboard-user"></i> Giảng viên</span>
+                                    <span th:if="${u.role == null or #strings.equalsIgnoreCase(u.role,'STUDENT')}" class="badge-status role-student"><i class="fa-solid fa-graduation-cap"></i> Học viên</span>
+                                </td>
+                                <td>
+                                    <span th:if="${u.isActive != null and u.isActive}" class="badge-status active"><i class="fa-solid fa-circle-check"></i> Hoạt động</span>
+                                    <span th:unless="${u.isActive != null and u.isActive}" class="badge-status banned"><i class="fa-solid fa-ban"></i> Đã khóa</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex; gap:8px; justify-content:center; align-items:center;">
+                                        <!-- Nút Sửa -->
+                                        <button type="button" class="action-btn btn-edit" title="Chỉnh sửa thông tin"
+                                                th:data-id="${u.id}"
+                                                th:data-fullname="${u.fullName != null ? u.fullName : ''}"
+                                                th:data-username="${u.userName}"
+                                                th:data-email="${u.email}"
+                                                th:data-role="${u.role != null ? #strings.toUpperCase(u.role) : 'STUDENT'}"
+                                                th:data-active="${u.isActive != null ? u.isActive : true}"
+                                                onclick="openEditFromButton(this)">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+
+                                        <!-- Nút Khóa / Mở khóa -->
+                                        <form method="post" th:action="@{/admin/users/toggle-status}" style="display:inline; margin:0;">
+                                            <input type="hidden" name="userId" th:value="${u.id}">
+                                            <input type="hidden" name="redirect" value="/admin/accounts">
+                                            <button type="submit" class="action-btn"
+                                                    th:classappend="${u.isActive != null and u.isActive} ? ' btn-lock' : ' btn-unlock'"
+                                                    th:title="${u.isActive != null and u.isActive} ? 'Khóa tài khoản' : 'Mở khóa tài khoản'">
+                                                <i class="fa-solid" th:classappend="${u.isActive != null and u.isActive} ? ' fa-lock' : ' fa-lock-open'"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Nút Xóa -->
+                                        <button type="button" class="action-btn btn-delete" title="Xóa tài khoản"
+                                                th:data-id="${u.id}"
+                                                th:data-username="${u.userName}"
+                                                onclick="openDeleteFromButton(this)">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${users == null or users.isEmpty()}">
+                                <td colspan="7" style="text-align:center; color:var(--muted); padding:36px; font-size:0.95rem;">
+                                    <i class="fa-solid fa-user-slash" style="font-size:2rem; color: #527a9a; display:block; margin-bottom:8px;"></i>
+                                    Chưa có tài khoản nào trong hệ thống.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODAL: Thêm Tài Khoản Mới (Dùng cho cả 3 Role)            -->
+            <!-- ========================================================= -->
+            <div id="modalAddAccount" class="modal-overlay" onclick="if(event.target===this) closeDialog('modalAddAccount')">
+                <div class="modal-box">
+                    <!-- Header -->
+                    <div style="padding: 20px 24px; border-bottom: 1px solid #edf6ff; display: flex; align-items: center; justify-content: space-between;">
+                        <h3 style="font-size: 1.2rem; font-weight: 700; color: #0c4a6e; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-user-plus" style="color: #0ea5e9;"></i> Cấp mới tài khoản người dùng
+                        </h3>
+                        <button type="button" onclick="closeDialog('modalAddAccount')" style="background: #f0f7ff; border: none; color: #0ea5e9; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; font-size: 1rem;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Form -->
+                    <form method="post" th:action="@{/admin/users/create}">
+                        <input type="hidden" name="redirect" value="/admin/accounts">
+                        <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px; max-height: 70vh; overflow-y: auto;">
+                            
+                            <!-- Họ tên -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Họ và Tên *</label>
+                                <input type="text" name="fullName" placeholder="Ví dụ: Nguyễn Văn An" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                            </div>
+
+                            <!-- Username & Email -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Tên đăng nhập (Username) *</label>
+                                    <input type="text" name="username" placeholder="van_an123" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Địa chỉ Email *</label>
+                                    <input type="email" name="email" placeholder="vanan@gmail.com" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                                </div>
+                            </div>
+
+                            <!-- Role & Password -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Vai trò chức danh *</label>
+                                    <select name="role" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-weight: 600; color: #0c4a6e; outline: none; background: #fff; cursor: pointer;">
+                                        <option value="STUDENT" selected>🎓 Học viên (STUDENT)</option>
+                                        <option value="INSTRUCTOR">👨‍🏫 Giảng viên (INSTRUCTOR)</option>
+                                        <option value="ADMIN">🛡️ Quản trị viên (ADMIN)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Mật khẩu khởi tạo *</label>
+                                    <div style="position: relative;">
+                                        <input type="password" name="password" id="inputAddPassword" value="12345678" required style="width: 100%; padding: 11px 40px 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                                        <button type="button" onclick="togglePassVisibility('inputAddPassword', 'iconAddEye')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #527a9a; cursor: pointer; font-size: 1rem; padding: 0;">
+                                            <i class="fa-solid fa-eye" id="iconAddEye"></i>
+                                        </button>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: #527a9a; margin-top: 4px;">Mặc định: 12345678</div>
+                                </div>
+                            </div>
+
+                            <!-- Information box -->
+                            <div style="background: #f0f7ff; border: 1px solid #dbeafe; border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; color: #0369a1; display: flex; align-items: center; gap: 10px;">
+                                <i class="fa-solid fa-shield-halved" style="font-size: 1.2rem; color: #0ea5e9;"></i>
+                                <span>Tài khoản tạo mới sẽ được kích hoạt ngay và có thể <b>đăng nhập lập tức bằng Username hoặc Email</b>.</span>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="padding: 16px 24px; background: #f0f7ff; border-top: 1px solid #edf6ff; display: flex; justify-content: flex-end; gap: 12px;">
+                            <button type="button" onclick="closeDialog('modalAddAccount')" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #2b5b7c; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                                Hủy bỏ
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-check" style="margin-right: 6px;"></i> Cấp tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODAL: Chỉnh Sửa Tài Khoản                                 -->
+            <!-- ========================================================= -->
+            <div id="modalEditAccount" class="modal-overlay" onclick="if(event.target===this) closeDialog('modalEditAccount')">
+                <div class="modal-box">
+                    <!-- Header -->
+                    <div style="padding: 20px 24px; border-bottom: 1px solid #edf6ff; display: flex; align-items: center; justify-content: space-between;">
+                        <h3 style="font-size: 1.2rem; font-weight: 700; color: #0c4a6e; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-user-pen" style="color: #0ea5e9;"></i> Chỉnh sửa tài khoản
+                        </h3>
+                        <button type="button" onclick="closeDialog('modalEditAccount')" style="background: #f0f7ff; border: none; color: #0ea5e9; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; font-size: 1rem;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Form -->
+                    <form method="post" th:action="@{/admin/users/update}">
+                        <input type="hidden" name="userId" id="editFieldUserId">
+                        <input type="hidden" name="redirect" value="/admin/accounts">
+                        <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px; max-height: 70vh; overflow-y: auto;">
+                            
+                            <!-- Họ tên -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Họ và Tên *</label>
+                                <input type="text" name="fullName" id="editFieldFullName" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                            </div>
+
+                            <!-- Username & Email -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Tên đăng nhập (Username) *</label>
+                                    <input type="text" name="username" id="editFieldUsername" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Email liên hệ *</label>
+                                    <input type="email" name="email" id="editFieldEmail" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                                </div>
+                            </div>
+
+                            <!-- Role & Status -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Vai trò (Role) *</label>
+                                    <select name="role" id="editFieldRole" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-weight: 600; color: #0c4a6e; outline: none; background: #fff; cursor: pointer;">
+                                        <option value="STUDENT">🎓 Học viên (STUDENT)</option>
+                                        <option value="INSTRUCTOR">👨‍🏫 Giảng viên (INSTRUCTOR)</option>
+                                        <option value="ADMIN">🛡️ Quản trị viên (ADMIN)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Trạng thái tài khoản</label>
+                                    <select name="isActive" id="editFieldIsActive" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-weight: 600; color: #0c4a6e; outline: none; background: #fff; cursor: pointer;">
+                                        <option value="true">✅ Đang hoạt động</option>
+                                        <option value="false">🔒 Đã khóa (Banned)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Reset Password (optional) -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Đổi Mật khẩu mới <span style="font-weight: 400; color: #527a9a;">(bỏ trống nếu không muốn đổi)</span></label>
+                                <div style="position: relative;">
+                                    <input type="password" name="password" id="inputEditPassword" placeholder="Nhập mật khẩu mới nếu muốn đặt lại..." style="width: 100%; padding: 11px 40px 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; font-family: inherit;">
+                                    <button type="button" onclick="togglePassVisibility('inputEditPassword', 'iconEditEye')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #527a9a; cursor: pointer; font-size: 1rem; padding: 0;">
+                                        <i class="fa-solid fa-eye" id="iconEditEye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="padding: 16px 24px; background: #f0f7ff; border-top: 1px solid #edf6ff; display: flex; justify-content: flex-end; gap: 12px;">
+                            <button type="button" onclick="closeDialog('modalEditAccount')" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #2b5b7c; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                                Hủy bỏ
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODAL: Xác Nhận Xóa Tài Khoản                             -->
+            <!-- ========================================================= -->
+            <div id="modalDeleteAccount" class="modal-overlay" onclick="if(event.target===this) closeDialog('modalDeleteAccount')">
+                <div class="modal-box" style="max-width: 460px;">
+                    <!-- Header -->
+                    <div style="padding: 20px 24px; border-bottom: 1px solid #edf6ff; display: flex; align-items: center; justify-content: space-between;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #ef4444; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Xác nhận xóa tài khoản
+                        </h3>
+                        <button type="button" onclick="closeDialog('modalDeleteAccount')" style="background: #fef2f2; border: none; color: #ef4444; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; font-size: 1rem;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Form -->
+                    <form method="post" th:action="@{/admin/users/delete}">
+                        <input type="hidden" name="userId" id="deleteFieldUserId">
+                        <input type="hidden" name="redirect" value="/admin/accounts">
+                        <div style="padding: 24px; text-align: center;">
+                            <div style="width: 56px; height: 56px; border-radius: 50%; background: #fef2f2; color: #ef4444; display: grid; place-items: center; font-size: 1.5rem; margin: 0 auto 16px;">
+                                <i class="fa-solid fa-user-xmark"></i>
+                            </div>
+                            <p style="font-size: 0.95rem; color: #1e4e68; margin: 0;">Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản:</p>
+                            <p style="font-size: 1.1rem; font-weight: 700; color: #ef4444; margin: 8px 0 0;" id="deleteDisplayUsername">@username</p>
+                            <p style="font-size: 0.8rem; color: #527a9a; margin: 8px 0 0;">Dữ liệu sau khi xóa sẽ không thể phục hồi!</p>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="padding: 16px 24px; background: #f0f7ff; border-top: 1px solid #edf6ff; display: flex; justify-content: flex-end; gap: 12px;">
+                            <button type="button" onclick="closeDialog('modalDeleteAccount')" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #2b5b7c; font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                                Hủy bỏ
+                            </button>
+                            <button type="submit" style="padding: 10px 22px; border-radius: 10px; background: #dc2626; color: #fff; font-weight: 600; font-size: 0.875rem; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);">
+                                <i class="fa-solid fa-trash" style="margin-right: 6px;"></i> Xóa vĩnh viễn
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- JAVASCRIPT LOGIC                                          -->
+            <!-- ========================================================= -->
+            <script>
+                // Modal handlers
+                function openDialog(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.style.display = 'flex';
+                        document.body.style.overflow = 'hidden';
+                    }
+                }
+
+                function closeDialog(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                }
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        ['modalAddAccount', 'modalEditAccount', 'modalDeleteAccount'].forEach(closeDialog);
+                    }
+                });
+
+                // Open Add Modal
+                function openAddModal() {
+                    openDialog('modalAddAccount');
+                }
+
+                // Open Edit Modal from Button
+                function openEditFromButton(btn) {
+                    var id = btn.getAttribute('data-id');
+                    var fullName = btn.getAttribute('data-fullname') || '';
+                    var username = btn.getAttribute('data-username') || '';
+                    var email = btn.getAttribute('data-email') || '';
+                    var role = btn.getAttribute('data-role') || 'STUDENT';
+                    var active = btn.getAttribute('data-active');
+
+                    document.getElementById('editFieldUserId').value = id;
+                    document.getElementById('editFieldFullName').value = fullName;
+                    document.getElementById('editFieldUsername').value = username;
+                    document.getElementById('editFieldEmail').value = email;
+                    document.getElementById('editFieldRole').value = role.toUpperCase();
+                    document.getElementById('editFieldIsActive').value = (active === 'true' || active === true) ? 'true' : 'false';
+                    document.getElementById('inputEditPassword').value = '';
+
+                    openDialog('modalEditAccount');
+                }
+
+                // Open Delete Modal from Button
+                function openDeleteFromButton(btn) {
+                    var id = btn.getAttribute('data-id');
+                    var username = btn.getAttribute('data-username') || '';
+
+                    document.getElementById('deleteFieldUserId').value = id;
+                    document.getElementById('deleteDisplayUsername').innerText = '@' + username;
+
+                    openDialog('modalDeleteAccount');
+                }
+
+                // Toggle Password Visibility
+                function togglePassVisibility(inputId, iconId) {
+                    var input = document.getElementById(inputId);
+                    var icon = document.getElementById(iconId);
+                    if (input && icon) {
+                        if (input.type === 'password') {
+                            input.type = 'text';
+                            icon.classList.replace('fa-eye', 'fa-eye-slash');
+                        } else {
+                            input.type = 'password';
+                            icon.classList.replace('fa-eye-slash', 'fa-eye');
+                        }
+                    }
+                }
+
+                // Role Tab Filtering
+                var activeRoleFilter = 'ALL';
+
+                function setRoleTab(role, btn) {
+                    activeRoleFilter = role;
+                    document.querySelectorAll('.tab-filter-btn').forEach(function(b) {
+                        b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    applyAccountFilters();
+                }
+
+                // Search & Status Filtering
+                function applyAccountFilters() {
+                    var query = (document.getElementById('filterSearchInput').value || '').toLowerCase().trim();
+                    var status = (document.getElementById('filterStatusSelect').value || '').toUpperCase().trim();
+
+                    document.querySelectorAll('#accountTable tbody tr.account-row').forEach(function(row) {
+                        var rowRole = (row.getAttribute('data-role') || '').toUpperCase();
+                        var rowStatus = (row.getAttribute('data-status') || '').toUpperCase();
+                        var rowText = row.innerText.toLowerCase();
+
+                        var matchRole = (activeRoleFilter === 'ALL') || (rowRole === activeRoleFilter);
+                        var matchStatus = (!status) || (rowStatus === status);
+                        var matchQuery = (!query) || (rowText.indexOf(query) !== -1);
+
+                        if (matchRole && matchStatus && matchQuery) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                }
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

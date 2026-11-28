@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Thực Tập Tốt Nghiệp - Ngô Quang Hiệu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a4fa0;
+            --primary-dark: #0d2b5c;
+            --secondary: #00a8b5;
+            --accent: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-600: #475569;
+            --success: #10b981;
+            --danger: #ef4444;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: #0f172a;
+            color: var(--dark);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .presentation-wrapper {
+            position: relative;
+            width: 95vw;
+            max-width: 1300px;
+            aspect-ratio: 16 / 9;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-deck {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 36px 55px;
+            display: none;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.35s ease-out;
+            flex-direction: column;
+            justify-content: flex-start;
+            background: var(--white);
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gray-200);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .slide-category {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--secondary);
+        }
+
+        .slide-title {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-top: 4px;
+        }
+
+        .badge-tag {
+            background: rgba(26, 79, 160, 0.08);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .cover-slide {
+            background: linear-gradient(135deg, #0d2b5c 0%, #1a4fa0 60%, #00a8b5 100%);
+            color: var(--white);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .cover-univ {
+            font-size: 15px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .cover-title-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 22px 32px;
+            border-radius: 16px;
+            margin: 18px 0;
+            max-width: 950px;
+        }
+
+        .cover-report-type {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #38bdf8;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .cover-main-title {
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #ffffff;
+        }
+
+        .cover-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            width: 100%;
+            max-width: 820px;
+            margin-top: 10px;
+            font-size: 13.5px;
+        }
+
+        .meta-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 18px;
+            border-radius: 10px;
+            text-align: left;
+            border-left: 4px solid var(--accent);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--light);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+        }
+
+        .card.highlight {
+            border-top: 4px solid var(--primary);
+            background: var(--white);
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .card-body {
+            font-size: 12.5px;
+            color: var(--gray-600);
+            line-height: 1.55;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .custom-table th {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 9px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .custom-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .custom-table tr:nth-child(even) {
+            background: var(--gray-100);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 11px;
+        }
+        .status-pass { background: #dcfce7; color: #166534; }
+        .status-fail { background: #fee2e2; color: #991b1b; }
+
+        .step-container {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            flex: 1;
+            margin: 6px 0;
+        }
+
+        .step-item {
+            flex: 1;
+            background: var(--gray-100);
+            border-radius: 10px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border-top: 4px solid var(--primary);
+        }
+
+        .step-num {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .step-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .step-desc {
+            font-size: 11.5px;
+            color: var(--gray-600);
+            line-height: 1.4;
+        }
+
+        .presentation-footer {
+            height: 50px;
+            background: var(--white);
+            border-top: 1px solid var(--gray-200);
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-nav {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 5px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12.5px;
+            transition: all 0.2s;
+        }
+
+        .btn-nav:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-nav:disabled {
+            background: var(--gray-200);
+            color: var(--gray-600);
+            cursor: not-allowed;
+        }
+
+        .speaker-notes-toggle {
+            background: transparent;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-600);
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .speaker-notes-modal {
+            display: none;
+            position: absolute;
+            bottom: 58px;
+            right: 40px;
+            width: 500px;
+            background: rgba(15, 23, 42, 0.96);
+            color: #f8fafc;
+            padding: 16px 20px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-left: 4px solid var(--accent);
+            z-index: 100;
+        }
+
+        .speaker-notes-modal.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-wrapper">
+    <div class="slide-deck">
+
+        <!-- SLIDE 1: COVER -->
+        <div class="slide cover-slide active" data-notes="Kính thưa Thầy/Cô Hội đồng và các bạn. Em tên là Ngô Quang Hiệu, sinh viên ngành CNTT khóa 2022-2027. Hôm nay em xin báo cáo chuyên đề thực tập tốt nghiệp về việc áp dụng kiểm thử hộp đen cho hệ thống thương mại hạ tầng số tại Công ty PKS.">
+            <div class="cover-univ">TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT — KHOA CÔNG NGHỆ THÔNG TIN</div>
+            <div class="cover-title-box">
+                <div class="cover-report-type">BÁO CÁO CHUYÊN ĐỀ THỰC TẬP TỐT NGHIỆP</div>
+                <h1 class="cover-main-title">ÁP DỤNG QUY TRÌNH KIỂM THỬ HỘP ĐEN VÀO KIỂM THỬ CHỨC NĂNG HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ DỊCH VỤ TÊN MIỀN, HOSTING VÀ CLOUD VPS</h1>
+            </div>
+            <div class="cover-meta">
+                <div class="meta-card">
+                    <p><strong>Cơ quan thực tập:</strong> Công ty TNHH Công nghệ & Giáo dục PKS</p>
+                    <p><strong>Người hướng dẫn:</strong> Lê Trọng Phúc (Tổng Giám Đốc)</p>
+                </div>
+                <div class="meta-card">
+                    <p><strong>Sinh viên thực hiện:</strong> Ngô Quang Hiệu (MSSV: 2224802010330)</p>
+                    <p><strong>Giảng viên hướng dẫn:</strong> Th.S Võ Minh Tiến</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: AGENDA -->
+        <div class="slide" data-notes="Nội dung báo cáo gồm 6 phần: Giới thiệu đơn vị, Hệ thống kiểm thử, Phương pháp kỹ thuật áp dụng, Kết quả thực thi, So sánh thực tế và Đề xuất cải tiến.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Nội Dung Trình Bày</span>
+                    <h2 class="slide-title">MỤC LỤC BÁO CÁO</h2>
+                </div>
+                <span class="badge-tag">Agenda</span>
+            </div>
+            <div class="grid-3">
+                <div class="card highlight">
+                    <div class="card-icon">🏢</div>
+                    <h3 class="card-title">01. Tổng Quan Doanh Nghiệp</h3>
+                    <p class="card-body">Giới thiệu Công ty PKS, cơ cấu tổ chức và vai trò của sinh viên tại bộ phận PKS Tech (nhóm QA/QC).</p>
+                </div>
+                <div class="card highlight">
+                    <div class="card-icon">🌐</div>
+                    <h3 class="card-title">02. Hệ Thống Khảo Sát</h3>
+                    <p class="card-body">Đặc thù thương mại điện tử hạ tầng số: Tên miền, Web Hosting, Cloud VPS, eKYC và Cổng quản trị.</p>
+                </div>
+                <div class="card highlight">
+                    <div class="card-icon">🎯</div>
+                    <h3 class="card-title">03. Quy Trình & Kỹ Thuật</h3>
+                    <p class="card-body">Quy trình kiểm thử 6 bước chuẩn Agile và 4 kỹ thuật kiểm thử hộp đen (BVA, EP, Decision Table, State Transition).</p>
+                </div>
+                <div class="card highlight">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">04. Kết Quả Thực Thi</h3>
+                    <p class="card-body">Đánh giá 181 Test Cases, phân loại phát hiện 9 lỗi logic/giao diện và quy trình Re-test/Regression.</p>
+                </div>
+                <div class="card highlight">
+                    <div class="card-icon">⚖️</div>
+                    <h3 class="card-title">05. Thực Tế vs Lý Thuyết</h3>
+                    <p class="card-body">Đối chiếu tài liệu SRS linh hoạt, tối ưu hóa Test Case sang Checklist và kỹ năng cô lập lỗi thực tế.</p>
+                </div>
+                <div class="card highlight">
+                    <div class="card-icon">🚀</div>
+                    <h3 class="card-title">06. Kết Luận & Cải Tiến</h3>
+                    <p class="card-body">Đánh giá thành quả, các hạn chế còn tồn đọng và đề xuất kiểm thử tự động (Automation) cùng kiểm thử API.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: ĐƠN VỊ THỰC TẬP & VỊ TRÍ ĐẢM NHẬN -->
+        <div class="slide" data-notes="Tại PKS Tech, em tham gia trực tiếp nhóm QA/QC, vận hành theo mô hình Agile/Scrum với các Sprint ngắn 1-2 tuần, sử dụng Jira và Google Sheets để kiểm soát chất lượng.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 1: Môi Trường Làm Việc</span>
+                    <h2 class="slide-title">ĐƠN VỊ THỰC TẬP & VỊ TRÍ ĐẢM NHẬN</h2>
+                </div>
+                <span class="badge-tag">PKS Tech Team</span>
+            </div>
+            <div class="grid-2">
+                <div class="card highlight">
+                    <div class="card-icon">🏢</div>
+                    <h3 class="card-title">Công Ty TNHH Công Nghệ & Giáo Dục PKS</h3>
+                    <p class="card-body">
+                        • <strong>Lĩnh vực:</strong> Phát triển phần mềm & giải pháp số, điện toán đám mây và EdTech.<br>
+                        • <strong>Trụ sở:</strong> 133 Đỗ Xuân Hợp, Phước Long & CN: 232 Nguyễn Thị Minh Khai, TP.HCM.<br>
+                        • <strong>Môi trường:</strong> Đội ngũ trẻ, quy trình phát triển linh hoạt theo chuẩn Agile/Scrum.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <div class="card-icon">🛡️</div>
+                    <h3 class="card-title">Vị Trí: Thực Tập Sinh QA/QC (Manual Tester)</h3>
+                    <p class="card-body">
+                        • <strong>Bộ phận:</strong> Khối PKS Tech (Khối Công nghệ & Phát triển Phần mềm).<br>
+                        • <strong>Vai trò:</strong> "Người gác cổng chất lượng", kiểm thử tiền nghiệm thu trên môi trường Staging.<br>
+                        • <strong>Công cụ:</strong> Jira (theo dõi User Stories/Bugs), Google Sheets (viết Test Cases), Confluence, Postman mock data.
+                    </p>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 14px; background: #e0f2fe; border-color: #7dd3fc;">
+                <p style="font-size: 12.5px; color: #0369a1;">
+                    💡 <strong>Mục tiêu thực tập:</strong> Vận dụng kiến thức lý thuyết kiểm thử phần mềm vào dự án TMĐT hạ tầng đám mây có độ phức tạp cao; rèn luyện kỹ năng phát hiện, cô lập lỗi và quản lý vòng đời lỗi trước khi phát hành.
+                </p>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: HỆ THỐNG MỤC TIÊU & PHÂN RÃ CHỨC NĂNG -->
+        <div class="slide" data-notes="Khác với TMĐT thông thường, hệ thống này tích hợp tra cứu WHOIS theo thời gian thực, tùy biến phần cứng CPU/RAM/SSD và xác thực CCCD điện tử eKYC.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 2: Hệ Thống Mục Tiêu</span>
+                    <h2 class="slide-title">HỆ THỐNG TMĐT DỊCH VỤ HẠ TẦNG SỐ</h2>
+                </div>
+                <span class="badge-tag">Core Features</span>
+            </div>
+            <div class="grid-3" style="margin-bottom: 12px;">
+                <div class="card highlight">
+                    <h3 class="card-title">🌐 Tên Miền (Domain)</h3>
+                    <p class="card-body">
+                        • Tra cứu WHOIS theo thời gian thực.<br>
+                        • Bộ lọc TLDs (.vn, .com, .net,...).<br>
+                        • Hồ sơ khai báo chủ thể chuẩn VNNIC.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">☁️ Web Hosting</h3>
+                    <p class="card-body">
+                        • Gói Linux / Windows Hosting.<br>
+                        • Tính toán chiết khấu chu kỳ (1-3 năm).<br>
+                        • Liên kết tên miền chính/tên miền phụ.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">🖥️ Cloud VPS</h3>
+                    <p class="card-body">
+                        • Slider tùy biến Core CPU, RAM, SSD.<br>
+                        • Chọn Hệ điều hành (Ubuntu, CentOS, Win).<br>
+                        • Cập nhật tổng giá linh hoạt theo cấu hình.
+                    </p>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title">👤 Tài Khoản & Định Danh eKYC</h3>
+                    <p class="card-body">Đăng ký, bảo mật 2FA, thẩm định hồ sơ điện tử CCCD, chống đăng ký rác.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-title">⚙️ Cổng Quản Trị Khách Hàng</h3>
+                    <p class="card-body">Cấu hình bản ghi DNS, truyền lệnh điều khiển VPS (Reboot, Turn Off, On), tự động gia hạn.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: QUY TRÌNH THỰC HIỆN KIỂM THỬ -->
+        <div class="slide" data-notes="Quy trình kiểm thử 6 bước được em áp dụng chặt chẽ từ khâu đọc SRS đến Re-test và Regression Testing trên môi trường Staging.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 3: Phương Pháp Thực Hiện</span>
+                    <h2 class="slide-title">QUY TRÌNH KIỂM THỬ TIỀN PHÁT HÀNH (6 BƯỚC)</h2>
+                </div>
+                <span class="badge-tag">Agile Testing</span>
+            </div>
+            <div class="step-container">
+                <div class="step-item">
+                    <div class="step-num">01</div>
+                    <div class="step-name">Phân Tích Yêu Cầu</div>
+                    <div class="step-desc">Đọc SRS & User Story trên Jira; làm rõ Acceptance Criteria với BA và Dev.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">02</div>
+                    <div class="step-name">Lập Kế Hoạch</div>
+                    <div class="step-desc">Xác định In-Scope, Out-Scope; chuẩn bị môi trường Staging và dữ liệu Mock Data.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">03</div>
+                    <div class="step-name">Thiết Kế Test Case</div>
+                    <div class="step-desc">Ứng dụng 4 kỹ thuật Black-box (BVA, EP, Decision Table, State Transition).</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">04</div>
+                    <div class="step-name">Thực Thi Kiểm Thử</div>
+                    <div class="step-desc">Thực hiện kiểm thử thủ công đa trình duyệt (Chrome, Edge, Firefox).</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">05</div>
+                    <div class="step-name">Quản Lý Lỗi (Bug)</div>
+                    <div class="step-desc">Log lỗi chuẩn hóa (Mô tả, Steps, Severity, Priority, Video/Ảnh minh chứng).</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">06</div>
+                    <div class="step-name">Kiểm Thử Hồi Quy</div>
+                    <div class="step-desc">Re-test lỗi đã sửa và Regression Test để bảo đảm không phát sinh lỗi chéo.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: 4 KỸ THUẬT HỘP ĐEN ÁP DỤNG -->
+        <div class="slide" data-notes="Em đã linh hoạt vận dụng 4 kỹ thuật hộp đen chuẩn: Phân tích giá trị biên cho các ô nhập và thanh trượt, Phân vùng tương đương cho chuỗi email/tên miền, Bảng quyết định cho form đăng ký và Chuyển đổi trạng thái cho khóa tài khoản.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 3: Phương Pháp Thực Hiện</span>
+                    <h2 class="slide-title">4 KỸ THUẬT KIỂM THỬ HỘP ĐEN TIÊU BIỂU</h2>
+                </div>
+                <span class="badge-tag">Black-box Techniques</span>
+            </div>
+            <div class="grid-2">
+                <div class="card highlight">
+                    <h3 class="card-title">1. Phân Tích Giá Trị Biên (BVA)</h3>
+                    <p class="card-body">
+                        • <strong>Độ dài Họ Tên:</strong> Tối thiểu 2 ký tự &rarr; Test tại 1 (chặn), 2 (hợp lệ), 3 ký tự.<br>
+                        • <strong>Mật khẩu:</strong> Ngưỡng 8 ký tự &rarr; Thử nghiệm với 7 ký tự (báo lỗi), 8 ký tự (chấp nhận).<br>
+                        • <strong>Chu kỳ Hosting:</strong> Kiểm tra các mốc biên 12, 24, 36 tháng để đối chiếu công thức chiết khấu.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">2. Phân Vùng Tương Đương (EP)</h3>
+                    <p class="card-body">
+                        • <strong>Email:</strong> Chia vùng hợp lệ (chuẩn RFC) vs không hợp lệ (thiếu '@', thiếu tên miền, có khoảng trắng).<br>
+                        • <strong>Tra cứu Tên miền:</strong> Tên miền hợp lệ vs tên miền chứa ký tự đặc biệt, dấu gạch ngang đầu/cuối.<br>
+                        • <strong>Tìm kiếm FAQ:</strong> Từ khóa có dấu vs không dấu, chữ hoa vs chữ thường.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">3. Bảng Quyết Định (Decision Table)</h3>
+                    <p class="card-body">
+                        • Thiết lập bảng ma trận kết hợp giữa 4 trường (Họ tên, Email, Password, Confirm) và Checkbox Điều khoản.<br>
+                        • Kiểm soát đồng thời nhiều thông báo lỗi hiển thị dưới từng ô nhập liệu.<br>
+                        • Ma trận tính giá gói cước (Gói x Chu kỳ x Thuế VAT).
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">4. Chuyển Đổi Trạng Thái (State Transition)</h3>
+                    <p class="card-body">
+                        • <strong>Khóa tài khoản:</strong> Nhập sai mật khẩu liên tiếp 5 lần &rarr; Chuyển trạng thái tạm khóa 15 phút.<br>
+                        • <strong>Accordion FAQ:</strong> Đóng &harr; Mở khi click chuột.<br>
+                        • <strong>Session đăng nhập:</strong> Bấm nút Back trình duyệt khi đã login &rarr; Chuyển hướng lại Dashboard, không hiện form rỗng.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: MINH HỌA TEST CASES (MODULE ĐĂNG NHẬP) -->
+        <div class="slide" data-notes="Đây là bảng trích xuất một số ca kiểm thử tiêu biểu cho phân hệ Đăng nhập, bao gồm cả kiểm thử giao diện GUI và kiểm thử chức năng Function.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 4: Kết Quả Kiểm Thử</span>
+                    <h2 class="slide-title">TRÍCH ĐOẠN BẢNG TEST CASE THỰC THI (ĐĂNG NHẬP)</h2>
+                </div>
+                <span class="badge-tag">Test Artifacts</span>
+            </div>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 12%;">Mã TC</th>
+                        <th style="width: 10%;">Loại</th>
+                        <th style="width: 38%;">Mô Tả & Thao Tác Kiểm Thử</th>
+                        <th style="width: 25%;">Kết Quả Mong Đợi</th>
+                        <th style="width: 15%;">Đánh Giá</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>TC-UI-001</strong></td>
+                        <td>GUI</td>
+                        <td>Mở trang đăng nhập, quan sát bố cục, nút bấm và liên kết</td>
+                        <td>Hiển thị đầy đủ, không vỡ layout, responsive tốt</td>
+                        <td><span class="status-badge status-pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>TC-UI-006</strong></td>
+                        <td>GUI</td>
+                        <td>Chọn ngôn ngữ hiển thị Tiếng Việt, kiểm tra nhãn</td>
+                        <td>Toàn bộ giao diện 100% tiếng Việt, không sót tiếng Anh</td>
+                        <td><span class="status-badge status-fail">FAIL (Bug)</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>TC-FN-001</strong></td>
+                        <td>Function</td>
+                        <td>Nhập đúng Email và Mật khẩu, nhấn Đăng nhập</td>
+                        <td>Xác thực thành công, lưu session, chuyển về Dashboard</td>
+                        <td><span class="status-badge status-pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>TC-FN-004</strong></td>
+                        <td>Function</td>
+                        <td>Để trống toàn bộ ô nhập liệu và nhấn Đăng nhập</td>
+                        <td>Chặn request, hiển thị thông báo lỗi đỏ dưới từng ô</td>
+                        <td><span class="status-badge status-pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>TC-FN-007</strong></td>
+                        <td>Function</td>
+                        <td>Nhập sai mật khẩu liên tiếp 5 lần</td>
+                        <td>Hệ thống tạm khóa tài khoản trong vòng 15 phút</td>
+                        <td><span class="status-badge status-pass">PASS</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 15px; font-size: 12.5px; color: var(--gray-600);">
+                📌 <em>Ghi chú: Toàn bộ 181 Test Cases được xây dựng và quản lý trực quan trên Google Sheets của nhóm dự án PKS.</em>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: KẾT QUẢ THỰC THI & QUẢN LÝ LỖI -->
+        <div class="slide" data-notes="Qua 181 test case, em đã phát hiện 9 lỗi chủ yếu ở giao diện và logic chuyển ngôn ngữ. Toàn bộ lỗi được Dev sửa và em đã Re-test thành công 100%.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 4: Kết Quả Kiểm Thử</span>
+                    <h2 class="slide-title">KẾT QUẢ ĐẠT ĐƯỢC & QUẢN LÝ LỖI (BUGS)</h2>
+                </div>
+                <span class="badge-tag">Quality Metrics</span>
+            </div>
+            <div class="grid-3" style="margin-bottom: 18px;">
+                <div class="card highlight" style="text-align: center;">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--primary);">181</div>
+                    <div style="font-size: 13.5px; font-weight: 700; color: var(--primary-dark);">Tổng Số Test Cases</div>
+                    <p style="font-size: 11.5px; color: var(--gray-600); margin-top: 4px;">Bao phủ 5 phân hệ cốt lõi trên Staging</p>
+                </div>
+                <div class="card highlight" style="text-align: center;">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--danger);">09</div>
+                    <div style="font-size: 13.5px; font-weight: 700; color: var(--danger);">Lỗi Đã Phát Hiện (Bugs)</div>
+                    <p style="font-size: 11.5px; color: var(--gray-600); margin-top: 4px;">Giao diện (i18n, mobile) & logic bộ lọc</p>
+                </div>
+                <div class="card highlight" style="text-align: center;">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--success);">100%</div>
+                    <div style="font-size: 13.5px; font-weight: 700; color: var(--success);">Re-test Hoàn Tất</div>
+                    <p style="font-size: 11.5px; color: var(--gray-600); margin-top: 4px;">Đã khắc phục & chạy Regression Test</p>
+                </div>
+            </div>
+            <div class="card">
+                <h3 class="card-title">Đóng Góp Trọng Tâm Cho Dự Án</h3>
+                <p class="card-body">
+                    • <strong>Quy chuẩn hóa báo cáo lỗi:</strong> Mọi bug đều có đầy đủ mã lỗi, mức độ nghiêm trọng (Severity), các bước tái hiện và video/screenshot minh chứng.<br>
+                    • <strong>Phối hợp khép kín:</strong> Làm việc chặt chẽ cùng lập trình viên Frontend và Backend để giải thích lỗi, hỗ trợ tìm nguyên nhân gốc rễ (Root Cause).<br>
+                    • <strong>Ngăn chặn lỗi hồi quy:</strong> Đảm bảo hệ thống đạt độ ổn định và trải nghiệm mượt mà trước khi bàn giao cho giai đoạn phát hành tiếp theo.
+                </p>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: THỰC TẾ VS LÝ THUYẾT -->
+        <div class="slide" data-notes="Thực tế dự án Agile đòi hỏi tính linh hoạt cao hơn rất nhiều so với lý thuyết: SRS ngắn gọn qua User Story, Test Case được tinh gọn thành Checklist và việc giao tiếp mềm với Dev đóng vai trò then chốt.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 5: Đánh Giá Chuyên Môn</span>
+                    <h2 class="slide-title">SO SÁNH THỰC TẾ DOANH NGHIỆP VS LÝ THUYẾT</h2>
+                </div>
+                <span class="badge-tag">Gap Analysis</span>
+            </div>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">Khía Cạnh</th>
+                        <th style="width: 37%;">Lý Thuyết Giảng Đường</th>
+                        <th style="width: 38%;">Thực Tế Dự Án Tại PKS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Tài Liệu Đặc Tả (SRS)</strong></td>
+                        <td>Chi tiết, hoàn chỉnh và cố định trước khi bắt đầu test (mô hình Waterfall).</td>
+                        <td>Yêu cầu biến động liên tục theo Sprint; mô tả ngắn gọn qua User Story; Tester phải chủ động hỏi BA/Dev.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Thiết Kế Test Case</strong></td>
+                        <td>Viết chi tiết từng thao tác nhấn chuột, cấu trúc học thuật dài dòng.</td>
+                        <td>Linh hoạt tinh gọn thành Test Checklist & Matrix, kết hợp Kiểm thử thăm dò (Exploratory Testing).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quy Trình Xử Lý Bug</strong></td>
+                        <td>Diễn ra tuần tự máy móc theo sơ đồ lý thuyết.</td>
+                        <td>Đòi hỏi kỹ năng mềm cao: quay video, trích log, phối hợp khéo léo để cô lập các bug chập chờn.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SLIDE 10: ĐÁNH GIÁ ƯU ĐIỂM & ĐỀ XUẤT CẢI TIẾN -->
+        <div class="slide" data-notes="Dù hoàn thành tốt manual test nhưng do thời gian hạn chế và giao diện thay đổi nhanh nên chưa áp dụng được Automation test. Em đề xuất công ty nên áp dụng Automation cho luồng hồi quy và test API tầng Backend.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 5: Đánh Giá Chuyên Môn</span>
+                    <h2 class="slide-title">ĐÁNH GIÁ ƯU ĐIỂM, HẠN CHẾ & ĐỀ XUẤT CẢI TIẾN</h2>
+                </div>
+                <span class="badge-tag">Improvements</span>
+            </div>
+            <div class="grid-2">
+                <div class="card highlight">
+                    <h3 class="card-title">✅ Ưu Điểm & Hạn Chế</h3>
+                    <p class="card-body">
+                        • <strong>Ưu điểm:</strong> Làm chủ 4 kỹ thuật kiểm thử hộp đen; hòa nhập nhanh vào quy trình Agile/Scrum; sử dụng thành thạo Jira.<br><br>
+                        • <strong>Hạn chế:</strong> Phạm vi mới dừng lại ở kiểm thử thủ công (Manual) và chức năng/UI; chưa kiểm thử hiệu năng/chịu tải (Load Testing).<br><br>
+                        • <strong>Nguyên nhân:</strong> Môi trường Staging nội bộ chưa cấu hình mạng phân tán và giao diện đang trong pha thay đổi nhanh.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">💡 Giải Pháp & Kiến Nghị Cải Tiến</h3>
+                    <p class="card-body">
+                        • <strong>Smoke Test Checklist:</strong> Nhóm QA nên có checklist kiểm tra nhanh trước khi Tester nhận bản build mới.<br><br>
+                        • <strong>Áp dụng Automation Testing:</strong> Nghiên cứu viết script tự động hóa (Selenium/Cypress) cho các luồng ổn định (Đăng nhập, Tra cứu tên miền).<br><br>
+                        • <strong>Kiểm thử API (Backend):</strong> Sử dụng Postman để kiểm tra tính toàn vẹn dữ liệu từ tầng API trước khi render lên UI.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: KẾT LUẬN & KIẾN NGHỊ -->
+        <div class="slide" data-notes="Kỳ thực tập đã giúp em trưởng thành vượt bậc về tư duy Tester và tác phong công nghiệp. Em mong muốn tiếp tục theo đuổi QA chuyên nghiệp và học thêm Automation Testing.">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-category">Phần 6: Tổng Kết</span>
+                    <h2 class="slide-title">KẾT LUẬN & KIẾN NGHỊ</h2>
+                </div>
+                <span class="badge-tag">Conclusion</span>
+            </div>
+            <div class="grid-2">
+                <div class="card highlight">
+                    <h3 class="card-title">Kết Luận Cá Nhân</h3>
+                    <p class="card-body">
+                        • Hoàn thành toàn diện các nhiệm vụ được giao trong đợt thực tập tại Công ty PKS.<br>
+                        • Rèn luyện được đức tính tỉ mỉ, cẩn trọng và tư duy phản biện - phẩm chất cốt lõi của người làm kiểm thử.<br>
+                        • Tác phong làm việc chuyên nghiệp, khả năng phối hợp liên phòng ban trong mô hình doanh nghiệp thực tế.
+                    </p>
+                </div>
+                <div class="card highlight">
+                    <h3 class="card-title">Kiến Nghị Đóng Góp</h3>
+                    <p class="card-body">
+                        • <strong>Với PKS:</strong> Duy trì tiếp nhận sinh viên thực tập; tạo điều kiện cho Tester tiếp cận sớm cấu trúc dữ liệu Backend/API.<br>
+                        • <strong>Với Nhà trường (TDMU):</strong> Bổ sung bài tập thực hành viết Test Case theo User Story thực tế và giảng dạy thêm kiểm thử API bằng Postman.<br>
+                        • <strong>Định hướng bản thân:</strong> Tiếp tục phát triển theo hướng QA/QC chuyên nghiệp, nâng cao kỹ năng Automation Testing.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: LỜI CẢM ƠN & Q&A -->
+        <div class="slide cover-slide" data-notes="Em xin chân thành cảm ơn Thầy Võ Minh Tiến, anh Lê Trọng Phúc và Hội đồng. Em rất mong nhận được những góp ý quý báu từ quý Thầy/Cô.">
+            <div class="cover-univ">KHOA CÔNG NGHỆ THÔNG TIN — ĐẠI HỌC THỦ DẦU MỘT</div>
+            <div class="cover-title-box">
+                <h1 style="font-size: 30px; font-weight: 800; color: #ffffff; margin-bottom: 10px;">XIN CHÂN THÀNH CẢM ƠN!</h1>
+                <p style="font-size: 15px; color: #38bdf8; font-weight: 600;">
+                    Em xin gửi lời tri ân sâu sắc tới Th.S Võ Minh Tiến & Ban Lãnh đạo Công ty PKS
+                </p>
+            </div>
+            <div style="font-size: 19px; font-weight: 700; color: var(--accent); margin-top: 15px;">
+                CÂU HỎI & ĐÓNG GÓP Ý KIẾN (Q&A)
+            </div>
+            <p style="font-size: 13px; color: #cbd5e1; margin-top: 8px;">
+                Sinh viên thực hiện: Ngô Quang Hiệu — Lớp D22CNTT06
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Speaker Notes Popup -->
+    <div class="speaker-notes-modal" id="speakerNotesBox">
+        <strong>🎙️ Lời thoại gợi ý (Speaker Notes):</strong>
+        <p id="speakerNotesText" style="margin-top: 5px;"></p>
+    </div>
+
+    <!-- Footer Controls -->
+    <div class="presentation-footer">
+        <div>
+            <span>Đại học Thủ Dầu Một — Báo cáo Thực tập tốt nghiệp</span>
+        </div>
+        <div class="nav-controls">
+            <button class="speaker-notes-toggle" id="toggleNotesBtn">💬 Lời Thoại Thuyết Trình</button>
+            <button class="btn-nav" id="prevBtn">⟨ Trước</button>
+            <span id="slideCounter" style="font-weight: 700; color: var(--primary);">1 / 12</span>
+            <button class="btn-nav" id="nextBtn">Tiếp ⟩</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideCounter = document.getElementById('slideCounter');
+    const speakerNotesBox = document.getElementById('speakerNotesBox');
+    const speakerNotesText = document.getElementById('speakerNotesText');
+    const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+
+    let currentSlide = 0;
+    let showNotes = false;
+
+    function updateSlide(index) {
+        slides.forEach((s, idx) => {
+            s.classList.remove('active');
+            if (idx === index) {
+                s.classList.add('active');
+            }
+        });
+
+        slideCounter.textContent = `${index + 1} / ${slides.length}`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+
+        const notes = slides[index].getAttribute('data-notes') || 'Không có ghi chú cho slide này.';
+        speakerNotesText.textContent = notes;
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentSlide > 0) {
+            currentSlide--;
+            updateSlide(currentSlide);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentSlide < slides.length - 1) {
+            currentSlide++;
+            updateSlide(currentSlide);
+        }
+    });
+
+    toggleNotesBtn.addEventListener('click', () => {
+        showNotes = !showNotes;
+        speakerNotesBox.classList.toggle('show', showNotes);
+        toggleNotesBtn.style.background = showNotes ? '#1e293b' : 'transparent';
+        toggleNotesBtn.style.color = showNotes ? '#ffffff' : 'var(--gray-600)';
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide(currentSlide);
+            }
+        } else if (e.key === 'ArrowLeft') {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide(currentSlide);
+            }
+        } else if (e.key.toLowerCase() === 's') {
+            toggleNotesBtn.click();
+        }
+    });
+
+    updateSlide(0);
+</script>
+
+</body>
+</html>

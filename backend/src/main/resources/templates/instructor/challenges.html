@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle != null ? pageTitle : 'Coding Challenges &amp; Test Cases | TechEdu'}">Coding Challenges &amp; Test Cases | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cc-field label { display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; }
+        .cc-field input, .cc-field select, .cc-field textarea {
+            width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-family:inherit; box-sizing:border-box;
+        }
+        .cc-mono { font-family: Consolas, 'Courier New', monospace !important; font-size:0.82rem !important; }
+        .cc-grid-3 { display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px; }
+        .cc-grid-4 { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; }
+        .cc-grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+        .cc-langs { display:flex; gap:14px; flex-wrap:wrap; font-size:0.85rem; }
+        .cc-tabs { display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap; }
+        .cc-tab { padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:0.78rem; }
+        .cc-tab.active { background:var(--primary, #2563eb); color:#fff; border-color:transparent; }
+        .cc-tc textarea { min-height:60px; resize:vertical; }
+        .cc-empty { padding:40px; text-align:center; color:var(--muted); }
+        .cc-toast { position:fixed; right:20px; bottom:20px; padding:12px 18px; border-radius:10px; color:#fff; z-index:9999; display:none; font-size:0.9rem; }
+        .cc-badge-lang { display:inline-block; padding:2px 8px; border-radius:6px; background:#edf6ff; font-size:0.72rem; margin:1px; }
+        .cc-sub-table td, .cc-sub-table th { font-size:0.82rem; }
+        pre.cc-code { background:#0c4a6e; color:#dbeafe; padding:12px; border-radius:8px; max-height:340px; overflow:auto; font-size:0.8rem; }
+
+        @media (max-width: 768px) {
+            .cc-grid-3, .cc-grid-4, .cc-grid-2 {
+                grid-template-columns: 1fr !important;
+                gap: 8px;
+            }
+            .admin-modal-dialog {
+                width: 95% !important;
+                margin: 10px auto;
+                max-height: 90vh;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-bar input, .filter-bar select {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:if="${userRole == 'ADMIN'}" th:replace="~{admin/layout/base :: aside}"></aside>
+    <aside th:unless="${userRole == 'ADMIN'}" th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:if="${userRole == 'ADMIN'}" th:replace="~{admin/layout/base :: header}"></header>
+        <header th:unless="${userRole == 'ADMIN'}" th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Bài tập Thực hành Lập trình (Coding Challenges)</h1>
+                    <p>Thiết lập đề bài, mã khởi đầu (Boilerplate) và cấu hình Test Cases tự động chấm điểm.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openEditor()">
+                    <i class="fa-solid fa-plus"></i> Tạo Challenge mới
+                </button>
+            </div>
+
+            <div id="langStatus" style="margin-bottom:12px; font-size:0.82rem; color:var(--muted);"></div>
+
+            <!-- Filter -->
+            <div class="filter-bar">
+                <input type="text" id="fSearch" placeholder="Tìm kiếm bài tập..." style="width:280px;" oninput="renderList()">
+                <select id="fLang" onchange="renderList()">
+                    <option value="">Tất cả ngôn ngữ</option>
+                    <option value="JAVA">Java</option>
+                    <option value="CPP">C / C++</option>
+                    <option value="PYTHON">Python</option>
+                    <option value="JAVASCRIPT">JavaScript</option>
+                </select>
+                <select id="fDiff" onchange="renderList()">
+                    <option value="">Độ khó</option>
+                    <option value="EASY">Dễ (Easy)</option>
+                    <option value="MEDIUM">Trung bình (Medium)</option>
+                    <option value="HARD">Khó (Hard)</option>
+                </select>
+            </div>
+
+            <!-- List Challenges -->
+            <div class="admin-card">
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tên thử thách</th>
+                                <th>Ngôn ngữ</th>
+                                <th>Độ khó</th>
+                                <th>Số Test Cases</th>
+                                <th>Số bài nộp</th>
+                                <th>Tỷ lệ Pass (AC)</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="challengeBody">
+                            <tr><td colspan="8" class="cc-empty"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Tạo / Sửa Challenge & Thiết lập Test Case -->
+            <div id="editorModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:900px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-code" style="color:var(--primary); margin-right:6px;"></i> <span id="editorTitle">Thiết lập Coding Challenge &amp; Test Cases</span></h3>
+                        <button type="button" class="btn-action" onclick="closeModal('editorModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="admin-card-body" style="display:flex; flex-direction:column; gap:16px; max-height:75vh; overflow-y:auto;">
+                        <input type="hidden" id="eId">
+                        <div class="cc-grid-3">
+                            <div class="cc-field">
+                                <label>Tiêu đề bài tập *</label>
+                                <input type="text" id="eTitle" placeholder="VD: Tính tổng hai số (A + B)">
+                            </div>
+                            <div class="cc-field">
+                                <label>Độ khó</label>
+                                <select id="eDiff">
+                                    <option value="EASY">Easy</option>
+                                    <option value="MEDIUM">Medium</option>
+                                    <option value="HARD">Hard</option>
+                                </select>
+                            </div>
+                            <div class="cc-field">
+                                <label>Tags</label>
+                                <input type="text" id="eTags" placeholder="array, string, loop">
+                            </div>
+                        </div>
+
+                        <div class="cc-grid-4">
+                            <div class="cc-field">
+                                <label>Khóa học</label>
+                                <select id="eCourse" onchange="loadLessons(this.value)">
+                                    <option value="">-- Không gắn --</option>
+                                    <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                                </select>
+                            </div>
+                            <div class="cc-field">
+                                <label>Bài học (AC ⇒ hoàn thành)</label>
+                                <select id="eLesson"><option value="">-- Không gắn --</option></select>
+                            </div>
+                            <div class="cc-field">
+                                <label>Time limit (ms)</label>
+                                <input type="number" id="eTime" value="2000" min="200" max="10000" step="100">
+                            </div>
+                            <div class="cc-field">
+                                <label>Điểm tối đa</label>
+                                <input type="number" id="ePoints" value="100" min="1" max="1000">
+                            </div>
+                        </div>
+
+                        <div class="cc-field">
+                            <label>Ngôn ngữ cho phép</label>
+                            <div class="cc-langs" id="eLangs">
+                                <label><input type="checkbox" value="PYTHON" checked onchange="renderStarterTabs()"> Python 3</label>
+                                <label><input type="checkbox" value="JAVA" checked onchange="renderStarterTabs()"> Java</label>
+                                <label><input type="checkbox" value="JAVASCRIPT" checked onchange="renderStarterTabs()"> JavaScript</label>
+                                <label><input type="checkbox" value="CPP" checked onchange="renderStarterTabs()"> C++</label>
+                            </div>
+                        </div>
+
+                        <div class="cc-field">
+                            <label>Mô tả yêu cầu bài toán</label>
+                            <textarea id="eDesc" rows="4" placeholder="Cho hai số nguyên A và B. Hãy in ra tổng A + B."></textarea>
+                        </div>
+                        <div class="cc-grid-2">
+                            <div class="cc-field">
+                                <label>Định dạng Input</label>
+                                <textarea id="eInFmt" rows="2" placeholder="Một dòng chứa hai số nguyên A, B"></textarea>
+                            </div>
+                            <div class="cc-field">
+                                <label>Định dạng Output</label>
+                                <textarea id="eOutFmt" rows="2" placeholder="In ra một số nguyên là A + B"></textarea>
+                            </div>
+                        </div>
+                        <div class="cc-field">
+                            <label>Ràng buộc (Constraints)</label>
+                            <textarea id="eCons" rows="2" placeholder="-10^9 ≤ A, B ≤ 10^9"></textarea>
+                        </div>
+
+                        <div class="cc-field">
+                            <label>Mã nguồn khung khởi tạo (Starter Code) — Java bắt buộc dùng <code>public class Main</code></label>
+                            <div class="cc-tabs" id="starterTabs"></div>
+                            <textarea id="eStarter" class="code-editor-box cc-mono" rows="8" oninput="saveStarterBuffer()"></textarea>
+                        </div>
+
+                        <!-- Test Cases Configuration -->
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <label style="font-size:0.9rem; font-weight:700; color:var(--ink);">Thiết lập Bộ Test Cases tự động chấm</label>
+                                <button type="button" class="btn btn-sm btn-outline" style="font-size:0.75rem;" onclick="addTestCase()"><i class="fa-solid fa-plus"></i> Thêm Test Case</button>
+                            </div>
+                            <div id="tcList"></div>
+                        </div>
+                    </div>
+                    <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('editorModal')">Đóng</button>
+                        <button type="button" class="btn btn-sm btn-outline" onclick="saveChallenge(false)">Lưu nháp</button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="saveChallenge(true)">Lưu &amp; Xuất bản Bài tập</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Danh sách bài nộp -->
+            <div id="subsModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:900px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-users-viewfinder" style="color:var(--primary); margin-right:6px;"></i> Bài nộp: <span id="subsTitle"></span></h3>
+                        <button type="button" class="btn-action" onclick="closeModal('subsModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="admin-card-body" style="max-height:75vh; overflow-y:auto;">
+                        <table class="data-table cc-sub-table">
+                            <thead><tr><th>#</th><th>Học viên</th><th>Ngôn ngữ</th><th>Kết quả</th><th>Test</th><th>Điểm</th><th>Thời gian</th><th>Nộp lúc</th><th></th></tr></thead>
+                            <tbody id="subsBody"></tbody>
+                        </table>
+                        <div id="subCode" style="margin-top:14px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="toast" class="cc-toast"></div>
+
+            <script th:inline="none">
+                const API = '/api/challenges';
+                const LANG_NAMES = { PYTHON: 'Python 3', JAVA: 'Java', JAVASCRIPT: 'JavaScript', CPP: 'C++' };
+                const DIFF_STYLE = {
+                    EASY: ['#f0f9ff', '#0369a1', 'Easy'],
+                    MEDIUM: ['#fffbeb', '#b45309', 'Medium'],
+                    HARD: ['#fee2e2', '#991b1b', 'Hard']
+                };
+                const STATUS_STYLE = {
+                    ACCEPTED: ['#0ea5e9', 'Accepted'], WRONG_ANSWER: ['#dc2626', 'Wrong Answer'],
+                    COMPILE_ERROR: ['#b45309', 'Compile Error'], RUNTIME_ERROR: ['#7c3aed', 'Runtime Error'],
+                    TIME_LIMIT_EXCEEDED: ['#0369a1', 'Time Limit'], SYSTEM_ERROR: ['#2b5b7c', 'System Error']
+                };
+                const DEFAULT_STARTERS = {
+                    PYTHON: "a, b = map(int, input().split())\nprint(a + b)\n",
+                    JAVA: "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Viết code của bạn ở đây\n    }\n}\n",
+                    JAVASCRIPT: "const lines = require('fs').readFileSync(0, 'utf8').split('\\n');\n// Viết code của bạn ở đây\n",
+                    CPP: "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Viết code của bạn ở đây\n    return 0;\n}\n"
+                };
+
+                let challenges = [];
+                let starterBuffer = {};
+                let currentStarterLang = null;
+
+                function esc(s) {
+                    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+                }
+                function openModal(id) { document.getElementById(id).classList.add('open'); }
+                function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+                function toast(msg, ok = true) {
+                    const t = document.getElementById('toast');
+                    t.textContent = msg; t.style.background = ok ? '#0ea5e9' : '#dc2626'; t.style.display = 'block';
+                    clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3500);
+                }
+                async function api(url, opts = {}) {
+                    const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+                    let data = null;
+                    try { data = await res.json(); } catch (e) {}
+                    if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+                    return data;
+                }
+
+                // ============ LIST ============
+                async function loadList() {
+                    try {
+                        challenges = await api(API);
+                        renderList();
+                    } catch (e) {
+                        document.getElementById('challengeBody').innerHTML =
+                            `<tr><td colspan="8" class="cc-empty" style="color:#dc2626;">${esc(e.message)}</td></tr>`;
+                    }
+                }
+
+                function renderList() {
+                    const q = document.getElementById('fSearch').value.trim().toLowerCase();
+                    const lang = document.getElementById('fLang').value;
+                    const diff = document.getElementById('fDiff').value;
+                    const rows = challenges.filter(x => {
+                        const c = x.challenge;
+                        if (q && !c.title.toLowerCase().includes(q)) return false;
+                        if (lang && !x.allowedLanguages.includes(lang)) return false;
+                        if (diff && c.difficulty !== diff) return false;
+                        return true;
+                    });
+                    const body = document.getElementById('challengeBody');
+                    if (!rows.length) {
+                        body.innerHTML = `<tr><td colspan="8" class="cc-empty">Chưa có bài tập nào. Bấm <b>Tạo Challenge mới</b> để bắt đầu.</td></tr>`;
+                        return;
+                    }
+                    body.innerHTML = rows.map(x => {
+                        const c = x.challenge, s = x.stats;
+                        const d = DIFF_STYLE[c.difficulty] || DIFF_STYLE.EASY;
+                        const sub = [s.courseTitle && ('Khóa: ' + s.courseTitle), s.lessonTitle && ('Bài: ' + s.lessonTitle)].filter(Boolean).join(' • ') || 'Bài tập tự do';
+                        return `<tr>
+                            <td><div><b style="font-size:0.92rem; color:var(--ink);">${esc(c.title)}</b>
+                                <div style="font-size:0.75rem; color:var(--muted);">${esc(sub)}</div></div></td>
+                            <td>${x.allowedLanguages.map(l => `<span class="cc-badge-lang">${LANG_NAMES[l] || l}</span>`).join('')}</td>
+                            <td><span class="badge-status" style="background:${d[0]}; color:${d[1]};">${d[2]}</span></td>
+                            <td><b>${s.testCount}</b> (${s.publicCount} công khai, ${s.hiddenCount} ẩn)</td>
+                            <td>${s.submissionCount} lượt</td>
+                            <td><span style="color:#0ea5e9; font-weight:700;">${s.acRate}%</span></td>
+                            <td>${c.isPublished
+                                ? '<span class="badge-status" style="background:#f0f7ff; color:#0369a1;">Đã xuất bản</span>'
+                                : '<span class="badge-status" style="background:#edf6ff; color:#2b5b7c;">Nháp</span>'}</td>
+                            <td><div style="display:flex; gap:6px;">
+                                <button class="btn-action edit" title="Chỉnh sửa & Cấu hình Test Cases" onclick="openEditor(${c.id})"><i class="fa-solid fa-vial-circle-check"></i></button>
+                                <button class="btn-action" title="${c.isPublished ? 'Ẩn bài tập' : 'Xuất bản'}" onclick="togglePublish(${c.id})"><i class="fa-solid ${c.isPublished ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
+                                <a class="btn-action" title="Làm thử" href="/challenges/${c.id}" target="_blank"><i class="fa-solid fa-play"></i></a>
+                                <button class="btn-action" title="Xem danh sách bài nộp" onclick="openSubmissions(${c.id})"><i class="fa-solid fa-users-viewfinder"></i></button>
+                                <button class="btn-action danger" title="Xóa" onclick="deleteChallenge(${c.id})"><i class="fa-solid fa-trash"></i></button>
+                            </div></td>
+                        </tr>`;
+                    }).join('');
+                }
+
+                async function loadLanguages() {
+                    try {
+                        const langs = await api(API + '/languages');
+                        document.getElementById('langStatus').innerHTML = '<i class="fa-solid fa-server"></i> Trình chấm trên máy chủ: ' +
+                            Object.entries(langs).map(([k, v]) =>
+                                `<span style="margin-right:10px; color:${v.available ? '#0ea5e9' : '#dc2626'};">${v.available ? '✔' : '✘'} ${esc(v.name)}</span>`).join('');
+                    } catch (e) {}
+                }
+
+                // ============ EDITOR ============
+                function selectedLangs() {
+                    return [...document.querySelectorAll('#eLangs input:checked')].map(i => i.value);
+                }
+
+                function renderStarterTabs() {
+                    const langs = selectedLangs();
+                    if (!langs.includes(currentStarterLang)) currentStarterLang = langs[0] || null;
+                    document.getElementById('starterTabs').innerHTML = langs.map(l =>
+                        `<button type="button" class="cc-tab ${l === currentStarterLang ? 'active' : ''}" onclick="switchStarter('${l}')">${LANG_NAMES[l]}</button>`).join('');
+                    const ta = document.getElementById('eStarter');
+                    ta.disabled = !currentStarterLang;
+                    ta.value = currentStarterLang ? (starterBuffer[currentStarterLang] ?? DEFAULT_STARTERS[currentStarterLang]) : '';
+                }
+                function switchStarter(l) { saveStarterBuffer(); currentStarterLang = l; renderStarterTabs(); }
+                function saveStarterBuffer() {
+                    if (currentStarterLang) starterBuffer[currentStarterLang] = document.getElementById('eStarter').value;
+                }
+
+                function addTestCase(tc = { input: '', expectedOutput: '', hidden: false }) {
+                    const list = document.getElementById('tcList');
+                    const div = document.createElement('div');
+                    div.className = 'testcase-item cc-tc';
+                    div.innerHTML = `
+                        <div class="testcase-header">
+                            <span class="tc-label"></span>
+                            <div style="display:flex; gap:12px; align-items:center;">
+                                <label><input type="checkbox" class="tc-hidden" ${tc.hidden ? 'checked' : ''} onchange="relabel()"> Test ẩn (Hidden)</label>
+                                <button type="button" class="btn-action danger" title="Xóa test" onclick="this.closest('.cc-tc').remove(); relabel();"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="cc-grid-2">
+                            <div><small style="font-weight:600;">Input (stdin):</small>
+                                <textarea class="tc-input cc-mono" style="width:100%; padding:6px 10px; border-radius:6px; border:1px solid var(--line); box-sizing:border-box;">${esc(tc.input)}</textarea></div>
+                            <div><small style="font-weight:600;">Expected Output (stdout):</small>
+                                <textarea class="tc-output cc-mono" style="width:100%; padding:6px 10px; border-radius:6px; border:1px solid var(--line); box-sizing:border-box;">${esc(tc.expectedOutput)}</textarea></div>
+                        </div>`;
+                    list.appendChild(div);
+                    relabel();
+                }
+                function relabel() {
+                    document.querySelectorAll('#tcList .cc-tc').forEach((el, i) => {
+                        const hidden = el.querySelector('.tc-hidden').checked;
+                        const lbl = el.querySelector('.tc-label');
+                        lbl.textContent = `Test Case #${i + 1} ` + (hidden ? '(Hidden - Chống gian lận / Corner Cases)' : '(Public - Học viên nhìn thấy)');
+                        lbl.style.color = hidden ? '#b45309' : '';
+                    });
+                }
+
+                async function loadLessons(courseId, selected) {
+                    const sel = document.getElementById('eLesson');
+                    sel.innerHTML = '<option value="">-- Không gắn --</option>';
+                    if (!courseId) return;
+                    try {
+                        const lessons = await api(API + '/lessons?courseId=' + courseId);
+                        sel.innerHTML += lessons.map(l => `<option value="${l.id}" ${String(l.id) === String(selected) ? 'selected' : ''}>${esc(l.title)}</option>`).join('');
+                    } catch (e) {}
+                }
+
+                function resetEditor() {
+                    ['eId', 'eTitle', 'eTags', 'eDesc', 'eInFmt', 'eOutFmt', 'eCons'].forEach(id => document.getElementById(id).value = '');
+                    document.getElementById('eDiff').value = 'EASY';
+                    document.getElementById('eCourse').value = '';
+                    document.getElementById('eLesson').innerHTML = '<option value="">-- Không gắn --</option>';
+                    document.getElementById('eTime').value = 2000;
+                    document.getElementById('ePoints').value = 100;
+                    document.querySelectorAll('#eLangs input').forEach(i => i.checked = true);
+                    document.getElementById('tcList').innerHTML = '';
+                    starterBuffer = {}; currentStarterLang = null;
+                }
+
+                async function openEditor(id) {
+                    resetEditor();
+                    document.getElementById('editorTitle').textContent = id ? 'Chỉnh sửa Challenge & Test Cases' : 'Thiết lập Coding Challenge & Test Cases';
+                    if (id) {
+                        try {
+                            const d = await api(`${API}/${id}/manage`);
+                            const c = d.challenge;
+                            document.getElementById('eId').value = c.id;
+                            document.getElementById('eTitle').value = c.title || '';
+                            document.getElementById('eDiff').value = c.difficulty || 'EASY';
+                            document.getElementById('eTags').value = c.tags || '';
+                            document.getElementById('eDesc').value = c.description || '';
+                            document.getElementById('eInFmt').value = c.inputFormat || '';
+                            document.getElementById('eOutFmt').value = c.outputFormat || '';
+                            document.getElementById('eCons').value = c.constraintsText || '';
+                            document.getElementById('eTime').value = c.timeLimitMs;
+                            document.getElementById('ePoints').value = c.points;
+                            document.getElementById('eCourse').value = c.courseId || '';
+                            await loadLessons(c.courseId, c.lessonId);
+                            document.querySelectorAll('#eLangs input').forEach(i => i.checked = d.allowedLanguages.includes(i.value));
+                            starterBuffer = { ...d.starterCodes };
+                            d.testCases.forEach(tc => addTestCase(tc));
+                        } catch (e) { toast(e.message, false); return; }
+                    } else {
+                        addTestCase({ input: '1 2', expectedOutput: '3', hidden: false });
+                        addTestCase({ input: '-5 10', expectedOutput: '5', hidden: true });
+                    }
+                    renderStarterTabs();
+                    openModal('editorModal');
+                }
+
+                async function saveChallenge(publish) {
+                    saveStarterBuffer();
+                    const id = document.getElementById('eId').value;
+                    const langs = selectedLangs();
+                    if (!langs.length) { toast('Chọn ít nhất 1 ngôn ngữ', false); return; }
+                    const starterCodes = {};
+                    langs.forEach(l => { if (starterBuffer[l] !== undefined) starterCodes[l] = starterBuffer[l]; });
+                    const testCases = [...document.querySelectorAll('#tcList .cc-tc')].map(el => ({
+                        input: el.querySelector('.tc-input').value,
+                        expectedOutput: el.querySelector('.tc-output').value,
+                        hidden: el.querySelector('.tc-hidden').checked
+                    }));
+                    if (publish && !testCases.length) { toast('Cần ít nhất 1 test case để xuất bản', false); return; }
+                    const courseId = document.getElementById('eCourse').value;
+                    const lessonId = document.getElementById('eLesson').value;
+                    const body = {
+                        title: document.getElementById('eTitle').value,
+                        description: document.getElementById('eDesc').value,
+                        inputFormat: document.getElementById('eInFmt').value,
+                        outputFormat: document.getElementById('eOutFmt').value,
+                        constraintsText: document.getElementById('eCons').value,
+                        difficulty: document.getElementById('eDiff').value,
+                        tags: document.getElementById('eTags').value,
+                        allowedLanguages: langs,
+                        starterCodes,
+                        courseId: courseId ? Number(courseId) : null,
+                        lessonId: lessonId ? Number(lessonId) : null,
+                        timeLimitMs: Number(document.getElementById('eTime').value),
+                        points: Number(document.getElementById('ePoints').value),
+                        isPublished: publish ? true : (id ? null : false),
+                        testCases
+                    };
+                    try {
+                        const r = await api(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+                        toast(r.message || 'Đã lưu');
+                        closeModal('editorModal');
+                        loadList();
+                    } catch (e) { toast(e.message, false); }
+                }
+
+                async function togglePublish(id) {
+                    try { await api(`${API}/${id}/toggle-publish`, { method: 'POST' }); loadList(); }
+                    catch (e) { toast(e.message, false); }
+                }
+
+                async function deleteChallenge(id) {
+                    if (!confirm('Xóa bài tập này cùng toàn bộ test case và bài nộp?')) return;
+                    try { await api(`${API}/${id}`, { method: 'DELETE' }); toast('Đã xóa'); loadList(); }
+                    catch (e) { toast(e.message, false); }
+                }
+
+                // ============ SUBMISSIONS ============
+                async function openSubmissions(id) {
+                    const c = challenges.find(x => x.challenge.id === id);
+                    document.getElementById('subsTitle').textContent = c ? c.challenge.title : '';
+                    document.getElementById('subCode').innerHTML = '';
+                    const body = document.getElementById('subsBody');
+                    body.innerHTML = '<tr><td colspan="9">Đang tải...</td></tr>';
+                    openModal('subsModal');
+                    try {
+                        const subs = await api(`${API}/${id}/submissions`);
+                        body.innerHTML = subs.length ? subs.map(s => {
+                            const st = STATUS_STYLE[s.status] || ['#2b5b7c', s.status];
+                            return `<tr><td>${s.id}</td><td>${esc(s.userName || ('#' + s.userId))}</td><td>${LANG_NAMES[s.language] || s.language}</td>
+                                <td><b style="color:${st[0]}">${st[1]}</b></td><td>${s.passedCount}/${s.totalCount}</td><td>${s.score}</td>
+                                <td>${s.maxRuntimeMs} ms</td><td>${esc((s.createdAt || '').replace('T', ' ').substring(0, 19))}</td>
+                                <td><button class="btn-action" title="Xem code" onclick="viewSubmission(${s.id})"><i class="fa-solid fa-code"></i></button></td></tr>`;
+                        }).join('') : '<tr><td colspan="9" class="cc-empty">Chưa có bài nộp</td></tr>';
+                    } catch (e) { body.innerHTML = `<tr><td colspan="9" style="color:#dc2626;">${esc(e.message)}</td></tr>`; }
+                }
+
+                async function viewSubmission(sid) {
+                    try {
+                        const s = await api(`${API}/submissions/${sid}`);
+                        document.getElementById('subCode').innerHTML =
+                            `<h4 style="margin:0 0 8px;">Bài nộp #${s.id} — ${esc(s.userName || '')}</h4><pre class="cc-code">${esc(s.sourceCode)}</pre>` +
+                            (s.compileOutput ? `<pre class="cc-code" style="color:#fca5a5;">${esc(s.compileOutput)}</pre>` : '');
+                    } catch (e) { toast(e.message, false); }
+                }
+
+                loadLanguages();
+                loadList();
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

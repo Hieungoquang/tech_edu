@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng câu hỏi trắc nghiệm mới | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+    <main class="section" style="padding-top: 24px;">
+        <div class="container" style="max-width: 760px;">
+            <div class="card" style="padding: 36px 32px;">
+                <h2 style="font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 20px;">Đăng câu hỏi trắc nghiệm mới</h2>
+                <form th:action="@{/practice/create}" method="post" class="auth-form">
+                    <div class="auth-field">
+                        <label for="questionText">Nội dung câu hỏi</label>
+                        <div class="auth-input-wrap">
+                            <textarea id="questionText" name="questionText" class="textarea" placeholder="Nhập câu hỏi trắc nghiệm..." rows="3" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="optionA">Đáp án A</label>
+                        <div class="auth-input-wrap">
+                            <input id="optionA" name="optionA" type="text" placeholder="Lựa chọn A" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="optionB">Đáp án B</label>
+                        <div class="auth-input-wrap">
+                            <input id="optionB" name="optionB" type="text" placeholder="Lựa chọn B" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="optionC">Đáp án C</label>
+                        <div class="auth-input-wrap">
+                            <input id="optionC" name="optionC" type="text" placeholder="Lựa chọn C" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="optionD">Đáp án D</label>
+                        <div class="auth-input-wrap">
+                            <input id="optionD" name="optionD" type="text" placeholder="Lựa chọn D" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="auth-field">
+                            <label for="correctAnswer">Đáp án đúng</label>
+                            <select id="correctAnswer" name="correctAnswer" class="select" style="width: 100%;" required>
+                                <option value="A">Đáp án A</option>
+                                <option value="B">Đáp án B</option>
+                                <option value="C">Đáp án C</option>
+                                <option value="D">Đáp án D</option>
+                            </select>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="difficulty">Độ khó</label>
+                            <select id="difficulty" name="difficulty" class="select" style="width: 100%;" required>
+                                <option value="1">Cơ bản (Dễ)</option>
+                                <option value="2">Trung bình</option>
+                                <option value="3">Nâng cao (Khó)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="explanation">Lời giải thích chi tiết (AI / Giảng viên)</label>
+                        <div class="auth-input-wrap">
+                            <textarea id="explanation" name="explanation" class="textarea" placeholder="Nhập lý do tại sao đáp án trên là chính xác..." rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="actions" style="margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary">✓ Đăng câu hỏi trắc nghiệm</button>
+                        <a th:href="@{/practice}" class="btn btn-outline">Hủy bỏ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width,initial-scale=1" name="viewport"/>
+    <title th:text="${pageTitle != null ? pageTitle : 'Luyện tập trắc nghiệm | TechEdu'}">Luyện tập trắc nghiệm | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <style>
+        .quiz-practice-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+            align-items: start;
+            margin-top: 16px;
+        }
+        @media (max-width: 960px) {
+            .quiz-practice-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+        .quiz-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 16px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .quiz-mode-switch {
+            display: inline-flex;
+            background: #edf6ff;
+            padding: 4px;
+            border-radius: 10px;
+            gap: 4px;
+        }
+        .quiz-mode-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #527a9a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-mode-btn.active {
+            background: #ffffff;
+            color: #0284c7;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .quiz-q-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            display: none;
+            animation: fadeInQuiz 0.22s ease;
+        }
+        .quiz-q-card.active {
+            display: block;
+        }
+        @keyframes fadeInQuiz {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .quiz-q-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #edf6ff;
+        }
+        .quiz-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .quiz-badge-num {
+            background: #f0f7ff;
+            color: #0284c7;
+            font-weight: 800;
+            font-size: 13.5px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+        }
+        .quiz-badge-cat {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 700;
+            font-size: 12.5px;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+        .quiz-badge-diff {
+            background: #f0f7ff;
+            color: #2b5b7c;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+        }
+        .quiz-q-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0c4a6e;
+            line-height: 1.55;
+            margin: 0 0 22px 0;
+        }
+        .quiz-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .quiz-opt-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 18px;
+            border: 2px solid #dbeafe;
+            border-radius: 14px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            user-select: none;
+            position: relative;
+        }
+        .quiz-opt-item:hover {
+            border-color: #0284c7;
+            background: #f0f7ff;
+            transform: translateY(-1px);
+        }
+        .quiz-opt-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #edf6ff;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #1e4e68;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
+        }
+        .quiz-opt-text {
+            font-size: 15px;
+            color: #0c4a6e;
+            font-weight: 500;
+            line-height: 1.5;
+            flex: 1;
+        }
+        .quiz-opt-status-icon {
+            font-size: 18px;
+            display: none;
+            flex-shrink: 0;
+        }
+        /* Selected state (before checking or in exam mode) */
+        .quiz-opt-item.selected {
+            border-color: #0284c7;
+            background: #f0f7ff;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .quiz-opt-item.selected .quiz-opt-circle {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+        }
+        .quiz-opt-item.selected .quiz-opt-text {
+            color: #0369a1;
+            font-weight: 600;
+        }
+        /* Instant feedback states */
+        .quiz-opt-item.correct {
+            border-color: #0284c7 !important;
+            background: #f0f9ff !important;
+        }
+        .quiz-opt-item.correct .quiz-opt-circle {
+            background: #e0f2fe !important;
+            border-color: #38bdf8 !important;
+            color: #0369a1 !important;
+        }
+        .quiz-opt-item.correct .quiz-opt-text {
+            color: #0369a1 !important;
+            font-weight: 600;
+        }
+        .quiz-opt-item.correct .quiz-opt-status-icon.icon-correct {
+            display: inline-block;
+            color: #38bdf8;
+        }
+        .quiz-opt-item.wrong {
+            border-color: #fda4af !important;
+            background: #fff1f2 !important;
+        }
+        .quiz-opt-item.wrong .quiz-opt-circle {
+            background: #ffe4e6 !important;
+            border-color: #fb7185 !important;
+            color: #9f1239 !important;
+        }
+        .quiz-opt-item.wrong .quiz-opt-text {
+            color: #9f1239 !important;
+            font-weight: 600;
+        }
+        .quiz-opt-item.wrong .quiz-opt-status-icon.icon-wrong {
+            display: inline-block;
+            color: #f43f5e;
+        }
+        /* Explanation Box */
+        .quiz-explain-box {
+            display: none;
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            color: #0369a1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .quiz-explain-box.wrong-banner {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+        .quiz-explain-box.visible {
+            display: block;
+            animation: fadeInQuiz 0.25s ease;
+        }
+        .quiz-nav-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid #dbeafe;
+        }
+        /* Sidebar Palette */
+        .quiz-side-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 22px;
+            position: sticky;
+            top: 88px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        .quiz-stat-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .quiz-stat-pill {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .quiz-stat-pill .val {
+            font-size: 17px;
+            font-weight: 800;
+            display: block;
+        }
+        .quiz-stat-pill .lbl {
+            font-size: 11px;
+            color: #527a9a;
+            font-weight: 600;
+        }
+        .quiz-palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .quiz-p-btn {
+            height: 38px;
+            border-radius: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            color: #2b5b7c;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .quiz-p-btn:hover {
+            border-color: #38bdf8;
+            color: #0284c7;
+        }
+        .quiz-p-btn.current {
+            outline: 2px solid #7dd3fc;
+            outline-offset: 1px;
+            border-color: #38bdf8;
+            color: #0284c7;
+        }
+        .quiz-p-btn.answered {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            color: #0369a1;
+        }
+        .quiz-p-btn.correct {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            color: #0369a1;
+        }
+        .quiz-p-btn.wrong {
+            background: #ffe4e6;
+            border-color: #fda4af;
+            color: #9f1239;
+        }
+        /* Result Summary Card */
+        .quiz-summary-card {
+            display: none;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .quiz-summary-card.active {
+            display: block;
+            animation: fadeInQuiz 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <main class="section">
+        <div class="container">
+            <!-- If no questions -->
+            <div th:if="${questions == null or #lists.isEmpty(questions)}" class="empty-placeholder" style="padding: 80px 20px; text-align: center; background: #fff; border-radius: 16px; border: 1.5px dashed var(--line);">
+                <div class="empty-icon" style="font-size: 56px; margin-bottom: 12px;">❓</div>
+                <h2 style="font-size: 26px; font-weight: 700; color: var(--ink); margin: 0 0 8px;">Hiện chưa có dữ liệu</h2>
+                <p style="font-size: 16px; color: var(--muted); max-width: 520px; margin: 0 auto 24px;">Bộ câu hỏi trắc nghiệm sẽ hiển thị tại đây sau khi giảng viên hoặc quản trị viên đăng bài.</p>
+                <div th:if="${session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR'}">
+                    <a th:href="@{/practice/create}" class="btn btn-primary">+ Đăng câu hỏi mới</a>
+                </div>
+                <div style="margin-top: 12px;">
+                    <a th:href="@{/practice}" class="btn btn-outline">← Quay lại danh sách luyện tập</a>
+                </div>
+            </div>
+
+            <!-- If questions exist -->
+            <div th:if="${questions != null and !#lists.isEmpty(questions)}">
+                <!-- Top Bar -->
+                <div class="quiz-top-bar">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <a th:href="@{/practice}" class="btn btn-outline btn-sm" style="border-radius:10px; font-weight:700;">
+                            <i class="fa-solid fa-arrow-left"></i> Quay lại
+                        </a>
+                        <div>
+                            <h1 style="font-size:18px; font-weight:800; margin:0; color:#0c4a6e;">Luyện tập Trắc nghiệm Tin học</h1>
+                            <div style="font-size:12.5px; color:#527a9a;">Chọn trực tiếp vào đáp án A, B, C hoặc D để làm bài</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-size:12.5px; font-weight:700; color:#2b5b7c;">Chế độ:</span>
+                        <div class="quiz-mode-switch">
+                            <button type="button" class="quiz-mode-btn active" id="modeInstantBtn" onclick="setQuizMode('instant')">
+                                <i class="fa-solid fa-bolt"></i> Biết kết quả ngay
+                            </button>
+                            <button type="button" class="quiz-mode-btn" id="modeExamBtn" onclick="setQuizMode('exam')">
+                                <i class="fa-solid fa-clipboard-check"></i> Làm hết rồi chấm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-practice-wrapper">
+                    <!-- Left Column: Question Cards & Summary -->
+                    <div>
+                        <section th:each="q, iterStat : ${questions}"
+                                 class="quiz-q-card"
+                                 th:classappend="${iterStat.index == 0} ? 'active' : ''"
+                                 th:id="'quizCard_' + ${iterStat.index}"
+                                 th:data-index="${iterStat.index}"
+                                 th:data-correct="${q.correctAnswer != null ? #strings.trim(#strings.toUpperCase(q.correctAnswer)) : 'A'}">
+
+                            <div class="quiz-q-meta">
+                                <div class="quiz-badges">
+                                    <span class="quiz-badge-num" th:text="'Câu ' + ${iterStat.count} + ' / ' + ${#lists.size(questions)}">Câu 1 / 10</span>
+                                    <span class="quiz-badge-cat" th:text="${q.category}">Microsoft Word</span>
+                                    <span class="quiz-badge-diff" th:text="'Mức độ: ' + ${q.difficultyLabel}">Mức độ: Dễ</span>
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        th:data-index="${iterStat.index}"
+                                        onclick="resetSingleQuestion(this.getAttribute('data-index'))"
+                                        style="font-size:12px; padding:4px 10px; border-radius:8px;">
+                                    <i class="fa-solid fa-rotate-left"></i> Chọn lại
+                                </button>
+                            </div>
+
+                            <h2 class="quiz-q-title" th:text="${q.questionText}">Nội dung câu hỏi trắc nghiệm</h2>
+
+                            <div class="quiz-options-list">
+                                <div class="quiz-opt-item" th:if="${q.optionA != null and !#strings.isEmpty(q.optionA)}"
+                                     th:data-qindex="${iterStat.index}" data-opt="A"
+                                     onclick="selectQuizOption(this)">
+                                    <div class="quiz-opt-circle">A</div>
+                                    <div class="quiz-opt-text" th:text="${q.optionA}">Đáp án A</div>
+                                    <i class="fa-solid fa-circle-check quiz-opt-status-icon icon-correct"></i>
+                                    <i class="fa-solid fa-circle-xmark quiz-opt-status-icon icon-wrong"></i>
+                                </div>
+
+                                <div class="quiz-opt-item" th:if="${q.optionB != null and !#strings.isEmpty(q.optionB)}"
+                                     th:data-qindex="${iterStat.index}" data-opt="B"
+                                     onclick="selectQuizOption(this)">
+                                    <div class="quiz-opt-circle">B</div>
+                                    <div class="quiz-opt-text" th:text="${q.optionB}">Đáp án B</div>
+                                    <i class="fa-solid fa-circle-check quiz-opt-status-icon icon-correct"></i>
+                                    <i class="fa-solid fa-circle-xmark quiz-opt-status-icon icon-wrong"></i>
+                                </div>
+
+                                <div class="quiz-opt-item" th:if="${q.optionC != null and !#strings.isEmpty(q.optionC)}"
+                                     th:data-qindex="${iterStat.index}" data-opt="C"
+                                     onclick="selectQuizOption(this)">
+                                    <div class="quiz-opt-circle">C</div>
+                                    <div class="quiz-opt-text" th:text="${q.optionC}">Đáp án C</div>
+                                    <i class="fa-solid fa-circle-check quiz-opt-status-icon icon-correct"></i>
+                                    <i class="fa-solid fa-circle-xmark quiz-opt-status-icon icon-wrong"></i>
+                                </div>
+
+                                <div class="quiz-opt-item" th:if="${q.optionD != null and !#strings.isEmpty(q.optionD)}"
+                                     th:data-qindex="${iterStat.index}" data-opt="D"
+                                     onclick="selectQuizOption(this)">
+                                    <div class="quiz-opt-circle">D</div>
+                                    <div class="quiz-opt-text" th:text="${q.optionD}">Đáp án D</div>
+                                    <i class="fa-solid fa-circle-check quiz-opt-status-icon icon-correct"></i>
+                                    <i class="fa-solid fa-circle-xmark quiz-opt-status-icon icon-wrong"></i>
+                                </div>
+                            </div>
+
+                            <!-- Feedback & Explanation Box -->
+                            <div class="quiz-explain-box" th:id="'explainBox_' + ${iterStat.index}">
+                                <div class="explain-verdict" style="font-weight:800; font-size:14.5px; margin-bottom:6px;"></div>
+                                <div>
+                                    <b>✨ Giải thích chi tiết:</b>
+                                    <span th:text="${q.explanation != null and !#strings.isEmpty(q.explanation) ? q.explanation : 'Đáp án đúng của câu hỏi này là phương án ' + q.correctAnswer + '.'}">Giải thích đáp án</span>
+                                </div>
+                            </div>
+
+                            <!-- Navigation Actions -->
+                            <div class="quiz-nav-actions">
+                                <button type="button" class="btn btn-outline"
+                                        th:disabled="${iterStat.first}"
+                                        th:data-prev="${iterStat.index - 1}"
+                                        onclick="goToQuizQuestion(parseInt(this.getAttribute('data-prev'), 10))"
+                                        style="border-radius:10px; font-weight:700;">
+                                    ← Câu trước
+                                </button>
+
+                                <div style="display:flex; gap:10px;">
+                                    <button th:if="${!iterStat.last}" type="button" class="btn btn-primary"
+                                            th:data-next="${iterStat.index + 1}"
+                                            onclick="goToQuizQuestion(parseInt(this.getAttribute('data-next'), 10))"
+                                            style="border-radius:10px; font-weight:700; background:#e0f2fe; color:#0369a1; border-color: #0284c7;">
+                                        Câu tiếp theo →
+                                    </button>
+                                    <button type="button" class="btn btn-primary"
+                                            onclick="finishAndGradeQuiz()"
+                                            style="border-radius:10px; font-weight:800; background:#e0f2fe; color:#0369a1; border-color: #0284c7;">
+                                        <i class="fa-solid fa-flag-checkered"></i> Tổng kết kết quả
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Final Summary Card -->
+                        <div class="quiz-summary-card" id="quizSummaryCard">
+                            <div style="font-size:52px; margin-bottom:10px;" id="summaryEmoji">🎉</div>
+                            <h2 style="font-size:24px; font-weight:800; color:#0c4a6e; margin:0 0 8px;" id="summaryTitle">Hoàn thành bài luyện tập!</h2>
+                            <p style="color:#527a9a; font-size:15px; margin:0 0 24px;" id="summarySubtitle">Dưới đây là kết quả chi tiết của bạn</p>
+
+                            <div style="display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-bottom:28px;">
+                                <div style="background:#f0f7ff; border:1px solid #dbeafe; padding:16px 24px; border-radius:14px; min-width:130px;">
+                                    <div style="font-size:28px; font-weight:900; color:#0ea5e9;" id="summaryScorePercent">0%</div>
+                                    <div style="font-size:12.5px; font-weight:700; color:#0369a1;">Tỷ lệ chính xác</div>
+                                </div>
+                                <div style="background:#f0f7ff; border:1px solid #dbeafe; padding:16px 24px; border-radius:14px; min-width:130px;">
+                                    <div style="font-size:28px; font-weight:900; color:#0284c7;" id="summaryCorrectRatio">0 / 0</div>
+                                    <div style="font-size:12.5px; font-weight:700; color:#075985;">Số câu trả lời đúng</div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline" onclick="reviewQuizQuestions()" style="border-radius:10px; font-weight:700;">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Xem lại từng câu
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="resetEntireQuiz()" style="border-radius:10px; font-weight:700;">
+                                    <i class="fa-solid fa-rotate"></i> Làm lại từ đầu
+                                </button>
+                                <a th:href="@{/practice}" class="btn btn-outline" style="border-radius:10px; font-weight:700;">
+                                    ← Về trang Luyện tập
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Progress & Question Palette -->
+                    <aside class="quiz-side-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-weight:800; font-size:15px; color:#0c4a6e;">
+                                <i class="fa-solid fa-chart-pie" style="color:#0284c7;"></i> Tiến độ luyện tập
+                            </span>
+                            <span id="sidebarPercentText" style="font-weight:800; font-size:14px; color:#0284c7;">0%</span>
+                        </div>
+
+                        <div class="bar" style="margin: 8px 0 12px; height:8px; background:#edf6ff; border-radius:99px; overflow:hidden;">
+                            <span id="sidebarProgressBar" style="width: 0%; display:block; height:100%; background:linear-gradient(90deg,#38bdf8,#0ea5e9); transition:width 0.25s;"></span>
+                        </div>
+
+                        <div class="quiz-stat-row">
+                            <div class="quiz-stat-pill">
+                                <span class="val" style="color:#0284c7;" id="statAnswered">0</span>
+                                <span class="lbl">Đã chọn</span>
+                            </div>
+                            <div class="quiz-stat-pill">
+                                <span class="val" style="color:#38bdf8;" id="statCorrect">0</span>
+                                <span class="lbl">Câu đúng</span>
+                            </div>
+                            <div class="quiz-stat-pill">
+                                <span class="val" style="color:#ef4444;" id="statWrong">0</span>
+                                <span class="lbl">Câu sai</span>
+                            </div>
+                        </div>
+
+                        <hr style="border:0;border-top:1px solid #e5eaf1; margin: 14px 0;"/>
+
+                        <div style="font-weight:700; font-size:13.5px; color:#0c4a6e; margin-bottom:6px;">
+                            Danh sách câu hỏi (<span th:text="${#lists.size(questions)}">0</span>)
+                        </div>
+
+                        <div class="quiz-palette-grid">
+                            <button type="button"
+                                    th:each="q, iterStat : ${questions}"
+                                    class="quiz-p-btn"
+                                    th:classappend="${iterStat.index == 0} ? 'current' : ''"
+                                    th:id="'quizPaletteBtn_' + ${iterStat.index}"
+                                    th:data-index="${iterStat.index}"
+                                    onclick="goToQuizQuestion(parseInt(this.getAttribute('data-index'), 10))"
+                                    th:text="${iterStat.count}">
+                                1
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="finishAndGradeQuiz()"
+                                style="width:100%; margin-top:18px; border-radius:10px; font-weight:800; padding:11px; background:#e0f2fe; color:#0369a1; border:1.5px solid #7dd3fc;">
+                            <i class="fa-solid fa-check-double"></i> Chấm điểm & Tổng kết
+                        </button>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        let currentQuizIndex = 0;
+        let quizMode = 'instant'; // 'instant' or 'exam'
+        const quizState = {}; // { [qIndex]: { selected: 'A', checked: true, isCorrect: true } }
+
+        function getAllQuizCards() {
+            return document.querySelectorAll('.quiz-q-card');
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            document.getElementById('modeInstantBtn').classList.toggle('active', mode === 'instant');
+            document.getElementById('modeExamBtn').classList.toggle('active', mode === 'exam');
+
+            // Re-render current selections according to mode
+            const cards = getAllQuizCards();
+            cards.forEach((card, idx) => {
+                const st = quizState[idx];
+                if (!st || !st.selected) return;
+                if (mode === 'instant' && !st.checked) {
+                    applyQuestionCheck(idx);
+                }
+            });
+            updateQuizSidebarStats();
+        }
+
+        function selectQuizOption(optEl) {
+            const qIndex = parseInt(optEl.getAttribute('data-qindex'), 10);
+            const chosenOpt = optEl.getAttribute('data-opt');
+            const card = document.getElementById('quizCard_' + qIndex);
+            if (!card) return;
+
+            const correctOpt = (card.getAttribute('data-correct') || 'A').trim().toUpperCase();
+
+            // Clear previous option classes in this card
+            card.querySelectorAll('.quiz-opt-item').forEach(el => {
+                el.classList.remove('selected', 'correct', 'wrong');
+            });
+
+            optEl.classList.add('selected');
+            const isCorrect = (chosenOpt === correctOpt);
+
+            quizState[qIndex] = {
+                selected: chosenOpt,
+                checked: (quizMode === 'instant'),
+                isCorrect: isCorrect
+            };
+
+            if (quizMode === 'instant') {
+                applyQuestionCheck(qIndex);
+            } else {
+                const explainBox = document.getElementById('explainBox_' + qIndex);
+                if (explainBox) explainBox.classList.remove('visible');
+                const pBtn = document.getElementById('quizPaletteBtn_' + qIndex);
+                if (pBtn) {
+                    pBtn.classList.remove('correct', 'wrong');
+                    pBtn.classList.add('answered');
+                }
+            }
+
+            updateQuizSidebarStats();
+        }
+
+        function applyQuestionCheck(qIndex) {
+            const card = document.getElementById('quizCard_' + qIndex);
+            const st = quizState[qIndex];
+            if (!card || !st || !st.selected) return;
+
+            const correctOpt = (card.getAttribute('data-correct') || 'A').trim().toUpperCase();
+            st.checked = true;
+            st.isCorrect = (st.selected === correctOpt);
+
+            card.querySelectorAll('.quiz-opt-item').forEach(el => {
+                const opt = el.getAttribute('data-opt');
+                el.classList.remove('selected', 'correct', 'wrong');
+                if (opt === correctOpt) {
+                    el.classList.add('correct');
+                } else if (opt === st.selected && !st.isCorrect) {
+                    el.classList.add('wrong');
+                }
+            });
+
+            const explainBox = document.getElementById('explainBox_' + qIndex);
+            if (explainBox) {
+                const verdictEl = explainBox.querySelector('.explain-verdict');
+                if (st.isCorrect) {
+                    explainBox.classList.remove('wrong-banner');
+                    if (verdictEl) verdictEl.innerHTML = '✅ Chính xác! Bạn đã chọn đúng đáp án ' + st.selected + '.';
+                } else {
+                    explainBox.classList.add('wrong-banner');
+                    if (verdictEl) verdictEl.innerHTML = '❌ Chưa chính xác! Bạn chọn ' + st.selected + ', đáp án đúng là ' + correctOpt + '.';
+                }
+                explainBox.classList.add('visible');
+            }
+
+            const pBtn = document.getElementById('quizPaletteBtn_' + qIndex);
+            if (pBtn) {
+                pBtn.classList.remove('answered', 'correct', 'wrong');
+                pBtn.classList.add(st.isCorrect ? 'correct' : 'wrong');
+            }
+        }
+
+        function resetSingleQuestion(qIndex) {
+            qIndex = parseInt(qIndex, 10);
+            delete quizState[qIndex];
+            const card = document.getElementById('quizCard_' + qIndex);
+            if (card) {
+                card.querySelectorAll('.quiz-opt-item').forEach(el => {
+                    el.classList.remove('selected', 'correct', 'wrong');
+                });
+            }
+            const explainBox = document.getElementById('explainBox_' + qIndex);
+            if (explainBox) explainBox.classList.remove('visible');
+
+            const pBtn = document.getElementById('quizPaletteBtn_' + qIndex);
+            if (pBtn) pBtn.classList.remove('answered', 'correct', 'wrong');
+
+            updateQuizSidebarStats();
+        }
+
+        function goToQuizQuestion(qIndex) {
+            const cards = getAllQuizCards();
+            if (qIndex < 0 || qIndex >= cards.length) return;
+
+            const summaryCard = document.getElementById('quizSummaryCard');
+            if (summaryCard) summaryCard.classList.remove('active');
+
+            cards.forEach((c, idx) => {
+                c.classList.toggle('active', idx === qIndex);
+            });
+
+            document.querySelectorAll('.quiz-p-btn').forEach((btn, idx) => {
+                btn.classList.toggle('current', idx === qIndex);
+            });
+
+            currentQuizIndex = qIndex;
+        }
+
+        function updateQuizSidebarStats() {
+            const total = getAllQuizCards().length;
+            let answered = 0;
+            let correct = 0;
+            let wrong = 0;
+
+            Object.keys(quizState).forEach(k => {
+                const st = quizState[k];
+                if (st && st.selected) {
+                    answered++;
+                    if (st.checked) {
+                        if (st.isCorrect) correct++;
+                        else wrong++;
+                    }
+                }
+            });
+
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            const barEl = document.getElementById('sidebarProgressBar');
+            const pctEl = document.getElementById('sidebarPercentText');
+            const ansEl = document.getElementById('statAnswered');
+            const corEl = document.getElementById('statCorrect');
+            const wrgEl = document.getElementById('statWrong');
+
+            if (barEl) barEl.style.width = pct + '%';
+            if (pctEl) pctEl.innerText = pct + '%';
+            if (ansEl) ansEl.innerText = answered + '/' + total;
+            if (corEl) corEl.innerText = correct;
+            if (wrgEl) wrgEl.innerText = wrong;
+        }
+
+        function finishAndGradeQuiz() {
+            const cards = getAllQuizCards();
+            const total = cards.length;
+            let correct = 0;
+
+            cards.forEach((card, idx) => {
+                if (quizState[idx] && quizState[idx].selected) {
+                    applyQuestionCheck(idx);
+                    if (quizState[idx].isCorrect) correct++;
+                }
+            });
+
+            updateQuizSidebarStats();
+
+            const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+            document.getElementById('summaryScorePercent').innerText = pct + '%';
+            document.getElementById('summaryCorrectRatio').innerText = correct + ' / ' + total;
+
+            const emojiEl = document.getElementById('summaryEmoji');
+            const titleEl = document.getElementById('summaryTitle');
+            if (pct >= 80) {
+                emojiEl.innerText = '🏆';
+                titleEl.innerText = 'Xuất sắc! Bạn nắm kiến thức rất vững!';
+                if (window.triggerMascotSuccess) {
+                    window.triggerMascotSuccess('🏆 Xuất sắc! Bạn đạt ' + pct + '% bài thi trắc nghiệm!');
+                }
+            } else if (pct >= 50) {
+                emojiEl.innerText = '👍';
+                titleEl.innerText = 'Khá tốt! Hãy xem lại các câu sai để đạt điểm tối đa nhé.';
+                if (window.triggerMascotSuccess) {
+                    window.triggerMascotSuccess('👍 Khá tốt (' + pct + '%). Xem lại các câu sai để đạt điểm tuyệt đối nhé!');
+                }
+            } else {
+                emojiEl.innerText = '💪';
+                titleEl.innerText = 'Cố gắng lên! Hãy ôn lại giải thích chi tiết ở từng câu nhé.';
+                if (window.triggerMascotErrorHelp) {
+                    window.triggerMascotErrorHelp('Kết quả bài thi trắc nghiệm: ' + pct + '%', 'Cần ôn lại các câu trả lời chưa đúng');
+                }
+            }
+
+            cards.forEach(c => c.classList.remove('active'));
+            document.getElementById('quizSummaryCard').classList.add('active');
+        }
+
+        function reviewQuizQuestions() {
+            goToQuizQuestion(0);
+        }
+
+        function resetEntireQuiz() {
+            const cards = getAllQuizCards();
+            cards.forEach((_, idx) => resetSingleQuestion(idx));
+            goToQuizQuestion(0);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateQuizSidebarStats();
+        });
+    </script>
+</body>
+</html>

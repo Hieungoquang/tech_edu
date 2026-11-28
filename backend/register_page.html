@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký | AI Study Tutor</title>
+    <meta name="description" content="Tạo tài khoản học và luyện thi Kỹ năng sử dụng Công nghệ thông tin ứng dụng AI Trợ giảng.">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="auth-page">
+    
+
+    <section class="auth-main">
+        <div class="auth-card">
+            <header class="auth-card-header">
+                <h2>Tạo tài khoản mới</h2>
+                <p>Đã có tài khoản? <a href="/auth/login">Đăng nhập</a></p>
+            </header>
+
+            
+            
+
+            <div class="social-login" aria-label="Đăng ký nhanh">
+                <button class="social-btn" type="button">
+                    <span aria-hidden="true">G</span>
+                    <span>Google</span>
+                </button>
+                <button class="social-btn" type="button">
+                    <span aria-hidden="true">⊞</span>
+                    <span>Microsoft</span>
+                </button>
+            </div>
+
+            <div class="auth-divider"><span>hoặc đăng ký bằng email</span></div>
+
+            <form class="auth-form" action="/auth/register" method="post"><input type="hidden" name="_csrf" value="nOojQL1m-z3OZLCCfoyhCwYDFpxm2XkY9fBiKOvpEvRCmwWKqNsVIt8Ey1jjB4a1TKGVPTZiO_1W7xw1k5VWHdvQc5Uho2Ds"/>
+                <input type="hidden" name="_csrf" value="nOojQL1m-z3OZLCCfoyhCwYDFpxm2XkY9fBiKOvpEvRCmwWKqNsVIt8Ey1jjB4a1TKGVPTZiO_1W7xw1k5VWHdvQc5Uho2Ds">
+
+                <div class="register-name-grid">
+                    <div class="auth-field">
+                        <label for="fullname">Họ và tên</label>
+                        <div class="auth-input-wrap">
+                            <input id="fullname" name="fullname" type="text" placeholder="Ngô Quang Hiếu" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">Email</label>
+                    <div class="auth-input-wrap">
+                           <input id="email" name="email" type="email" autocomplete="email"
+                               placeholder="vidu@email.com" required>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Mật khẩu</label>
+                    <div class="auth-input-wrap">
+                           <input id="password" name="password" type="password" autocomplete="new-password"
+                               placeholder="Tạo mật khẩu" minlength="8" required>
+                        <button class="password-toggle" type="button" data-toggle-password="password"
+                                aria-label="Hiện hoặc ẩn mật khẩu">◉</button>
+                    </div>
+                    <small class="password-hint">Tối thiểu 8 ký tự, nên có chữ hoa, chữ thường và số.</small>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirmPassword">Xác nhận mật khẩu</label>
+                    <div class="auth-input-wrap">
+                           <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+                               placeholder="Nhập lại mật khẩu" minlength="8" required>
+                        <button class="password-toggle" type="button" data-toggle-password="confirmPassword"
+                                aria-label="Hiện hoặc ẩn mật khẩu">◉</button>
+                    </div>
+                    <small id="passwordMatch" class="password-hint" aria-live="polite"></small>
+                </div>
+
+                <input type="hidden" name="role" value="student">
+                <label class="remember auth-agree">
+                    <input id="agreeTerms" name="agree" type="checkbox" value="true" required>
+                    <span>Tôi đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a>.</span>
+                </label>
+
+                <button id="registerSubmit" class="btn btn-primary auth-submit" type="submit">Tạo tài khoản</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(button.dataset.togglePassword);
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            button.textContent = isPassword ? '◌' : '◉';
+        });
+    });
+
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const passwordMatch = document.getElementById('passwordMatch');
+
+    function validatePasswordMatch() {
+        if (!confirmPassword.value) {
+            passwordMatch.textContent = '';
+            confirmPassword.setCustomValidity('');
+            return;
+        }
+        if (password.value === confirmPassword.value) {
+            passwordMatch.textContent = 'Mật khẩu khớp.';
+            passwordMatch.style.color = 'var(--green)';
+            confirmPassword.setCustomValidity('');
+        } else {
+            passwordMatch.textContent = 'Mật khẩu xác nhận chưa khớp.';
+            passwordMatch.style.color = 'var(--danger)';
+            confirmPassword.setCustomValidity('Mật khẩu xác nhận chưa khớp.');
+        }
+    }
+
+    password.addEventListener('input', validatePasswordMatch);
+    confirmPassword.addEventListener('input', validatePasswordMatch);
+</script>
+</body>
+</html>

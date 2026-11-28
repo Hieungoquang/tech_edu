@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title th:text="${exam.title}">Chi tiết đề thi</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+    <main class="section" style="padding-top: 32px; min-height:80vh;">
+        <div class="container" style="max-width:900px;">
+            <div style="margin-bottom:16px;">
+                <a th:href="@{/practice(tab='mockExams')}" style="color:#0ea5e9; text-decoration:none; font-weight:600;">
+                    &larr; Quay lại danh sách đề thi thử &amp; luyện tập
+                </a>
+            </div>
+
+            <!-- Card Info -->
+            <div style="background:#fff; border-radius:16px; border:1px solid #dbeafe; padding:32px; margin-bottom:24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+                    <span style="font-size:12px; font-weight:700; color:#0ea5e9; background:#f0f7ff; padding:4px 12px; border-radius:20px;" th:text="${exam.certificate}">MOS Word</span>
+                    <span style="font-size:12px; font-weight:700; color:#2563eb; background:#eff6ff; padding:4px 12px; border-radius:20px;" th:text="${exam.formatLabel}">Kết hợp lý thuyết và thực hành</span>
+                </div>
+                <h1 style="font-size:26px; font-weight:800; color:#0c4a6e; margin-bottom:12px;" th:text="${exam.title}">Tên đề</h1>
+                <p style="color:#527a9a; font-size:15px; margin-bottom:24px; line-height:1.6;" th:text="${exam.description}">Mô tả</p>
+
+                <!-- Các phần thi -->
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:24px;">
+                    <div th:if="${!exam.isPracticeOnly()}" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:20px;">
+                        <h4 style="color:#1e40af; margin-top:0; margin-bottom:8px;"><i class="fa-solid fa-list-check"></i> PHẦN LÝ THUYẾT (TRẮC NGHIỆM)</h4>
+                        <div style="font-size:14px; color:#1e3a8a;">
+                            <div>Số lượng: <b><span th:text="${exam.questionCount}">20</span> câu hỏi</b></div>
+                            <div>Thang điểm: <b><span th:text="${exam.effectiveMcqTotal}">400</span> điểm</b></div>
+                            <div style="margin-top:6px; font-size:12px; color:#3b82f6;">Hệ thống tự động chấm điểm và lưu lịch sử câu trả lời.</div>
+                        </div>
+                    </div>
+                    <div th:if="${!exam.isTheoryOnly()}" style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:12px; padding:20px;">
+                        <h4 style="color:#6b21a8; margin-top:0; margin-bottom:8px;"><i class="fa-solid fa-file-word"></i> PHẦN THỰC HÀNH (OFFICE)</h4>
+                        <div style="font-size:14px; color:#581c87;">
+                            <div>Số lượng: <b><span th:text="${exam.taskCount}">1</span> bài thực tế</b></div>
+                            <div>Thang điểm: <b><span th:text="${exam.practicalTotalScore}">600</span> điểm</b></div>
+                            <div style="margin-top:6px; font-size:12px; color:#8b5cf6;">Tải file mẫu, thao tác trên máy và nộp file lên hệ thống để chấm theo tiêu chí.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Start Action -->
+                <div style="border-top:1px solid #dbeafe; padding-top:24px; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:13px; color:#527a9a;">Thời gian làm bài: <b><span th:text="${exam.durationMinutes}">50</span> phút</b></div>
+                        <div style="font-size:13px; color:#527a9a;">Điểm đạt: <b style="color:#0ea5e9;"><span th:text="${exam.passScore}">700</span> / <span th:text="${exam.totalScore}">1000</span> đ</b></div>
+                    </div>
+
+                    <form th:action="@{/certbank/simulation/exam/{id}/start(id=${exam.id})}" method="post">
+                        <button type="submit" class="btn btn-primary" style="padding:14px 28px; font-size:16px; font-weight:800; border-radius:12px;">
+                            <i class="fa-solid fa-play"></i> BẮT ĐẦU THI NGAY
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lịch sử làm bài -->
+            <div th:if="${!#lists.isEmpty(history)}" style="background:#fff; border-radius:16px; border:1px solid #dbeafe; padding:24px;">
+                <h3 style="margin-top:0; margin-bottom:16px;"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử làm bài của bạn</h3>
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:14px;">
+                    <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                        <tr>
+                            <th style="padding:10px 14px;">Ngày thi</th>
+                            <th style="padding:10px 14px;">Thời gian</th>
+                            <th style="padding:10px 14px;">Trắc nghiệm</th>
+                            <th style="padding:10px 14px;">Thực hành</th>
+                            <th style="padding:10px 14px;">Tổng điểm</th>
+                            <th style="padding:10px 14px;">Kết quả</th>
+                            <th style="padding:10px 14px;">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="h : ${history}" style="border-bottom:1px solid #edf6ff;">
+                            <td style="padding:10px 14px;" th:text="${#temporals.format(h.startedAt, 'dd/MM/yyyy HH:mm')}">01/01</td>
+                            <td style="padding:10px 14px;" th:text="${h.durationText}">45 phút</td>
+                            <td style="padding:10px 14px;" th:text="${h.mcqScore} + '/' + ${h.mcqMaxScore}">340/400</td>
+                            <td style="padding:10px 14px;" th:text="${h.practicalScore} + '/' + ${h.practicalMaxScore}">520/600</td>
+                            <td style="padding:10px 14px; font-weight:700;" th:text="${h.totalScore} + '/' + ${h.maxScore}">860/1000</td>
+                            <td style="padding:10px 14px;">
+                                <span th:if="${h.passed}" style="color:#0ea5e9; font-weight:700;"><i class="fa-solid fa-circle-check"></i> ĐẠT</span>
+                                <span th:if="${!h.passed}" style="color:#dc2626; font-weight:700;"><i class="fa-solid fa-circle-xmark"></i> CHƯA ĐẠT</span>
+                            </td>
+                            <td style="padding:10px 14px;">
+                                <a th:href="@{/certbank/simulation/result/{id}(id=${h.id})}" style="color:#2563eb; font-weight:600; text-decoration:none;">Xem lại</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

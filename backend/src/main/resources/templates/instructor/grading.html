@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chấm điểm &amp; Nhận xét | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Chấm điểm &amp; Nhận xét Bài làm Học viên</h1>
+                    <p>Xem xét bài nộp thực hành từ lớp học, chấm điểm và gửi nhận xét trực tiếp cho học viên.</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; font-size:0.9rem;" th:text="${success}"></div>
+            <div th:if="${error}" style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; font-size:0.9rem;" th:text="${error}"></div>
+
+            <!-- Grading Interface Split View -->
+            <div style="display:grid; grid-template-columns: 340px 1fr; gap:20px;">
+                <!-- Left: List of submissions -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Danh sách bài nộp</h3>
+                        <span class="badge-count" style="background:#ef4444; color:#fff;" th:text="${pendingCount + ' chờ chấm'}">0 chờ chấm</span>
+                    </div>
+                    <div style="max-height:600px; overflow-y:auto;">
+                        <div th:if="${submissions == null or submissions.isEmpty()}" style="padding:24px; text-align:center; color:var(--muted); font-size:0.88rem;">
+                            Chưa có bài nộp nào từ học viên.
+                        </div>
+                        <a th:each="sub : ${submissions}"
+                           th:href="@{/instructor/grading(submissionId=${sub.id})}"
+                           th:style="${selectedSubmission != null and selectedSubmission.id == sub.id} ? 'display:block; text-decoration:none; padding:12px; border-bottom:1px solid var(--line); background:#f0f7ff;' : 'display:block; text-decoration:none; padding:12px; border-bottom:1px solid var(--line);'">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                <b style="font-size:0.88rem; color:var(--ink);" th:text="${sub.userFullName != null ? sub.userFullName : sub.userName}">Học viên</b>
+                                <span th:if="${sub.status != 'GRADED'}" class="badge-status pending" style="padding:1px 6px; font-size:0.7rem;">Chưa chấm</span>
+                                <span th:if="${sub.status == 'GRADED'}" class="badge-status active" style="padding:1px 6px; font-size:0.7rem;" th:text="${sub.score + '/100'}">90/100</span>
+                            </div>
+                            <div style="font-size:0.78rem; color:var(--muted);" th:text="'Bài: ' + (${assignmentTitles[sub.assignmentId] != null ? assignmentTitles[sub.assignmentId] : ('Bài tập #' + sub.assignmentId)})">Bài tập</div>
+                            <div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">
+                                <i class="fa-regular fa-clock"></i>
+                                <span th:text="${sub.submittedAt != null ? #temporals.format(sub.submittedAt, 'HH:mm dd/MM/yyyy') : '--'}">--</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed Grading Area -->
+                <div class="admin-card">
+                    <div th:if="${selectedSubmission == null}" class="admin-card-body" style="padding:48px; text-align:center; color:var(--muted);">
+                        <i class="fa-solid fa-clipboard-check" style="font-size:2.5rem; margin-bottom:12px; color:#94a3b8;"></i>
+                        <p>Chọn một bài nộp bên trái để xem chi tiết và chấm điểm.</p>
+                    </div>
+
+                    <div th:if="${selectedSubmission != null}">
+                        <div class="admin-card-header">
+                            <div>
+                                <h3 th:text="'Bài làm: ' + (${assignmentTitles[selectedSubmission.assignmentId] != null ? assignmentTitles[selectedSubmission.assignmentId] : ('Bài tập #' + selectedSubmission.assignmentId)})">Bài làm</h3>
+                                <span style="font-size:0.8rem; color:var(--muted);"
+                                      th:text="'Học viên: ' + (${selectedSubmission.userFullName != null ? selectedSubmission.userFullName : selectedSubmission.userName}) + ' • Nộp lúc: ' + (${selectedSubmission.submittedAt != null ? #temporals.format(selectedSubmission.submittedAt, 'HH:mm dd/MM/yyyy') : '--'})"></span>
+                            </div>
+                            <span th:if="${selectedSubmission.status == 'GRADED'}" class="badge-status active"><i class="fa-solid fa-check-double"></i> Đã chấm điểm</span>
+                            <span th:if="${selectedSubmission.status != 'GRADED'}" class="badge-status pending"><i class="fa-solid fa-hourglass-half"></i> Chờ chấm</span>
+                        </div>
+
+                        <div class="admin-card-body">
+                            <div style="margin-bottom:16px; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:14px;">
+                                <div style="font-size:0.85rem; font-weight:600; margin-bottom:8px;">Tệp bài làm &amp; Ghi chú của học viên:</div>
+                                <div th:if="${selectedSubmission.submissionUrl != null}" style="margin-bottom:8px;">
+                                    <a th:href="${selectedSubmission.submissionUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="text-decoration:none;">
+                                        <i class="fa-solid fa-download"></i>
+                                        <span th:text="${selectedSubmission.fileName != null ? selectedSubmission.fileName : 'Tải tệp bài nộp'}">Tải tệp</span>
+                                    </a>
+                                </div>
+                                <div style="font-size:0.88rem; color:#334155;" th:text="${selectedSubmission.note != null and !selectedSubmission.note.isEmpty() ? selectedSubmission.note : '(Học viên không để lại ghi chú thêm)'}"></div>
+                            </div>
+
+                            <!-- Grading and Feedback Form -->
+                            <form th:action="@{/instructor/grading/submit}" method="post" style="display:flex; flex-direction:column; gap:14px; background:#f0f7ff; padding:18px; border-radius:8px; border:1px solid var(--line);">
+                                <input type="hidden" name="submissionId" th:value="${selectedSubmission.id}"/>
+                                <div style="display:grid; grid-template-columns: 180px 1fr; gap:16px; align-items:start;">
+                                    <div>
+                                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Điểm số (Thang 100) *</label>
+                                        <input type="number" name="score" min="0" max="100" step="0.5" required
+                                               th:value="${selectedSubmission.score != null ? selectedSubmission.score : 85}"
+                                               style="width:100%; padding:10px; font-size:1.1rem; font-weight:700; border-radius:8px; border:1px solid var(--line);">
+                                    </div>
+                                    <div>
+                                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Nhận xét &amp; Hướng dẫn sửa bài</label>
+                                        <textarea name="feedback" rows="4" placeholder="Nhập lời nhận xét chi tiết cho học viên..."
+                                                  th:text="${selectedSubmission.feedback}"
+                                                  style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);"></textarea>
+                                    </div>
+                                </div>
+                                <div style="display:flex; justify-content:flex-end;">
+                                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Lưu điểm &amp; Gửi nhận xét</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

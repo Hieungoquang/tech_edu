@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title th:text="${pageTitle}">
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <div th:replace="~{fragments/header :: navbar(${active})}">
+  </div>
+  <main class="section" style="padding-top: 24px;">
+   <div class="container">
+    <article class="article-card">
+     <h2>
+      1. Tài khoản
+     </h2>
+     <p>
+      Người học chịu trách nhiệm bảo mật thông tin đăng nhập và sử dụng tài khoản đúng mục đích học tập.
+     </p>
+     <h2>
+      2. Nội dung học tập
+     </h2>
+     <p>
+      Không sao chép, phát tán hoặc khai thác nội dung trái phép. Kết quả thi thử chỉ mang tính hỗ trợ đánh giá và không thay thế chứng chỉ chính thức.
+     </p>
+     <h2>
+      3. AI Trợ giảng
+     </h2>
+     <p>
+      Câu trả lời của AI có tính hỗ trợ. Với nội dung quan trọng, người học cần đối chiếu giáo trình và hướng dẫn chính thức.
+     </p>
+     <h2>
+      4. Hành vi cộng đồng
+     </h2>
+     <p>
+      Không đăng nội dung xúc phạm, spam hoặc thông tin vi phạm quyền của người khác trong khu vực thảo luận.
+     </p>
+    </article>
+   </div>
+  </main>
+  <div th:replace="~{fragments/footer :: footer}">
+  </div>
+  <script th:src="@{/js/app.js}">
+  </script>
+ </body>
+</html>
+

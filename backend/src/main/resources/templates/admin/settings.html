@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cấu hình & Bảo mật | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý Cấu hình Hệ thống & Bảo mật (System Settings)</h1>
+                    <p>Thiết lập thông tin thương hiệu, cấu hình máy chủ gửi Email SMTP, cổng thanh toán và quản lý dữ liệu sao lưu (Backup).</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; padding:12px 16px; border-radius:10px; margin-bottom:18px; font-weight:600; font-size:0.9rem;">
+                <i class="fa-solid fa-circle-check"></i> <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:12px 16px; border-radius:10px; margin-bottom:18px; font-weight:600; font-size:0.9rem;">
+                <i class="fa-solid fa-circle-exclamation"></i> <span th:text="${error}"></span>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+                <!-- General & Branding Settings -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-sliders" style="color:#0ea5e9; margin-right:6px;"></i> Thông tin Nền tảng & Giao diện</h3>
+                    </div>
+                    <form th:action="@{/admin/settings/update}" method="post" class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên Nền tảng</label>
+                            <input type="text" name="siteName" th:value="${siteName}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Email Hotline Hỗ trợ</label>
+                            <input type="email" name="supportEmail" th:value="${supportEmail}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Khẩu hiệu Banner Trang chủ</label>
+                            <input type="text" name="bannerSlogan" th:value="${bannerSlogan}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="align-self:flex-start;"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
+                    </form>
+                </div>
+
+                <!-- SMTP & Email Settings -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-envelope-circle-check" style="color:#0ea5e9; margin-right:6px;"></i> Cấu hình Máy chủ Email (SMTP)</h3>
+                    </div>
+                    <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                        <form id="smtpSettingsForm" th:action="@{/admin/settings/update}" method="post" style="display:flex; flex-direction:column; gap:14px;">
+                            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">SMTP Host</label>
+                                    <input type="text" name="smtpHost" th:value="${smtpHost}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Port</label>
+                                    <input type="number" name="smtpPort" th:value="${smtpPort}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Email Gửi tin</label>
+                                <input type="text" name="smtpFrom" th:value="${smtpFrom}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">App Password (Mật khẩu ứng dụng)</label>
+                                <input type="password" name="smtpPassword" placeholder="Nhập để cập nhật mật khẩu mới..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+                        </form>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <form th:action="@{/admin/settings/test-mail}" method="post" style="margin:0;">
+                                <button type="submit" class="btn btn-outline"><i class="fa-solid fa-paper-plane"></i> Gửi thử nghiệm (Test Mail)</button>
+                            </form>
+                            <button type="submit" form="smtpSettingsForm" class="btn btn-primary" style="background:#0ea5e9; border-color:#0ea5e9;"><i class="fa-solid fa-floppy-disk"></i> Lưu cấu hình</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Backup & Security -->
+                <div class="admin-card" style="grid-column: 1 / -1;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-database" style="color:#7c3aed; margin-right:6px;"></i> Sao lưu & Phục hồi Dữ liệu (Backup & Restore)</h3>
+                    </div>
+                    <div class="admin-card-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <b style="font-size:0.95rem; color:var(--ink);">Sao lưu Cơ sở Dữ liệu Thủ công (JSON Snapshot)</b>
+                            <p style="font-size:0.85rem; color:var(--muted); margin:4px 0 0;">Lần sao lưu gần nhất: <b th:text="${lastBackupAt}">Chưa sao lưu</b>.</p>
+                        </div>
+                        <a th:href="@{/admin/settings/backup}" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed; text-decoration:none;"><i class="fa-solid fa-download"></i> Tạo & Tải bản Backup ngay</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Quản lý Lớp học Trực tuyến | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cls-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(5px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .cls-modal-overlay.open {
+            display: flex;
+        }
+        .cls-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 580px;
+            max-height: 92vh;
+            border-radius: 18px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #dbeafe;
+        }
+        .cls-modal-header {
+            padding: 18px 22px;
+            background: #f0f7ff;
+            border-bottom: 1px solid #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .cls-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0c4a6e;
+        }
+        .cls-modal-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .cls-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 560px) {
+            .cls-form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .cls-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e4e68;
+            margin-bottom: 6px;
+        }
+        .cls-field input,
+        .cls-field select,
+        .cls-field textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #0c4a6e;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .platform-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .platform-pill.meet {
+            background: #f0f7ff;
+            color: #0284c7;
+            border: 1px solid #dbeafe;
+        }
+        .platform-pill.teams {
+            background: #eef2ff;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <!-- Sidebar theo vai trò (Admin hoặc Giảng viên) -->
+    <th:block th:if="${portalRole == 'ADMIN'}">
+        <aside th:replace="~{admin/layout/base :: aside}"></aside>
+    </th:block>
+    <th:block th:unless="${portalRole == 'ADMIN'}">
+        <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+    </th:block>
+
+    <div class="admin-main">
+        <th:block th:if="${portalRole == 'ADMIN'}">
+            <header th:replace="~{admin/layout/base :: header}"></header>
+        </th:block>
+        <th:block th:unless="${portalRole == 'ADMIN'}">
+            <header th:replace="~{instructor/layout/base :: header}"></header>
+        </th:block>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý Lớp học Trực tuyến (Google Meet &amp; Microsoft Teams)</h1>
+                    <p>Tạo phòng học trực tuyến, quản lý đường dẫn tham gia và cập nhật trạng thái lớp học đang diễn ra.</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a th:href="@{/classrooms}" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-eye"></i> Xem trang Lớp học
+                    </a>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="openClassroomModal('createClassroomModal')">
+                        <i class="fa-solid fa-plus"></i> Thêm nhanh
+                    </button>
+                    <a th:href="${portalRole == 'ADMIN' ? '/admin/classrooms/create' : '/instructor/classrooms/create'}" class="btn btn-sm btn-primary">
+                        <i class="fa-solid fa-plus"></i> Thêm Lớp học Trực tuyến
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:22px;">
+                <div style="background:#fff; border:1px solid #dbeafe; border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:#edf6ff; color:#0c4a6e; display:grid; place-items:center; font-size:18px;">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Tổng số lớp học</div>
+                        <div style="font-size:22px; font-weight:800; color:#0c4a6e;" th:text="${totalCount ?: (classrooms != null ? classrooms.size() : 0)}">0</div>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #fecaca; border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:#fef2f2; color:#dc2626; display:grid; place-items:center; font-size:18px;">
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Đang diễn ra (LIVE)</div>
+                        <div style="font-size:22px; font-weight:800; color:#dc2626;" th:text="${liveCount ?: 0}">0</div>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #dbeafe; border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:#f0f7ff; color:#0ea5e9; display:grid; place-items:center; font-size:18px;">
+                        <i class="fa-solid fa-video"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Phòng Google Meet</div>
+                        <div style="font-size:22px; font-weight:800; color:#0ea5e9;" th:text="${meetCount ?: 0}">0</div>
+                    </div>
+                </div>
+                <div style="background:#fff; border:1px solid #c7d2fe; border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:#eef2ff; color:#4f46e5; display:grid; place-items:center; font-size:18px;">
+                        <i class="fa-solid fa-users-rectangle"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Phòng Microsoft Teams</div>
+                        <div style="font-size:22px; font-weight:800; color:#4f46e5;" th:text="${teamsCount ?: 0}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar" style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+                <input type="text" id="manageSearchInput" placeholder="Tìm tên lớp học, giảng viên, mã phòng..." style="width:240px; max-width:100%;" oninput="filterManageTable()">
+                <select id="manageSubjectFilter" onchange="filterManageTable()">
+                    <option value="">Tất cả môn học / chuyên đề</option>
+                    <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                        <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"></option>
+                    </optgroup>
+                    <optgroup th:if="${tags != null and !tags.isEmpty()}" label="Chuyên đề &amp; Thẻ nhãn (Tags)">
+                        <option th:each="tag : ${tags}" th:value="${tag.name}" th:text="${tag.name}"></option>
+                    </optgroup>
+                </select>
+                <select id="manageCourseFilter" onchange="filterManageTable()">
+                    <option value="">Tất cả khóa học</option>
+                    <option th:each="crs : ${courses}" th:value="${crs.id}" th:text="${crs.title}"></option>
+                </select>
+                <select id="managePlatformFilter" onchange="filterManageTable()">
+                    <option value="">Tất cả nền tảng</option>
+                    <option value="GOOGLE_MEET">Google Meet</option>
+                    <option value="MS_TEAMS">Microsoft Teams</option>
+                </select>
+                <select id="manageStatusFilter" onchange="filterManageTable()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="LIVE">Đang diễn ra</option>
+                    <option value="UPCOMING">Sắp diễn ra</option>
+                    <option value="ENDED">Đã kết thúc</option>
+                </select>
+                <button type="button" id="btnToggleMyClasses" class="btn btn-sm btn-outline" onclick="toggleMyClassesManage()" style="border-radius:8px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span id="btnToggleMyClassesText">Lớp tôi phụ trách</span>
+                </button>
+            </div>
+
+            <!-- Data Table -->
+            <div class="admin-card" style="background:#fff; border-radius:14px; border:1px solid #dbeafe; overflow:hidden;">
+                <div class="table-responsive" style="width:100%; overflow-x:auto;">
+                    <table class="data-table" style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#f0f7ff; border-bottom:1px solid #dbeafe; text-align:left; font-size:13px; color:#2b5b7c;">
+                                <th style="padding:14px 16px;">Lớp học &amp; Môn học</th>
+                                <th style="padding:14px 16px;">Nền tảng</th>
+                                <th style="padding:14px 16px;">Giảng viên &amp; Lịch học</th>
+                                <th style="padding:14px 16px;">Phòng họp</th>
+                                <th style="padding:14px 16px;">Trạng thái</th>
+                                <th style="padding:14px 16px; text-align:right;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cls : ${classrooms}"
+                                class="manage-cls-row"
+                                th:data-title="${#strings.toLowerCase(cls.title ?: '')}"
+                                th:data-instructor="${#strings.toLowerCase(cls.instructorName ?: '')}"
+                                th:data-code="${#strings.toLowerCase(cls.meetingCode ?: '')}"
+                                th:data-subject="${cls.subject ?: ''}"
+                                th:data-platform="${cls.platform}"
+                                th:data-status="${cls.status}"
+                                th:data-course-id="${cls.courseId ?: ''}"
+                                th:data-is-mine="${((cls.createdByUserId != null and cls.createdByUserId == session.userId) or (session.userFullName != null and cls.instructorName == session.userFullName) or (session.userName != null and cls.instructorName == session.userName)) ? 'true' : 'false'}"
+                                style="border-bottom:1px solid #edf6ff;">
+                                <td style="padding:14px 16px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <a th:href="@{'/classrooms/' + ${cls.id}}" style="color:#0c4a6e; font-size:14px; font-weight:700; text-decoration:none;" onmouseover="this.style.color='#0ea5e9'" onmouseout="this.style.color='#0c4a6e'" th:text="${cls.title}">Tên lớp học</a>
+                                        <span th:if="${cls.isLocked}" style="font-size:11px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:2px 6px; border-radius:4px; font-weight:700;">
+                                            <i class="fa-solid fa-lock"></i> Đã khóa
+                                        </span>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:3px;">
+                                        <span style="font-size:12px; color:#0ea5e9; font-weight:600;" th:text="'Môn: ' + ${cls.subject ?: 'CNTT'}">Môn học</span>
+                                        <span th:if="${cls.courseTitle != null and !#strings.isEmpty(cls.courseTitle)}"
+                                              style="font-size:11.5px; color:#0369a1; background:#e0f2fe; padding:2px 7px; border-radius:5px; font-weight:600; display:inline-flex; align-items:center; gap:4px; border:1px solid #dbeafe;">
+                                            <i class="fa-solid fa-graduation-cap"></i>
+                                            <span th:text="${cls.courseTitle}">Khóa học</span>
+                                        </span>
+                                        <span style="font-size:11.5px; color:#f59e0b; font-weight:700; display:inline-flex; align-items:center; gap:3px;">
+                                            <i class="fa-solid fa-star"></i>
+                                            <span th:text="${cls.rating ?: 5.0}">5.0</span>
+                                            <span style="color: #527a9a; font-weight:500;" th:text="'(' + ${cls.ratingCount ?: 0} + ')'">(0)</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td style="padding:14px 16px;">
+                                    <span th:if="${cls.platform == 'MS_TEAMS'}" class="platform-pill teams">
+                                        <i class="fa-solid fa-users-rectangle"></i> Microsoft Teams
+                                    </span>
+                                    <span th:unless="${cls.platform == 'MS_TEAMS'}" class="platform-pill meet">
+                                        <i class="fa-solid fa-video"></i> Google Meet
+                                    </span>
+                                </td>
+                                <td style="padding:14px 16px; font-size:13px;">
+                                    <div style="font-weight:600; color:#0c4a6e;" th:text="${cls.instructorName}">Giảng viên</div>
+                                    <div style="color:#527a9a; font-size:12px;" th:text="${cls.scheduleText}">19:00 - 21:00</div>
+                                </td>
+                                <td style="padding:14px 16px; font-size:13px;">
+                                    <a th:href="${cls.meetingUrl}" target="_blank" rel="noopener noreferrer"
+                                       style="color:#0ea5e9; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở phòng học
+                                    </a>
+                                    <div th:if="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}"
+                                         style="font-size:12px; color:#b45309; margin-top:2px; font-weight:600;">
+                                        <i class="fa-solid fa-lock" style="font-size:11px;"></i> Mật khẩu: <code th:text="${cls.meetingCode}">abc-def</code>
+                                    </div>
+                                    <div th:if="${cls.meetingCode == null or #strings.isEmpty(#strings.trim(cls.meetingCode))}"
+                                         style="font-size:12px; color:#527a9a; margin-top:2px;">
+                                        <i class="fa-solid fa-lock-open" style="font-size:11px; color:#0ea5e9;"></i> Mở tự do
+                                    </div>
+                                    <div th:if="${cls.materialsUrl != null and !#strings.isEmpty(cls.materialsUrl)}" style="margin-top:3px;">
+                                        <a th:href="${cls.materialsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                            <i class="fa-solid fa-folder-open"></i> Tài liệu
+                                        </a>
+                                    </div>
+                                    <div th:if="${cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl)}" style="margin-top:2px;">
+                                        <a th:href="${cls.recordingUrl}" target="_blank" rel="noopener noreferrer" style="color:#dc2626; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                            <i class="fa-solid fa-circle-play"></i> Video xem lại
+                                        </a>
+                                    </div>
+                                </td>
+                                <td style="padding:14px 16px;">
+                                    <div>
+                                        <span th:if="${cls.status == 'LIVE'}" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-weight:700; font-size:12px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; white-space:nowrap;">
+                                            Đang diễn ra
+                                        </span>
+                                        <span th:if="${cls.status == 'UPCOMING'}" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-weight:700; font-size:12px; background:#fffbeb; color:#d97706; border:1px solid #fde68a; white-space:nowrap;">
+                                            Sắp diễn ra
+                                        </span>
+                                        <span th:if="${cls.status == 'ENDED'}" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-weight:700; font-size:12px; background:#edf6ff; color:#527a9a; border:1px solid #cbd5e1; white-space:nowrap;">
+                                            Đã kết thúc
+                                        </span>
+                                    </div>
+                                    <button type="button" class="btn btn-sm"
+                                            th:data-id="${cls.id}"
+                                            th:data-title="${cls.title}"
+                                            onclick="openAttendanceModal(this.getAttribute('data-id'), this.getAttribute('data-title'))"
+                                            style="margin-top:6px; display:inline-flex; align-items:center; gap:5px; padding:3px 8px; font-size:11.5px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#1e4e68; font-weight:600; cursor:pointer;"
+                                            title="Xem danh sách học viên tham gia & Xuất Excel">
+                                        <i class="fa-solid fa-users" style="color:#0ea5e9;"></i>
+                                        <span th:text="${cls.attendeeCount}">0</span> / <span th:text="${cls.maxParticipants}">100</span> HV
+                                    </button>
+                                </td>
+                                <td style="padding:14px 16px; text-align:right; white-space:nowrap;">
+                                    <!-- Mở LIVE ngay -->
+                                    <form th:if="${cls.status != 'LIVE'}" th:action="@{'/classrooms/' + ${cls.id} + '/start-now'}" method="post" style="display:inline; margin:0 2px;">
+                                        <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                                        <button type="submit" class="btn-action" style="color:#0ea5e9; border-color: #0284c7; background:#f0f7ff;" title="Bắt đầu lớp ngay (LIVE)"><i class="fa-solid fa-play"></i></button>
+                                    </form>
+                                    <!-- Kết thúc ngay -->
+                                    <button th:if="${cls.status == 'LIVE'}" type="button" class="btn-action" style="color:#dc2626; border-color:#fecaca; background:#fef2f2; margin:0 2px;"
+                                            th:data-id="${cls.id}"
+                                            th:data-title="${cls.title}"
+                                            onclick="openEndNowModal(this.getAttribute('data-id'), this.getAttribute('data-title'))"
+                                            title="Kết thúc buổi học & Cập nhật video xem lại">
+                                        <i class="fa-solid fa-stop"></i>
+                                    </button>
+                                    <!-- Khóa / Mở khóa phòng (Admin/Staff) -->
+                                    <form th:action="@{'/admin/classrooms/' + ${cls.id} + '/toggle-lock'}" method="post" style="display:inline; margin:0 2px;">
+                                        <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                                        <button type="submit" class="btn-action" th:style="${cls.isLocked ? 'color:#dc2626; border-color:#fecaca; background:#fef2f2;' : 'color:#527a9a; border-color: #527a9a; background:#fff;'}" th:title="${cls.isLocked ? 'Mở khóa phòng học' : 'Khóa phòng học'}">
+                                            <i th:class="${cls.isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-lock-open'}"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Gửi thông báo khẩn -->
+                                    <button type="button" class="btn-action" style="color:#0284c7; border-color: #0284c7; background:#f0f7ff; margin:0 2px;"
+                                            th:data-id="${cls.id}"
+                                            th:data-title="${cls.title}"
+                                            onclick="openBroadcastModal(this.getAttribute('data-id'), this.getAttribute('data-title'))"
+                                            title="Gửi thông báo khẩn tới học viên">
+                                        <i class="fa-solid fa-bullhorn"></i>
+                                    </button>
+                                    <!-- Xuất CSV điểm danh -->
+                                    <a th:href="@{'/classrooms/' + ${cls.id} + '/attendance/export'}" class="btn-action" style="color:#0284c7; border-color: #0284c7; background:#f0f7ff; margin:0 2px; text-decoration:none;" title="Xuất file CSV / Excel điểm danh">
+                                        <i class="fa-solid fa-file-csv"></i>
+                                    </a>
+                                    <!-- Sửa -->
+                                    <button type="button"
+                                            class="btn-action edit"
+                                            title="Chỉnh sửa"
+                                            th:data-id="${cls.id}"
+                                            th:data-title="${cls.title}"
+                                            th:data-description="${cls.description}"
+                                            th:data-subject="${cls.subject}"
+                                            th:data-platform="${cls.platform}"
+                                            th:data-url="${cls.meetingUrl}"
+                                            th:data-code="${cls.meetingCode}"
+                                            th:data-instructor="${cls.instructorName}"
+                                            th:data-schedule="${cls.scheduleText}"
+                                            th:data-status="${cls.status}"
+                                            th:data-course-id="${cls.courseId ?: ''}"
+                                            th:data-materials-url="${cls.materialsUrl ?: ''}"
+                                            th:data-recording-url="${cls.recordingUrl ?: ''}"
+                                            onclick="openEditClassroomModal(this)">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <!-- Xóa -->
+                                    <form th:action="@{/classrooms/delete}" method="post" style="display:inline; margin:0 0 0 2px;"
+                                          onsubmit="return confirm('Xác nhận xóa lớp học trực tuyến này?');">
+                                        <input type="hidden" name="classroomId" th:value="${cls.id}">
+                                        <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                                        <button type="submit" class="btn-action danger" title="Xóa lớp học">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${classrooms == null or #lists.isEmpty(classrooms)}">
+                                <td colspan="6" style="padding:48px 20px; text-align:center;">
+                                    <div style="font-size:38px; margin-bottom:10px; color: #527a9a;"><i class="fa-solid fa-chalkboard-user"></i></div>
+                                    <h3 style="margin:0 0 6px; font-size:17px; color:#0c4a6e;">Chưa có lớp học trực tuyến nào</h3>
+                                    <p style="margin:0 auto 16px; max-width:440px; color:#527a9a; font-size:13.5px;">
+                                        Hãy tạo lớp học trực tuyến mới qua Google Meet hoặc Microsoft Teams để học viên tham gia.
+                                    </p>
+                                    <a th:href="${portalRole == 'ADMIN' ? '/admin/classrooms/create' : '/instructor/classrooms/create'}"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fa-solid fa-plus"></i> Mở màn hình Thêm Lớp học Trực tuyến
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL CREATE (GOOGLE MEET TỰ ĐỘNG QUA GOOGLE CALENDAR API) -->
+    <div id="createClassroomModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('createClassroomModal')">
+        <div class="cls-modal-card" style="max-width:580px;">
+            <div class="cls-modal-header">
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#0c4a6e;"><i class="fa-solid fa-video" style="color:#0ea5e9;"></i> Thêm Lớp học Trực tuyến mới</h3>
+                    <div style="font-size:0.78rem; color:#0ea5e9; font-weight:600; margin-top:2px;">Tích hợp Google Calendar API — Tự động sinh phòng Google Meet</div>
+                </div>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('createClassroomModal')" style="border:none; background:#dbeafe; width:32px; height:32px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{/classrooms/create}" method="post">
+                <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                <input type="hidden" name="platform" value="GOOGLE_MEET">
+                <input type="hidden" name="meetingUrl" value="AUTO">
+
+                <div class="cls-modal-body" style="padding:18px 22px; display:flex; flex-direction:column; gap:14px;">
+                    <!-- Auto Meet Banner Box -->
+                    <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:34px; height:34px; border-radius:8px; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; display:grid; place-items:center; font-size:1.1rem; flex-shrink:0;">
+                                <i class="fa-solid fa-video"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:0.75rem; font-weight:700; color:#0284c7; text-transform:uppercase;">Phòng Google Meet</div>
+                                <div style="font-size:0.85rem; font-weight:700; color:#0c4a6e;">Tự động cấp mã phòng Google Meet chuẩn khi lưu</div>
+                            </div>
+                        </div>
+                        <span style="font-size:0.72rem; font-weight:700; color:#0ea5e9; background:#e0f2fe; padding:3px 8px; border-radius:12px;">Google Calendar API</span>
+                    </div>
+
+                    <!-- 1. Tên lớp học -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            1. Tên lớp học / Chủ đề buổi học <span style="color:#ef4444;">*</span>
+                        </label>
+                        <input type="text" name="title" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; box-sizing:border-box;">
+                    </div>
+
+                    <!-- 2. Giảng viên phụ trách -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            2. Giảng viên phụ trách <span style="color:#ef4444;">*</span>
+                        </label>
+                        <select name="instructorName" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff; box-sizing:border-box;">
+                            <option th:each="ins : ${instructors}"
+                                    th:with="insDisplayName=${ins.fullName != null and !#strings.isEmpty(ins.fullName) ? ins.fullName : ins.userName}"
+                                    th:value="${insDisplayName}"
+                                    th:selected="${insDisplayName == session.userFullName}"
+                                    th:text="${insDisplayName + ('ADMIN'.equalsIgnoreCase(ins.role) ? ' (Quản trị viên)' : ' (Giảng viên)')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- 2.1 Khóa học liên kết -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            <i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> Thuộc khóa học (Tùy chọn)
+                        </label>
+                        <select name="courseId" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff; box-sizing:border-box;">
+                            <option value="">-- Không thuộc khóa học nào (Lớp học tự do) --</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Thời gian học -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            3. Thời gian bắt đầu &amp; kết thúc <span style="color:#ef4444;">*</span>
+                        </label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <input type="datetime-local" name="startTime" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                            <input type="datetime-local" name="endTime" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- 4. Tùy chọn (Môn học & Mật khẩu) -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">Môn học</label>
+                            <select name="subject" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; background:#fff; box-sizing:border-box;">
+                                <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                                    <option th:each="cat, stat : ${categories}" th:value="${cat.name}" th:text="${cat.name}" th:selected="${stat.first}"></option>
+                                </optgroup>
+                                <option th:if="${categories == null or categories.isEmpty()}" value="Công nghệ thông tin">Công nghệ thông tin</option>
+                            </select>
+                        </div>
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">Mật khẩu lớp (Tùy chọn)</label>
+                            <input type="text" name="meetingCode" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- 4.1 Tài liệu & Recording -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">
+                                <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Link Tài liệu (Slide / Drive)
+                            </label>
+                            <input type="url" name="materialsUrl" placeholder="https://drive.google.com/..." style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">
+                                <i class="fa-solid fa-circle-play" style="color:#dc2626;"></i> Link Video xem lại (Recording)
+                            </label>
+                            <input type="url" name="recordingUrl" placeholder="https://youtube.com/... hoặc Drive" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">Mô tả ngắn</label>
+                        <textarea name="description" rows="2" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; font-family:inherit; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('createClassroomModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#0ea5e9; border:none; font-weight:700;">
+                        <i class="fa-solid fa-video"></i> Tạo Lớp &amp; Kích Hoạt Meet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT -->
+    <div id="editClassroomModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('editClassroomModal')">
+        <div class="cls-modal-card">
+            <div class="cls-modal-header">
+                <h3><i class="fa-solid fa-pen-to-square" style="color:#0ea5e9;"></i> Chỉnh sửa Lớp học Trực tuyến</h3>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('editClassroomModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{/classrooms/update}" method="post">
+                <input type="hidden" name="classroomId" id="editClassroomId">
+                <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                <div class="cls-modal-body">
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label>Nền tảng trực tuyến</label>
+                            <select name="platform" id="editClassroomPlatform">
+                                <option value="GOOGLE_MEET">Google Meet</option>
+                                <option value="MS_TEAMS">Microsoft Teams</option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label>Trạng thái</label>
+                            <select name="status" id="editClassroomStatus">
+                                <option value="LIVE">Đang diễn ra</option>
+                                <option value="UPCOMING">Sắp diễn ra</option>
+                                <option value="ENDED">Đã kết thúc</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cls-field">
+                        <label>Tên lớp học <span style="color:#ef4444;">*</span></label>
+                        <input type="text" name="title" id="editClassroomTitle" required>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label>Đường dẫn phòng học <span style="color:#ef4444;">*</span></label>
+                            <input type="text" name="meetingUrl" id="editClassroomUrl" required>
+                        </div>
+                        <div class="cls-field">
+                            <label>Mật khẩu lớp học (Tùy chọn)</label>
+                            <input type="text" name="meetingCode" id="editClassroomCode" placeholder="Để trống nếu không cần mật khẩu">
+                        </div>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label>Môn học / Chuyên đề</label>
+                            <select name="subject" id="editClassroomSubject">
+                                <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                                    <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"></option>
+                                </optgroup>
+                                <optgroup th:if="${tags != null and !tags.isEmpty()}" label="Chuyên đề &amp; Thẻ nhãn (Tags)">
+                                    <option th:each="tag : ${tags}" th:value="${tag.name}" th:text="${tag.name}"></option>
+                                </optgroup>
+                                <option th:if="${(categories == null or categories.isEmpty()) and (tags == null or tags.isEmpty())}" value="CNTT Cơ bản">CNTT Cơ bản</option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label>Giảng viên phụ trách <span style="color:#ef4444;">*</span></label>
+                            <select name="instructorName" id="editClassroomInstructor" required>
+                                <option th:each="ins : ${instructors}"
+                                        th:with="insDisplayName=${ins.fullName != null and !#strings.isEmpty(ins.fullName) ? ins.fullName : ins.userName}"
+                                        th:value="${insDisplayName}"
+                                        th:text="${insDisplayName + ('ADMIN'.equalsIgnoreCase(ins.role) ? ' (Quản trị viên)' : ' (Giảng viên)')}">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label><i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> Thuộc khóa học (Tùy chọn)</label>
+                            <select name="courseId" id="editClassroomCourseId">
+                                <option value="">-- Không thuộc khóa học nào (Lớp học tự do) --</option>
+                                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label>Khung giờ / Lịch học</label>
+                            <input type="text" name="scheduleText" id="editClassroomSchedule">
+                        </div>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label><i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Link Tài liệu buổi học (Slide / Drive)</label>
+                            <input type="url" name="materialsUrl" id="editClassroomMaterialsUrl" placeholder="https://drive.google.com/...">
+                        </div>
+                        <div class="cls-field">
+                            <label><i class="fa-solid fa-circle-play" style="color:#dc2626;"></i> Link Video xem lại (Recording)</label>
+                            <input type="url" name="recordingUrl" id="editClassroomRecordingUrl" placeholder="https://youtube.com/... hoặc Drive">
+                        </div>
+                    </div>
+
+                    <div class="cls-field">
+                        <label>Mô tả nội dung</label>
+                        <textarea name="description" id="editClassroomDesc" rows="3"></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('editClassroomModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ATTENDANCE: XEM DANH SÁCH HỌC VIÊN THAM GIA & XUẤT CSV -->
+    <div id="attendanceModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('attendanceModal')">
+        <div class="cls-modal-card" style="max-width:680px;">
+            <div class="cls-modal-header">
+                <div>
+                    <h3 id="attendanceModalTitle" style="margin:0; font-size:1.15rem; color:#0c4a6e;"><i class="fa-solid fa-users" style="color:#0ea5e9;"></i> Danh sách học viên tham gia</h3>
+                    <div id="attendanceModalSubtitle" style="font-size:0.8rem; color:#527a9a; margin-top:2px;">Điểm danh tự động qua liên kết lớp học</div>
+                </div>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('attendanceModal')" style="border:none; background:#dbeafe; width:32px; height:32px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="cls-modal-body" style="padding:18px 22px; max-height:60vh; overflow-y:auto;">
+                <div id="attendanceLoading" style="text-align:center; padding:24px; color:#527a9a;">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size:22px; color:#0ea5e9;"></i> Đang tải danh sách điểm danh...
+                </div>
+                <div id="attendanceEmpty" style="display:none; text-align:center; padding:32px 16px; color:#527a9a;">
+                    <i class="fa-regular fa-clipboard" style="font-size:36px; color: #527a9a; margin-bottom:8px; display:block;"></i>
+                    Chưa có học viên nào bấm tham gia lớp học này.
+                </div>
+                <div id="attendanceTableWrap" style="display:none; width:100%; overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+                        <thead>
+                            <tr style="background:#f0f7ff; border-bottom:1.5px solid #dbeafe; color:#2b5b7c;">
+                                <th style="padding:10px 12px; width:45px;">STT</th>
+                                <th style="padding:10px 12px;">Học viên</th>
+                                <th style="padding:10px 12px;">Tên đăng nhập</th>
+                                <th style="padding:10px 12px;">Email</th>
+                                <th style="padding:10px 12px;">Thời gian vào</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span id="attendanceTotalCount" style="font-size:13px; font-weight:700; color:#0ea5e9;">Tổng cộng: 0 học viên</span>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('attendanceModal')">Đóng</button>
+                    <a id="attendanceExportLink" href="#" class="btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BROADCAST: GỬI THÔNG BÁO KHẨN ĐẾN HỌC VIÊN -->
+    <div id="broadcastModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('broadcastModal')">
+        <div class="cls-modal-card" style="max-width:520px;">
+            <div class="cls-modal-header" style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#0369a1;"><i class="fa-solid fa-bullhorn" style="color:#0284c7;"></i> Phát thông báo khẩn cho lớp</h3>
+                    <div id="broadcastModalSubtitle" style="font-size:0.8rem; color:#0284c7; margin-top:2px;">Tên lớp học</div>
+                </div>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('broadcastModal')" style="border:none; background:#e0f2fe; width:32px; height:32px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="broadcastForm" method="post" action="">
+                <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                <div class="cls-modal-body" style="padding:18px 22px; display:flex; flex-direction:column; gap:12px;">
+                    <p style="margin:0; font-size:13.5px; color:#2b5b7c;">
+                        Thông báo này sẽ gửi trực tiếp đến hộp thư &amp; thông báo hệ thống của tất cả học viên đã ghi danh khóa học hoặc đã từng tham gia phòng học này.
+                    </p>
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-weight:700; color:#0c4a6e;">Nội dung thông báo khẩn <span style="color:#ef4444;">*</span></label>
+                        <textarea name="message" required rows="4" placeholder="VD: Lớp học dời sang 20:00 tối nay do sự cố kỹ thuật..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('broadcastModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#0284c7; border-color:#0284c7;"><i class="fa-solid fa-paper-plane"></i> Gửi thông báo ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL END NOW: KẾT THÚC BUỔI HỌC VÀ NHẬP LINK XEM LẠI -->
+    <div id="endClassroomModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('endClassroomModal')">
+        <div class="cls-modal-card" style="max-width:520px;">
+            <div class="cls-modal-header" style="background:#fef2f2; border-bottom:1px solid #fecaca;">
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#991b1b;"><i class="fa-solid fa-flag-checkered" style="color:#dc2626;"></i> Kết thúc lớp học</h3>
+                    <div id="endModalSubtitle" style="font-size:0.8rem; color:#b91c1c; margin-top:2px;">Tên lớp học</div>
+                </div>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('endClassroomModal')" style="border:none; background:#fee2e2; width:32px; height:32px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="endClassroomForm" method="post" action="">
+                <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                <div class="cls-modal-body" style="padding:18px 22px; display:flex; flex-direction:column; gap:12px;">
+                    <p style="margin:0; font-size:13.5px; color:#2b5b7c;">
+                        Trạng thái lớp học sẽ chuyển thành <b>ĐÃ KẾT THÚC (ENDED)</b>. Bạn có thể bổ sung đường dẫn video ghi hình buổi học bên dưới để học viên xem lại.
+                    </p>
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-weight:700; color:#0c4a6e;">Đường dẫn Video xem lại (Recording URL - Tùy chọn)</label>
+                        <input type="url" name="recordingUrl" placeholder="https://drive.google.com/... hoặc https://youtube.com/..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+                    </div>
+                </div>
+                <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('endClassroomModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#dc2626; border-color:#dc2626;"><i class="fa-solid fa-check"></i> Xác nhận kết thúc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openClassroomModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('open');
+        }
+        function closeClassroomModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('open');
+        }
+        function openEditClassroomModal(btn) {
+            document.getElementById('editClassroomId').value = btn.getAttribute('data-id') || '';
+            document.getElementById('editClassroomTitle').value = btn.getAttribute('data-title') || '';
+            document.getElementById('editClassroomDesc').value = btn.getAttribute('data-description') || '';
+            const subj = btn.getAttribute('data-subject') || 'CNTT Cơ bản';
+            const subjSel = document.getElementById('editClassroomSubject');
+            if (subjSel) {
+                let exists = Array.from(subjSel.options).some(o => o.value === subj);
+                if (!exists && subj) {
+                    const opt = document.createElement('option');
+                    opt.value = subj;
+                    opt.textContent = subj;
+                    subjSel.appendChild(opt);
+                }
+                subjSel.value = subj;
+            }
+            document.getElementById('editClassroomPlatform').value = btn.getAttribute('data-platform') || 'GOOGLE_MEET';
+            document.getElementById('editClassroomUrl').value = btn.getAttribute('data-url') || '';
+            document.getElementById('editClassroomCode').value = btn.getAttribute('data-code') || '';
+            document.getElementById('editClassroomInstructor').value = btn.getAttribute('data-instructor') || '';
+            document.getElementById('editClassroomSchedule').value = btn.getAttribute('data-schedule') || '';
+            document.getElementById('editClassroomStatus').value = btn.getAttribute('data-status') || 'LIVE';
+            document.getElementById('editClassroomCourseId').value = btn.getAttribute('data-course-id') || '';
+            document.getElementById('editClassroomMaterialsUrl').value = btn.getAttribute('data-materials-url') || '';
+            document.getElementById('editClassroomRecordingUrl').value = btn.getAttribute('data-recording-url') || '';
+            openClassroomModal('editClassroomModal');
+        }
+
+        let isMyClassesOnly = false;
+        function toggleMyClassesManage() {
+            isMyClassesOnly = !isMyClassesOnly;
+            const btn = document.getElementById('btnToggleMyClasses');
+            const txt = document.getElementById('btnToggleMyClassesText');
+            if (btn && txt) {
+                if (isMyClassesOnly) {
+                    btn.classList.remove('btn-outline');
+                    btn.classList.add('btn-primary');
+                    btn.style.background = '#0ea5e9';
+                    btn.style.color = '#fff';
+                    txt.textContent = 'Đang lọc: Lớp tôi phụ trách';
+                } else {
+                    btn.classList.add('btn-outline');
+                    btn.classList.remove('btn-primary');
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    txt.textContent = 'Lớp tôi phụ trách';
+                }
+            }
+            filterManageTable();
+        }
+
+        function filterManageTable() {
+            const q = (document.getElementById('manageSearchInput').value || '').toLowerCase().trim();
+            const subject = (document.getElementById('manageSubjectFilter') ? document.getElementById('manageSubjectFilter').value : '').toLowerCase().trim();
+            const courseId = (document.getElementById('manageCourseFilter') ? document.getElementById('manageCourseFilter').value : '').trim();
+            const platform = document.getElementById('managePlatformFilter').value;
+            const status = document.getElementById('manageStatusFilter').value;
+
+            document.querySelectorAll('.manage-cls-row').forEach(function (row) {
+                const title = row.getAttribute('data-title') || '';
+                const instructor = row.getAttribute('data-instructor') || '';
+                const code = row.getAttribute('data-code') || '';
+                const rSubject = (row.getAttribute('data-subject') || '').toLowerCase().trim();
+                const rPlatform = row.getAttribute('data-platform') || '';
+                const rStatus = row.getAttribute('data-status') || '';
+                const rCourseId = row.getAttribute('data-course-id') || '';
+                const isMine = row.getAttribute('data-is-mine') === 'true';
+
+                const matchQ = !q || title.includes(q) || instructor.includes(q) || code.includes(q) || rSubject.includes(q);
+                const matchSubject = !subject || rSubject === subject || rSubject.includes(subject) || subject.includes(rSubject);
+                const matchCourse = !courseId || rCourseId === courseId;
+                const matchPlatform = !platform || rPlatform === platform;
+                const matchStatus = !status || rStatus === status;
+                const matchMyOnly = !isMyClassesOnly || isMine;
+
+                row.style.display = (matchQ && matchSubject && matchCourse && matchPlatform && matchStatus && matchMyOnly) ? '' : 'none';
+            });
+        }
+
+        async function openAttendanceModal(id, title) {
+            document.getElementById('attendanceModalSubtitle').textContent = title || 'Lớp học';
+            document.getElementById('attendanceExportLink').href = `/classrooms/${id}/attendance/export`;
+            document.getElementById('attendanceLoading').style.display = 'block';
+            document.getElementById('attendanceEmpty').style.display = 'none';
+            document.getElementById('attendanceTableWrap').style.display = 'none';
+            document.getElementById('attendanceTotalCount').textContent = 'Đang tải...';
+            openClassroomModal('attendanceModal');
+
+            try {
+                const res = await fetch(`/api/classrooms/${id}/attendances`);
+                const list = await res.json();
+                document.getElementById('attendanceLoading').style.display = 'none';
+                if (!list || list.length === 0) {
+                    document.getElementById('attendanceEmpty').style.display = 'block';
+                    document.getElementById('attendanceTotalCount').textContent = 'Tổng cộng: 0 học viên';
+                    return;
+                }
+                const tbody = document.getElementById('attendanceTableBody');
+                tbody.innerHTML = '';
+                list.forEach((att, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid #edf6ff';
+                    const joinedTime = att.joinedAt ? att.joinedAt.replace('T', ' ').substring(0, 19) : '';
+                    tr.innerHTML = `
+                        <td style="padding:10px 12px; font-weight:700; color:#527a9a;">${idx + 1}</td>
+                        <td style="padding:10px 12px; font-weight:600; color:#0c4a6e;">${att.userFullName || att.userName || 'Học viên'}</td>
+                        <td style="padding:10px 12px; color:#2b5b7c;"><code>${att.userName || ''}</code></td>
+                        <td style="padding:10px 12px; color:#2b5b7c;">${att.userEmail || ''}</td>
+                        <td style="padding:10px 12px; color:#0ea5e9; font-weight:600;"><i class="fa-regular fa-clock"></i> ${joinedTime}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('attendanceTableWrap').style.display = 'block';
+                document.getElementById('attendanceTotalCount').textContent = `Tổng cộng: ${list.length} học viên`;
+            } catch (err) {
+                document.getElementById('attendanceLoading').style.display = 'none';
+                document.getElementById('attendanceEmpty').style.display = 'block';
+                document.getElementById('attendanceEmpty').textContent = 'Lỗi tải danh sách điểm danh.';
+            }
+        }
+
+        function openBroadcastModal(id, title) {
+            document.getElementById('broadcastModalSubtitle').textContent = title || 'Lớp học';
+            document.getElementById('broadcastForm').action = `/classrooms/${id}/broadcast`;
+            openClassroomModal('broadcastModal');
+        }
+
+        function openEndNowModal(id, title) {
+            document.getElementById('endModalSubtitle').textContent = title || 'Lớp học';
+            document.getElementById('endClassroomForm').action = `/classrooms/${id}/end-now`;
+            openClassroomModal('endClassroomModal');
+        }
+    </script>
+</body>
+</html>

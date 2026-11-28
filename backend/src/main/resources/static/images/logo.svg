@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="teBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="teBook" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Squircle Background -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#teBg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="14" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- Open Book / Laptop Base Pages -->
+  <path d="M14 36.5C14 35.4 14.9 34.6 16 34.8C21.5 35.6 26.8 37.6 32 40.8C37.2 37.6 42.5 35.6 48 34.8C49.1 34.6 50 35.4 50 36.5V46.2C50 47.2 49.1 48 48.1 47.9C42.6 47.1 37.2 49 32 52C26.8 49 21.4 47.1 15.9 47.9C14.9 48 14 47.2 14 46.2V36.5Z" fill="url(#teBook)"/>
+
+  <!-- Center Spine Accent -->
+  <path d="M32 40.5V51.8" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Graduation Cap Diamond Top -->
+  <path d="M32 13L53 23.5L32 34L11 23.5L32 13Z" fill="#ffffff"/>
+
+  <!-- Code Prompt Symbol (< />) Integrated on Cap Top -->
+  <path d="M27.5 20.5L23.5 23.5L27.5 26.5" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36.5 20.5L40.5 23.5L36.5 26.5" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="33.5" y1="19.8" x2="30.5" y2="27.2" stroke="#0ea5e9" stroke-width="2.1" stroke-linecap="round"/>
+
+  <!-- Graduation Tassel (Right Side) -->
+  <path d="M48.5 25.8V34.5" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="48.5" cy="35.8" r="2.2" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Quản lý Đề thi Mô phỏng & Cuộc thi | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .exam-type-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .type-practice { background: #f0f7ff; color: #0ea5e9; border: 1px solid #dbeafe; }
+        .type-quick { background: #eff6ff; color: #0284c7; border: 1px solid #bfdbfe; }
+        .type-contest { background: #faf5ff; color: #7c3aed; border: 1px solid #e9d5ff; }
+        
+        /* Edit Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 600px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            animation: modalFadeIn 0.2s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Practice Hub Sub-tabs (Gộp Đề thi, Ngân hàng câu hỏi, Ngân hàng thực hành) -->
+            <div class="practice-hub-tabs">
+                <a th:href="@{/certbank/exams}" class="practice-hub-tab active">
+                    <i class="fa-solid fa-graduation-cap"></i> 1. Đề thi Luyện tập
+                </a>
+                <a th:href="@{/certbank/questions}" class="practice-hub-tab">
+                    <i class="fa-solid fa-layer-group"></i> 2. Ngân hàng Câu hỏi
+                </a>
+                <a th:href="@{/certbank/practical-tasks}" class="practice-hub-tab">
+                    <i class="fa-solid fa-laptop-code"></i> 3. Ngân hàng Thực hành
+                </a>
+            </div>
+
+            <!-- Header Title -->
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h1><i class="fa-solid fa-file-signature" style="color:#0ea5e9; margin-right:8px;"></i> Quản lý Đề thi Mô phỏng & Cuộc thi TechEdu</h1>
+                    <p>Khởi tạo và cấu hình các bộ đề thi thử chuẩn quốc tế (MOS Word, Excel, PowerPoint, CNTT, Java...) và quản lý các Cuộc thi Đấu trường.</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button type="button" class="btn" style="background:#f0f7ff; color:#0284c7; border:1.5px solid #7dd3fc; font-weight:800; padding:12px 18px; border-radius:10px; cursor:pointer;" onclick="openAiQuizModal()">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> TẠO CÂU HỎI BẰNG AI
+                    </button>
+                    <a th:href="@{/admin/mock-exams/create-page}" class="btn btn-primary" style="font-weight:800; padding:12px 20px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> TẠO ĐỀ THI MỚI ➔
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid" style="margin-bottom:24px;">
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="fa-solid fa-folder-open"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalExams != null ? totalExams : 0}">0</h3>
+                        <span>Tổng Đề thi & Cuộc thi</span>
+                        <div class="trend up"><i class="fa-solid fa-check-double"></i> Sẵn sàng thi đấu</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-eye"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${activeCount != null ? activeCount : 0}">0</h3>
+                        <span>Đang Đã Xuất Bản</span>
+                        <div class="trend up"><i class="fa-solid fa-globe"></i> Học viên truy cập</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-eye-slash"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${hiddenCount != null ? hiddenCount : 0}">0</h3>
+                        <span>Đề thi Đang Ẩn</span>
+                        <div class="trend up"><i class="fa-solid fa-box-archive"></i> Bản nháp bảo trì</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Width Mock Exams Table Card -->
+            <div class="admin-card">
+                <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3><i class="fa-solid fa-list-check" style="color:#0284c7; margin-right:6px;"></i> Danh sách Bộ Đề Thi & Cuộc Thi (<span th:text="${exams != null ? exams.size() : 0}">0</span>)</h3>
+                    <div>
+                        <a th:href="@{/admin/mock-exams/create-page}" class="btn btn-sm btn-primary" style="font-weight:700;">
+                            <i class="fa-solid fa-plus"></i> Tạo Đề Thi Mới
+                        </a>
+                    </div>
+                </div>
+                    <div class="data-table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tên Đề thi / Quiz</th>
+                                    <th>Chuyên ngành</th>
+                                    <th>Thiết lập & Pass Mark</th>
+                                    <th style="text-align:center;">Số câu</th>
+                                    <th style="text-align:center;">Thời gian</th>
+                                    <th>Trạng thái (Status)</th>
+                                    <th style="text-align:right;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="exam : ${exams}">
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:6px;">
+                                            <i th:if="${exam.isContest}" class="fa-solid fa-trophy" style="color:#d97706;" title="Cuộc thi mô phỏng"></i>
+                                            <b th:text="${exam.title}" style="color:var(--dark); font-size:0.9rem;">Tên đề thi</b>
+                                        </div>
+                                        <div style="font-size:0.75rem; color:var(--muted);" th:text="${exam.description != null && !exam.description.isEmpty() ? exam.description : 'Không có mô tả'}">Mô tả</div>
+                                        <div th:if="${exam.prizeInfo != null && !exam.prizeInfo.isEmpty()}" style="font-size:0.72rem; color:#7c3aed; margin-top:2px;">
+                                            🎁 <span th:text="${exam.prizeInfo}">Giải thưởng</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status role-instructor" th:text="${exam.category != null ? exam.category : 'Microsoft Word'}">Word</span>
+                                    </td>
+                                    <td>
+                                        <div style="font-size:0.78rem; font-weight:700; color:#0c4a6e;">
+                                            🎯 Đạt: <span th:text="${exam.passMark != null ? exam.passMark : 70} + '%'">70%</span>
+                                        </div>
+                                        <div style="display:flex; gap:4px; margin-top:4px; flex-wrap:wrap;">
+                                            <span th:if="${exam.shuffleQuestions}" style="background:#e0f2fe; color:#0369a1; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px;">🔀 Xáo câu</span>
+                                            <span th:if="${exam.shuffleOptions}" style="background:#fef3c7; color:#b45309; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px;">🔀 Xáo đ/án</span>
+                                        </div>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <b style="color:#0ea5e9;" th:text="${exam.totalQuestions} + ' câu'">0 câu</b>
+                                    </td>
+                                    <td style="text-align:center;" th:text="${exam.durationMinutes} + ' phút'">15 phút</td>
+                                    <td>
+                                        <span th:if="${exam.statusLabel == 'PUBLISHED'}" style="background:#e0f2fe; color:#0369a1; border:1px solid #dbeafe; font-weight:800; font-size:12px; padding:4px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;">
+                                            🚀 Published
+                                        </span>
+                                        <span th:unless="${exam.statusLabel == 'PUBLISHED'}" style="background:#edf6ff; color:#527a9a; border:1px solid #cbd5e1; font-weight:700; font-size:12px; padding:4px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;">
+                                            📝 Draft (Nháp)
+                                        </span>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <div style="display:flex; gap:6px; justify-content:flex-end;">
+                                            <!-- Toggle Xuất bản (Publish / Draft) -->
+                                            <form method="post" th:action="@{/admin/mock-exams/toggle-publish}" style="display:inline;">
+                                                <input type="hidden" name="examId" th:value="${exam.id}">
+                                                <button type="submit" class="btn-action" th:style="${exam.statusLabel == 'PUBLISHED'} ? 'background:#fee2e2; color:#ef4444;' : 'background:#e0f2fe; color:#0369a1;'" th:title="${exam.statusLabel == 'PUBLISHED'} ? 'Chuyển thành Draft' : 'Xuất bản Published'">
+                                                    <i class="fa-solid" th:classappend="${exam.statusLabel == 'PUBLISHED'} ? ' fa-eye-slash' : ' fa-rocket'"></i>
+                                                </button>
+                                            </form>
+                                            <!-- Bảng Xếp Hạng (Leaderboard) -->
+                                            <a th:href="@{/admin/mock-exams/{id}/leaderboard(id=${exam.id})}" class="btn-action" title="Xem Bảng Xếp Hạng Cuộc thi">
+                                                <i class="fa-solid fa-trophy" style="color:#d97706;"></i>
+                                            </a>
+                                            <!-- Ngân hàng câu hỏi trong đề -->
+                                            <a th:href="@{/admin/mock-exams/{id}/questions(id=${exam.id})}" class="btn-action" title="Quản lý câu hỏi trong đề">
+                                                <i class="fa-solid fa-list-ol"></i>
+                                            </a>
+                                            <!-- Sửa thông tin -->
+                                            <button type="button" class="btn-action edit" title="Sửa thông tin đề thi"
+                                                    th:data-id="${exam.id}"
+                                                    th:data-title="${exam.title}"
+                                                    th:data-category="${exam.category}"
+                                                    th:data-type="${exam.type}"
+                                                    th:data-duration="${exam.durationMinutes}"
+                                                    th:data-iscontest="${exam.isContest}"
+                                                    th:data-prize="${exam.prizeInfo}"
+                                                    th:data-desc="${exam.description}"
+                                                    onclick="openEditExamModal(this)">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                            <!-- Xóa -->
+                                            <form method="post" th:action="@{/admin/mock-exams/delete}" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bộ đề thi này và toàn bộ câu hỏi?');">
+                                                <input type="hidden" name="examId" th:value="${exam.id}">
+                                                <button type="submit" class="btn-action delete" title="Xóa đề thi vĩnh viễn"><i class="fa-solid fa-trash-can"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${exams == null || exams.isEmpty()}">
+                                    <td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">Chưa có bộ đề thi mô phỏng nào. Hãy tạo đề thi mới ở form trên!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+        </main>
+    </div>
+
+    <!-- Edit Exam Modal -->
+    <div id="editExamModal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #dbeafe; padding-bottom:12px;">
+                <h3 style="margin:0; font-size:1.1rem; color:var(--dark);"><i class="fa-solid fa-pen-to-square" style="color:#0ea5e9;"></i> Cập nhật Thông tin Đề thi / Cuộc thi</h3>
+                <button type="button" onclick="closeEditExamModal()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--muted);">&times;</button>
+            </div>
+            <form method="post" th:action="@{/admin/mock-exams/update}">
+                <input type="hidden" id="editExamId" name="examId">
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên Bộ đề thi *</label>
+                        <input type="text" id="editExamTitle" name="title" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Chuyên ngành</label>
+                            <select id="editExamCategory" name="category" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}">Microsoft Word</option>
+                                <option value="Microsoft Word">Microsoft Word</option>
+                                <option value="Microsoft Excel">Microsoft Excel</option>
+                                <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                                <option value="CNTT Cơ bản">CNTT Cơ bản</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Loại Đề thi</label>
+                            <select id="editExamType" name="type" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                <option value="Đề thi thử">Đề thi thử</option>
+                                <option value="Kiểm tra nhanh">Kiểm tra nhanh</option>
+                                <option value="Thi cuối khóa">Thi cuối khóa</option>
+                                <option value="Cuộc thi Đấu trường">Cuộc thi Đấu trường</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Thời gian làm bài (phút)</label>
+                        <input type="number" id="editExamDuration" name="durationMinutes" min="5" max="300" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:8px; padding:10px; background:#faf5ff; border:1px solid #e9d5ff; border-radius:8px;">
+                        <input type="checkbox" id="editIsContest" name="isContest" value="true" style="width:18px; height:18px; cursor:pointer;">
+                        <label for="editIsContest" style="font-size:0.85rem; font-weight:600; color:#7c3aed; cursor:pointer; margin:0;">
+                            🏆 Đây là Cuộc thi Mô phỏng (Có Bảng Xếp Hạng & Giải thưởng)
+                        </label>
+                    </div>
+
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Giải thưởng Cuộc thi</label>
+                        <input type="text" id="editExamPrize" name="prizeInfo" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                    </div>
+
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mô tả ngắn</label>
+                        <textarea id="editExamDesc" name="description" rows="3" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-family:inherit;"></textarea>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditExamModal()">Hủy</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openEditExamModal(btn) {
+            document.getElementById('editExamId').value = btn.getAttribute('data-id');
+            document.getElementById('editExamTitle').value = btn.getAttribute('data-title');
+            document.getElementById('editExamCategory').value = btn.getAttribute('data-category') || 'Microsoft Word';
+            document.getElementById('editExamType').value = btn.getAttribute('data-type') || 'Đề thi thử';
+            document.getElementById('editExamDuration').value = btn.getAttribute('data-duration') || '60';
+            document.getElementById('editIsContest').checked = (btn.getAttribute('data-iscontest') === 'true');
+            document.getElementById('editExamPrize').value = btn.getAttribute('data-prize') || '';
+            document.getElementById('editExamDesc').value = btn.getAttribute('data-desc') || '';
+            document.getElementById('editExamModal').classList.add('active');
+        }
+
+        function closeEditExamModal() {
+            document.getElementById('editExamModal').classList.remove('active');
+        }
+    </script>
+
+    <!-- AI Quiz Generator Modal Fragment -->
+    <div th:replace="~{fragments/ai_quiz_generator_modal :: ai_quiz_generator_modal}"></div>
+</body>
+</html>

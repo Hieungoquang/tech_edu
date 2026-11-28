@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Chỉnh sửa bài viết</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding: 32px 0; background: #f0f7ff; min-height: 80vh;">
+        <div class="container" style="max-width: 800px;">
+            <div style="margin-bottom: 20px;">
+                <a th:href="@{/community/post/{id}(id=${post.id})}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 8px 16px; border-radius: 20px; background: #fff;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại chi tiết bài viết
+                </a>
+            </div>
+
+            <!-- Edit Form Card -->
+            <div style="background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 32px; box-shadow: var(--shadow-sm);">
+                <h2 style="font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Chỉnh sửa bài viết thảo luận
+                </h2>
+
+                <form method="post" th:action="@{/community/post/{id}/edit(id=${post.id})}">
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div>
+                            <label style="font-weight: 700; display: block; margin-bottom: 6px;">Tiêu đề câu hỏi / Thảo luận <span style="color: #ef4444;">*</span></label>
+                            <input type="text" name="title" th:value="${post.title}" required style="width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-family: inherit;">
+                        </div>
+
+                        <div>
+                            <label style="font-weight: 700; display: block; margin-bottom: 6px;">Chuyên mục</label>
+                            <select name="category" style="width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #fff; font-family: inherit;">
+                                <option value="💡 Mẹo & Thủ thuật" th:selected="${post.category == '💡 Mẹo & Thủ thuật'}">💡 Mẹo & Thủ thuật</option>
+                                <option value="Microsoft Excel" th:selected="${post.category == 'Microsoft Excel' or post.category == 'Excel'}">Microsoft Excel</option>
+                                <option value="Microsoft Word" th:selected="${post.category == 'Microsoft Word' or post.category == 'Word'}">Microsoft Word</option>
+                                <option value="Microsoft PowerPoint" th:selected="${post.category == 'Microsoft PowerPoint' or post.category == 'PowerPoint'}">Microsoft PowerPoint</option>
+                                <option value="CNTT & Khác" th:selected="${post.category == 'CNTT & Khác' or post.category == 'CNTT'}">CNTT & Khác</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <label style="font-weight: 700; margin: 0;">Nội dung chi tiết <span style="color: #ef4444;">*</span></label>
+                                <span style="font-size: 11.5px; color: var(--muted);">Hỗ trợ định dạng HTML (<b>, <i>, <code>, <br>...)</span>
+                            </div>
+                            <div class="formatting-toolbar" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; background: #edf6ff; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line);">
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<b>', '</b>')" title="In đậm (Bold)" style="font-weight:800; padding:2px 8px; font-size:12px; background:#fff; min-width:28px;"><b>B</b></button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<i>', '</i>')" title="In nghiêng (Italic)" style="font-style:italic; padding:2px 8px; font-size:12px; background:#fff; min-width:28px;"><i>I</i></button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<h3>', '</h3>')" title="Tiêu đề H3" style="padding:2px 8px; font-size:12px; background:#fff; font-weight:700;">H3</button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<ul>\n  <li>', '</li>\n</ul>')" title="Danh sách" style="padding:2px 8px; font-size:12px; background:#fff;"><i class="fa-solid fa-list-ul"></i> Danh sách</button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<code>', '</code>')" title="Mã Code" style="padding:2px 8px; font-size:12px; background:#fff; font-family:monospace;">&lt;/&gt; Code</button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<mark>', '</mark>')" title="Tô sáng" style="padding:2px 8px; font-size:12px; background:#fff; background:#fef08a;">Highlight</button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('editPostContent', '<br>', '')" title="Xuống dòng" style="padding:2px 8px; font-size:12px; background:#fff;">&lt;br&gt;</button>
+                            </div>
+                            <textarea id="editPostContent" name="content" rows="8" required style="width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-family: inherit;" th:text="${post.content}"></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 12px;">
+                        <a th:href="@{/community/post/{id}(id=${post.id})}" class="btn btn-outline" style="border-radius: 10px;">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-primary" style="border-radius: 10px; font-weight: 700; padding: 10px 24px;">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        function insertFormat(textareaId, startTag, endTag) {
+            var textarea = document.getElementById(textareaId);
+            if (!textarea) return;
+            var start = textarea.selectionStart;
+            var end = textarea.selectionEnd;
+            var text = textarea.value;
+            var selectedText = text.substring(start, end);
+            var replacement = startTag + selectedText + endTag;
+            textarea.value = text.substring(0, start) + replacement + text.substring(end);
+            textarea.focus();
+            textarea.setSelectionRange(start + startTag.length, end + startTag.length);
+        }
+    </script>
+</body>
+</html>

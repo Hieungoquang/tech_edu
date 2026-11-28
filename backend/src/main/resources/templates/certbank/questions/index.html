@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Ngân hàng Câu hỏi Trắc nghiệm | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .action-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            color: #2b5b7c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .btn-icon:hover {
+            background: #f0f7ff;
+            border-color: #527a9a;
+        }
+        .btn-icon.edit:hover {
+            color: #2563eb;
+            border-color: #0284c7;
+            background: #eff6ff;
+        }
+        .btn-icon.delete:hover {
+            color: #ef4444;
+            border-color: #fca5a5;
+            background: #fef2f2;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .modal-container {
+            background: #fff;
+            width: 680px;
+            max-width: 96vw;
+            border-radius: 16px;
+            padding: 24px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .option-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            background: #f0f7ff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+        }
+        .qb-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .qb-stat-card {
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .qb-stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .excel-dropzone {
+            border: 2px dashed #38bdf8;
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 22px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .excel-dropzone:hover {
+            background: #e0f2fe;
+            border-color: #0ea5e9;
+        }
+        .diff-badge {
+            font-size: 12px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .diff-badge.easy {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .diff-badge.medium {
+            background: #fef9c3;
+            color: #a16207;
+        }
+        .diff-badge.hard {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+    <th:block th:if="${user != null and user.isAdmin()}">
+        <aside th:replace="~{admin/layout/base :: aside}"></aside>
+    </th:block>
+    <th:block th:unless="${user != null and user.isAdmin()}">
+        <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+    </th:block>
+
+    <div class="admin-main">
+        <th:block th:if="${user != null and user.isAdmin()}">
+            <header th:replace="~{admin/layout/base :: header}"></header>
+        </th:block>
+        <th:block th:unless="${user != null and user.isAdmin()}">
+            <header th:replace="~{instructor/layout/base :: header}"></header>
+        </th:block>
+
+        <main class="admin-content" style="padding: 24px;">
+            <!-- Practice Hub Sub-tabs -->
+            <div class="practice-hub-tabs">
+                <a th:href="@{/certbank/exams}" class="practice-hub-tab">
+                    <i class="fa-solid fa-graduation-cap"></i> 1. Quản lý Đề luyện tập
+                </a>
+                <a th:href="@{/certbank/questions}" class="practice-hub-tab active">
+                    <i class="fa-solid fa-layer-group"></i> 2. Ngân hàng Câu hỏi
+                </a>
+                <a th:href="@{/certbank/practical-tasks}" class="practice-hub-tab">
+                    <i class="fa-solid fa-laptop-code"></i> 3. Ngân hàng Thực hành
+                </a>
+            </div>
+
+            <!-- Header & Actions -->
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h2 style="margin:0;"><i class="fa-solid fa-layer-group" style="color:#0ea5e9; margin-right:8px;"></i> Ngân hàng Câu hỏi Trắc nghiệm</h2>
+                    <p style="color:#527a9a; font-size:14px; margin:4px 0 0;">Quản lý kho câu hỏi chuẩn hóa, hỗ trợ Import nhanh từ file Excel (.xlsx), tải biểu mẫu Excel và xuất dữ liệu.</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a th:href="@{/certbank/questions/import/template}" class="btn btn-outline" style="border-color:#38bdf8; color:#0284c7; background:#f0f7ff; font-weight:700; text-decoration:none; display:inline-flex; align-items:center;">
+                        <i class="fa-solid fa-file-arrow-down" style="color:#0ea5e9; margin-right:6px;"></i> Tải file mẫu .xlsx
+                    </a>
+                    <button type="button" class="btn btn-primary" onclick="openModal('modalImportFile')" style="background:#0ea5e9; border:none; font-weight:700; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                        <i class="fa-solid fa-file-excel" style="margin-right:6px;"></i> Import Excel
+                    </button>
+                    <a th:href="@{/certbank/questions/export-excel(subjectId=${activeSubjectId})}" class="btn btn-outline" style="border-color: #527a9a; color:#2b5b7c; text-decoration:none; display:inline-flex; align-items:center;">
+                        <i class="fa-solid fa-file-export" style="color:#0284c7; margin-right:6px;"></i> Xuất Excel
+                    </a>
+                </div>
+            </div>
+
+            <!-- Subject Tabs -->
+            <div style="display:flex; gap:8px; border-bottom:2px solid #dbeafe; margin-bottom:18px; overflow-x:auto;">
+                <a th:each="s : ${subjects}"
+                   th:href="@{/certbank/questions(subjectId=${s.id})}"
+                   th:text="${s.name}"
+                   th:style="${s.id == activeSubjectId ? 'padding:10px 18px; font-weight:700; color:#0ea5e9; border-bottom:3px solid #0ea5e9; text-decoration:none; white-space:nowrap; background:#f0f7ff; border-radius:8px 8px 0 0;' : 'padding:10px 18px; color:#527a9a; text-decoration:none; white-space:nowrap; font-weight:600;'}">
+                   Word
+                </a>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="qb-stat-grid">
+                <div class="qb-stat-card">
+                    <div class="qb-stat-icon" style="background:#edf6ff; color:#0c4a6e;"><i class="fa-solid fa-database"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Tổng câu hỏi môn này</div>
+                        <div style="font-size:22px; font-weight:800; color:#0c4a6e;" th:text="${totalSubjectCount ?: 0}">0</div>
+                    </div>
+                </div>
+                <div class="qb-stat-card">
+                    <div class="qb-stat-icon" style="background:#e0f2fe; color:#0369a1;"><i class="fa-solid fa-seedling"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Mức Dễ</div>
+                        <div style="font-size:22px; font-weight:800; color:#0369a1;" th:text="${easyCount ?: 0}">0</div>
+                    </div>
+                </div>
+                <div class="qb-stat-card">
+                    <div class="qb-stat-icon" style="background:#fef9c3; color:#a16207;"><i class="fa-solid fa-layer-group"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Mức Trung bình</div>
+                        <div style="font-size:22px; font-weight:800; color:#a16207;" th:text="${mediumCount ?: 0}">0</div>
+                    </div>
+                </div>
+                <div class="qb-stat-card">
+                    <div class="qb-stat-icon" style="background:#fee2e2; color:#b91c1c;"><i class="fa-solid fa-fire"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">Mức Khó</div>
+                        <div style="font-size:22px; font-weight:800; color:#b91c1c;" th:text="${hardCount ?: 0}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div style="background:#fff; border:1px solid #dbeafe; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <form method="get" th:action="@{/certbank/questions}" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1;">
+                    <input type="hidden" name="subjectId" th:value="${activeSubjectId}"/>
+                    <div style="position:relative; min-width:220px; flex:1;">
+                        <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:11px; top:50%; transform:translateY(-50%); color: #527a9a; font-size:13px;"></i>
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm..."
+                               style="width:100%; padding:8px 12px 8px 34px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; box-sizing:border-box;">
+                    </div>
+                    <select name="topicId" onchange="this.form.submit()" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; background:#fff;">
+                        <option value="">-- Tất cả Chủ đề --</option>
+                        <option th:each="t : ${topics}" th:value="${t.id}" th:text="${t.name}" th:selected="${selectedTopicId == t.id}"></option>
+                    </select>
+                    <select name="difficulty" onchange="this.form.submit()" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; background:#fff;">
+                        <option value="">-- Tất cả Độ khó --</option>
+                        <option value="EASY" th:selected="${selectedDifficulty == 'EASY'}">🟢 Dễ</option>
+                        <option value="MEDIUM" th:selected="${selectedDifficulty == 'MEDIUM'}">🟡 Trung bình</option>
+                        <option value="HARD" th:selected="${selectedDifficulty == 'HARD'}">🔴 Khó</option>
+                    </select>
+                    <select name="type" onchange="this.form.submit()" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; background:#fff;">
+                        <option value="">-- Loại câu hỏi --</option>
+                        <option value="SINGLE_CHOICE" th:selected="${selectedType == 'SINGLE_CHOICE'}">1 đáp án đúng</option>
+                        <option value="MULTIPLE_CHOICE" th:selected="${selectedType == 'MULTIPLE_CHOICE'}">Nhiều đáp án đúng</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary" style="padding:8px 14px;">Lọc</button>
+                    <a th:href="@{/certbank/questions(subjectId=${activeSubjectId})}" class="btn btn-sm btn-outline" style="padding:8px 12px;">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại
+                    </a>
+                </form>
+
+                <!-- Bulk Delete Button -->
+                <button type="button" id="btnBulkDelete" onclick="submitBulkDelete()"
+                        style="display:none; padding:8px 14px; border-radius:8px; border:1px solid #fca5a5; background:#fee2e2; color:#dc2626; font-weight:700; font-size:13px; cursor:pointer;">
+                    <i class="fa-solid fa-trash-can"></i> Xóa các câu đã chọn (<span id="selectedCountText">0</span>)
+                </button>
+            </div>
+
+            <!-- Questions Table -->
+            <form id="bulkDeleteForm" th:action="@{/certbank/questions/bulk-delete}" method="post">
+                <input type="hidden" name="subjectId" th:value="${activeSubjectId}">
+            </form>
+            <div class="admin-card" style="background:#fff; border-radius:12px; border:1px solid #dbeafe; overflow-x:auto;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; text-align:left; min-width:840px;">
+                    <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                        <tr>
+                            <th style="padding:12px 14px; width:40px; text-align:center;">
+                                <input type="checkbox" id="checkAllQuestions" onchange="toggleSelectAllQuestions(this)" title="Chọn tất cả"/>
+                            </th>
+                            <th style="padding:12px 14px; width:55px;">STT</th>
+                            <th style="padding:12px 16px;">Nội dung câu hỏi &amp; Phương án</th>
+                            <th style="padding:12px 16px; width:150px;">Chủ đề</th>
+                            <th style="padding:12px 16px; width:110px;">Độ khó</th>
+                            <th style="padding:12px 16px; width:90px;">Đáp án</th>
+                            <th style="padding:12px 16px; width:110px; text-align:center;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(questions)}">
+                            <td colspan="7" style="text-align:center; padding:44px 20px; color:#527a9a;">
+                                <i class="fa-solid fa-file-excel" style="font-size:38px; display:block; margin-bottom:10px; color:#38bdf8;"></i>
+                                <div style="font-weight:700; font-size:16px; color:#0c4a6e; margin-bottom:6px;">Chưa có câu hỏi nào phù hợp</div>
+                                <div style="font-size:13.5px; margin-bottom:14px;">Hãy thêm câu hỏi mới hoặc tải file Excel (.xlsx) lên để nhập hàng loạt vào Ngân hàng câu hỏi.</div>
+                                <button type="button" class="btn btn-primary" onclick="openModal('modalImportFile')">
+                                    <i class="fa-solid fa-file-excel"></i> Import câu hỏi từ Excel ngay
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:each="q, iter : ${questions}" style="border-bottom:1px solid #edf6ff;">
+                            <td style="padding:12px 14px; text-align:center;">
+                                <input type="checkbox" class="question-row-checkbox" th:value="${q.id}" onchange="updateBulkDeleteSelection()"/>
+                            </td>
+                            <td style="padding:12px 14px; font-weight:600; color:#527a9a;" th:text="${iter.count}">1</td>
+                            <td style="padding:12px 16px;">
+                                <div style="font-weight:600; color:#0c4a6e; line-height:1.45;" th:text="${q.content}">Nội dung</div>
+                                <div style="font-size:12.5px; color:#527a9a; margin-top:7px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:6px 14px;">
+                                    <span th:each="opt : ${q.options}"
+                                          th:style="${opt.isCorrect ? 'background:#f0f7ff; border:1px solid #dbeafe; color:#0369a1; padding:4px 8px; border-radius:6px; font-weight:600;' : 'padding:4px 8px;'}">
+                                        <b th:text="${opt.letter} + '.'">A.</b>
+                                        <span th:text="${opt.content}">Phương án</span>
+                                    </span>
+                                </div>
+                                <div th:if="${q.explanation != null and !#strings.isEmpty(q.explanation)}"
+                                     style="margin-top:6px; font-size:12px; color:#0284c7; background:#f0f7ff; padding:5px 10px; border-radius:6px; border-left:3px solid #38bdf8;">
+                                    <i class="fa-regular fa-lightbulb"></i> <b>Giải thích:</b> <span th:text="${q.explanation}"></span>
+                                </div>
+                            </td>
+                            <td style="padding:12px 16px;">
+                                <span th:text="${q.topic != null ? q.topic.name : 'Chung'}" style="font-size:12.5px; color:#1e4e68; background:#edf6ff; padding:4px 9px; border-radius:6px; font-weight:600;">Chủ đề</span>
+                            </td>
+                            <td style="padding:12px 16px;">
+                                <span th:class="${'diff-badge ' + (q.difficulty == 'HARD' ? 'hard' : (q.difficulty == 'MEDIUM' ? 'medium' : 'easy'))}"
+                                      th:text="${q.difficultyLabel}">Dễ</span>
+                            </td>
+                            <td style="padding:12px 16px;">
+                                <span style="background:#f0f7ff; color:#0ea5e9; border:1px solid #dbeafe; font-weight:800; padding:4px 10px; border-radius:6px; font-size:13px;"
+                                      th:text="${q.correctLetters}">A</span>
+                            </td>
+                            <td style="padding:12px 16px; text-align:center;">
+                                <div class="action-btns">
+                                    <button type="button" class="btn-icon edit" title="Sửa câu hỏi" th:onclick="'openEditQuestionModal(' + ${q.id} + ')'">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <form th:action="@{/certbank/questions/delete/{id}(id=${q.id})}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa câu hỏi này?');">
+                                        <button type="submit" class="btn-icon delete" title="Xóa câu hỏi">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Modal Edit Question -->
+            <div id="modalEditQuestion" class="modal-overlay" onclick="closeOnBackdrop(event, 'modalEditQuestion')">
+                <div class="modal-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-pen-to-square" style="color:#2563eb;"></i> Cập nhật câu hỏi</h3>
+                        <button type="button" onclick="closeModal('modalEditQuestion')" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form id="formEditQuestion" method="post">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Chủ đề</label>
+                                <select name="topicId" id="editTopicId" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1;">
+                                    <option value="">-- Chọn chủ đề --</option>
+                                    <option th:each="t : ${topics}" th:value="${t.id}" th:text="${t.name}"></option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Hoặc tạo Chủ đề mới</label>
+                                <input type="text" name="newTopicName" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Nội dung câu hỏi <span style="color:#ef4444;">*</span></label>
+                            <textarea name="content" id="editContent" rows="3" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Loại câu hỏi</label>
+                                <select name="type" id="editType" onchange="syncOptionInputTypes('formEditQuestion', this.value)" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1;">
+                                    <option value="SINGLE_CHOICE">Một đáp án đúng</option>
+                                    <option value="MULTIPLE_CHOICE">Nhiều đáp án đúng</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Độ khó</label>
+                                <select name="difficulty" id="editDifficulty" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1;">
+                                    <option value="EASY">🟢 Dễ</option>
+                                    <option value="MEDIUM">🟡 Trung bình</option>
+                                    <option value="HARD">🔴 Khó</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:6px;">
+                                Các lựa chọn (Tích chọn đáp án đúng):
+                            </label>
+                            <div id="editOptionsContainer"></div>
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Giải thích đáp án</label>
+                            <textarea name="explanation" id="editExplanation" rows="2" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"></textarea>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('modalEditQuestion')">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Cập nhật</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Import Excel / Word / PDF -->
+            <div id="modalImportFile" class="modal-overlay" onclick="closeOnBackdrop(event, 'modalImportFile')">
+                <div class="modal-container" style="width: 620px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-file-excel" style="color:#0ea5e9;"></i> Import Câu hỏi Trắc nghiệm từ Excel
+                        </h3>
+                        <button type="button" onclick="closeModal('modalImportFile')" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form th:action="@{/certbank/questions/import/preview}" method="post" enctype="multipart/form-data">
+                        <!-- Chọn môn học -->
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; font-weight:700; font-size:13.5px; color:#0c4a6e; margin-bottom:6px;">
+                                1. Chọn Môn học cần nhập câu hỏi <span style="color:#ef4444;">*</span>
+                            </label>
+                            <select name="subjectId" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:600;">
+                                <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.name}" th:selected="${s.id == activeSubjectId}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Hướng dẫn & Tải file Excel mẫu -->
+                        <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:14px; margin-bottom:14px; font-size:13px; color:#1e4e68;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                <b style="color:#0c4a6e;"><i class="fa-solid fa-table" style="color:#0ea5e9;"></i> Cấu trúc cột chuẩn trong File Excel (.xlsx):</b>
+                                <a th:href="@{/certbank/questions/import/template}"
+                                   style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-download"></i> Tải file Excel mẫu (.xlsx)
+                                </a>
+                            </div>
+                            <div style="overflow-x:auto;">
+                                <table style="width:100%; border-collapse:collapse; font-size:11.5px; background:#fff; border:1px solid #cbd5e1;">
+                                    <thead>
+                                        <tr style="background:#f0f7ff; color:#0369a1; font-weight:700;">
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">STT</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Nội dung câu hỏi *</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Đáp án A *</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Đáp án B *</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Đáp án C</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Đáp án D</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Đáp án đúng *</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Chủ đề</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Độ khó</th>
+                                            <th style="padding:5px 7px; border:1px solid #cbd5e1;">Giải thích</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1; text-align:center;">1</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Phím tắt in đậm?</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Ctrl + B</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Ctrl + I</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Ctrl + U</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Ctrl + E</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1; text-align:center; font-weight:700; color:#0ea5e9;">A</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Định dạng</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Dễ</td>
+                                            <td style="padding:5px 7px; border:1px solid #cbd5e1;">Bold</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div style="margin-top:8px; font-size:12px; color:#527a9a;">
+                                💡 Ngoài <b>Excel (.xlsx, .xls, .csv)</b>, hệ thống còn hỗ trợ đọc câu hỏi từ <b>Word (.docx)</b> và <b>PDF (.pdf)</b>.
+                            </div>
+                        </div>
+
+                        <!-- Chọn file -->
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; font-weight:700; font-size:13.5px; color:#0c4a6e; margin-bottom:6px;">
+                                2. Chọn tệp câu hỏi tải lên (.xlsx, .xls, .csv, .docx, .pdf) <span style="color:#ef4444;">*</span>
+                            </label>
+                            <label class="excel-dropzone" style="display:block;">
+                                <i class="fa-solid fa-cloud-arrow-up" style="font-size:28px; color:#0ea5e9; margin-bottom:6px; display:block;"></i>
+                                <div style="font-weight:700; color:#0369a1; font-size:14px;" id="excelSelectedFileName">Nhấn để chọn file Excel (.xlsx, .xls, .csv) hoặc Word/PDF</div>
+                                <div style="font-size:12px; color:#527a9a; margin-top:4px;">Hỗ trợ tối đa hàng trăm câu hỏi trong 1 lần tải lên</div>
+                                <input type="file" name="file" accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" required
+                                       style="margin-top:10px; max-width:100%;"
+                                       onchange="if(this.files && this.files[0]) document.getElementById('excelSelectedFileName').textContent = '📄 Đã chọn: ' + this.files[0].name;"/>
+                            </label>
+                        </div>
+
+                        <!-- Chế độ xem trước -->
+                        <div style="margin-bottom:18px; background:#f0f7ff; border:1px solid #dbeafe; padding:11px 14px; border-radius:8px; font-size:13px; color:#0369a1; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-circle-check" style="color:#0ea5e9; font-size:16px;"></i>
+                            <span>Hệ thống sẽ mở màn hình <b>Xem trước (Preview)</b> để bạn kiểm tra lại đầy đủ các câu hỏi &amp; đáp án trước khi lưu chính thức.</span>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('modalImportFile')">Đóng</button>
+                            <button type="submit" class="btn btn-primary" style="background:#0ea5e9; border:none; font-weight:700; padding:9px 18px;">
+                                <i class="fa-solid fa-eye" style="margin-right:6px;"></i> Tải file lên &amp; Xem trước (Preview)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'none';
+        }
+
+        function closeOnBackdrop(e, id) {
+            if (e.target && e.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                ['modalEditQuestion', 'modalImportFile'].forEach(closeModal);
+            }
+        });
+
+        function syncOptionInputTypes(formId, questionType) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+            const isMultiple = (questionType === 'MULTIPLE_CHOICE');
+            const inputs = form.querySelectorAll('input[name="correctIndices"]');
+            inputs.forEach(input => {
+                input.type = isMultiple ? 'checkbox' : 'radio';
+            });
+        }
+
+        function toggleSelectAllQuestions(master) {
+            document.querySelectorAll('.question-row-checkbox').forEach(cb => {
+                cb.checked = master.checked;
+            });
+            updateBulkDeleteSelection();
+        }
+
+        function updateBulkDeleteSelection() {
+            const checked = document.querySelectorAll('.question-row-checkbox:checked');
+            const btn = document.getElementById('btnBulkDelete');
+            const countSpan = document.getElementById('selectedCountText');
+            if (countSpan) countSpan.textContent = checked.length;
+            if (btn) btn.style.display = checked.length > 0 ? 'inline-flex' : 'none';
+        }
+
+        function submitBulkDelete() {
+            const checked = document.querySelectorAll('.question-row-checkbox:checked');
+            if (checked.length === 0) return;
+            if (!confirm('Bạn có chắc chắn muốn xóa ' + checked.length + ' câu hỏi đã chọn khỏi Ngân hàng câu hỏi?')) {
+                return;
+            }
+            const form = document.getElementById('bulkDeleteForm');
+            form.querySelectorAll('input[name="questionIds"]').forEach(el => el.remove());
+            checked.forEach(cb => {
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'questionIds';
+                hidden.value = cb.value;
+                form.appendChild(hidden);
+            });
+            form.submit();
+        }
+
+        function openEditQuestionModal(questionId) {
+            fetch('/certbank/questions/api/' + questionId)
+                .then(res => {
+                    if (!res.ok) throw new Error('Không thể tải dữ liệu câu hỏi');
+                    return res.json();
+                })
+                .then(data => {
+                    const form = document.getElementById('formEditQuestion');
+                    form.action = '/certbank/questions/update/' + data.id;
+
+                    document.getElementById('editContent').value = data.content || '';
+                    document.getElementById('editTopicId').value = data.topicId || '';
+                    document.getElementById('editType').value = data.type || 'SINGLE_CHOICE';
+                    document.getElementById('editDifficulty').value = data.difficulty || 'EASY';
+                    document.getElementById('editExplanation').value = data.explanation || '';
+
+                    const isMultiple = (data.type === 'MULTIPLE_CHOICE');
+                    const container = document.getElementById('editOptionsContainer');
+                    container.innerHTML = '';
+
+                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    const options = (data.options && data.options.length > 0) ? data.options : [
+                        { text: '', isCorrect: true },
+                        { text: '', isCorrect: false },
+                        { text: '', isCorrect: false },
+                        { text: '', isCorrect: false }
+                    ];
+                    while (options.length < 4) {
+                        options.push({ text: '', isCorrect: false });
+                    }
+
+                    options.forEach((opt, idx) => {
+                        const letter = letters[idx] || (idx + 1);
+                        const row = document.createElement('div');
+                        row.className = 'option-row';
+
+                        const checkedAttr = opt.isCorrect ? 'checked' : '';
+                        const inputType = isMultiple ? 'checkbox' : 'radio';
+
+                        row.innerHTML = `
+                            <input type="${inputType}" name="correctIndices" value="${idx}" ${checkedAttr} title="Đánh dấu đáp án đúng"/>
+                            <span style="font-weight:700; width:20px;">${letter}.</span>
+                            <input type="text" name="optionTexts" value="${(opt.text || '').replace(/"/g, '&quot;')}" ${idx < 2 ? 'required' : ''}
+                                   style="flex:1; padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1;"/>
+                        `;
+                        container.appendChild(row);
+                    });
+
+                    openModal('modalEditQuestion');
+                })
+                .catch(err => {
+                    alert('Lỗi khi tải thông tin câu hỏi: ' + err.message);
+                });
+        }
+    </script>
+</body>
+</html>

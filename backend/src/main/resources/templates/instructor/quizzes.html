@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bộ đề Trắc nghiệm | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý Bộ đề Trắc nghiệm &amp; Quizzes</h1>
+                    <p>Tạo các bài kiểm tra trắc nghiệm, quản lý câu hỏi và theo dõi kết quả làm bài thực tế.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openModal('createQuizModal')">
+                    <i class="fa-solid fa-plus"></i> Tạo đề Quiz mới
+                </button>
+            </div>
+
+            <div th:if="${success}" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; font-size:0.9rem;" th:text="${success}"></div>
+            <div th:if="${error}" style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; font-size:0.9rem;" th:text="${error}"></div>
+
+            <!-- Quiz List Table -->
+            <div class="admin-card">
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tiêu đề Quiz</th>
+                                <th>Chuyên đề / Loại</th>
+                                <th>Số câu hỏi</th>
+                                <th>Thời gian làm bài</th>
+                                <th>Lượt tham gia</th>
+                                <th>Điểm TB</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${quizItems == null or quizItems.isEmpty()}">
+                                <td colspan="7" style="text-align:center; padding:32px; color:var(--muted);">
+                                    Chưa có bộ đề trắc nghiệm nào. Hãy bấm <b>Tạo đề Quiz mới</b> để bắt đầu!
+                                </td>
+                            </tr>
+                            <tr th:each="item : ${quizItems}">
+                                <td><b th:text="${item.exam.title}">Tiêu đề</b></td>
+                                <td th:text="${item.exam.category != null ? item.exam.category : item.exam.type}">Chuyên đề</td>
+                                <td th:text="${(item.exam.totalQuestions != null ? item.exam.totalQuestions : 0) + ' câu'}">0 câu</td>
+                                <td th:text="${(item.exam.durationMinutes != null ? item.exam.durationMinutes : 60) + ' phút'}">60 phút</td>
+                                <td th:text="${item.attemptCount + ' lượt'}">0 lượt</td>
+                                <td><span style="color:#0ea5e9; font-weight:700;" th:text="${item.avgScore + ' / 10'}">0 / 10</span></td>
+                                <td>
+                                    <div style="display:flex; gap:6px; align-items:center;">
+                                        <a class="btn-action edit" th:href="@{/instructor/mock-exams/{id}/questions(id=${item.exam.id})}" title="Quản lý câu hỏi"><i class="fa-solid fa-pen"></i></a>
+                                        <form th:action="@{/instructor/quizzes/delete}" method="post" style="margin:0;" onsubmit="return confirm('Xác nhận xóa bộ đề này và toàn bộ câu hỏi bên trong?')">
+                                            <input type="hidden" name="examId" th:value="${item.exam.id}"/>
+                                            <button type="submit" class="btn-action danger" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Tạo Quiz Mới -->
+            <div id="createQuizModal" class="admin-modal" onclick="if(event.target === this) closeModal('createQuizModal')">
+                <div class="admin-modal-dialog" style="max-width:600px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-circle-question" style="color:var(--primary); margin-right:6px;"></i> Tạo bài kiểm tra Quiz mới</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('createQuizModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form th:action="@{/instructor/mock-exams/create}" method="post" class="admin-card-body" style="display:flex; flex-direction:column; gap:16px;">
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tiêu đề bài kiểm tra *</label>
+                            <input type="text" name="title" required placeholder="VD: Trắc nghiệm tổng kết Chương 1" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Loại bài kiểm tra</label>
+                                <input type="text" name="type" value="Quiz bài học" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Thời gian (phút)</label>
+                                <input type="number" name="durationMinutes" value="20" min="5" max="180" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mô tả ngắn</label>
+                            <textarea name="description" rows="3" placeholder="Mô tả nội dung bài kiểm tra..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);"></textarea>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--line); padding-top:14px;">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('createQuizModal')">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Tạo bộ đề</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function openModal(id) {
+            var el = document.getElementById(id);
+            if (el) { el.style.display = 'grid'; el.classList.add('open'); }
+        }
+        function closeModal(id) {
+            var el = document.getElementById(id);
+            if (el) { el.classList.remove('open'); el.style.display = 'none'; }
+        }
+    </script>
+</body>
+</html>

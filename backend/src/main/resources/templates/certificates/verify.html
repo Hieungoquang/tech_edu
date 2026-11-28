@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra cứu & Xác thực Chứng chỉ số | TechEdu</title>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <link rel="stylesheet" th:href="@{/css/certificate.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body style="background: #f0f7ff; color: #0c4a6e; min-height: 100vh; display: flex; flex-direction: column;">
+
+    <!-- Minimal Header for Verification -->
+    <header style="background: #ffffff; border-bottom: 1px solid #dbeafe; padding: 14px 24px;">
+        <div style="max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a th:href="@{/}" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0369a1; font-weight: 800; font-size: 18px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 800;">
+                    OL
+                </div>
+                <span>TechEdu <span style="font-weight: 500; font-size: 14px; color: #527a9a;">| Cổng Xác Thực Chứng Chỉ Số</span></span>
+            </a>
+            <a th:href="@{/courses}" style="font-size: 13.5px; color: #0ea5e9; font-weight: 600; text-decoration: none;">
+                Khám phá khóa học <i class="fa-solid fa-arrow-right" style="margin-left: 4px;"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Verification Section -->
+    <main style="flex: 1; padding: 40px 16px;">
+        <div class="verify-container">
+
+            <!-- Search Bar for looking up any certificate code -->
+            <div style="background: #ffffff; padding: 20px; border-radius: 16px; border: 1px solid #dbeafe; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+                <form method="get" onsubmit="event.preventDefault(); window.location.href='/certificates/verify/' + document.getElementById('searchCodeInput').value.trim();" style="display: flex; gap: 10px; margin: 0;">
+                    <div style="position: relative; flex: 1;">
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 13px; color: #527a9a;"></i>
+                        <input type="text" id="searchCodeInput" th:value="${searchCode}" placeholder="Nhập mã chứng chỉ cần tra cứu (VD: OL-CERT-2026-X8K9M2)..." style="width: 100%; padding: 10px 14px 10px 40px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; box-sizing: border-box;">
+                    </div>
+                    <button type="submit" style="padding: 10px 22px; background: #e0f2fe; color: #0c4a6e; border: 1px solid #dbeafe; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-shield-halved"></i> Kiểm tra
+                    </button>
+                </form>
+            </div>
+
+            <!-- CASE 1: VERIFIED CERTIFICATE -->
+            <div th:if="${verified}" class="verify-badge-card">
+                <!-- Verified Header Banner -->
+                <div class="verify-header-success">
+                    <div class="verify-icon-circle">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h2 class="verify-title">CHỨNG CHỈ HỢP LỆ & ĐƯỢC XÁC THỰC</h2>
+                    <p class="verify-subtitle">Chứng chỉ này được cấp chính thức bởi Hội đồng Khảo thí TechEdu và đã được lưu trữ toàn vẹn trên hệ thống.</p>
+                </div>
+
+                <!-- Verified Details Table -->
+                <div class="verify-table-wrap">
+                    <div class="verify-info-grid">
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Mã số chứng chỉ</div>
+                            <div class="verify-info-value" style="font-family: monospace; color: #0284c7; font-size: 17px;" th:text="${cert.certificateCode}">OL-CERT-2026-X8K9M2</div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Trạng thái bảo chứng</div>
+                            <div class="verify-info-value" style="color: #0284c7; display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-circle-check"></i> Đang có hiệu lực (Active)
+                            </div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Học viên được cấp</div>
+                            <div class="verify-info-value" style="font-size: 18px; color: #0c4a6e;" th:text="${cert.studentName}">Ngô Quang Hiệu</div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Khóa học hoàn thành</div>
+                            <div class="verify-info-value" style="color: #0369a1;" th:text="${cert.courseTitle}">Luyện thi MOS Excel 2019 Chuyên Sâu</div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Chuyên đề & Trình độ</div>
+                            <div class="verify-info-value">
+                                <span th:text="${cert.courseCategory} + ' (' + ${cert.courseLevel} + ')'">Excel (Nâng cao)</span>
+                            </div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Xếp loại tốt nghiệp</div>
+                            <div class="verify-info-value" style="color: #d97706;">
+                                <i class="fa-solid fa-star"></i> <span th:text="${cert.grade}">Xuất sắc (Honor)</span>
+                            </div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Ngày cấp chứng chỉ</div>
+                            <div class="verify-info-value" th:text="${#temporals.format(cert.issueDate, 'dd/MM/yyyy HH:mm')}">27/09/2026 10:30</div>
+                        </div>
+
+                        <div class="verify-info-item">
+                            <div class="verify-info-label">Đơn vị cấp chứng chỉ</div>
+                            <div class="verify-info-value" th:text="${cert.issuerName}">TechEdu Academic Board</div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Buttons -->
+                    <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #dbeafe; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <img th:if="${cert.qrCodeBase64 != null}" th:src="${cert.qrCodeBase64}" alt="QR" style="width: 54px; height: 54px; border: 1px solid #dbeafe; border-radius: 8px; padding: 2px;">
+                            <span style="font-size: 13px; color: #527a9a;">
+                                Dữ liệu được mã hóa và xác thực đối chiếu với cơ sở dữ liệu số TechEdu.
+                            </span>
+                        </div>
+                        <a th:href="@{'/certificates/view/' + ${cert.certificateCode}}" target="_blank" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: #e0f2fe; color: #0c4a6e; border: 1px solid #dbeafe; text-decoration: none; border-radius: 10px; font-weight: 600;">
+                            <i class="fa-solid fa-file-invoice"></i> Xem chứng chỉ số gốc
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CASE 2: INVALID CERTIFICATE -->
+            <div th:unless="${verified}" class="verify-badge-card">
+                <div class="verify-header-fail">
+                    <div class="verify-icon-circle">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h2 class="verify-title">CHỨNG CHỈ KHÔNG HỢP LỆ</h2>
+                    <p class="verify-subtitle">Không tìm thấy bản ghi chứng chỉ nào khớp với mã số xác thực đã cung cấp.</p>
+                </div>
+                <div style="padding: 36px 24px; text-align: center;">
+                    <p style="color: #527a9a; font-size: 15px; max-width: 500px; margin: 0 auto 24px; line-height: 1.6;">
+                        Mã chứng chỉ <b style="color: #ef4444; font-family: monospace;" th:text="${searchCode}">UNKNOWN</b> không tồn tại trong hệ thống TechEdu hoặc đã bị thu hồi. Vui lòng kiểm tra lại mã số trên bản in chứng chỉ.
+                    </p>
+                    <a th:href="@{/courses}" class="btn btn-outline" style="padding: 10px 24px; border: 1px solid #cbd5e1; border-radius: 10px; text-decoration: none; color: #1e4e68; font-weight: 600;">
+                        Quay lại trang đào tạo
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #ffffff; border-top: 1px solid #dbeafe; padding: 20px; text-align: center; font-size: 13px; color: #527a9a;">
+        © 2026 TechEdu - Hệ thống Đào tạo & Khảo thí Tin học Văn phòng Chuẩn Quốc Tế. Mọi quyền được bảo lưu.
+    </footer>
+
+</body>
+</html>

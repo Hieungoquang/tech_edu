@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Diễn đàn thảo luận | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                <div>
+                    <h1>Quản lý & Kiểm duyệt Diễn đàn thảo luận</h1>
+                    <p>Theo dõi các bài thảo luận và câu hỏi của tất cả người dùng, thực hiện ẩn/hiện hoặc xóa nội dung vi phạm.</p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openModal('createTipModal')" style="display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-lightbulb"></i> Đăng Mẹo / Bài viết mới
+                </button>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3><i class="fa-solid fa-comments" style="color:var(--primary); margin-right:6px;"></i> Danh sách các thảo luận của người dùng</h3>
+                    <span th:text="${discussions != null ? discussions.size() + ' bài thảo luận' : '0 bài'}" style="font-size:13px; color:var(--muted); font-weight:600;"></span>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tiêu đề / Nội dung thảo luận</th>
+                                <th>Người đăng (Tác giả)</th>
+                                <th>Chuyên mục</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th style="text-align:right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${discussions == null or #lists.isEmpty(discussions)}">
+                                <td colspan="6" style="text-align:center; padding:36px; color:var(--muted);">
+                                    Chưa có bài thảo luận nào từ người dùng.
+                                </td>
+                            </tr>
+                            <tr th:each="d : ${discussions}" th:if="${discussions != null and !#lists.isEmpty(discussions)}">
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span th:if="${d.isPinned}" style="font-size:12px; background:#fef3c7; color:#d97706; padding:2px 6px; border-radius:4px; font-weight:700;">📌 Ghim</span>
+                                        <b th:text="${d.title}" style="color:var(--ink); font-size:14px;">Tiêu đề bài thảo luận</b>
+                                    </div>
+                                    <div style="font-size:13px; color:var(--muted); margin-top:4px; max-width:450px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" th:text="${d.content}">
+                                        Nội dung tóm tắt...
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight:600; font-size:13px;" th:text="${d.authorName ?: 'Người dùng'}">Tên người dùng</div>
+                                    <span th:if="${d.authorRole == 'ADMIN'}" style="font-size:11px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 6px; border-radius:10px; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><i class="fa-solid fa-crown" style="color:#f59e0b;"></i> Quản trị viên</span>
+                                    <span th:if="${d.authorRole != 'ADMIN'}" style="font-size:11px; color:var(--muted);" th:text="${d.authorRole ?: 'STUDENT'}">STUDENT</span>
+                                </td>
+                                <td>
+                                    <span class="badge-status approved" th:style="${d.category == '💡 Mẹo & Thủ thuật'} ? 'background:#fffbeb; color:#b45309; border:1px solid #fde68a;' : ''" th:text="${d.category ?: 'Excel'}">Excel</span>
+                                </td>
+                                <td>
+                                    <span th:if="${d.isHidden}" class="badge-status rejected"><i class="fa-solid fa-eye-slash"></i> Đã ẩn</span>
+                                    <span th:if="${!d.isHidden}" class="badge-status approved"><i class="fa-solid fa-eye"></i> Hiển thị</span>
+                                </td>
+                                <td style="font-size:13px; color:var(--muted);" th:text="${d.createdAt != null ? #temporals.format(d.createdAt, 'dd/MM/yyyy HH:mm') : ''}">01/01/2026</td>
+                                <td style="text-align:right;">
+                                    <div style="display:flex; gap:6px; justify-content:flex-end;">
+                                        <!-- Toggle Hide / Show -->
+                                        <form method="post" th:action="@{/admin/community/moderate}" style="display:inline;">
+                                            <input type="hidden" name="action" value="toggle-hide">
+                                            <input type="hidden" name="postId" th:value="${d.id}">
+                                            <button type="submit" class="btn btn-sm btn-outline" style="font-size:12px; padding:4px 8px;" th:title="${d.isHidden} ? 'Hiện bài thảo luận' : 'Ẩn bài thảo luận'">
+                                                <i class="fa-solid" th:classappend="${d.isHidden} ? ' fa-eye' : ' fa-eye-slash'"></i>
+                                                <span th:text="${d.isHidden} ? ' Hiện' : ' Ẩn'">Ẩn</span>
+                                            </button>
+                                        </form>
+
+                                        <!-- Pin / Unpin -->
+                                        <form method="post" th:action="@{/admin/community/moderate}" style="display:inline;">
+                                            <input type="hidden" name="action" value="pin">
+                                            <input type="hidden" name="postId" th:value="${d.id}">
+                                            <button type="submit" class="btn btn-sm btn-outline" style="font-size:12px; padding:4px 8px;" th:title="${d.isPinned} ? 'Bỏ ghim' : 'Ghim bài'">
+                                                <i class="fa-solid fa-thumbtack" th:style="${d.isPinned} ? 'color:#d97706;' : ''"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Delete -->
+                                        <form method="post" th:action="@{/admin/community/moderate}" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài thảo luận này?');">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="postId" th:value="${d.id}">
+                                            <button type="submit" class="btn btn-sm" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; font-size:12px; padding:4px 8px;" title="Xóa bài thảo luận">
+                                                <i class="fa-solid fa-trash"></i> Xóa
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Đăng Mẹo / Bài viết mới dành cho Admin -->
+    <div id="createTipModal" class="admin-modal" onclick="if(event.target === this) closeModal('createTipModal')">
+        <div class="admin-modal-dialog" style="max-width:600px;">
+            <div class="admin-card-header">
+                <h3><i class="fa-solid fa-lightbulb" style="color:var(--primary);"></i> Đăng Mẹo / Bài viết mới (Dành cho Quản trị viên)</h3>
+                <button type="button" class="btn-action" onclick="closeModal('createTipModal')" title="Đóng">✕</button>
+            </div>
+            <form method="post" th:action="@{/admin/community/create-tip}">
+                <div class="admin-card-body" style="display:flex; flex-direction:column; gap:16px; padding:20px;">
+                    <div>
+                        <label style="font-weight:600; display:block; margin-bottom:6px;">Tiêu đề bài viết / Mẹo <span style="color:#ef4444;">*</span></label>
+                        <input type="text" name="title" required placeholder="VD: 💡 10 Phím tắt Excel quyền năng giúp làm việc nhanh gấp 2 lần!">
+                    </div>
+                    <div>
+                        <label style="font-weight:600; display:block; margin-bottom:6px;">Chuyên mục</label>
+                        <select name="category" style="width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:#fff;">
+                            <option value="💡 Mẹo & Thủ thuật" selected>💡 Mẹo & Thủ thuật</option>
+                            <option value="Microsoft Excel">Microsoft Excel</option>
+                            <option value="Microsoft Word">Microsoft Word</option>
+                            <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                            <option value="CNTT & Khác">CNTT & Khác</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-weight:600; display:block; margin-bottom:6px;">Tùy chọn ghim bài</label>
+                        <label style="display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer;">
+                            <input type="checkbox" name="isPinned" value="true" checked> Ghim bài viết này lên đầu diễn đàn thảo luận
+                        </label>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label style="font-weight:600; margin:0;">Nội dung chi tiết <span style="color:#ef4444;">*</span></label>
+                            <span style="font-size:11.5px; color:var(--muted);">Hỗ trợ định dạng HTML (<b>, <i>, <code>, <br>...)</span>
+                        </div>
+                        <div class="formatting-toolbar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; background:#edf6ff; padding:6px 10px; border-radius:6px; border:1px solid var(--line);">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<b>', '</b>')" title="In đậm (Bold)" style="font-weight:800; padding:2px 8px; font-size:12px; background:#fff; min-width:28px;"><b>B</b></button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<i>', '</i>')" title="In nghiêng (Italic)" style="font-style:italic; padding:2px 8px; font-size:12px; background:#fff; min-width:28px;"><i>I</i></button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<h3>', '</h3>')" title="Tiêu đề H3" style="padding:2px 8px; font-size:12px; background:#fff; font-weight:700;">H3</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<ul>\n  <li>', '</li>\n</ul>')" title="Danh sách" style="padding:2px 8px; font-size:12px; background:#fff;"><i class="fa-solid fa-list-ul"></i> Danh sách</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<code>', '</code>')" title="Mã Code" style="padding:2px 8px; font-size:12px; background:#fff; font-family:monospace;">&lt;/&gt; Code</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<mark>', '</mark>')" title="Tô sáng" style="padding:2px 8px; font-size:12px; background:#fff; background:#fef08a;">Highlight</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('adminTipContent', '<br>', '')" title="Xuống dòng" style="padding:2px 8px; font-size:12px; background:#fff;">&lt;br&gt;</button>
+                        </div>
+                        <textarea id="adminTipContent" name="content" rows="7" required placeholder="Chia sẻ các mẹo, quy trình hay kiến thức hữu ích cho học viên (có thể chèn HTML hoặc dùng các nút định dạng nhanh bên trên)..."></textarea>
+                    </div>
+                </div>
+                <div style="padding:16px 24px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('createTipModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Đăng ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        function closeModal(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }
+        function insertFormat(textareaId, tagOpen, tagClose) {
+            var textarea = document.getElementById(textareaId);
+            if (!textarea) return;
+            var start = textarea.selectionStart;
+            var end = textarea.selectionEnd;
+            var text = textarea.value;
+            var selected = text.substring(start, end) || 'nội dung';
+            var replacement = tagOpen + selected + (tagClose || '');
+            textarea.value = text.substring(0, start) + replacement + text.substring(end);
+            textarea.focus();
+            textarea.selectionStart = start + tagOpen.length;
+            textarea.selectionEnd = start + tagOpen.length + selected.length;
+        }
+    </script>
+</body>
+</html>

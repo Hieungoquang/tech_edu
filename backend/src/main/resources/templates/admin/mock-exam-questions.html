@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Ngân hàng Câu hỏi Đề thi | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .question-item-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .question-item-card:hover {
+            border-color: #527a9a;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+            background: #f0f7ff;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #edf6ff;
+        }
+        .option-badge {
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            color: #2b5b7c;
+        }
+        .option-badge.correct-option {
+            background: #f0f7ff;
+            border-color: #0284c7;
+            color: #0284c7;
+            font-weight: 700;
+        }
+        .tab-btn-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: #edf6ff;
+            padding: 4px;
+            border-radius: 10px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #527a9a;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: #ffffff;
+            color: #0ea5e9;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Header Navigation Title -->
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <a th:href="@{/admin/mock-exams}" class="btn btn-secondary btn-sm" style="display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại
+                    </a>
+                    <div>
+                        <h1 style="margin:0; font-size:1.4rem;">
+                            <i class="fa-solid fa-clipboard-question" style="color:#0ea5e9; margin-right:6px;"></i>
+                            Ngân hàng Câu hỏi: <span th:text="${exam.title}" style="color:#0284c7;">Tên đề thi</span>
+                        </h1>
+                        <p style="margin-top:4px; font-size:0.85rem; color:var(--muted);">
+                            <span class="badge-status role-instructor" th:text="${exam.category != null ? exam.category : 'Microsoft Word'}">Word</span> · 
+                            <span class="badge-status active" th:text="${exam.type}">Đề thi thử</span> · 
+                            <i class="fa-solid fa-clock" style="margin-left:4px;"></i> <span th:text="${exam.durationMinutes} + ' phút'">60 phút</span> · 
+                            <strong th:text="${totalQuestions} + ' câu hỏi hiện có'" style="color:var(--dark);">0 câu</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1.5fr; gap:24px;">
+                
+                <!-- Left: Add Questions Forms (Excel Import & Batch Text) -->
+                <div>
+                    <!-- Tab Switcher -->
+                    <div class="tab-btn-group">
+                        <button type="button" class="tab-btn active" onclick="switchAddTab('excelTab', this)">
+                            <i class="fa-solid fa-file-excel" style="color:#0ea5e9; margin-right:4px;"></i> Nhập từ file Excel (.xlsx)
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchAddTab('batchTab', this)">
+                            <i class="fa-solid fa-bolt" style="color:#eab308; margin-right:4px;"></i> Dán văn bản nhanh
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: Excel Import (Primary) -->
+                    <div id="excelTab" class="admin-card">
+                        <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3><i class="fa-solid fa-file-excel" style="color:#0ea5e9; margin-right:6px;"></i> Nhập câu hỏi từ Excel</h3>
+                            <a th:href="@{/admin/mock-exams/{eid}/questions/template(eid=${exam.id})}" class="btn btn-sm btn-outline" style="border-color:#38bdf8; color:#0284c7; background:#f0f7ff; font-weight:700; text-decoration:none; font-size:12px;">
+                                <i class="fa-solid fa-download"></i> Tải file mẫu .xlsx
+                            </a>
+                        </div>
+                        <form method="post" th:action="@{/admin/mock-exams/{eid}/questions/import/preview(eid=${exam.id})}" enctype="multipart/form-data">
+                            <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                                <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:12px; font-size:0.82rem; color:#0369a1;">
+                                    <b><i class="fa-solid fa-list-check"></i> Quy trình 3 bước chuẩn (Rất nhanh):</b>
+                                    <ol style="margin:6px 0 0 16px; padding:0; line-height:1.6;">
+                                        <li>Nhấn <b>"Tải file mẫu .xlsx"</b> về máy tính.</li>
+                                        <li>Mở file Excel điền nội dung câu hỏi, <b>4 đáp án A-B-C-D</b> và <b>đáp án đúng</b> (A/B/C/D).</li>
+                                        <li>Tải file lên hệ thống. Bạn sẽ kiểm tra lại trên màn hình <b>Xem trước (Preview)</b> trước khi lưu chính thức vào đề thi.</li>
+                                    </ol>
+                                </div>
+
+                                <div style="border: 2px dashed #38bdf8; background: #f0f7ff; border-radius: 12px; padding: 22px 14px; text-align: center; cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('mockExamExcelFile').click()">
+                                    <i class="fa-solid fa-cloud-arrow-up" style="font-size:32px; color:#38bdf8; margin-bottom:8px; display:block;"></i>
+                                    <div style="font-weight:700; color:#0c4a6e; font-size:13.5px;" id="examSelectedFileLabel">Bấm để chọn file Excel (.xlsx)</div>
+                                    <div style="font-size:12px; color:#527a9a; margin-top:4px;">Chấp nhận .xlsx, .xls, .csv</div>
+                                    <input type="file" id="mockExamExcelFile" name="file" accept=".xlsx,.xls,.csv" required style="display:none;" onchange="if(this.files && this.files[0]) document.getElementById('examSelectedFileLabel').textContent = '📄 ' + this.files[0].name;"/>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="justify-content:center; background:#0ea5e9; font-weight:700; padding:10px 18px;">
+                                    <i class="fa-solid fa-eye" style="margin-right:6px;"></i> Tải file lên &amp; Xem trước (Preview)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 2: Batch Text Import -->
+                    <div id="batchTab" class="admin-card" style="display:none;">
+                        <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3><i class="fa-solid fa-paste" style="color:#0ea5e9; margin-right:6px;"></i> Sao chép &amp; Dán Đề thi</h3>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="fillSampleQuestionText()" style="font-size:0.75rem;">
+                                <i class="fa-solid fa-paste"></i> Dán Văn Bản Mẫu
+                            </button>
+                        </div>
+                        <form method="post" th:action="@{/admin/mock-exams/{id}/questions/batch-add(id=${exam.id})}">
+                            <div class="admin-card-body" style="display:flex; flex-direction:column; gap:12px;">
+                                <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; padding:10px 12px; font-size:0.8rem; color:#2b5b7c;">
+                                    <b><i class="fa-solid fa-circle-info"></i> Cấu trúc văn bản trắc nghiệm chuẩn:</b><br>
+                                    Dán đoạn văn bản chứa các <code>Câu 1: ... A. ... B. ... Đáp án: A</code> vào ô bên dưới.
+                                </div>
+
+                                <div>
+                                    <textarea id="batchTextInput" name="batchText" required rows="10" 
+                                              placeholder="Dán toàn bộ văn bản đề thi vào đây...&#10;&#10;VD:&#10;Câu 1: Trong Word, phím tắt Ctrl + C dùng để làm gì?&#10;A. Sao chép văn bản&#10;B. Dán văn bản&#10;C. Cắt văn bản&#10;D. In ấn tài liệu&#10;Đáp án: A&#10;Giải thích: Ctrl + C dùng để sao chép." 
+                                              style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--line); font-family:monospace; font-size:0.85rem; line-height:1.5; resize:vertical;"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="justify-content:center; background:#0284c7; font-weight:700;">
+                                    <i class="fa-solid fa-bolt"></i> Phân Tích &amp; Thêm Câu Hỏi Tự Động
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Questions List -->
+                <div class="admin-card">
+                    <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3><i class="fa-solid fa-layer-group" style="color:#0284c7; margin-right:6px;"></i> Danh sách Câu hỏi Trong Đề (<span th:text="${totalQuestions}">0</span>)</h3>
+                    </div>
+                    <div class="admin-card-body" style="padding:16px;">
+                        
+                        <div th:each="q, stat : ${questions}" class="question-item-card">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                                <div style="flex:1;">
+                                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                        <span style="background:#0c4a6e; color:#fff; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px;" th:text="'Câu ' + ${stat.index + 1}">Câu 1</span>
+                                        <span th:if="${q.difficulty == 1}" class="badge-status active" style="font-size:0.7rem;">Dễ</span>
+                                        <span th:if="${q.difficulty == 2}" class="badge-status role-instructor" style="font-size:0.7rem;">Trung bình</span>
+                                        <span th:if="${q.difficulty == 3}" class="badge-status pending" style="font-size:0.7rem;">Khó</span>
+                                    </div>
+                                    <div style="font-size:0.95rem; font-weight:600; color:var(--dark); line-height:1.4;" th:text="${q.questionText}">Nội dung câu hỏi?</div>
+
+                                    <div class="options-grid">
+                                        <div th:if="${q.optionA != null && !q.optionA.isEmpty()}" class="option-badge" th:classappend="${q.correctAnswer == 'A'} ? ' correct-option'">
+                                            <b>A.</b> <span th:text="${q.optionA}">Option A</span> <i th:if="${q.correctAnswer == 'A'}" class="fa-solid fa-circle-check" style="margin-left:4px;"></i>
+                                        </div>
+                                        <div th:if="${q.optionB != null && !q.optionB.isEmpty()}" class="option-badge" th:classappend="${q.correctAnswer == 'B'} ? ' correct-option'">
+                                            <b>B.</b> <span th:text="${q.optionB}">Option B</span> <i th:if="${q.correctAnswer == 'B'}" class="fa-solid fa-circle-check" style="margin-left:4px;"></i>
+                                        </div>
+                                        <div th:if="${q.optionC != null && !q.optionC.isEmpty()}" class="option-badge" th:classappend="${q.correctAnswer == 'C'} ? ' correct-option'">
+                                            <b>C.</b> <span th:text="${q.optionC}">Option C</span> <i th:if="${q.correctAnswer == 'C'}" class="fa-solid fa-circle-check" style="margin-left:4px;"></i>
+                                        </div>
+                                        <div th:if="${q.optionD != null && !q.optionD.isEmpty()}" class="option-badge" th:classappend="${q.correctAnswer == 'D'} ? ' correct-option'">
+                                            <b>D.</b> <span th:text="${q.optionD}">Option D</span> <i th:if="${q.correctAnswer == 'D'}" class="fa-solid fa-circle-check" style="margin-left:4px;"></i>
+                                        </div>
+                                    </div>
+
+                                    <div th:if="${q.explanation != null && !q.explanation.isEmpty()}" style="font-size:0.8rem; color:#2b5b7c; background:#fffbe8; border:1px solid #fef08a; padding:8px 12px; border-radius:6px;">
+                                        <i class="fa-solid fa-lightbulb" style="color:#d97706; margin-right:4px;"></i> <b>Giải thích:</b> <span th:text="${q.explanation}">Giải thích...</span>
+                                    </div>
+                                </div>
+
+                                <form method="post" th:action="@{/admin/mock-exams/{eid}/questions/delete(eid=${exam.id})}" onsubmit="return confirm('Bạn có chắc muốn xóa câu hỏi này?');">
+                                    <input type="hidden" name="questionId" th:value="${q.id}">
+                                    <button type="submit" class="btn-action delete" title="Xóa câu hỏi này"><i class="fa-solid fa-trash-can"></i></button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div th:if="${questions == null || questions.isEmpty()}" style="text-align:center; color:var(--muted); padding:30px 0;">
+                            Chưa có câu hỏi nào trong đề thi này. Hãy dùng chức năng Nhập Nhanh Bằng Văn Bản ở bên trái để thêm hàng loạt câu hỏi!
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function switchAddTab(tabId, btn) {
+            var tab1 = document.getElementById('excelTab');
+            var tab2 = document.getElementById('batchTab');
+            if (tab1) tab1.style.display = 'none';
+            if (tab2) tab2.style.display = 'none';
+            
+            var target = document.getElementById(tabId);
+            if (target) target.style.display = 'block';
+
+            var btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function fillSampleQuestionText() {
+            var sample = `Câu 1: Trong Microsoft Word, phím tắt Ctrl + C có tác dụng gì?
+A. Sao chép đoạn văn bản được chọn
+B. Dán đoạn văn bản từ bộ nhớ tạm
+C. Cắt đoạn văn bản
+D. In ấn tài liệu
+Đáp án: A
+Giải thích: Ctrl + C là tổ hợp phím chuẩn để sao chép văn bản.
+
+Câu 2: Hàm VLOOKUP trong Microsoft Excel dùng để làm gì?
+A. Tìm kiếm dữ liệu theo hàng ngang
+B. Tìm kiếm dữ liệu theo cột dọc
+C. Tính tổng các ô dữ liệu thỏa điều kiện
+D. Đếm số ô chứa dữ liệu số
+Đáp án: B
+Giải thích: VLOOKUP (Vertical Lookup) là hàm tìm kiếm theo cột dọc.
+
+Câu 3: Trong Microsoft PowerPoint, tổ hợp phím Shift + F5 có công dụng gì?
+A. Bắt đầu trình chiếu từ slide đầu tiên
+B. Bắt đầu trình chiếu từ slide hiện tại
+C. Thêm mới 1 trang slide
+D. Xóa slide đang chọn
+Đáp án: B
+Giải thích: Shift + F5 dùng để trình chiếu ngay từ slide đang mở.`;
+
+            var el = document.getElementById('batchTextInput');
+            if (el) el.value = sample;
+        }
+    </script>
+</body>
+</html>

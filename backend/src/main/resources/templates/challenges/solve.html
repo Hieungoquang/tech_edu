@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Làm bài | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CodeMirror for code editor experience -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <style>
+        body { background: #f0f7ff; margin: 0; }
+        .ide-container {
+            display: grid;
+            grid-template-columns: 45% 55%;
+            height: calc(100vh - 72px);
+            overflow: hidden;
+        }
+        
+        /* Left Pane: Problem Description */
+        .problem-pane {
+            background: #ffffff;
+            border-right: 1px solid #dbeafe;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .problem-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid #edf6ff;
+        }
+        .problem-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .problem-tags {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .badge-diff {
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-diff.EASY { background: #f0f7ff; color: #0284c7; }
+        .badge-diff.MEDIUM { background: #fffbeb; color: #b45309; }
+        .badge-diff.HARD { background: #fee2e2; color: #b91c1c; }
+        
+        .problem-body {
+            padding: 18px 22px;
+            line-height: 1.6;
+            color: #1e4e68;
+            font-size: 0.94rem;
+            flex: 1;
+        }
+        .problem-section-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #527a9a;
+            margin: 18px 0 8px 0;
+        }
+        .format-box {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: inherit;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+        .example-box {
+            background: #edf6ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            font-family: Consolas, monospace;
+            font-size: 0.86rem;
+            overflow-x: auto;
+        }
+        .example-box .label {
+            font-weight: 600;
+            color: #2b5b7c;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+        }
+        .example-box pre {
+            margin: 0;
+            white-space: pre-wrap;
+            color: #0c4a6e;
+        }
+
+        /* Right Pane: Code Editor + Runner */
+        .editor-pane {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: #282a36;
+            min-width: 0;
+        }
+        .editor-toolbar {
+            background: #1e1f29;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #383a4c;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .lang-select {
+            background: #282a36;
+            color: #f8f8f2;
+            border: 1px solid #44475a;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .editor-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-run {
+            background: #2b5b7c;
+            
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-run:hover { background: #1e4e68; }
+        .btn-submit {
+            background: #38bdf8;
+            color: #fff;
+            border: none;
+            padding: 7px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-submit:hover { background: #0ea5e9; }
+
+        .editor-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            min-height: 250px;
+        }
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'Fira Code', Consolas, Monaco, monospace;
+            font-size: 13.5px;
+        }
+
+        /* Bottom Console Pane */
+        .console-pane {
+            height: 240px;
+            background: #1e1f29;
+            border-top: 2px solid #44475a;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .console-tabs {
+            display: flex;
+            background: #181920;
+            border-bottom: 1px solid #383a4c;
+            padding: 0 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .console-tab {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            color: #527a9a;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            flex-shrink: 0;
+        }
+        .console-tab.active {
+            color: #f8f8f2;
+            border-bottom: 2px solid #38bdf8;
+            font-weight: 600;
+        }
+        .console-body {
+            padding: 12px 16px;
+            overflow-y: auto;
+            flex: 1;
+            font-family: Consolas, monospace;
+            font-size: 0.84rem;
+            color: #f8f8f2;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Responsive Layout & Screen Resolution Optimization */
+        .ide-container {
+            display: grid;
+            grid-template-columns: 42% 58%;
+            height: calc(100dvh - 68px);
+            overflow: hidden;
+            background: #1e1f29;
+        }
+
+        /* Mobile Pane Switcher: Only visible on screens < 1024px */
+        .mobile-pane-tabs {
+            display: none;
+            background: #0c4a6e;
+            border-bottom: 1px solid #1e4e68;
+            padding: 4px;
+            gap: 6px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .mobile-pane-btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #527a9a;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .mobile-pane-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37,99,235,0.3);
+        }
+
+        /* Console Height States */
+        .console-pane {
+            height: 240px;
+            background: #1e1f29;
+            border-top: 2px solid #44475a;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: height 0.25s ease;
+        }
+        .console-pane.expanded {
+            height: 60%;
+        }
+        .console-pane.minimized {
+            height: 38px;
+            overflow: hidden;
+        }
+
+        /* Large & 4K Displays (> 1600px) */
+        @media (min-width: 1600px) {
+            .ide-container {
+                grid-template-columns: 40% 60%;
+            }
+            .CodeMirror {
+                font-size: 15px !important;
+            }
+            .problem-body {
+                font-size: 1.05rem;
+            }
+        }
+
+        /* Responsive Layout Breakpoints */
+        @media (max-width: 1024px) {
+            .mobile-pane-tabs {
+                display: flex;
+            }
+            .ide-container {
+                display: block;
+                height: auto;
+                min-height: calc(100dvh - 110px);
+                overflow: visible;
+            }
+            .problem-pane {
+                height: auto;
+                max-height: none;
+                border-right: none;
+                display: block;
+            }
+            .editor-pane {
+                height: calc(100dvh - 120px);
+                min-height: 520px;
+                display: none;
+            }
+            .console-pane {
+                height: 260px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .problem-header, .problem-body {
+                padding: 12px 14px;
+            }
+            .problem-title {
+                font-size: 1.15rem;
+            }
+            .editor-toolbar {
+                padding: 6px 10px;
+                gap: 6px;
+            }
+            .btn-run, .btn-submit {
+                padding: 6px 10px;
+                font-size: 0.78rem;
+            }
+            .CodeMirror {
+                font-size: 13px !important;
+            }
+        }
+
+        .testcase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        .badge-ac { background: #0369a1; color: #0284c7; }
+        .badge-wa { background: #7f1d1d; color: #fca5a5; }
+        .badge-err { background: #7c2d12; color: #fdba74; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+<!-- Mobile Pane Switcher (chỉ hiện trên màn hình < 1024px) -->
+<div class="mobile-pane-tabs" id="mobilePaneSwitcher">
+    <button type="button" class="mobile-pane-btn active" id="btnPaneProblem" onclick="switchMobilePane('problem')">
+        <i class="fa-solid fa-book-open"></i> Đề bài
+    </button>
+    <button type="button" class="mobile-pane-btn" id="btnPaneEditor" onclick="switchMobilePane('editor')">
+        <i class="fa-solid fa-code"></i> Soạn Code
+    </button>
+    <button type="button" class="mobile-pane-btn" id="btnPaneConsole" onclick="switchMobilePane('console')">
+        <i class="fa-solid fa-terminal"></i> Console
+    </button>
+</div>
+
+<div class="ide-container">
+    <!-- Left Pane: Problem Spec -->
+    <div class="problem-pane" id="paneProblem">
+        <div class="problem-header">
+            <div style="margin-bottom: 8px;">
+                <a th:href="@{/practice?tab=challenges}" style="display:inline-flex; align-items:center; gap:6px; color:#2563eb; font-weight:600; text-decoration:none; font-size:13px;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại Luyện tập
+                </a>
+            </div>
+            <h1 class="problem-title">
+                <span th:text="${challenge.title}">Tên bài tập</span>
+                <i th:if="${isSolved}" class="fa-solid fa-circle-check" style="color:#38bdf8; font-size:1.2rem;" title="Đã hoàn thành"></i>
+            </h1>
+            <div class="problem-tags">
+                <span class="badge-diff" th:classappend="${challenge.difficulty}"
+                      th:text="${challenge.difficulty == 'EASY' ? 'Dễ' : (challenge.difficulty == 'MEDIUM' ? 'Trung bình' : 'Khó')}"></span>
+                <span style="font-size:0.8rem; color:#527a9a;"><i class="fa-solid fa-clock"></i> <span th:text="${challenge.timeLimitMs} + 'ms'"></span></span>
+                <span style="font-size:0.8rem; color:#527a9a;"><i class="fa-solid fa-award"></i> <span th:text="${challenge.points} + ' điểm'"></span></span>
+            </div>
+        </div>
+
+        <div class="problem-body">
+            <div class="problem-section-title">Yêu cầu bài toán</div>
+            <div class="format-box" th:text="${challenge.description}">Mô tả bài toán...</div>
+
+            <div th:if="${challenge.inputFormat != null and !#strings.isEmpty(challenge.inputFormat)}">
+                <div class="problem-section-title">Định dạng Đầu vào (Input)</div>
+                <div class="format-box" th:text="${challenge.inputFormat}"></div>
+            </div>
+
+            <div th:if="${challenge.outputFormat != null and !#strings.isEmpty(challenge.outputFormat)}">
+                <div class="problem-section-title">Định dạng Đầu ra (Output)</div>
+                <div class="format-box" th:text="${challenge.outputFormat}"></div>
+            </div>
+
+            <div th:if="${challenge.constraintsText != null and !#strings.isEmpty(challenge.constraintsText)}">
+                <div class="problem-section-title">Ràng buộc (Constraints)</div>
+                <div class="format-box" th:text="${challenge.constraintsText}"></div>
+            </div>
+
+            <div class="problem-section-title">Ví dụ minh họa</div>
+            <div th:each="tc, iter : ${publicTests}" class="example-box">
+                <div style="font-weight:bold; margin-bottom:8px; color:#3b82f6;">Ví dụ <span th:text="${iter.count}"></span>:</div>
+                <div class="label">Input:</div>
+                <pre th:text="${tc.input}"></pre>
+                <div class="label" style="margin-top:8px;">Output:</div>
+                <pre th:text="${tc.expectedOutput}"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Pane: Code Editor & Execution -->
+    <div class="editor-pane" id="paneEditor">
+        <div class="editor-toolbar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <select id="langSelect" class="lang-select" onchange="onLangChanged()">
+                    <option th:each="l : ${languages}" th:value="${l.key}" th:text="${l.value.name}" th:disabled="${!l.value.available}"></option>
+                </select>
+                <!-- Font size scaling for different screen resolutions -->
+                <div style="display:inline-flex; background:#282a36; border:1px solid #44475a; border-radius:6px; overflow:hidden;">
+                    <button type="button" onclick="adjustEditorFont(-1)" style="background:none; border:none; color:#f8f8f2; padding:4px 8px; cursor:pointer; font-size:12px;" title="Giảm cỡ chữ">A-</button>
+                    <button type="button" onclick="adjustEditorFont(1)" style="background:none; border:none; color:#f8f8f2; padding:4px 8px; cursor:pointer; font-size:12px;" title="Tăng cỡ chữ">A+</button>
+                </div>
+                <span id="compilerNotice" style="font-size:0.75rem; color: #527a9a;"></span>
+            </div>
+            <div class="editor-actions">
+                <button type="button" class="btn-run" onclick="runCode()">
+                    <i class="fa-solid fa-play"></i> Chạy thử
+                </button>
+                <button type="button" class="btn-submit" onclick="submitCode()">
+                    <i class="fa-solid fa-paper-plane"></i> Nộp bài
+                </button>
+            </div>
+        </div>
+
+        <div class="editor-wrapper">
+            <textarea id="codeEditor"></textarea>
+        </div>
+
+        <!-- Output / Terminal Pane -->
+        <div class="console-pane" id="consolePane">
+            <div class="console-tabs" style="display:flex; align-items:center;">
+                <button class="console-tab active" onclick="switchConsoleTab('results')">Kết quả kiểm thử</button>
+                <button class="console-tab" onclick="switchConsoleTab('customInput')">Đầu vào tùy biến</button>
+                <button class="console-tab" onclick="switchConsoleTab('history')">Lịch sử nộp</button>
+                <!-- Toggle Console Expand / Minimize -->
+                <div style="margin-left:auto; display:flex; align-items:center;">
+                    <button type="button" class="console-tab" onclick="toggleConsoleSize()" id="btnConsoleToggle" title="Phóng to / Thu nhỏ Console" style="padding:4px 10px; font-size:12px;">
+                        <i class="fa-solid fa-up-right-and-down-left-from-center" id="iconConsoleToggle"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Kết quả -->
+            <div id="tabResults" class="console-body tab-content active">
+                <div id="statusPlaceholder" style="color:#527a9a;">
+                    Nhấn <b>Chạy thử</b> để test với các case mẫu hoặc <b>Nộp bài</b> để hệ thống chấm toàn bộ test.
+                </div>
+                <div id="judgeOutput" style="display:none;"></div>
+            </div>
+
+            <!-- Tab 2: Custom Input -->
+            <div id="tabCustomInput" class="console-body tab-content">
+                <div style="margin-bottom:6px; color: #527a9a; font-size:0.8rem;">Nhập input thủ công để test riêng:</div>
+                <textarea id="customInputBox" style="width:100%; height:120px; background:#181920; border:1px solid #383a4c; color:#f8f8f2; padding:8px; border-radius:6px; font-family:Consolas, monospace;"></textarea>
+            </div>
+
+            <!-- Tab 3: History -->
+            <div id="tabHistory" class="console-body tab-content">
+                <div id="historyList">Đang tải...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CodeMirror Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const challengeId = /*[[${challenge.id}]]*/ 0;
+    const starterCodes = /*[[${starterCodes}]]*/ {};
+    const languageConfig = /*[[${languages}]]*/ {};
+    /*]]>*/
+</script>
+
+<script th:inline="none">
+    let editor;
+    const codeCache = { ...starterCodes };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const langSelect = document.getElementById("langSelect");
+        const initialLang = langSelect.value || "PYTHON";
+
+        editor = CodeMirror.fromTextArea(document.getElementById("codeEditor"), {
+            lineNumbers: true,
+            theme: "dracula",
+            mode: getCodeMirrorMode(initialLang),
+            indentUnit: 4,
+            smartIndent: true,
+            lineWrapping: true
+        });
+
+        editor.setValue(codeCache[initialLang] || "");
+
+        editor.on("change", function() {
+            const currentLang = document.getElementById("langSelect").value;
+            codeCache[currentLang] = editor.getValue();
+        });
+    });
+
+    function getCodeMirrorMode(lang) {
+        if (lang === "PYTHON") return "python";
+        if (lang === "JAVASCRIPT") return "javascript";
+        if (lang === "CPP") return "text/x-c++src";
+        if (lang === "JAVA") return "text/x-java";
+        return "text/plain";
+    }
+
+    function onLangChanged() {
+        const lang = document.getElementById("langSelect").value;
+        editor.setOption("mode", getCodeMirrorMode(lang));
+        editor.setValue(codeCache[lang] || starterCodes[lang] || "");
+    }
+
+    function switchConsoleTab(tab) {
+        document.querySelectorAll('.console-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        if (tab === 'results') {
+            document.querySelectorAll('.console-tab')[0].classList.add('active');
+            document.getElementById('tabResults').classList.add('active');
+        } else if (tab === 'customInput') {
+            document.querySelectorAll('.console-tab')[1].classList.add('active');
+            document.getElementById('tabCustomInput').classList.add('active');
+        } else if (tab === 'history') {
+            document.querySelectorAll('.console-tab')[2].classList.add('active');
+            document.getElementById('tabHistory').classList.add('active');
+            loadSubmissionHistory();
+        }
+    }
+
+    async function runCode() {
+        switchConsoleTab('results');
+        const lang = document.getElementById("langSelect").value;
+        const code = editor.getValue();
+        const customInput = document.getElementById("customInputBox").value.trim();
+
+        const out = document.getElementById("judgeOutput");
+        const placeholder = document.getElementById("statusPlaceholder");
+        placeholder.style.display = "none";
+        out.style.display = "block";
+        out.innerHTML = `<span style="color:#38bdf8;"><i class="fa-solid fa-spinner fa-spin"></i> Đang biên dịch và thực thi...</span>`;
+
+        try {
+            const res = await fetch(`/api/challenges/${challengeId}/run`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    language: lang,
+                    sourceCode: code,
+                    customInput: customInput ? customInput : null
+                })
+            });
+            const data = await res.json();
+            renderJudgeResult(data, false);
+        } catch (e) {
+            out.innerHTML = `<span style="color:#ef4444;">Lỗi kết nối: ${e.message}</span>`;
+        }
+    }
+
+    async function submitCode() {
+        switchConsoleTab('results');
+        const lang = document.getElementById("langSelect").value;
+        const code = editor.getValue();
+
+        const out = document.getElementById("judgeOutput");
+        const placeholder = document.getElementById("statusPlaceholder");
+        placeholder.style.display = "none";
+        out.style.display = "block";
+        out.innerHTML = `<span style="color:#38bdf8;"><i class="fa-solid fa-spinner fa-spin"></i> Đang nộp bài và chấm test cases...</span>`;
+
+        try {
+            const res = await fetch(`/api/challenges/${challengeId}/submit`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    language: lang,
+                    sourceCode: code
+                })
+            });
+            const data = await res.json();
+            renderJudgeResult(data, true);
+        } catch (e) {
+            out.innerHTML = `<span style="color:#ef4444;">Lỗi kết nối: ${e.message}</span>`;
+        }
+    }
+
+    function renderJudgeResult(data, isSubmission) {
+        const out = document.getElementById("judgeOutput");
+        if (!data || !data.status) {
+            out.innerHTML = `<span style="color:#ef4444;">Không nhận được kết quả chấm: ${data.message || 'Lỗi không xác định'}</span>`;
+            return;
+        }
+
+        let html = '';
+        const statusColors = {
+            ACCEPTED: '#38bdf8',
+            WRONG_ANSWER: '#ef4444',
+            COMPILE_ERROR: '#f59e0b',
+            RUNTIME_ERROR: '#ec4899',
+            TIME_LIMIT_EXCEEDED: '#6366f1',
+            SYSTEM_ERROR: '#527a9a'
+        };
+
+        const statusTexts = {
+            ACCEPTED: 'ACCEPTED (Chính xác)',
+            WRONG_ANSWER: 'WRONG ANSWER (Sai kết quả)',
+            COMPILE_ERROR: 'COMPILATION ERROR (Lỗi biên dịch)',
+            RUNTIME_ERROR: 'RUNTIME ERROR (Lỗi thực thi)',
+            TIME_LIMIT_EXCEEDED: 'TIME LIMIT EXCEEDED (Quá thời gian)',
+            SYSTEM_ERROR: 'SYSTEM ERROR'
+        };
+
+        const color = statusColors[data.status] || '#f8f8f2';
+        const text = statusTexts[data.status] || data.status;
+
+        const isSuccessRun = data.status === 'ACCEPTED' || data.status === 'OK';
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #383a4c; padding-bottom:8px;">
+            <div style="font-size:1.1rem; font-weight:bold; color:${color};">
+                ${isSuccessRun ? '<i class="fa-solid fa-circle-check"></i> ' : '<i class="fa-solid fa-circle-xmark"></i> '}
+                ${text}
+            </div>
+            <div style="font-size:0.85rem; color: #527a9a;">
+                ${isSubmission ? `Đạt: <b>${data.passed}/${data.total}</b> tests • Điểm: <b>${data.score}</b>` : `Thời gian: ${data.maxRuntimeMs || 0}ms`}
+            </div>
+        </div>`;
+
+        if (data.status === 'ACCEPTED') {
+            if (window.triggerMascotSuccess) {
+                window.triggerMascotSuccess('🎉 ACCEPTED! Bạn đã vượt qua toàn bộ ' + (data.total || '') + ' test cases!');
+            }
+        } else if (data.status !== 'OK') {
+            if (window.triggerMascotErrorHelp) {
+                window.triggerMascotErrorHelp(text, data.compileOutput || (data.passed + '/' + data.total + ' test cases đã đạt'));
+            }
+        }
+
+        if (data.firstAccepted) {
+            html += `<div style="background:#0369a1; color: #0284c7; padding:8px 12px; border-radius:6px; margin-bottom:12px; font-weight:600;">
+                🎉 Chúc mừng! Bạn đã giải thành công bài tập này lần đầu tiên!
+            </div>`;
+        }
+
+        if (data.compileOutput) {
+            html += `<div style="margin-top:10px;">
+                <div style="color:#f59e0b; font-weight:bold; margin-bottom:4px;">Thông báo lỗi biên dịch:</div>
+                <pre style="background:#111217; padding:10px; border-radius:6px; color:#fca5a5; white-space:pre-wrap; max-height:140px; overflow-y:auto;">${escapeHtml(data.compileOutput)}</pre>
+            </div>`;
+        }
+
+        if (data.tests && data.tests.length > 0) {
+            html += `<div style="margin-top:10px;"><div style="font-weight:bold; margin-bottom:8px; color: #527a9a;">Chi tiết từng test:</div>`;
+            data.tests.forEach(t => {
+                const isAc = t.status === 'ACCEPTED';
+                const badgeClass = isAc ? 'badge-ac' : (t.status === 'WRONG_ANSWER' ? 'badge-wa' : 'badge-err');
+                html += `<div style="background:#181920; border:1px solid #2d303e; border-radius:6px; padding:10px; margin-bottom:8px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <div>
+                            <span class="testcase-badge ${badgeClass}">${t.status}</span>
+                            <span style="font-size:0.8rem; color: #527a9a;">Test #${t.index} ${t.hidden ? '(Ẩn)' : ''}</span>
+                        </div>
+                        <span style="font-size:0.75rem; color:#527a9a;">${t.timeMs}ms</span>
+                    </div>`;
+                if (!t.hidden) {
+                    if (t.input) html += `<div style="font-size:0.78rem; color: #527a9a;">Input: <code style="color:#f8f8f2;">${escapeHtml(t.input)}</code></div>`;
+                    if (t.expectedOutput) html += `<div style="font-size:0.78rem; color: #527a9a;">Kỳ vọng: <code style="color: #0284c7;">${escapeHtml(t.expectedOutput)}</code></div>`;
+                    if (t.actualOutput) html += `<div style="font-size:0.78rem; color: #527a9a;">Thực tế: <code style="color:${isAc ? '#7dd3fc' : '#fca5a5'};">${escapeHtml(t.actualOutput)}</code></div>`;
+                }
+                if (t.error) {
+                    html += `<div style="font-size:0.78rem; color:#f87171; margin-top:4px;">Lỗi: ${escapeHtml(t.error)}</div>`;
+                }
+                html += `</div>`;
+            });
+            html += `</div>`;
+        }
+
+        out.innerHTML = html;
+    }
+
+    async function loadSubmissionHistory() {
+        const hist = document.getElementById("historyList");
+        hist.innerHTML = `<span>Đang tải lịch sử...</span>`;
+        try {
+            const res = await fetch(`/api/challenges/${challengeId}/submissions`);
+            const list = await res.json();
+            if (!res.ok || !Array.isArray(list)) {
+                hist.innerHTML = `<span style="color:#f59e0b;">${escapeHtml((list && list.message) || 'Vui lòng đăng nhập để xem lịch sử nộp bài.')}</span>`;
+                return;
+            }
+            if (list.length === 0) {
+                hist.innerHTML = `<span style="color:#527a9a;">Bạn chưa nộp bài lần nào.</span>`;
+                return;
+            }
+            let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+            list.forEach(s => {
+                const color = s.status === 'ACCEPTED' ? '#38bdf8' : '#ef4444';
+                html += `<div style="display:flex; justify-content:space-between; background:#181920; padding:8px 12px; border-radius:6px; font-size:0.82rem;">
+                    <div>
+                        <b style="color:${color}; margin-right:8px;">${s.status}</b>
+                        <span style="color: #527a9a;">${s.language}</span>
+                    </div>
+                    <div>
+                        <span style="margin-right:12px;">${s.passedCount}/${s.totalCount} tests</span>
+                        <span style="color:#527a9a;">${(s.createdAt || '').replace('T', ' ').substring(0, 19)}</span>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            hist.innerHTML = html;
+        } catch (e) {
+            hist.innerHTML = `<span style="color:#ef4444;">Lỗi: ${e.message}</span>`;
+        }
+    }
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    /* ===== RESPONSIVE & RESOLUTION JS CONTROLS ===== */
+    let currentEditorFontSize = 13.5;
+    function adjustEditorFont(delta) {
+        currentEditorFontSize = Math.min(24, Math.max(11, currentEditorFontSize + delta));
+        const cmEl = document.querySelector('.CodeMirror');
+        if (cmEl) {
+            cmEl.style.fontSize = currentEditorFontSize + 'px';
+            if (editor) editor.refresh();
+        }
+    }
+
+    let consoleState = 'normal'; // 'normal', 'expanded', 'minimized'
+    function toggleConsoleSize() {
+        const cp = document.getElementById('consolePane');
+        const icon = document.getElementById('iconConsoleToggle');
+        if (consoleState === 'normal') {
+            cp.classList.add('expanded');
+            cp.classList.remove('minimized');
+            consoleState = 'expanded';
+            if (icon) icon.className = 'fa-solid fa-down-left-and-up-right-to-center';
+        } else if (consoleState === 'expanded') {
+            cp.classList.remove('expanded');
+            cp.classList.add('minimized');
+            consoleState = 'minimized';
+            if (icon) icon.className = 'fa-solid fa-chevron-up';
+        } else {
+            cp.classList.remove('expanded', 'minimized');
+            consoleState = 'normal';
+            if (icon) icon.className = 'fa-solid fa-up-right-and-down-left-from-center';
+        }
+        if (editor) setTimeout(() => editor.refresh(), 260);
+    }
+
+    function switchMobilePane(pane) {
+        const btnProb = document.getElementById('btnPaneProblem');
+        const btnEdit = document.getElementById('btnPaneEditor');
+        const btnCons = document.getElementById('btnPaneConsole');
+        const paneProb = document.getElementById('paneProblem');
+        const paneEdit = document.getElementById('paneEditor');
+        const cp = document.getElementById('consolePane');
+
+        btnProb.classList.remove('active');
+        btnEdit.classList.remove('active');
+        btnCons.classList.remove('active');
+
+        if (pane === 'problem') {
+            btnProb.classList.add('active');
+            paneProb.style.display = 'block';
+            paneEdit.style.display = 'none';
+        } else if (pane === 'editor') {
+            btnEdit.classList.add('active');
+            paneProb.style.display = 'none';
+            paneEdit.style.display = 'flex';
+            cp.classList.remove('expanded');
+            if (editor) setTimeout(() => editor.refresh(), 50);
+        } else if (pane === 'console') {
+            btnCons.classList.add('active');
+            paneProb.style.display = 'none';
+            paneEdit.style.display = 'flex';
+            cp.classList.add('expanded');
+            if (editor) setTimeout(() => editor.refresh(), 50);
+        }
+    }
+
+    // Tự động khôi phục giao diện song song khi resize về màn hình lớn (>1024px)
+    window.addEventListener('resize', function() {
+        const paneProb = document.getElementById('paneProblem');
+        const paneEdit = document.getElementById('paneEditor');
+        if (window.innerWidth > 1024) {
+            paneProb.style.display = '';
+            paneEdit.style.display = '';
+            if (editor) editor.refresh();
+        }
+    });
+</script>
+</body>
+</html>

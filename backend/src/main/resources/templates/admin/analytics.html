@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Thống kê & Báo cáo | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            .admin-layout {
+                grid-template-columns: 1fr !important;
+            }
+            aside, header, .no-print {
+                display: none !important;
+            }
+            .admin-main {
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            .admin-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+        }
+        .analytics-hero-banner {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            color: #0c4a6e;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .analytics-hero-text h2 {
+            font-size: 1.3rem;
+            color: #0c4a6e;
+            margin-bottom: 6px;
+        }
+        .analytics-hero-text p {
+            font-size: 0.88rem;
+            color: #0369a1;
+            margin: 0;
+        }
+        .progress-bar-wrap {
+            background: #dbeafe;
+            border-radius: 999px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+            height: 100%;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Header Title -->
+            <div class="page-title-wrap">
+                <div>
+                    <h1><i class="fa-solid fa-chart-line" style="color:#0ea5e9; margin-right:8px;"></i> Thống kê & Báo cáo Hiệu suất Real-Time</h1>
+                    <p>Báo cáo tổng hợp số liệu thực tế từ Cơ sở Dữ liệu TechEdu (Không sử dụng dữ liệu ảo).</p>
+                </div>
+                <div class="no-print" style="display:flex; gap:10px;">
+                    <button type="button" onclick="window.print()" class="btn btn-primary" style="background:#0c4a6e; border-color:#0c4a6e;">
+                        <i class="fa-solid fa-print"></i> In & Xuất Báo cáo PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top Real Stats Cards -->
+            <div class="stats-grid" style="margin-bottom:24px;">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalEnrollments != null ? totalEnrollments : 0}">0</h3>
+                        <span>Tổng Lượt Đăng ký Học</span>
+                        <div class="trend up">
+                            <i class="fa-solid fa-users"></i> 
+                            <span th:text="${totalStudents != null ? totalStudents : 0}">0</span> Học viên đăng ký
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalCompletions != null ? totalCompletions : 0}">0</h3>
+                        <span>Bài giảng đã Hoàn thành</span>
+                        <div class="trend up">
+                            <i class="fa-solid fa-book-open"></i> 
+                            Trên <span th:text="${totalCourses != null ? totalCourses : 0}">0</span> Khóa học
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-file-pen"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalExamAttempts != null ? totalExamAttempts : 0}">0</h3>
+                        <span>Lượt Thi thử Trắc nghiệm</span>
+                        <div class="trend up">
+                            <i class="fa-solid fa-layer-group"></i> 
+                            Trên <span th:text="${totalMockExams != null ? totalMockExams : 0}">0</span> Bộ đề thi
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-award"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${examPassRate != null ? examPassRate + '%' : '0%'}">0%</h3>
+                        <span>Tỷ lệ Đậu Thi thử (>=70 điểm)</span>
+                        <div class="trend up">
+                            <i class="fa-solid fa-star" style="color:#f59e0b;"></i> 
+                            Điểm TB: <span th:text="${avgExamScore != null ? avgExamScore : 0}">0</span> / 100
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content: Course Real Analytics -->
+            <div class="admin-card" style="margin-bottom:24px;">
+                <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>
+                        <i class="fa-solid fa-fire" style="color:#ea580c; margin-right:8px;"></i>
+                        Bảng Thống kê Hiệu suất Khóa học (Dữ liệu Thực tế)
+                    </h3>
+                    <span class="badge-status active">Live Database Aggregation</span>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Khóa học</th>
+                                <th>Giảng viên</th>
+                                <th>Chuyên ngành</th>
+                                <th style="text-align:center;">Lượt Đăng ký</th>
+                                <th style="text-align:center;">Bài học Hoàn thành</th>
+                                <th>Tỷ lệ Tiến độ TB</th>
+                                <th>Đánh giá</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${courseAnalytics}">
+                                <td>
+                                    <b th:text="${c.title}" style="color:var(--dark); font-size:0.92rem;">Tên khóa học</b>
+                                </td>
+                                <td th:text="${c.instructor}">Giảng viên</td>
+                                <td>
+                                    <span class="badge-status role-instructor" th:text="${c.category}">Word</span>
+                                </td>
+                                <td style="text-align:center;">
+                                    <b th:text="${c.enrolledCount}" style="color:#0284c7; font-size:0.95rem;">0</b>
+                                </td>
+                                <td style="text-align:center;">
+                                    <span th:text="${c.completedLessons} + ' / ' + ${c.totalLessons} + ' bài'">0 / 0 bài</span>
+                                </td>
+                                <td style="width:160px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <div class="progress-bar-wrap">
+                                            <div class="progress-bar-fill" th:style="'width: ' + ${c.completionRate} + '%;'"></div>
+                                        </div>
+                                        <span style="font-size:0.8rem; font-weight:700; color:#0ea5e9;" th:text="${c.completionRate} + '%'">0%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="color:#d97706; font-weight:700;">⭐ <span th:text="${c.rating}">5.0</span></span>
+                                </td>
+                                <td>
+                                    <span th:if="${c.isActive}" class="badge-status active">Hoạt động</span>
+                                    <span th:unless="${c.isActive}" class="badge-status pending">Đang ẩn</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${courseAnalytics == null || courseAnalytics.isEmpty()}">
+                                <td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Chưa có khóa học nào trong cơ sở dữ liệu.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Grid 2 columns: Category Distribution & Mock Exam Performance -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-bottom:24px;">
+                
+                <!-- Card 1: Category Distribution -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-folder-tree" style="color:#0ea5e9; margin-right:8px;"></i>Thống kê Học viên theo Danh mục</h3>
+                    </div>
+                    <div class="admin-card-body" style="padding:0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Danh mục</th>
+                                    <th style="text-align:center;">Số khóa học</th>
+                                    <th style="text-align:right;">Tổng lượt học viên</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cat : ${categoryAnalytics}">
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <i th:class="'fa-solid ' + ${cat.icon}" style="color:#0ea5e9;"></i>
+                                            <b th:text="${cat.name}">Category</b>
+                                        </div>
+                                    </td>
+                                    <td style="text-align:center;" th:text="${cat.courseCount} + ' khóa'">0 khóa</td>
+                                    <td style="text-align:right;">
+                                        <b th:text="${cat.enrolledCount} + ' lượt'" style="color:#0ea5e9;">0 lượt</b>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Card 2: Mock Exam Performance -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-list-check" style="color:#0284c7; margin-right:8px;"></i>Báo cáo Kết quả Thi thử Mô phỏng</h3>
+                    </div>
+                    <div class="admin-card-body" style="padding:0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Bộ đề thi</th>
+                                    <th style="text-align:center;">Lượt làm bài</th>
+                                    <th style="text-align:center;">Điểm TB</th>
+                                    <th style="text-align:right;">Tỷ lệ Đậu</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="exam : ${examAnalytics}">
+                                    <td>
+                                        <b th:text="${exam.title}" style="font-size:0.85rem;">Đề thi</b>
+                                        <div style="font-size:0.75rem; color:var(--muted);" th:text="${exam.totalQuestions} + ' câu trắc nghiệm'">0 câu</div>
+                                    </td>
+                                    <td style="text-align:center;" th:text="${exam.attempts} + ' lần'">0 lần</td>
+                                    <td style="text-align:center;">
+                                        <span style="font-weight:700; color:var(--dark);" th:text="${exam.avgScore}">0</span>/100
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <span class="badge-status active" th:text="${exam.passRate} + '%'">0%</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${examAnalytics == null || examAnalytics.isEmpty()}">
+                                    <td colspan="4" style="text-align:center; color:var(--muted); padding:20px;">Chưa có dữ liệu thi thử.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Recent Exam Activity Log -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fa-solid fa-clock-rotate-left" style="color:#7c3aed; margin-right:8px;"></i>Nhật ký Lượt làm bài Thi thử Gần đây (Real Log)</h3>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Học viên</th>
+                                <th>Tên bài thi</th>
+                                <th style="text-align:center;">Điểm số</th>
+                                <th style="text-align:center;">Số câu đúng</th>
+                                <th style="text-align:center;">Kết quả</th>
+                                <th>Thời gian nộp bài</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="log : ${recentResults}">
+                                <td>
+                                    <b th:text="${log.userName}" style="color:var(--dark);">Học viên</b>
+                                </td>
+                                <td th:text="${log.examTitle}">Bài thi</td>
+                                <td style="text-align:center;">
+                                    <b th:text="${log.score} + ' / 100'" style="color:#0284c7;">100</b>
+                                </td>
+                                <td style="text-align:center;" th:text="${log.correctAnswers} + ' / ' + ${log.totalQuestions}">0/0</td>
+                                <td style="text-align:center;">
+                                    <span th:if="${log.isPassed}" class="badge-status active"><i class="fa-solid fa-circle-check"></i> ĐẠT</span>
+                                    <span th:unless="${log.isPassed}" class="badge-status pending" style="background:#fef2f2; color:#ef4444;"><i class="fa-solid fa-xmark"></i> CHƯA ĐẠT</span>
+                                </td>
+                                <td th:text="${log.completedAt != null ? #temporals.format(log.completedAt, 'HH:mm dd/MM/yyyy') : 'Mới xong'}">Thời gian</td>
+                            </tr>
+                            <tr th:if="${recentResults == null || recentResults.isEmpty()}">
+                                <td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Chưa có lượt thi thử nào gần đây.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

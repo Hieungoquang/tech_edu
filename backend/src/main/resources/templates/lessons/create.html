@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng bài học mới | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar('courses')}"></div>
+
+    <main class="section" style="padding-top: 24px;">
+        <div class="container" style="max-width: 760px;">
+            <div class="card" style="padding: 36px 32px;">
+                <h2 style="font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 20px;">Đăng bài học mới</h2>
+                <form th:action="@{/lessons/create}" method="post" enctype="multipart/form-data" class="auth-form">
+                    <div class="auth-field">
+                        <label for="courseId">Thuộc khóa học</label>
+                        <select id="courseId" name="courseId" class="select" style="width: 100%;" required>
+                            <option value="" disabled th:selected="${selectedCourseId == null}">-- Chọn khóa học --</option>
+                            <option th:each="c : ${courses}"
+                                    th:value="${c.id}"
+                                    th:text="${c.title}"
+                                    th:selected="${selectedCourseId == c.id}">Khóa học</option>
+                        </select>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="title">Tiêu đề bài học</label>
+                        <div class="auth-input-wrap">
+                            <input id="title" name="title" type="text" placeholder="Ví dụ: Định dạng văn bản trong Microsoft Word" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="description">Tóm tắt & Mục tiêu bài học</label>
+                        <div class="auth-input-wrap">
+                            <textarea id="description" name="description" class="textarea" placeholder="Nêu mục tiêu và nội dung cơ bản học viên cần đạt sau bài học..." rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="content">Nội dung chi tiết bài học</label>
+                        <div class="auth-input-wrap">
+                            <textarea id="content" name="content" class="textarea" placeholder="Nhập nội dung chi tiết bài giảng (có thể dùng thẻ HTML cơ bản)..." rows="6"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:8px;">
+                            <i class="fa-solid fa-list-check" style="color:var(--primary);"></i> Bài tập đính kèm bài học
+                        </label>
+                        <div style="background:#f0f7ff; border:1px solid var(--line); border-radius:10px; padding:14px;">
+                            <!-- Exercise Type Selection (4 Options - Clean Labels) -->
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid #dbeafe;">
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                                    <input type="radio" name="exerciseType" value="quiz" checked onchange="toggleExerciseType(this)">
+                                    <span>Trắc nghiệm</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                                    <input type="radio" name="exerciseType" value="practice" onchange="toggleExerciseType(this)">
+                                    <span>Thực hành</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                                    <input type="radio" name="exerciseType" value="both" onchange="toggleExerciseType(this)">
+                                    <span>Trắc nghiệm & Thực hành</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                                    <input type="radio" name="exerciseType" value="none" onchange="toggleExerciseType(this)">
+                                    <span>Không có bài tập</span>
+                                </label>
+                            </div>
+
+                            <!-- BLOCK 1: Trắc nghiệm -->
+                            <div class="exercise-quiz-block quiz-upload-wrap" style="display:block;">
+                                <div style="border:2px dashed #cbd5e1; border-radius:10px; padding:16px; text-align:center; background:#fff; position:relative;">
+                                    <input type="file" name="quizFile" id="quizFileCreate" class="quiz-file-input" accept=".txt,.csv,.docx,.xlsx,.doc,.json" onchange="handleQuizFileSelect(this)" style="display:none;">
+                                    <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('quizFileCreate').click()">
+                                        <i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Chọn tập tin câu hỏi (.txt, .docx, .xlsx, .csv, .json)...
+                                    </button>
+                                    <span class="quiz-file-name" style="display:block; margin-top:8px; font-size:13px; color:var(--muted);">Hệ thống tự động đọc file và nhận diện câu hỏi, lựa chọn A B C D & đáp án.</span>
+                                </div>
+                                <div class="quiz-preview-box" style="display:none; margin-top:12px; padding:12px 16px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; font-size:13px; color:#0369a1;">
+                                    <div style="font-weight:700; display:flex; align-items:center; justify-content:space-between;">
+                                        <span class="quiz-preview-status">✅ Đã nhận diện tự động</span>
+                                        <span class="quiz-preview-count" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; padding:2px 10px; border-radius:12px; font-size:12px;">0 câu</span>
+                                    </div>
+                                    <div class="quiz-preview-list" style="margin-top:8px; max-height:140px; overflow-y:auto; font-size:12px; border-top:1px dashed #bae6fd; padding-top:6px; display:none;"></div>
+                                </div>
+                            </div>
+
+                            <!-- BLOCK 2: Thực hành (Có tải đề lên) -->
+                            <div class="exercise-practice-block" style="display:none; margin-top:10px;">
+                                <div style="font-weight:700; font-size:13px; color:#0284c7; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-code"></i> Nguồn bài tập & Đề bài thực hành:
+                                </div>
+                                <div style="display:flex; flex-direction:column; gap:10px;">
+                                    <div style="display:flex; gap:16px; font-size:13px;">
+                                        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                            <input type="radio" name="practiceModeCreate" value="text" checked onchange="togglePracticeMode(this)">
+                                            <span>Nhập đề bài & Yêu cầu</span>
+                                        </label>
+                                        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                            <input type="radio" name="practiceModeCreate" value="upload" onchange="togglePracticeMode(this)">
+                                            <span>Tải lên file đề bài thực hành (.pdf, .docx, .zip, .cpp, .java, .py, .sql, .txt)</span>
+                                        </label>
+                                    </div>
+                                    <div class="practice-text-wrap" style="display:flex; flex-direction:column; gap:8px;">
+                                        <select name="practiceCompiler" style="width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13.5px; background:#fff; font-family:inherit;">
+                                            <option value="excel">Phân loại: Thực hành Excel (.xlsx) - Bảng tính & Công thức (SUM, AVERAGE, IF...)</option>
+                                            <option value="word">Phân loại: Thực hành Word (.docx) - Soạn thảo, Bảng biểu & Định dạng</option>
+                                            <option value="powerpoint">Phân loại: Thực hành PowerPoint (.pptx) - Thiết kế bài trình chiếu</option>
+                                        </select>
+                                        <textarea name="practiceInstructions" rows="3" placeholder="Nhập đề bài & yêu cầu thực hành (VD: Sử dụng các hàm SUM, AVERAGE, IF để tính toán cột Điểm trung bình và Xếp loại)..." style="width:100%; padding:8px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; font-family:inherit;"></textarea>
+                                    </div>
+                                     <div class="practice-upload-wrap" style="display:none;">
+                                         <div style="margin-bottom:8px; display:flex; gap:16px; font-size:12.5px;">
+                                             <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600;">
+                                                 <input type="radio" name="practiceSourceType" value="local" checked onchange="toggleFileSourceMode(this)">
+                                                 <span>💻 Tải từ máy tính</span>
+                                             </label>
+                                             <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600;">
+                                                 <input type="radio" name="practiceSourceType" value="doc" onchange="toggleFileSourceMode(this)">
+                                                 <span>📁 Chọn từ Quản lý tài liệu</span>
+                                             </label>
+                                         </div>
+                                         <div class="practice-file-local-box" style="border:2px dashed #cbd5e1; border-radius:10px; padding:14px; text-align:center; background:#fff; position:relative;">
+                                             <input type="file" name="practiceFile" class="practice-file-input" accept="*" onchange="handlePracticeFileSelect(this)" style="display:none;">
+                                             <button type="button" class="btn btn-sm btn-outline" onclick="this.previousElementSibling.click()">
+                                                 <i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Chọn file đề bài / dữ liệu mẫu đính kèm từ máy...
+                                             </button>
+                                             <span class="practice-file-name" style="margin-left:10px; font-size:13px; color:var(--muted);">Chấp nhận tất cả định dạng file (.xlsx, .docx, .pptx, .pdf, .zip...)</span>
+                                         </div>
+                                         <div class="practice-file-doc-box" style="display:none;">
+                                             <select name="selectedDocumentUrl" class="doc-select-input" style="width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13.5px; background:#fff; font-family:inherit;">
+                                                 <option value="">-- Chọn file từ Quản lý tài liệu --</option>
+                                                 <option th:each="doc : ${documents}" th:value="${doc.filePath}" th:text="${doc.title + (doc.fileName != null ? ' (' + doc.fileName + ')' : '')}"></option>
+                                                 <option th:if="${documents == null || #lists.isEmpty(documents)}" value="" disabled>Chưa có tài liệu nào trong thư viện</option>
+                                             </select>
+                                         </div>
+                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOCK 3: Không có bài tập -->
+                            <div class="exercise-none-block" style="display:none; text-align:center; padding:8px 0; color:#527a9a; font-size:13px; font-style:italic;">
+                                ℹ️ Bài học này không đính kèm bài tập củng cố. Học viên sẽ học trực tiếp lý thuyết/video.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="auth-field">
+                            <label for="orderIndex">Thứ tự bài học</label>
+                            <div class="auth-input-wrap">
+                                <input id="orderIndex" name="orderIndex" type="number" value="1" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="duration">Thời lượng (phút)</label>
+                            <div class="auth-input-wrap">
+                                <input id="duration" name="duration" type="number" value="15" min="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="videoUrl">Link Video / Slide bài giảng (tùy chọn)</label>
+                        <div class="auth-input-wrap">
+                            <input id="videoUrl" name="videoUrl" type="text" placeholder="https://youtube.com/embed/... hoặc link tài liệu">
+                        </div>
+                    </div>
+
+                    <div class="actions" style="margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary">✓ Đăng bài học</button>
+                        <a th:href="@{/courses}" class="btn btn-outline">Hủy bỏ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

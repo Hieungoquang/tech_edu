@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Giảng viên | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Page Header -->
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Bảng điều khiển Giảng viên</h1>
+                    <p>Chào mừng trở lại! Theo dõi hiệu suất giảng dạy và tương tác với học viên của bạn.</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a th:href="@{/instructor/classrooms/create}" class="btn btn-sm btn-primary">
+                        <i class="fa-solid fa-video"></i> Thêm Lớp học Trực tuyến
+                    </a>
+                    <a th:href="@{/instructor/courses/curriculum}" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-plus"></i> Tạo bài giảng mới
+                    </a>
+                    <a th:href="@{/instructor/challenges}" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-code"></i> Thêm Coding Challenge
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalCourses != null ? totalCourses : 0}">0</h3>
+                        <span>Khóa học phụ trách</span>
+                        <div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Dữ liệu hệ thống</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalLessons != null ? totalLessons : 0}">0</h3>
+                        <span>Tổng số bài giảng</span>
+                        <div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Đang hoạt động</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-pen-ruler"></i></div>
+                    <div class="stat-info">
+                        <h3>18</h3>
+                        <span>Bài tập cần chấm</span>
+                        <div class="trend down" style="color:#d97706;"><i class="fa-solid fa-clock"></i> 5 bài ưu tiên</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-star"></i></div>
+                    <div class="stat-info">
+                        <h3>4.85 / 5</h3>
+                        <span>Đánh giá trung bình</span>
+                        <div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> 340 lượt đánh giá</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Columns -->
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:24px;">
+                <!-- Left: Recent Submissions & Questions -->
+                <div>
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary); margin-right:8px;"></i>Bài nộp thực hành mới nhất</h3>
+                            <a th:href="@{/instructor/grading}" class="btn btn-sm btn-outline" style="font-size:0.8rem;">Xem tất cả</a>
+                        </div>
+                        <div class="data-table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Học viên</th>
+                                        <th>Bài tập / Thử thách</th>
+                                        <th>Khóa học</th>
+                                        <th>Thời gian nộp</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div style="display:flex; align-items:center; gap:8px;">
+                                                <div class="avatar-sm" style="width:28px; height:28px; font-size:0.75rem;">TN</div>
+                                                <b>Trần Văn Nam</b>
+                                            </div>
+                                        </td>
+                                        <td>Triển khai thuật toán Dijkstra</td>
+                                        <td>Cấu trúc dữ liệu & Giải thuật</td>
+                                        <td>15 phút trước</td>
+                                        <td><span class="badge-status pending">Chờ chấm điểm</span></td>
+                                        <td><a th:href="@{/instructor/grading}" class="btn-action edit" title="Chấm bài"><i class="fa-solid fa-pen"></i></a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display:flex; align-items:center; gap:8px;">
+                                                <div class="avatar-sm" style="width:28px; height:28px; font-size:0.75rem; background:#3b82f6;">LH</div>
+                                                <b>Lê Thị Hoa</b>
+                                            </div>
+                                        </td>
+                                        <td>Xây dựng REST API Spring Security</td>
+                                        <td>Lập trình Java Spring Boot</td>
+                                        <td>1 giờ trước</td>
+                                        <td><span class="badge-status active">Đạt 95/100</span></td>
+                                        <td><a th:href="@{/instructor/grading}" class="btn-action" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display:flex; align-items:center; gap:8px;">
+                                                <div class="avatar-sm" style="width:28px; height:28px; font-size:0.75rem; background:#8b5cf6;">PM</div>
+                                                <b>Phạm Hoàng Minh</b>
+                                            </div>
+                                        </td>
+                                        <td>Lập trình Socket TCP Chat Room</td>
+                                        <td>Mạng máy tính nâng cao</td>
+                                        <td>3 giờ trước</td>
+                                        <td><span class="badge-status pending">Chờ chấm điểm</span></td>
+                                        <td><a th:href="@{/instructor/grading}" class="btn-action edit" title="Chấm bài"><i class="fa-solid fa-pen"></i></a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3><i class="fa-solid fa-comments" style="color:#0284c7; margin-right:8px;"></i>Thảo luận & Câu hỏi cần giải đáp</h3>
+                            <a th:href="@{/instructor/qna}" class="btn btn-sm btn-outline" style="font-size:0.8rem;">Vào Diễn đàn Q&A</a>
+                        </div>
+                        <div class="admin-card-body" style="padding:12px 22px;">
+                            <div style="padding:12px 0; border-bottom:1px solid var(--line);">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <span style="font-weight:600; font-size:0.9rem; color:var(--ink);">Lỗi kết nối cơ sở dữ liệu khi chạy Docker container?</span>
+                                    <span style="font-size:0.78rem; color:var(--muted);">30 phút trước</span>
+                                </div>
+                                <p style="font-size:0.85rem; color:#527a9a; margin:0 0 8px;">Chào thầy, em cấu hình docker-compose nhưng spring app báo Connection refused tới port 3306...</p>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <span style="font-size:0.78rem; background:#edf6ff; padding:2px 8px; border-radius:4px;">Java Spring Boot</span>
+                                    <span style="font-size:0.78rem; color:var(--muted);">Bởi: Hoàng Long</span>
+                                    <a th:href="@{/instructor/qna}" class="btn btn-sm btn-primary" style="margin-left:auto; padding:4px 10px; font-size:0.78rem;">Trả lời ngay</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Shortcuts & Quick Announcements -->
+                <div>
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3>Lối tắt nhanh</h3>
+                        </div>
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:10px;">
+                            <a th:href="@{/instructor/courses}" class="btn btn-outline" style="justify-content:flex-start; text-align:left; gap:10px;">
+                                <i class="fa-solid fa-folder-plus" style="color:var(--primary);"></i> Quản lý Khóa học của tôi
+                            </a>
+                            <a th:href="@{/instructor/challenges}" class="btn btn-outline" style="justify-content:flex-start; text-align:left; gap:10px;">
+                                <i class="fa-solid fa-laptop-code" style="color:#2563eb;"></i> Cấu hình Test Cases tự động
+                            </a>
+                            <a th:href="@{/instructor/quizzes}" class="btn btn-outline" style="justify-content:flex-start; text-align:left; gap:10px;">
+                                <i class="fa-solid fa-list-ol" style="color:#d97706;"></i> Tạo đề trắc nghiệm (Quiz)
+                            </a>
+                            <a th:href="@{/instructor/announcements}" class="btn btn-outline" style="justify-content:flex-start; text-align:left; gap:10px;">
+                                <i class="fa-solid fa-bullhorn" style="color:#7c3aed;"></i> Gửi thông báo đến học viên
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="admin-card" style="background: #f0f7ff; border: 1px solid #dbeafe; color:#0c4a6e;">
+                        <div class="admin-card-body">
+                            <h3 style="color:#0c4a6e; margin-bottom:8px; font-size:1.1rem;"><i class="fa-solid fa-award" style="color:#0284c7;"></i> Tỉ lệ hoàn thành khóa học</h3>
+                            <p style="font-size:0.85rem; color:#0369a1; margin-bottom:16px;">Khóa học "Java Spring Boot Masterclass" đạt tỷ lệ hoàn thành 84% trong tháng này!</p>
+                            <div style="background:rgba(255,255,255,0.7); border:1px solid #dbeafe; border-radius:999px; height:8px; overflow:hidden;">
+                                <div style="background:#0284c7; height:100%; width:84%;"></div>
+                            </div>
+                            <span style="font-size:0.78rem; display:block; margin-top:6px; color:#0369a1; font-weight:600;">Tăng 12% so với tháng trước</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

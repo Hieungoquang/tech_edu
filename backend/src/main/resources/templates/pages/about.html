@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title th:text="${pageTitle}">
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <div th:replace="~{fragments/header :: navbar(${active})}">
+  </div>
+  <main class="section" style="padding-top: 24px;">
+   <div class="container">
+    <div class="article-card">
+     <h2>
+      Về dự án
+     </h2>
+     <p>
+      TechEdu là hệ thống học và luyện thi Kỹ năng sử dụng Công nghệ thông tin cơ bản và nâng cao. Nền tảng kết hợp học liệu số, ngân hàng câu hỏi, thi thử mô phỏng, flashcard thích ứng và AI Trợ giảng.
+     </p>
+     <h2>
+      Mục tiêu
+     </h2>
+     <ul>
+      <li>
+       Giúp học viên học đúng nội dung trọng tâm theo chuẩn kỹ năng CNTT.
+      </li>
+      <li>
+       Rút ngắn thời gian ôn tập bằng phân tích vùng kiến thức yếu.
+      </li>
+      <li>
+       Tạo môi trường luyện thi gần với trải nghiệm thi thật.
+      </li>
+      <li>
+       Hỗ trợ giải thích kiến thức nhanh, dễ hiểu bằng AI.
+      </li>
+     </ul>
+     <h2>
+      Đội ngũ phát triển
+     </h2>
+     <p>
+      Dự án được xây dựng phục vụ mục tiêu nghiên cứu và bảo vệ đồ án tốt nghiệp, với định hướng có thể mở rộng thành một nền tảng học tập thực tế.
+     </p>
+    </div>
+   </div>
+  </main>
+  <div th:replace="~{fragments/footer :: footer}">
+  </div>
+  <script th:src="@{/js/app.js}">
+  </script>
+ </body>
+</html>
+

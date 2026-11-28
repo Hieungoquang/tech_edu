@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle : 'Quản trị hệ thống | TechEdu'}">Quản trị hệ thống | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script th:src="@{/js/dialog.js}"></script>
+</head>
+<body class="admin-layout">
+
+    <!-- Sidebar Admin -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="brand-area">
+            <a th:href="@{/}" class="brand" style="color: #0c4a6e; display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                <span class="brand-mark" style="width:36px; height:36px; border-radius:10px; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="TechEdu Logo" style="width:100%; height:100%; object-fit:contain;">
+                </span>
+                <span class="brand-copy" style="line-height: 1.15;">
+                    <strong style="font-size: 1.05rem; color: #0f172a; display: block;">Tech<span style="color:#0284c7;">Edu</span></strong>
+                    <small style="font-size: 0.65rem; color: #64748b; display: block; letter-spacing: 0.8px;">LEARNING HUB</small>
+                </span>
+            </a>
+            <span class="brand-badge admin">Admin</span>
+        </div>
+
+        <div class="admin-nav">
+            <span class="nav-section-title">Tổng quan hệ thống</span>
+            <a th:href="@{/admin/dashboard}" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+                <span>Dashboard</span>
+            </a>
+
+            <span class="nav-section-title">Quản lý Tài khoản</span>
+            <a th:href="@{/admin/accounts}" th:classappend="${activeNav == 'accounts'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-users-gear"></i></span>
+                <span>Quản lý Tài khoản</span>
+            </a>
+
+            <span class="nav-section-title">Quản trị Nội dung</span>
+            <a th:href="@{/admin/courses/moderation}" th:classappend="${activeNav == 'moderation'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-clipboard-check"></i></span>
+                <span>Kiểm duyệt Khóa học</span>
+            </a>
+            <div class="admin-nav-group">
+                <a th:href="@{/admin/classrooms}" th:classappend="${activeNav == 'classrooms'} ? ' active'">
+                    <span class="nav-icon"><i class="fa-solid fa-video"></i></span>
+                    <span>Lớp học Trực tuyến</span>
+                </a>
+                <div class="admin-nav-submenu" th:if="${activeNav == 'classrooms'}">
+                    <a th:href="@{/admin/classrooms}">
+                        <i class="fa-solid fa-list" style="font-size:11px; margin-right:4px;"></i> Quản lý Lớp học
+                    </a>
+                    <a th:href="@{/admin/classrooms/create}">
+                        <i class="fa-solid fa-plus" style="font-size:11px; margin-right:4px;"></i> Thêm Lớp học mới
+                    </a>
+                </div>
+            </div>
+            <!-- Luyện tập & Đề thi thử -->
+            <div class="admin-nav-group">
+                <a th:href="@{/certbank/exams}" th:classappend="${activeNav == 'cert-exams' or activeNav == 'mock-exams' or activeNav == 'challenges'} ? ' active'">
+                    <span class="nav-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <span>Luyện tập &amp; Thi thử</span>
+                </a>
+                <div class="admin-nav-submenu" th:if="${activeNav == 'cert-exams' or activeNav == 'mock-exams' or activeNav == 'challenges'}">
+                    <a th:href="@{/certbank/exams}" th:classappend="${activeNav == 'cert-exams' or activeNav == 'mock-exams'} ? ' active'">
+                        <i class="fa-solid fa-file-signature" style="font-size:11px; margin-right:4px;"></i> Quản lý Đề thi thử
+                    </a>
+                    <a th:href="@{/instructor/challenges}" th:classappend="${activeNav == 'challenges'} ? ' active'">
+                        <i class="fa-solid fa-code" style="font-size:11px; margin-right:4px;"></i> Luyện tập Code
+                    </a>
+                </div>
+            </div>
+            <a th:href="@{/admin/categories}" th:classappend="${activeNav == 'categories'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-tags"></i></span>
+                <span>Danh mục & Tags</span>
+            </a>
+            <a th:href="@{/admin/community/moderation}" th:classappend="${activeNav == 'community'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-comments"></i></span>
+                <span>Diễn đàn thảo luận</span>
+            </a>
+            <a th:href="@{/admin/documents}" th:classappend="${activeNav == 'documents'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-folder-open"></i></span>
+                <span>Quản lý Tài liệu</span>
+            </a>
+
+            <span class="nav-section-title">Báo cáo & Cấu hình</span>
+            <a th:href="@{/admin/analytics}" th:classappend="${activeNav == 'analytics'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+                <span>Thống kê & Báo cáo</span>
+            </a>
+            <a th:href="@{/admin/settings}" th:classappend="${activeNav == 'settings'} ? ' active'">
+                <span class="nav-icon"><i class="fa-solid fa-gears"></i></span>
+                <span>Cấu hình & Bảo mật</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-quick-profile">
+                <div class="avatar-sm" style="overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                    <img th:if="${session.userAvatar != null && !#strings.isEmpty(session.userAvatar)}" th:src="${session.userAvatar}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" alt="Avatar" />
+                    <span th:unless="${session.userAvatar != null && !#strings.isEmpty(session.userAvatar)}" th:text="${session.userFullName != null ? #strings.substring(session.userFullName,0,1) : 'A'}">A</span>
+                </div>
+                <div style="flex:1; overflow:hidden;">
+                    <div style="font-weight:700; color:#0c4a6e; font-size:0.85rem; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;" th:text="${session.userFullName != null ? session.userFullName : 'Administrator'}">Super Admin</div>
+                    <div style="font-size:0.75rem; color:#0369a1;">Root Administrator</div>
+                </div>
+                <a th:href="@{/auth/logout}" title="Đăng xuất" style="color:#0284c7; font-size:0.9rem;"><i class="fa-solid fa-right-from-bracket"></i></a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <style>
+                @keyframes toastSlideIn {
+                    from { transform: translateX(110%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes toastProgressShrink {
+                    from { width: 100%; }
+                    to { width: 0%; }
+                }
+                .techedu-toast-popup {
+                    position: fixed !important;
+                    top: 24px !important;
+                    right: 24px !important;
+                    left: auto !important;
+                    z-index: 999999 !important;
+                    max-width: 420px !important;
+                    min-width: 290px !important;
+                    width: auto !important;
+                    margin: 0 !important;
+                    padding: 14px 18px !important;
+                    border-radius: 14px !important;
+                    box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+                    font-size: 14px !important;
+                    font-weight: 600 !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 12px !important;
+                    transition: opacity 0.3s ease, transform 0.3s ease !important;
+                    animation: toastSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+                    overflow: hidden !important;
+                }
+            </style>
+            <div th:if="${success != null or param.success != null or error != null or param.error != null or warning != null or param.warning != null or info != null or param.info != null}"
+                 id="globalToastNotification"
+                 class="techedu-toast-popup"
+                 th:style="${(error != null or param.error != null) ? 'background:#fef2f2; border:1px solid #fecaca; border-left:5px solid #ef4444; color:#991b1b;' : ((warning != null or param.warning != null) ? 'background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; color:#92400e;' : ((info != null or param.info != null) ? 'background:#eff6ff; border:1px solid #bfdbfe; border-left:5px solid #3b82f6; color:#1e40af;' : 'background:#f0f7ff; border:1px solid #dbeafe; border-left:5px solid #38bdf8; color:#0369a1;'))}">
+                <i th:if="${error != null or param.error != null}" class="fa-solid fa-circle-exclamation" style="font-size:20px; color:#ef4444; flex-shrink:0;"></i>
+                <i th:if="${(error == null and param.error == null) and (warning != null or param.warning != null)}" class="fa-solid fa-triangle-exclamation" style="font-size:20px; color:#f59e0b; flex-shrink:0;"></i>
+                <i th:if="${(error == null and param.error == null and warning == null and param.warning == null) and (info != null or param.info != null)}" class="fa-solid fa-circle-info" style="font-size:20px; color:#3b82f6; flex-shrink:0;"></i>
+                <i th:if="${error == null and param.error == null and warning == null and param.warning == null and info == null and param.info == null}" class="fa-solid fa-circle-check" style="font-size:20px; color:#38bdf8; flex-shrink:0;"></i>
+                <span style="flex:1; line-height:1.45;" th:text="${error != null ? error : (param.error != null ? param.error : (warning != null ? warning : (param.warning != null ? param.warning : (info != null ? info : (param.info != null ? param.info : (success != null ? success : param.success))))))}">Thông báo</span>
+                <button type="button" onclick="closeGlobalToast()" style="background:none; border:none; color:inherit; cursor:pointer; font-size:20px; opacity:0.7; margin-left:6px; padding:0 2px; line-height:1; flex-shrink:0;" title="Đóng">&times;</button>
+                <div style="position:absolute; bottom:0; left:0; height:3px; background:currentColor; opacity:0.25; animation: toastProgressShrink 4.5s linear forwards;"></div>
+            </div>
+            <script>
+                function closeGlobalToast() {
+                    var toast = document.getElementById('globalToastNotification');
+                    if (toast) {
+                        toast.style.opacity = '0';
+                        toast.style.transform = 'translateY(-10px)';
+                        setTimeout(function() { if (toast.parentElement) toast.remove(); }, 300);
+                    }
+                }
+                (function() {
+                    var toast = document.getElementById('globalToastNotification');
+                    if (toast && toast.parentElement !== document.body) {
+                        document.body.appendChild(toast);
+                    }
+                    setTimeout(closeGlobalToast, 4500);
+                })();
+            </script>
+            <div class="topbar-left">
+                <button type="button" class="btn-action" onclick="document.getElementById('adminSidebar').classList.toggle('open')" style="display:inline-flex;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="topbar-search">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" placeholder="Tìm người dùng, khóa học, cài đặt...">
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <a th:href="@{/}" class="btn btn-sm btn-outline" style="border-radius:8px; font-size:0.82rem;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right:4px;"></i> Xem trang chủ
+                </a>
+                <button class="btn-action" title="Thông báo hệ thống"><i class="fa-solid fa-bell"></i></button>
+            </div>
+        </header>
+
+        <main class="admin-content" th:replace="${content}">
+            <!-- Content will be injected here -->
+        </main>
+    </div>
+
+</body>
+</html>

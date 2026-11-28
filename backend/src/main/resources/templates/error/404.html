@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Không tìm thấy trang | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .error-page-wrapper {
+            min-height: calc(100vh - 160px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            background: radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 60%), #f5faff;
+        }
+
+        .error-card-main {
+            max-width: 680px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.06), 0 0 1px 1px rgba(0, 0, 0, 0.02);
+            padding: 48px 36px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error-card-main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9, #0284c7);
+        }
+
+        .error-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0f7ff;
+            color: #0ea5e9;
+            border: 1px solid #dbeafe;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .error-code-graphic {
+            font-size: 6.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 50%, #0284c7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .error-code-graphic .zero-icon {
+            font-size: 5rem;
+            -webkit-text-fill-color: #38bdf8;
+            animation: pulse-spin 6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-spin {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(10deg); color: #0ea5e9; }
+        }
+
+        .error-heading {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0c4a6e;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .error-subtitle {
+            font-size: 1rem;
+            color: #527a9a;
+            line-height: 1.65;
+            max-width: 520px;
+            margin: 0 auto 32px auto;
+        }
+
+        .error-search-box {
+            display: flex;
+            align-items: center;
+            background: #f0f7ff;
+            border: 1.5px solid #dbeafe;
+            border-radius: 12px;
+            padding: 6px 8px 6px 16px;
+            max-width: 440px;
+            margin: 0 auto 32px auto;
+            transition: all 0.2s ease;
+        }
+
+        .error-search-box:focus-within {
+            border-color: #38bdf8;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        .error-search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            flex: 1;
+            font-size: 0.92rem;
+            color: #0c4a6e;
+            font-family: inherit;
+        }
+
+        .error-search-box button {
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            border: none;
+            
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .error-search-box button:hover {
+            opacity: 0.9;
+        }
+
+        .error-actions-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+
+        .error-quick-links {
+            border-top: 1px dashed #dbeafe;
+            padding-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: left;
+        }
+
+        .quick-nav-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: #f0f7ff;
+            border: 1px solid #edf6ff;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #1e4e68;
+            transition: all 0.2s ease;
+        }
+
+        .quick-nav-card:hover {
+            background: #f0f7ff;
+            border-color: #0284c7;
+            color: #0369a1;
+            transform: translateY(-2px);
+        }
+
+        .quick-nav-card i {
+            font-size: 1.1rem;
+            color: #0ea5e9;
+        }
+
+        .quick-nav-card div b {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .quick-nav-card div span {
+            display: block;
+            font-size: 0.72rem;
+            color: #527a9a;
+        }
+
+        @media (max-width: 640px) {
+            .error-card-main {
+                padding: 36px 20px;
+            }
+            .error-code-graphic {
+                font-size: 5rem;
+            }
+            .error-quick-links {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <div th:replace="~{fragments/header :: navbar('error')}"></div>
+
+    <!-- Main 404 Container -->
+    <main class="error-page-wrapper">
+        <div class="error-card-main">
+            
+            <!-- Badge -->
+            <div class="error-badge">
+                <i class="fa-solid fa-triangle-exclamation"></i> Lỗi 404 • Page Not Found
+            </div>
+
+            <!-- Big Graphic -->
+            <div class="error-code-graphic">
+                <span>4</span>
+                <i class="fa-solid fa-compass zero-icon"></i>
+                <span>4</span>
+            </div>
+
+            <!-- Title & Subtitle -->
+            <h1 class="error-heading">Rất tiếc! Không tìm thấy trang này</h1>
+            <p class="error-subtitle">
+                Đường dẫn bạn yêu cầu không tồn tại, đã bị đổi tên hoặc tạm thời không thể truy cập. Hãy thử tìm kiếm hoặc điều hướng về các mục bên dưới.
+            </p>
+
+
+
+            <!-- Actions Buttons -->
+            <div class="error-actions-group">
+                <a href="javascript:history.back()" class="btn btn-outline" style="padding:10px 20px; font-size:0.92rem;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại trang trước
+                </a>
+                <a th:href="@{/}" class="btn btn-primary" style="padding:10px 22px; font-size:0.92rem;">
+                    <i class="fa-solid fa-house"></i> Về Trang chủ
+                </a>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="error-quick-links">
+                <a th:href="@{/courses}" class="quick-nav-card">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <div>
+                        <b>Khóa học</b>
+                        <span>Thư viện bài giảng</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/practice}" class="quick-nav-card">
+                    <i class="fa-solid fa-code"></i>
+                    <div>
+                        <b>Luyện tập Code</b>
+                        <span>Trắc nghiệm & Challenge</span>
+                    </div>
+                </a>
+
+                <a th:href="@{/community}" class="quick-nav-card">
+                    <i class="fa-solid fa-comments"></i>
+                    <div>
+                        <b>Cộng đồng</b>
+                        <span>Hỏi đáp & Thảo luận</span>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

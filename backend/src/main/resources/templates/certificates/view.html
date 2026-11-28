@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Chứng chỉ: ' + ${cert.studentName} + ' - ' + ${cert.courseTitle} + ' | TechEdu'">Chứng chỉ hoàn thành khóa học | TechEdu</title>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Certificate CSS -->
+    <link rel="stylesheet" th:href="@{/css/certificate.css}">
+</head>
+<body style="margin: 0; padding: 0;">
+
+    <div class="cert-page-wrapper">
+        <!-- Top Action Toolbar (Hidden during print) -->
+        <div class="cert-toolbar">
+            <div class="cert-toolbar-left">
+                <a th:href="@{/certificates}" class="btn-cert-action btn-cert-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Chứng chỉ của tôi
+                </a>
+                <span style="color: #527a9a; font-size: 13px;">
+                    Mã số: <b style="color: #38bdf8; font-family: monospace;" th:text="${cert.certificateCode}">OL-CERT-2026-XXXXXX</b>
+                </span>
+            </div>
+            
+            <div class="cert-toolbar-right">
+                <button type="button" onclick="window.print()" class="btn-cert-action btn-cert-primary">
+                    <i class="fa-solid fa-print"></i> In / Lưu PDF (A4)
+                </button>
+                <button type="button" onclick="copyVerifyUrl()" class="btn-cert-action btn-cert-secondary" id="btnCopyLink">
+                    <i class="fa-solid fa-link"></i> Sao chép link xác thực
+                </button>
+                <a th:href="@{'/certificates/verify/' + ${cert.certificateCode}}" target="_blank" class="btn-cert-action btn-cert-secondary">
+                    <i class="fa-solid fa-shield-halved" style="color: #0284c7;"></i> Kiểm tra xác thực QR
+                </a>
+            </div>
+        </div>
+
+        <!-- Printable Certificate Canvas (A4 Landscape) -->
+        <div class="cert-canvas-container" id="certificatePrintArea">
+            <div class="cert-outer-border">
+                <!-- Corner Ornaments -->
+                <div class="cert-corner cert-corner-tl"></div>
+                <div class="cert-corner cert-corner-tr"></div>
+                <div class="cert-corner cert-corner-bl"></div>
+                <div class="cert-corner cert-corner-br"></div>
+
+                <div class="cert-inner-border">
+                    <!-- Background Watermark -->
+                    <div class="cert-watermark">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+
+                    <!-- Inner Certificate Content -->
+                    <div class="cert-content-inner">
+                        <!-- Brand & Logo -->
+                        <div class="cert-brand-row">
+                            <div class="cert-brand-logo">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div class="cert-brand-text">OFFICELAB ACADEMY</div>
+                        </div>
+
+                        <!-- Certificate Titles -->
+                        <h1 class="cert-main-title-vn" style="font-family: 'Cinzel', serif;">CHỨNG NHẬN HOÀN THÀNH</h1>
+                        <div class="cert-main-title-en">CERTIFICATE OF COMPLETION</div>
+
+                        <!-- Recipient Presentation -->
+                        <div class="cert-award-to">Chứng nhận trao tặng cho / This is proudly presented to:</div>
+                        <div class="cert-student-name" th:text="${cert.studentName}">NGUYỄN VĂN A</div>
+
+                        <!-- Achievement Statement -->
+                        <div class="cert-statement">
+                            Đã hoàn thành xuất sắc toàn bộ nội dung chương trình đào tạo, bài tập thực hành và đạt chuẩn đầu ra năng lực của khóa học:
+                        </div>
+
+                        <!-- Course Title -->
+                        <div class="cert-course-name" th:text="${cert.courseTitle}">
+                            CHUYÊN GIA TIN HỌC VĂN PHÒNG MOS EXCEL 2019 / 365
+                        </div>
+
+                        <!-- Meta Badges (Grade, Category, Lessons) -->
+                        <div class="cert-meta-badges">
+                            <div class="cert-meta-badge">
+                                <i class="fa-solid fa-folder-open" style="color: #0ea5e9;"></i>
+                                <span th:text="'Chuyên đề: ' + ${cert.courseCategory}">Chuyên đề: Excel</span>
+                            </div>
+                            <div class="cert-meta-badge">
+                                <i class="fa-solid fa-layer-group" style="color: #2563eb;"></i>
+                                <span th:text="'Cấp độ: ' + ${cert.courseLevel}">Cấp độ: Nâng cao</span>
+                            </div>
+                            <div class="cert-meta-badge highlight">
+                                <i class="fa-solid fa-star" style="color: #d97706;"></i>
+                                <span th:text="'Xếp loại: ' + ${cert.grade}">Xếp loại: Xuất sắc</span>
+                            </div>
+                            <div class="cert-meta-badge">
+                                <i class="fa-solid fa-circle-check" style="color: #0284c7;"></i>
+                                <span th:text="'Tiến độ: ' + ${cert.completedLessonsCount} + '/' + ${cert.totalLessonsCount} + ' bài học (100%)'">100% Hoàn thành</span>
+                            </div>
+                        </div>
+
+                        <!-- Certificate Footer: Signature - Official Seal - Dynamic QR Code -->
+                        <div class="cert-footer-grid">
+                            <!-- Left: Academic Board Signature -->
+                            <div class="cert-sign-col">
+                                <div class="cert-sign-role">HỘI ĐỒNG ĐÀO TẠO OFFICELAB</div>
+                                <div class="cert-sign-date" th:text="'Ngày cấp: ' + ${#temporals.format(cert.issueDate, 'dd/MM/yyyy')}">Ngày cấp: 27/09/2026</div>
+                                <!-- Elegant digital signature drawing -->
+                                <svg class="cert-signature-img" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M20,40 Q40,10 65,35 T110,25 T155,45 T180,20" fill="none" stroke="#0c4a6e" stroke-width="2.5" stroke-linecap="round"/>
+                                    <path d="M45,30 Q90,50 140,25" fill="none" stroke="#0c4a6e" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                                <div class="cert-sign-name" th:text="${cert.issuerName}">TechEdu Certification Board</div>
+                            </div>
+
+                            <!-- Center: Official Digital Seal Stamp -->
+                            <div class="cert-seal-col">
+                                <div class="cert-official-seal">
+                                    <div class="cert-seal-star">★ ★ ★</div>
+                                    <div class="cert-seal-title">OFFICELAB</div>
+                                    <div class="cert-seal-sub">AUTHENTIC CERTIFIED</div>
+                                    <div class="cert-seal-star">★ ★ ★</div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Dynamic QR Code Verification -->
+                            <div class="cert-qr-col">
+                                <div class="cert-qr-wrap">
+                                    <img class="cert-qr-img" th:src="${cert.qrCodeBase64}" alt="QR Code Xác thực">
+                                </div>
+                                <div class="cert-code-text" th:text="${cert.certificateCode}">OL-CERT-2026-X8K9M2</div>
+                                <div class="cert-qr-hint">
+                                    <i class="fa-solid fa-qrcode" style="margin-right: 2px;"></i> Quét QR để xác thực bằng điện thoại
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden input with verification URL for easy copying -->
+    <input type="hidden" id="verifyUrlInput" th:value="${verifyUrl}">
+
+    <script>
+        function copyVerifyUrl() {
+            const url = document.getElementById('verifyUrlInput').value;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    const btn = document.getElementById('btnCopyLink');
+                    const originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check" style="color: #0284c7;"></i> Đã sao chép link!';
+                    setTimeout(() => {
+                        btn.innerHTML = originalHtml;
+                    }, 2500);
+                });
+            } else {
+                alert('Đường dẫn xác thực: ' + url);
+            }
+        }
+    </script>
+</body>
+</html>

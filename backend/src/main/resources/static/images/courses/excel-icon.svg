@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Excel Sheet Background Grid -->
+  <path fill="#185C37" d="M58 52H26v30c0 3.314 2.686 6 6 6h52c3.314 0 6-2.686 6-6V68L58 52z"/>
+  <path fill="#21A366" d="M58 8H32c-3.314 0-6 2.686-6 6v16l32 18 16 6 16-6V30L58 8z"/>
+  <path fill="#107C41" d="M26 30h32v22H26z"/>
+  <path fill="#33C481" d="M84 8H58v22h32V14c0-3.314-2.686-6-6-6z"/>
+  <path fill="#21A366" d="M58 30h32v22H58z"/>
+  <path fill="#107C41" d="M58 52h32v20H58z"/>
+  <!-- Subtle Shadow under Shield -->
+  <path fill="#000000" fill-opacity="0.18" d="M46 22H26v56h20c3.314 0 6-2.686 6-6V28c0-3.314-2.686-6-6-6z"/>
+  <!-- Left X Shield -->
+  <rect x="6" y="20" width="44" height="56" rx="5" fill="#107C41"/>
+  <path fill="#FFFFFF" d="M18.2 61L25.4 47.8 18.8 35h5.3l3.6 8.2c.3.7.6 1.4.7 1.9h.1c.2-.6.5-1.3.8-2l3.8-8.1h4.9l-6.8 12.7L38.4 61h-5.2l-4.1-8.8c-.2-.5-.5-1.1-.7-1.8h-.1c-.2.6-.4 1.2-.7 1.8L23.4 61h-5.2z"/>
+</svg>

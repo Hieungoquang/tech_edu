@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Chi Tiết Bảng Điểm Rubric Thực Hành | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .result-container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .result-hero-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid var(--line, #dbeafe);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .rubric-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid var(--line, #dbeafe);
+            margin-bottom: 24px;
+        }
+        .rubric-table th {
+            background: #f0f7ff;
+            color: #1e4e68;
+            font-weight: 700;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 13.5px;
+            border-bottom: 1.5px solid #dbeafe;
+        }
+        .rubric-table td {
+            padding: 14px 16px;
+            font-size: 13.5px;
+            color: #0c4a6e;
+            border-bottom: 1px solid #edf6ff;
+            vertical-align: middle;
+        }
+        .rubric-table tr:hover {
+            background: #f0f7ff;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-passed { background: #e0f2fe; color: #0369a1; border: 1px solid #dbeafe; }
+        .status-failed { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    
+        .btn-ai-explain-criteria {
+            margin-top: 6px;
+            background: #f0f7ff;
+            color: #0284c7;
+            border: 1px solid #7dd3fc;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-ai-explain-criteria:hover {
+            background: #0ea5e9;
+            color: #ffffff;
+            border-color: #0ea5e9;
+        }
+</style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding-top: 32px;">
+        <div class="container result-container">
+            
+            <!-- Breadcrumb Navigation -->
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted);">
+                <a th:href="@{/practice/history}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại lịch sử
+                </a>
+                <span>/</span>
+                <span th:if="${lesson != null}" th:text="${lesson.title}">Bài thực hành</span>
+                <span th:unless="${lesson != null}">Kết quả thực hành</span>
+            </div>
+
+            <!-- Result Hero Score Card -->
+            <div class="result-hero-card" th:style="${result.isPassed} ? 'border-left: 6px solid #38bdf8;' : 'border-left: 6px solid #ef4444;'">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <span class="status-badge" th:classappend="${result.isPassed} ? 'status-passed' : 'status-failed'" th:text="${result.isPassed} ? '✓ ĐẠT CHỨNG CHỈ / YÊU CẦU' : '✗ CHƯA ĐẠT (CẦN TỐI THIỂU 7.0)'"></span>
+                        <span style="font-size: 13px; color: var(--muted);" th:text="${#temporals.format(result.gradedAt, 'dd/MM/yyyy HH:mm:ss')}">25/09/2026 10:30:00</span>
+                    </div>
+
+                    <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 800; color: var(--ink);">
+                        <span th:if="${lesson != null}" th:text="${lesson.title}">Tên bài học thực hành</span>
+                        <span th:unless="${lesson != null}">Báo Cáo Thẩm Định Tự Động</span>
+                    </h1>
+
+                    <p style="margin: 0; font-size: 14.5px; color: #2b5b7c; max-width: 600px; line-height: 1.5;" th:text="${result.summary}">
+                        Tóm tắt nhận xét bài làm của hệ thống thẩm định tự động.
+                    </p>
+
+                    <div style="margin-top: 14px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #527a9a;">
+                        <span th:if="${submission != null}"><i class="fa-solid fa-file-lines" style="color:var(--primary);"></i> File nộp: <strong th:text="${submission.originalFileName}">bai_lam.xlsx</strong></span>
+                        <span th:if="${submission != null}"><i class="fa-solid fa-tag"></i> Định dạng: <strong th:text="${submission.fileType}">EXCEL</strong></span>
+                        <span><i class="fa-solid fa-gears" style="color:#0284c7;"></i> Engine: <strong>Apache POI Rule-based Grader</strong></span>
+                    </div>
+                </div>
+
+                <!-- Big Score Gauge -->
+                <div style="text-align: center; background: #f0f7ff; padding: 20px 28px; border-radius: 16px; border: 1px solid #dbeafe; min-width: 140px;">
+                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px;">Tổng Điểm</div>
+                    <div style="font-size: 38px; font-weight: 900; line-height: 1;" th:style="${result.isPassed} ? 'color: #0ea5e9;' : 'color: #dc2626;'">
+                        <span th:text="${#numbers.formatDecimal(result.score, 1, 1)}">8.5</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 4px;">trên thang 10.0</div>
+                </div>
+            </div>
+
+            <!-- Rubric Details Section -->
+            <div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+                <h2 style="font-size: 18px; font-weight: 700; color: var(--ink); margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Bảng Chi Tiết Kết Quả Đánh Giá Từng Tiêu Chí (Rubric Criteria)
+                </h2>
+                <span style="font-size: 13px; color: var(--muted);" th:text="|Tổng cộng: ${#lists.size(details)} tiêu chí|">5 tiêu chí</span>
+            </div>
+
+            <!-- Rubric Table -->
+            <table class="rubric-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px; text-align: center;">STT</th>
+                        <th style="width: 220px;">Tiêu chí chấm</th>
+                        <th style="width: 160px;">Yêu cầu chuẩn</th>
+                        <th style="width: 160px;">Thực tế bài làm</th>
+                        <th style="width: 120px; text-align: center;">Trạng thái</th>
+                        <th style="width: 80px; text-align: center;">Điểm</th>
+                        <th>Nhận xét & Lỗi phát hiện</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="d, idx : ${details}">
+                        <td style="text-align: center; font-weight: 600; color: var(--muted);" th:text="${idx.index + 1}">1</td>
+                        <td>
+                            <strong th:text="${d.criteriaName}">Tiêu chí</strong>
+                        </td>
+                        <td>
+                            <span style="font-family: monospace; background: #edf6ff; padding: 2px 6px; border-radius: 4px; font-size: 12.5px;" th:text="${d.expectedValue ?: 'Có'}">Expected</span>
+                        </td>
+                        <td>
+                            <span style="font-size: 13px; color: #1e4e68;" th:text="${d.actualValue ?: 'Chưa nhận diện'}">Actual</span>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="status-badge" th:classappend="${d.isPassed} ? 'status-passed' : 'status-failed'">
+                                <span th:text="${d.isPassed} ? '✓ Đạt' : '✗ Không đạt'">Đạt</span>
+                            </span>
+                        </td>
+                        <td style="text-align: center; font-weight: 700;">
+                            <span th:style="${d.isPassed} ? 'color: #0ea5e9;' : 'color: #dc2626;'" th:text="${#numbers.formatDecimal(d.scoreEarned, 1, 1)} + '/' + ${#numbers.formatDecimal(d.maxScore, 1, 1)}">1.0/1.0</span>
+                        </td>
+                        <td style="font-size: 13px;">
+                            <div th:text="${d.feedbackMessage}">Feedback</div>
+                            <button type="button" class="btn-ai-explain-criteria" th:if="${!d.isPassed}"
+                                    th:onclick="'window.explainQuestionWithAi(\'Tiêu chí: ' + ${#strings.escapeJavaScript(d.criteriaName)} + '\', \'Thực tế bài làm: ' + ${#strings.escapeJavaScript(d.actualValue ?: 'Chưa đạt')} + '\', \'Yêu cầu chuẩn: ' + ${#strings.escapeJavaScript(d.expectedValue ?: 'Chuẩn')} + '. Nhận xét: ' + ${#strings.escapeJavaScript(d.feedbackMessage ?: '')} + '\', \'Thực hành Office\')'">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Nhờ AI chỉ cách sửa lỗi
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Bottom Actions -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding-top: 10px;">
+                <a th:href="@{/practice/history}" class="btn btn-outline" style="font-weight: 600;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại Lịch sử
+                </a>
+
+                <div style="display: flex; gap: 12px;">
+                    <a th:if="${lesson != null}" th:href="@{/courses/lesson(courseId=${lesson.courseId}, lessonId=${lesson.id})}" class="btn btn-primary" style="font-weight: 700;">
+                        <i class="fa-solid fa-rotate-right"></i> Làm lại / Vào bài học ➔
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

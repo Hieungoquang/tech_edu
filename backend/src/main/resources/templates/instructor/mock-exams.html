@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đề thi Mô phỏng | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý Đề thi Mô phỏng</h1>
+                    <p>Tạo đề thi mô phỏng để học viên luyện tập trước kỳ thi thật.</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button type="button" class="btn btn-sm" style="background:#f0f7ff; color:#0284c7; border:1.5px solid #7dd3fc; font-weight:700;" onclick="openAiQuizModal()">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Tạo câu hỏi bằng AI
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('createExamModal')">
+                        <i class="fa-solid fa-plus"></i> Tạo đề thi mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${exams == null or #lists.isEmpty(exams)}" class="admin-card" style="text-align:center;padding:3rem;">
+                <div style="font-size:3rem;margin-bottom:1rem;">📝</div>
+                <h3>Bạn chưa có đề thi nào</h3>
+                <p style="color:#527a9a;margin-bottom:1.5rem;">Hãy tạo đề thi đầu tiên để học viên có thể luyện tập.</p>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openModal('createExamModal')">
+                    <i class="fa-solid fa-plus"></i> Tạo đề thi ngay
+                </button>
+            </div>
+
+            <!-- Exam List -->
+            <div th:if="${exams != null and !#lists.isEmpty(exams)}" class="admin-card">
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tên đề thi</th>
+                                <th>Loại</th>
+                                <th>Số câu</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="exam : ${exams}">
+                                <td>
+                                    <b th:text="${exam.title}">Đề thi</b>
+                                    <div style="font-size:0.8rem;color:#527a9a;" th:text="${exam.description}"></div>
+                                </td>
+                                <td><span class="badge-status" th:text="${exam.type}">Đề thi thử</span></td>
+                                <td th:text="${exam.totalQuestions} + ' câu'">0 câu</td>
+                                <td th:text="${exam.durationMinutes} + ' phút'">60 phút</td>
+                                <td>
+                                    <span th:if="${exam.isActive}" style="color:#0ea5e9;font-weight:700;">● Đang hiện</span>
+                                    <span th:unless="${exam.isActive}" style="color:#dc2626;font-weight:700;">● Đang ẩn</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:6px;">
+                                        <a th:href="@{/instructor/mock-exams/{id}/questions(id=${exam.id})}"
+                                           class="btn-action edit" title="Quản lý câu hỏi">
+                                            <i class="fa-solid fa-list"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Tạo Đề thi -->
+            <div id="createExamModal" class="admin-modal" onclick="if(event.target === this) closeModal('createExamModal')">
+                <div class="admin-modal-dialog" style="max-width:600px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-file-pen" style="color:var(--primary);margin-right:6px;"></i> Tạo đề thi mô phỏng mới</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('createExamModal')" title="Đóng">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <form th:action="@{/instructor/mock-exams/create}" method="post">
+                        <div class="admin-card-body" style="display:flex;flex-direction:column;gap:16px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                                <div style="grid-column:1/-1;">
+                                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Tên đề thi *</label>
+                                    <input type="text" name="title" placeholder="VD: Đề thi thử số 01" required
+                                           style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Loại đề</label>
+                                    <select name="type" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);">
+                                        <option value="Đề thi thử">Đề thi thử</option>
+                                        <option value="Kiểm tra nhanh">Kiểm tra nhanh</option>
+                                        <option value="Thi cuối khóa">Thi cuối khóa</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Thời gian (phút)</label>
+                                    <input type="number" name="durationMinutes" value="60" min="5" max="300"
+                                           style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);">
+                                </div>
+                                <div style="grid-column:1/-1;">
+                                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Mô tả</label>
+                                    <input type="text" name="description" placeholder="VD: 60 câu · 60 phút · Bao quát Word, Excel, PowerPoint"
+                                           style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);">
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px;background:#f0f7ff;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('createExamModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary">✅ Tạo đề thi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.add('open'); document.body.style.overflow = 'hidden'; }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.remove('open'); document.body.style.overflow = ''; }
+                }
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.admin-modal.open').forEach(function(m) {
+                            m.classList.remove('open');
+                        });
+                        document.body.style.overflow = '';
+                    }
+                });
+            </script>
+        </main>
+    </div>
+
+    <!-- AI Quiz Generator Modal Fragment -->
+    <div th:replace="~{fragments/ai_quiz_generator_modal :: ai_quiz_generator_modal}"></div>
+</body>
+</html>

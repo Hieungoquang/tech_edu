@@ -1,0 +1,960 @@
+<header class="site-header" th:fragment="navbar(active = '')" xmlns:th="http://www.thymeleaf.org">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}" href="/images/logo.svg">
+    <script th:src="@{/js/dialog.js}"></script>
+    <style>
+        .user-menu { position: relative; }
+        .user-menu > summary.user-chip { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 20px; transition: background .12s ease; flex-shrink: 0; background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.06); }
+        .user-menu > summary.user-chip:hover { background: rgba(0,0,0,0.05); }
+        .user-menu > summary.user-chip:focus-visible { outline: 2px solid rgba(56, 189, 248,0.25); outline-offset: 2px; }
+        .user-menu > summary.user-chip::-webkit-details-marker { display: none; }
+        .user-menu > summary.user-chip::after { content: ''; display: inline-block; width: 7px; height: 7px; border-right: 2px solid var(--muted, #6b7280); border-bottom: 2px solid var(--muted, #6b7280); transform: rotate(45deg); margin-left: 4px; transition: transform .18s ease, opacity .12s ease; opacity: 0.8; flex-shrink: 0; }
+        .user-menu[open] > summary.user-chip::after { transform: rotate(-135deg); }
+
+        .avatar-wrap { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%); color: #fff; font-weight: 700; font-size: 0.95rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); border: 1.5px solid #ffffff; }
+        .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+        .user-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; text-align: left; }
+        .user-copy b { display: block; font-size: 0.9rem; font-weight: 600; color: var(--ink, #0c4a6e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; line-height: 1.2; }
+        .user-copy span { display: block; font-size: 0.72rem; color: var(--muted, #6b7280); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+
+        .user-dropdown { position: absolute; right: 0; top: 100%; margin-top: 8px; background: #fff; border: 1px solid var(--line, #dbeafe); border-radius: 12px; min-width: 210px; padding: 6px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.12); z-index: 60; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .14s ease, transform .14s ease; }
+        .user-menu[open] .user-dropdown { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; text-decoration: none; color: var(--ink, #0c4a6e); font-size: 13.5px; font-weight: 500; transition: background .15s ease, color .15s ease; }
+        .dropdown-item:hover { background: #edf6ff; color: #0c4a6e; }
+        .dropdown-item.logout { color: #ef4444; }
+        .dropdown-item.logout:hover { background: #fef2f2; color: #dc2626; }
+
+        /* Small responsive tweak to ensure dropdown fits on small screens */
+        @media (max-width: 480px) { .user-dropdown { right: 8px; left: 8px; min-width: auto; } }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(110%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes toastProgressShrink {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        .techedu-toast-popup {
+            position: fixed !important;
+            top: 24px !important;
+            right: 24px !important;
+            left: auto !important;
+            z-index: 999999 !important;
+            max-width: 420px !important;
+            min-width: 290px !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: 14px 18px !important;
+            border-radius: 14px !important;
+            box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            transition: opacity 0.3s ease, transform 0.3s ease !important;
+            animation: toastSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            overflow: hidden !important;
+        }
+    </style>
+    
+    <!-- Floating Toast Notification for Success, Error, Warning & Info Flash Messages (Top-Right Corner) -->
+    <div th:if="${success != null or param.success != null or error != null or param.error != null or warning != null or param.warning != null or info != null or param.info != null}" 
+         id="globalToastNotification"
+         class="techedu-toast-popup"
+         th:style="${(error != null or param.error != null) ? 'background:#fef2f2; border:1px solid #fecaca; border-left:5px solid #ef4444; color:#991b1b;' : ((warning != null or param.warning != null) ? 'background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; color:#92400e;' : ((info != null or param.info != null) ? 'background:#eff6ff; border:1px solid #bfdbfe; border-left:5px solid #3b82f6; color:#1e40af;' : 'background:#f0f7ff; border:1px solid #dbeafe; border-left:5px solid #38bdf8; color:#0369a1;'))}">
+        
+        <i th:if="${error != null or param.error != null}" class="fa-solid fa-circle-exclamation" style="font-size:20px; color:#ef4444; flex-shrink:0;"></i>
+        <i th:if="${(error == null and param.error == null) and (warning != null or param.warning != null)}" class="fa-solid fa-triangle-exclamation" style="font-size:20px; color:#f59e0b; flex-shrink:0;"></i>
+        <i th:if="${(error == null and param.error == null and warning == null and param.warning == null) and (info != null or param.info != null)}" class="fa-solid fa-circle-info" style="font-size:20px; color:#3b82f6; flex-shrink:0;"></i>
+        <i th:if="${error == null and param.error == null and warning == null and param.warning == null and info == null and param.info == null}" class="fa-solid fa-circle-check" style="font-size:20px; color:#38bdf8; flex-shrink:0;"></i>
+        
+        <span style="flex:1; line-height:1.45;" th:text="${error != null ? error : (param.error != null ? param.error : (warning != null ? warning : (param.warning != null ? param.warning : (info != null ? info : (param.info != null ? param.info : (success != null ? success : param.success))))))}">Thông báo</span>
+        
+        <button type="button" onclick="closeGlobalToast()" style="background:none; border:none; color:inherit; cursor:pointer; font-size:20px; opacity:0.7; margin-left:6px; padding:0 2px; line-height:1; flex-shrink:0;" title="Đóng">&times;</button>
+        <div style="position:absolute; bottom:0; left:0; height:3px; background:currentColor; opacity:0.25; animation: toastProgressShrink 4.5s linear forwards;"></div>
+    </div>
+    <div class="container nav-wrap">
+        <!-- Brand Logo -->
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">
+                <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="TechEdu Logo">
+            </span>
+            <span class="brand-copy">
+                <strong>Tech<span>Edu</span></strong>
+                <small>LEARNING HUB</small>
+            </span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="nav-toggle" type="button" aria-label="Mở menu" onclick="toggleNav()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Main Navigation Menu -->
+        <nav class="main-nav" id="mainNav">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? ' active'">Trang chủ</a>
+            <a th:href="@{/courses}" th:classappend="${active == 'courses' or active == 'course'} ? ' active'">Học tập</a>
+            <a th:href="@{/classrooms}" th:classappend="${active == 'classrooms'} ? ' active'">Lớp học</a>
+            <a th:href="@{/practice}" th:classappend="${active == 'practice' or active == 'practice-history' or active == 'challenges' or active == 'cert-sim' or active == 'exam'} ? ' active'">Luyện tập</a>
+            <a th:href="@{/community}" th:classappend="${active == 'community'} ? ' active'">Thảo luận</a>
+            <a th:href="@{/progress/achievements}" th:classappend="${active == 'achievements' or active == 'progress'} ? ' active'">Huy hiệu &amp; BXH</a>
+            <a th:href="@{/certificates}" th:classappend="${active == 'certificates'} ? ' active'">Chứng chỉ</a>
+        </nav>
+
+        <!-- Navigation Actions -->
+        <div class="nav-actions">
+            <!-- Search Button -->
+            <button class="icon-btn" type="button" aria-label="Tìm kiếm" title="Tìm kiếm nhanh (Ctrl+K)" onclick="openGlobalSearchModal()" style="cursor: pointer;">
+                <i class="fa-solid fa-magnifying-glass" style="font-size: 15px;"></i>
+            </button>
+
+            <!-- Notifications Button with Badge & Dropdown (only when logged in) -->
+            <div th:if="${session.userId != null}" class="header-notif-wrap" style="position: relative;">
+                <button class="icon-btn" type="button" aria-label="Thông báo" id="headerNotifBtn" onclick="toggleHeaderNotifDropdown(event)" style="position: relative; cursor: pointer;">
+                    <i class="fa-regular fa-bell" style="font-size: 16px;"></i>
+                    <span id="headerNotifBadge" style="display: none; position: absolute; top: -2px; right: -2px; background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; border-radius: 10px; min-width: 16px; height: 16px; padding: 0 4px; align-items: center; justify-content: center; border: 1.5px solid #ffffff;">0</span>
+                </button>
+
+                <!-- Dropdown Popup Container -->
+                <div id="headerNotifDropdown" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 8px; width: 340px; background: #ffffff; border: 1px solid var(--line, #dbeafe); border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 9999; overflow: hidden; font-family: inherit;">
+                    <div style="padding: 12px 16px; background: #f0f7ff; border-bottom: 1px solid #dbeafe; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 700; font-size: 14px; color: var(--ink, #0c4a6e);">Thông báo</span>
+                        <button type="button" onclick="markAllNotifsReadHeader()" style="background: none; border: none; font-size: 12px; color: var(--primary, #0ea5e9); font-weight: 600; cursor: pointer;">Đã đọc tất cả</button>
+                    </div>
+
+                    <div id="headerNotifList" style="max-height: 320px; overflow-y: auto; padding: 0;">
+                        <div style="padding: 24px 16px; text-align: center; color: var(--muted); font-size: 13px;">
+                            Đang tải thông báo...
+                        </div>
+                    </div>
+
+                    <div style="padding: 10px 16px; background: #f0f7ff; border-top: 1px solid #dbeafe; text-align: center;">
+                        <a th:href="@{/notifications}" style="font-size: 13px; font-weight: 700; color: var(--primary, #0ea5e9); text-decoration: none;">Xem tất cả thông báo ➔</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- When Logged In: User Profile Dropdown (profile, progress, logout) -->
+            <div th:if="${session.userId != null}" class="user-chip-wrap">
+                <details class="user-menu">
+                    <summary class="user-chip" title="Tài khoản">
+                        <div class="avatar-wrap">
+                            <img th:if="${session.userAvatar != null && !#strings.isEmpty(session.userAvatar)}" th:src="${session.userAvatar}" alt="Avatar" />
+                            <span th:unless="${session.userAvatar != null && !#strings.isEmpty(session.userAvatar)}" th:text="${session.userFullName != null && !#strings.isEmpty(session.userFullName) ? #strings.toUpperCase(#strings.substring(session.userFullName, 0, 1)) : (session.userName != null && !#strings.isEmpty(session.userName) ? #strings.toUpperCase(#strings.substring(session.userName, 0, 1)) : 'U')}">U</span>
+                        </div>
+                        <div class="user-copy">
+                            <b th:text="${session.userFullName != null ? session.userFullName : session.userName}">Người dùng</b>
+                            <span th:text="${session.userRole == 'ADMIN' ? 'Quản trị viên' : (session.userRole == 'INSTRUCTOR' ? 'Giảng viên' : 'Học viên')}">Học viên</span>
+                        </div>
+                    </summary>
+
+                    <div class="user-dropdown">
+                        <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin/dashboard}" class="dropdown-item" style="color: #0ea5e9; font-weight: 600;">
+                            <i class="fa-solid fa-gauge-high" style="color: #0ea5e9; width: 18px; text-align: center;"></i>
+                            <span>Trang Quản trị (Admin)</span>
+                        </a>
+                        <a th:if="${session.userRole == 'INSTRUCTOR'}" th:href="@{/instructor/dashboard}" class="dropdown-item" style="color: #0ea5e9; font-weight: 600;">
+                            <i class="fa-solid fa-chalkboard-user" style="color: #0ea5e9; width: 18px; text-align: center;"></i>
+                            <span>Trang Giảng viên</span>
+                        </a>
+                        <a href="javascript:void(0)" onclick="openUpdateProfileModal()" class="dropdown-item">
+                            <i class="fa-regular fa-user" style="color: #527a9a; width: 18px; text-align: center;"></i>
+                            <span>Cập nhật thông tin</span>
+                        </a>
+                        <a th:href="@{/progress/achievements}" class="dropdown-item">
+                            <i class="fa-solid fa-medal" style="color: #eab308; width: 18px; text-align: center;"></i>
+                            <span>Huy hiệu &amp; BXH</span>
+                        </a>
+                        <a th:href="@{/certificates}" class="dropdown-item">
+                            <i class="fa-solid fa-award" style="color: #0ea5e9; width: 18px; text-align: center;"></i>
+                            <span>Chứng chỉ của tôi</span>
+                        </a>
+                        <div style="height: 1px; background: var(--line, #dbeafe); margin: 6px 0;"></div>
+                        <a th:href="@{/auth/logout}" class="dropdown-item logout">
+                            <i class="fa-solid fa-arrow-right-from-bracket" style="width: 18px; text-align: center;"></i>
+                            <span>Đăng xuất</span>
+                        </a>
+                    </div>
+
+                </details>
+            </div>
+
+            <!-- When Not Logged In: Login / Register Buttons -->
+            <div th:if="${session.userId == null}" class="nav-auth-actions">
+                <a href="javascript:void(0)" onclick="openAuthModal('login')" class="btn btn-sm btn-outline">Đăng nhập</a>
+                <a href="javascript:void(0)" onclick="openAuthModal('register')" class="btn btn-sm btn-primary">Đăng ký</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cập Nhật Thông Tin Người Dùng -->
+    <div id="updateProfileModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100%; height:100%; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); z-index:99999; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+        <div class="modal-card" style="background:#fff; border-radius:20px; width:100%; max-width:520px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); overflow:hidden; border:1px solid rgba(226,232,240,0.8); max-height:90vh; display:flex; flex-direction:column;">
+            
+            <!-- Header Banner with Avatar & User Info -->
+            <div style="padding:24px; background:#f0f7ff; border-bottom:1px solid #93c5fd; color:#0c4a6e; position:relative; display:flex; align-items:center; gap:16px;">
+                <button type="button" onclick="closeUpdateProfileModal()" style="position:absolute; top:14px; right:16px; background:rgba(255,255,255,0.75); border:1px solid #dbeafe; color:#0c4a6e; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer; display:grid; place-items:center; transition:background 0.2s;">&times;</button>
+
+                <!-- User Avatar Circle with Edit Button -->
+                <div style="position:relative; width:68px; height:68px; flex-shrink:0; cursor:pointer;" onclick="document.getElementById('avatarFileInput').click()" title="Nhấp để đổi ảnh đại diện">
+                    <div id="modalUserAvatar" style="width:68px; height:68px; border-radius:50%; background:#f0f7ff; border:3px solid #ffffff; color:#0c4a6e; display:grid; place-items:center; font-size:26px; font-weight:800; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); overflow:hidden;">
+                        <img th:if="${session.userAvatar != null && !#strings.isEmpty(session.userAvatar)}" th:src="${session.userAvatar}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" alt="Avatar" />
+                        <span th:unless="${session.userAvatar != null && !#strings.isEmpty(session.userAvatar)}" th:text="${session.userFullName != null && !#strings.isEmpty(session.userFullName) ? #strings.toUpperCase(#strings.substring(session.userFullName, 0, 1)) : (session.userName != null ? #strings.toUpperCase(#strings.substring(session.userName, 0, 1)) : 'U')}">U</span>
+                    </div>
+                    <div style="position:absolute; bottom:0; right:0; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; border:2px solid #fff; font-size:11px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 id="modalUserTitle" style="margin:0 0 4px 0; font-size:20px; font-weight:800; color:#0c4a6e;" th:text="${session.userFullName ?: session.userName}">Tên người dùng</h3>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span id="modalUserRole" style="background:rgba(255,255,255,0.8); color:#0284c7; border:1px solid #dbeafe; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;" th:text="${session.userRole == 'ADMIN' ? 'Quản trị viên' : (session.userRole == 'INSTRUCTOR' ? 'Giảng viên' : 'Học viên')}">Học viên</span>
+                        <span id="modalUserName" style="font-size:13px; color:#0369a1; font-weight:600;" th:text="'@' + ${session.userName}">@username</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <form th:action="@{/user/profile/update}" method="post" id="updateProfileForm" enctype="multipart/form-data" style="padding:24px; overflow-y:auto; flex:1; margin:0;">
+                <!-- Hidden File Input for Avatar -->
+                <input type="file" name="avatarFile" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileSelect(this)">
+
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">
+                        <i class="fa-solid fa-user" style="color:#0ea5e9; margin-right:4px;"></i> Họ và tên
+                    </label>
+                    <input type="text" name="fullName" id="updateFullName" th:value="${session.userFullName}" class="form-input" required placeholder="Nhập họ và tên của bạn" style="width:100%; padding:10px 14px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box;">
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">
+                        <i class="fa-solid fa-phone" style="color:#0ea5e9; margin-right:4px;"></i> Số điện thoại
+                    </label>
+                    <input type="tel" name="phone" id="updatePhone" th:value="${session.userPhone}" class="form-input" placeholder="Nhập số điện thoại của bạn" style="width:100%; padding:10px 14px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box;">
+                </div>
+
+                <!-- Section Đổi Ảnh Đại Diện -->
+                <div style="margin-bottom:18px; background:#f0f7ff; padding:14px 16px; border-radius:12px; border:1px solid #dbeafe;">
+                    <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:8px;">
+                        <i class="fa-solid fa-camera" style="color:#0ea5e9; margin-right:4px;"></i> Đổi ảnh đại diện
+                    </label>
+                    
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" onclick="document.getElementById('avatarFileInput').click()" style="padding:8px 14px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; font-weight:600; color:#1e4e68; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                            <i class="fa-solid fa-cloud-arrow-up" style="color:#0ea5e9; font-size:14px;"></i> Chọn ảnh từ thiết bị
+                        </button>
+                        <span id="avatarFileNameDisplay" style="font-size:12px; color:#527a9a; font-weight:500;">(JPG, PNG, WEBP)</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">
+                        <i class="fa-solid fa-envelope" style="color:#0ea5e9; margin-right:4px;"></i> Địa chỉ Email <span style="font-size:11px; color: #527a9a; font-weight:normal; float:right;"><i class="fa-solid fa-lock" style="font-size:10px;"></i> Không thể chỉnh sửa</span>
+                    </label>
+                    <input type="email" name="email" id="updateEmail" th:value="${session.userEmail}" class="form-input" readonly placeholder="name@example.com" style="width:100%; padding:10px 14px; border:1px solid #e5e7eb; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box; background:#f0f7ff; color:#527a9a; cursor:not-allowed;">
+                </div>
+
+                <!-- Password Collapsible Section -->
+                <div style="border-top:1px dashed #dbeafe; margin-top:20px; padding-top:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <label style="font-size:13px; font-weight:700; color:#0c4a6e; margin:0; display:flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-key" style="color:#0ea5e9;"></i> Đổi mật khẩu
+                        </label>
+                        <button type="button" onclick="togglePasswordFields()" id="togglePwdBtn" style="background:none; border:none; color:#0ea5e9; font-size:13px; font-weight:600; cursor:pointer; padding:0;">
+                            + Đổi mật khẩu
+                        </button>
+                    </div>
+
+                    <div id="passwordFieldsGroup" style="display:none; background:#f0f7ff; padding:16px; border-radius:12px; border:1px solid #dbeafe;">
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; font-size:12px; font-weight:600; color:#2b5b7c; margin-bottom:4px;">Mật khẩu mới</label>
+                            <input type="password" name="newPassword" id="updateNewPassword" class="form-input" placeholder="Tối thiểu 8 ký tự" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; outline:none; box-sizing:border-box; background:#fff;">
+                        </div>
+
+                        <div style="margin-bottom:0;">
+                            <label style="display:block; font-size:12px; font-weight:600; color:#2b5b7c; margin-bottom:4px;">Xác nhận mật khẩu mới</label>
+                            <input type="password" name="confirmPassword" id="updateConfirmPassword" class="form-input" placeholder="Nhập lại mật khẩu mới" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; outline:none; box-sizing:border-box; background:#fff;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Buttons: Left Exit, Right Save Changes -->
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:24px; border-top:1px solid #edf6ff; padding-top:16px;">
+                    <!-- Left Side: Exit Button -->
+                    <button type="button" onclick="closeUpdateProfileModal()" style="padding:10px 20px; border:1px solid #cbd5e1; background:#f0f7ff; color:#2b5b7c; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;">
+                        <i class="fa-solid fa-xmark"></i> Thoát
+                    </button>
+
+                    <!-- Right Side: Save Changes Button -->
+                    <button type="submit" style="padding:10px 22px; border:none; background:#0284c7; color:#fff; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:background 0.15s;" onmouseover="this.style.background='#0369a1'" onmouseout="this.style.background='#0284c7'">
+                        <i class="fa-solid fa-floppy-disk"></i> Thay đổi thông tin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Đăng Nhập & Đăng Ký (Auth Modal) -->
+    <div id="authModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100%; height:100%; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px); z-index:99999; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+        <div class="modal-card" style="background:#fff; border-radius:16px; width:100%; max-width:430px; box-shadow:0 20px 40px -12px rgba(15,23,42,0.2); overflow:hidden; border:1px solid #e2e8f0; display:flex; flex-direction:column; position:relative;">
+            
+            <!-- Modal Top Brand & Close Button -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 22px 12px; background:#f0f7ff;">
+                <div class="brand" style="gap:9px;">
+                    <span class="brand-mark" style="width:32px; height:32px;">
+                        <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="TechEdu Logo">
+                    </span>
+                    <span class="brand-copy">
+                        <strong style="font-size:17px;">Tech<span>Edu</span></strong>
+                        <small style="font-size:9.5px;">LEARNING HUB</small>
+                    </span>
+                </div>
+                <button type="button" onclick="closeAuthModal()" style="background:#ffffff; border:1px solid #dbeafe; color:#64748b; width:30px; height:30px; border-radius:8px; font-size:18px; cursor:pointer; display:grid; place-items:center; line-height:1;">&times;</button>
+            </div>
+
+            <!-- Auth Tabs Header (Đăng nhập / Đăng ký) -->
+            <div style="display:flex; border-bottom:1px solid #dbeafe; background:#f0f7ff; padding:0 22px;">
+                <button type="button" id="tabAuthLogin" onclick="switchAuthTab('login')" style="flex:1; padding:10px 12px; font-weight:700; font-size:14.5px; border:none; background:none; cursor:pointer; color:#0284c7; border-bottom:2.5px solid #0284c7; font-family:'Inter', sans-serif;">
+                    Đăng nhập
+                </button>
+                <button type="button" id="tabAuthRegister" onclick="switchAuthTab('register')" style="flex:1; padding:10px 12px; font-weight:600; font-size:14.5px; border:none; background:none; cursor:pointer; color:#64748b; border-bottom:2.5px solid transparent; font-family:'Inter', sans-serif;">
+                    Đăng ký tài khoản
+                </button>
+            </div>
+
+            <div style="padding:22px 24px 24px;">
+                <!-- FORM 1: LOGIN FORM -->
+                <div id="authLoginFormBlock">
+                    <form th:action="@{/auth/login}" method="post">
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; font-size:13.5px; font-weight:600; color:#334155; margin-bottom:6px;">Email hoặc Tên đăng nhập</label>
+                            <input type="text" name="email" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; color:#0f172a; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                        </div>
+
+                        <div style="margin-bottom:16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label style="font-size:13.5px; font-weight:600; color:#334155;">Mật khẩu</label>
+                                <a th:href="@{/auth/forgot-password}" style="font-size:13px; color:#0284c7; font-weight:500; text-decoration:none;">Quên mật khẩu?</a>
+                            </div>
+                            <div style="position:relative; display:flex; align-items:center;">
+                                <input id="modalLoginPassword" type="password" name="password" required style="width:100%; padding:10px 36px 10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; color:#0f172a; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                                <button type="button" onclick="const p=document.getElementById('modalLoginPassword'); const i=this.querySelector('i'); if(p.type==='password'){p.type='text'; i.className='fa-regular fa-eye-slash';}else{p.type='password'; i.className='fa-regular fa-eye';}" style="position:absolute; right:10px; background:transparent; border:none; color:#64748b; cursor:pointer; padding:4px; font-size:14px;" aria-label="Hiện/ẩn mật khẩu">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" style="width:100%; padding:11px 16px; border:1px solid #0284c7; background:#0284c7; color:#ffffff; border-radius:8px; font-weight:600; font-size:14.5px; cursor:pointer; font-family:'Inter', sans-serif;">
+                            Đăng nhập
+                        </button>
+                    </form>
+
+                    <!-- OAuth Social Buttons (Google & Facebook) -->
+                    <div style="display:flex; align-items:center; margin:16px 0 14px; color:#64748b; font-size:12px;">
+                        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+                        <span style="padding:0 10px;">Hoặc đăng nhập bằng</span>
+                        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <a th:href="@{/auth/oauth2/google}" href="/auth/oauth2/google" class="social-btn" style="text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                            <span>Google</span>
+                        </a>
+                        <a th:href="@{/auth/oauth2/facebook}" href="/auth/oauth2/facebook" class="social-btn" style="text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            <span>Facebook</span>
+                        </a>
+                    </div>
+
+                    <div style="margin-top:16px; padding-top:14px; border-top:1px dashed #e2e8f0; text-align:center; font-size:13px; color:#64748b;">
+                        Chưa có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:#0284c7; font-weight:700; text-decoration:none;">Đăng ký tài khoản</a>
+                    </div>
+                </div>
+
+                <!-- FORM 2: REGISTER FORM -->
+                <div id="authRegisterFormBlock" style="display:none;">
+                    <form th:action="@{/auth/register}" method="post">
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; font-size:13.5px; font-weight:600; color:#334155; margin-bottom:5px;">Họ và tên</label>
+                            <input type="text" name="fullname" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; color:#0f172a; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                        </div>
+
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; font-size:13.5px; font-weight:600; color:#334155; margin-bottom:5px;">Email</label>
+                            <input type="email" name="email" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; color:#0f172a; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                        </div>
+
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; font-size:13.5px; font-weight:600; color:#334155; margin-bottom:5px;">Mật khẩu</label>
+                            <div style="position:relative; display:flex; align-items:center;">
+                                <input id="modalRegPassword" type="password" name="password" minlength="8" required style="width:100%; padding:10px 36px 10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; color:#0f172a; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                                <button type="button" onclick="const p=document.getElementById('modalRegPassword'); const i=this.querySelector('i'); if(p.type==='password'){p.type='text'; i.className='fa-regular fa-eye-slash';}else{p.type='password'; i.className='fa-regular fa-eye';}" style="position:absolute; right:10px; background:transparent; border:none; color:#64748b; cursor:pointer; padding:4px; font-size:14px;" aria-label="Hiện/ẩn mật khẩu">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:16px;">
+                            <label style="display:block; font-size:13.5px; font-weight:600; color:#334155; margin-bottom:5px;">Xác nhận mật khẩu</label>
+                            <div style="position:relative; display:flex; align-items:center;">
+                                <input id="modalRegConfirmPassword" type="password" name="confirmPassword" minlength="8" required style="width:100%; padding:10px 36px 10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; color:#0f172a; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                                <button type="button" onclick="const p=document.getElementById('modalRegConfirmPassword'); const i=this.querySelector('i'); if(p.type==='password'){p.type='text'; i.className='fa-regular fa-eye-slash';}else{p.type='password'; i.className='fa-regular fa-eye';}" style="position:absolute; right:10px; background:transparent; border:none; color:#64748b; cursor:pointer; padding:4px; font-size:14px;" aria-label="Hiện/ẩn mật khẩu">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="role" value="student">
+                        <input type="hidden" name="agree" value="true">
+
+                        <button type="submit" style="width:100%; padding:11px 16px; border:1px solid #0284c7; background:#0284c7; color:#ffffff; border-radius:8px; font-weight:600; font-size:14.5px; cursor:pointer; font-family:'Inter', sans-serif;">
+                            Tạo tài khoản
+                        </button>
+                    </form>
+
+                    <!-- OAuth Social Buttons (Google & Facebook) -->
+                    <div style="display:flex; align-items:center; margin:16px 0 14px; color:#64748b; font-size:12px;">
+                        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+                        <span style="padding:0 10px;">Hoặc đăng ký bằng</span>
+                        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <a th:href="@{/auth/oauth2/google}" href="/auth/oauth2/google" class="social-btn" style="text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                            <span>Google</span>
+                        </a>
+                        <a th:href="@{/auth/oauth2/facebook}" href="/auth/oauth2/facebook" class="social-btn" style="text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            <span>Facebook</span>
+                        </a>
+                    </div>
+
+                    <div style="margin-top:16px; padding-top:14px; border-top:1px dashed #e2e8f0; text-align:center; font-size:13px; color:#64748b;">
+                        Đã có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:#0284c7; font-weight:700; text-decoration:none;">Đăng nhập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bắt Buộc Đổi Mật Khẩu Lần Đầu -->
+    <div id="firstChangePasswordModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100%; height:100%; background:rgba(15,23,42,0.75); backdrop-filter:blur(8px); z-index:99999; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+        <div class="modal-card" style="background:#fff; border-radius:20px; width:100%; max-width:440px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(226,232,240,0.8); display:flex; flex-direction:column; position:relative;">
+            
+            <!-- Header Banner -->
+            <div style="padding:22px 24px; background:#f0f7ff; border-bottom:1px solid #93c5fd; color:#0c4a6e; text-align:center;">
+                <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.8); color:#0284c7; border:1px solid #dbeafe; display:grid; place-items:center; font-size:20px; margin:0 auto 12px;">
+                    ⚡
+                </div>
+                <h3 style="margin:0 0 6px 0; font-size:19px; font-weight:800; color:#0c4a6e;">Đổi Mật Khẩu Lần Đầu</h3>
+                <p style="margin:0; font-size:13px; color:#0369a1; line-height:1.5;">Tài khoản của bạn do Quản trị viên khởi tạo.<br>Vui lòng đổi mật khẩu mới để tiếp tục đăng nhập.</p>
+            </div>
+
+            <div style="padding:24px;">
+                <form th:action="@{/auth/force-change-password}" method="post">
+                    <div style="margin-bottom:14px;">
+                        <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">Mật khẩu mới</label>
+                        <input type="password" name="newPassword" required placeholder="Tối thiểu 8 ký tự" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                    </div>
+
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">Xác nhận mật khẩu mới</label>
+                        <input type="password" name="confirmPassword" required placeholder="Nhập lại mật khẩu mới" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box; font-family:'Inter', sans-serif;">
+                    </div>
+
+                    <button type="submit" style="width:100%; padding:11px; border:none; background:#0284c7; color:#fff; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer; font-family:'Inter', sans-serif; transition:background 0.15s;" onmouseover="this.style.background='#0369a1'" onmouseout="this.style.background='#0284c7'">
+                        Lưu mật khẩu & Đăng nhập lại
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Close user details menu when clicking outside or pressing Escape
+        (function(){
+            document.addEventListener('click', function(e){
+                try {
+                    var open = document.querySelector('.user-menu[open]');
+                    if(!open) return;
+                    if(!open.contains(e.target)) {
+                        open.removeAttribute('open');
+                    }
+                } catch(err) { /* ignore in static templates */ }
+            }, {capture: true});
+
+            document.addEventListener('keydown', function(e){
+                if(e.key === 'Escape' || e.key === 'Esc'){
+                    var open = document.querySelector('.user-menu[open]');
+                    if(open) open.removeAttribute('open');
+                    closeUpdateProfileModal();
+                    closeAuthModal();
+                }
+            });
+
+            // Open Auth / First-time Password Change Modal automatically based on URL or Session
+            document.addEventListener('DOMContentLoaded', function() {
+                var urlParams = new URLSearchParams(window.location.search);
+                var authMode = urlParams.get('auth');
+                var hasForceSession = /*[[${session.forceChangePwdUserId != null}]]*/ false;
+                if (authMode === 'force_change_pwd' || hasForceSession) {
+                    openFirstChangePasswordModal();
+                } else if (authMode === 'login' || authMode === 'register') {
+                    openAuthModal(authMode);
+                }
+            });
+        })();
+
+        function openFirstChangePasswordModal() {
+            var modal = document.getElementById('firstChangePasswordModal');
+            if (!modal) return;
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.style.display = 'flex';
+        }
+
+        function openAuthModal(mode) {
+            var modal = document.getElementById('authModal');
+            if (!modal) return;
+
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+
+            switchAuthTab(mode || 'login');
+            modal.style.display = 'flex';
+        }
+
+        function closeAuthModal() {
+            var modal = document.getElementById('authModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function switchAuthTab(tab) {
+            var loginBlock = document.getElementById('authLoginFormBlock');
+            var regBlock = document.getElementById('authRegisterFormBlock');
+            var tabLogin = document.getElementById('tabAuthLogin');
+            var tabReg = document.getElementById('tabAuthRegister');
+
+            if (tab === 'register') {
+                if (loginBlock) loginBlock.style.display = 'none';
+                if (regBlock) regBlock.style.display = 'block';
+
+                if (tabLogin) {
+                    tabLogin.style.color = '#64748b';
+                    tabLogin.style.borderBottom = '2.5px solid transparent';
+                    tabLogin.style.fontWeight = '600';
+                }
+                if (tabReg) {
+                    tabReg.style.color = '#0284c7';
+                    tabReg.style.borderBottom = '2.5px solid #0284c7';
+                    tabReg.style.fontWeight = '700';
+                }
+            } else {
+                if (loginBlock) loginBlock.style.display = 'block';
+                if (regBlock) regBlock.style.display = 'none';
+
+                if (tabLogin) {
+                    tabLogin.style.color = '#0284c7';
+                    tabLogin.style.borderBottom = '2.5px solid #0284c7';
+                    tabLogin.style.fontWeight = '700';
+                }
+                if (tabReg) {
+                    tabReg.style.color = '#64748b';
+                    tabReg.style.borderBottom = '2.5px solid transparent';
+                    tabReg.style.fontWeight = '600';
+                }
+            }
+        }
+
+        function openUpdateProfileModal() {
+            var modal = document.getElementById('updateProfileModal');
+            if (!modal) return;
+
+            // Move modal to body if it's inside header to fix fixed positioning stacking context issues
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            
+            var openMenu = document.querySelector('.user-menu[open]');
+            if (openMenu) openMenu.removeAttribute('open');
+
+            fetch('/user/api/info')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data && data.success) {
+                        var fnInput = document.getElementById('updateFullName');
+                        var phInput = document.getElementById('updatePhone');
+                        var avInput = document.getElementById('updateAvatarUrl');
+                        var emInput = document.getElementById('updateEmail');
+                        var avatarEl = document.getElementById('modalUserAvatar');
+                        var roleEl = document.getElementById('modalUserRole');
+                        var nameEl = document.getElementById('modalUserName');
+                        var titleEl = document.getElementById('modalUserTitle');
+
+                        if (fnInput && data.fullName) fnInput.value = data.fullName;
+                        if (phInput && data.phone !== undefined) phInput.value = data.phone || '';
+                        if (avInput && data.avatarUrl !== undefined) avInput.value = data.avatarUrl || '';
+                        if (emInput && data.email) emInput.value = data.email;
+
+                        var displayName = data.fullName || data.userName || 'U';
+                        if (avatarEl) {
+                            if (data.avatarUrl && data.avatarUrl.trim() !== '') {
+                                avatarEl.innerHTML = '<img src="' + data.avatarUrl.trim() + '" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />';
+                            } else {
+                                avatarEl.textContent = displayName.charAt(0).toUpperCase();
+                            }
+                        }
+                        if (titleEl) titleEl.textContent = displayName;
+                        if (nameEl) nameEl.textContent = '@' + (data.userName || '');
+
+                        if (roleEl) {
+                            var roleText = 'Học viên';
+                            if (data.role === 'ADMIN') roleText = 'Quản trị viên';
+                            else if (data.role === 'INSTRUCTOR') roleText = 'Giảng viên';
+                            roleEl.textContent = roleText;
+                        }
+                    }
+                    modal.style.display = 'flex';
+                })
+                .catch(function() {
+                    modal.style.display = 'flex';
+                });
+        }
+
+        function closeUpdateProfileModal() {
+            var modal = document.getElementById('updateProfileModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function handleAvatarFileSelect(input) {
+            if (input.files && input.files[0]) {
+                var file = input.files[0];
+                var nameDisplay = document.getElementById('avatarFileNameDisplay');
+                if (nameDisplay) {
+                    nameDisplay.textContent = 'Đã chọn: ' + file.name;
+                    nameDisplay.style.color = '#0ea5e9';
+                    nameDisplay.style.fontWeight = '600';
+                }
+
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var avatarEl = document.getElementById('modalUserAvatar');
+                    if (avatarEl) {
+                        avatarEl.innerHTML = '<img src="' + e.target.result + '" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />';
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleAvatarUrlInput(url) {
+            var avatarEl = document.getElementById('modalUserAvatar');
+            if (!avatarEl) return;
+            var cleanUrl = url ? url.trim() : '';
+            if (cleanUrl) {
+                avatarEl.innerHTML = '<img src="' + cleanUrl + '" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />';
+            } else {
+                var titleEl = document.getElementById('modalUserTitle');
+                var name = titleEl ? titleEl.textContent : 'U';
+                avatarEl.textContent = name ? name.charAt(0).toUpperCase() : 'U';
+            }
+        }
+
+        function togglePasswordFields() {
+            var pwdGroup = document.getElementById('passwordFieldsGroup');
+            var toggleBtn = document.getElementById('togglePwdBtn');
+            if (!pwdGroup) return;
+            if (pwdGroup.style.display === 'none' || pwdGroup.style.display === '') {
+                pwdGroup.style.display = 'block';
+                if (toggleBtn) toggleBtn.textContent = '- Ẩn đổi mật khẩu';
+            } else {
+                pwdGroup.style.display = 'none';
+                if (toggleBtn) toggleBtn.textContent = '+ Đổi mật khẩu';
+                var newPwd = document.getElementById('updateNewPassword');
+                var confPwd = document.getElementById('updateConfirmPassword');
+                if (newPwd) newPwd.value = '';
+                if (confPwd) confPwd.value = '';
+            }
+        }
+
+        function closeGlobalToast() {
+            var toast = document.getElementById('globalToastNotification');
+            if (toast) {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(function() { if(toast.parentElement) toast.remove(); }, 300);
+            }
+        }
+
+        function toggleHeaderNotifDropdown(event) {
+            if (event) event.stopPropagation();
+            var dropdown = document.getElementById('headerNotifDropdown');
+            if (!dropdown) return;
+            if (dropdown.style.display === 'none' || dropdown.style.display === '') {
+                dropdown.style.display = 'block';
+                fetchHeaderNotifications();
+            } else {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        function fetchHeaderUnreadCount() {
+            fetch('/notifications/api/unread-count')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data && data.success) {
+                        var badge = document.getElementById('headerNotifBadge');
+                        if (badge) {
+                            if (data.count > 0) {
+                                badge.textContent = data.count > 99 ? '99+' : data.count;
+                                badge.style.display = 'inline-flex';
+                            } else {
+                                badge.style.display = 'none';
+                            }
+                        }
+                    }
+                }).catch(function(){});
+        }
+
+        function fetchHeaderNotifications() {
+            var listEl = document.getElementById('headerNotifList');
+            if (!listEl) return;
+            fetch('/notifications/api/list')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data && data.success) {
+                        var badge = document.getElementById('headerNotifBadge');
+                        if (badge) {
+                            if (data.unreadCount > 0) {
+                                badge.textContent = data.unreadCount > 99 ? '99+' : data.unreadCount;
+                                badge.style.display = 'inline-flex';
+                            } else {
+                                badge.style.display = 'none';
+                            }
+                        }
+
+                        if (!data.notifications || data.notifications.length === 0) {
+                            listEl.innerHTML = '<div style="padding: 24px 16px; text-align: center; color: var(--muted); font-size: 13px;">Chưa có thông báo nào</div>';
+                            return;
+                        }
+
+                        var escapeNotifHtml = function(str) {
+                            return String(str == null ? '' : str)
+                                .replace(/&/g, '&amp;')
+                                .replace(/</g, '&lt;')
+                                .replace(/>/g, '&gt;')
+                                .replace(/"/g, '&quot;')
+                                .replace(/'/g, '&#39;');
+                        };
+                        listEl.innerHTML = '';
+                        data.notifications.forEach(function(n) {
+                            var bg = n.isRead ? '#ffffff' : '#f0f9ff';
+                            var icon = 'fa-bell';
+                            if (n.type === 'EXAM') icon = 'fa-trophy';
+                            else if (n.type === 'LESSON') icon = 'fa-book-open';
+                            else if (n.type === 'COURSE') icon = 'fa-graduation-cap';
+                            else if (n.type === 'SYSTEM') icon = 'fa-gear';
+
+                            var item = document.createElement('div');
+                            item.style.cssText = 'padding: 12px 16px; border-bottom: 1px solid #edf6ff; background: ' + bg + '; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; transition: background 0.15s;';
+                            item.addEventListener('click', function() {
+                                markSingleNotifReadHeader(n.id, n.linkUrl || '');
+                            });
+                            item.innerHTML =
+                                '<div style="width: 32px; height: 32px; border-radius: 8px; background: #e0f2fe; color: #0284c7; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; margin-top: 2px;"><i class="fa-solid ' + icon + '"></i></div>' +
+                                '<div style="flex: 1; min-width: 0;">' +
+                                '<div style="font-size: 13px; font-weight: 700; color: #0c4a6e; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeNotifHtml(n.title) + '</div>' +
+                                '<div style="font-size: 12px; color: #527a9a; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + escapeNotifHtml(n.message) + '</div>' +
+                                '</div>';
+                            listEl.appendChild(item);
+                        });
+                    }
+                }).catch(function(){
+                    if (listEl) listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #ef4444; font-size: 13px;">Lỗi tải thông báo</div>';
+                });
+        }
+
+        function markSingleNotifReadHeader(id, linkUrl) {
+            fetch('/notifications/api/' + id + '/read', { method: 'POST' })
+                .then(function() {
+                    if (linkUrl && linkUrl !== 'null' && linkUrl.trim() !== '') {
+                        window.location.href = linkUrl;
+                    } else {
+                        fetchHeaderNotifications();
+                    }
+                });
+        }
+
+        function markAllNotifsReadHeader() {
+            fetch('/notifications/api/mark-all-read', { method: 'POST' })
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data.success) {
+                        fetchHeaderNotifications();
+                    }
+                });
+        }
+
+        document.addEventListener('click', function(e) {
+            var dropdown = document.getElementById('headerNotifDropdown');
+            var btn = document.getElementById('headerNotifBtn');
+            if (dropdown && dropdown.style.display === 'block') {
+                if (btn && (btn === e.target || btn.contains(e.target))) return;
+                if (!dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            }
+        });
+
+        if (typeof window.toggleNav !== 'function') {
+            window.toggleNav = function() {
+                var nav = document.getElementById('mainNav');
+                if (nav) {
+                    nav.classList.toggle('open');
+                }
+            };
+        }
+
+        // ==================== GLOBAL SEARCH MODAL ====================
+        (function() {
+            var searchTimer = null;
+            function ensureSearchModal() {
+                var existing = document.getElementById('globalSearchModal');
+                if (existing) return existing;
+                var modal = document.createElement('div');
+                modal.id = 'globalSearchModal';
+                modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); z-index:99999; align-items:flex-start; justify-content:center; padding:72px 16px 24px;';
+                modal.innerHTML =
+                    '<div style="background:#fff; width:100%; max-width:620px; border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,0.28); overflow:hidden; border:1px solid #dbeafe;">' +
+                        '<div style="display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid #e2e8f0;">' +
+                            '<i class="fa-solid fa-magnifying-glass" style="color:#0284c7; font-size:16px;"></i>' +
+                            '<input id="globalSearchInput" type="text" placeholder="Tìm khóa học, bài giảng, đề thi thử, bài tập code, lớp học..." autocomplete="off" style="flex:1; border:none; outline:none; font-size:15px; color:#0f172a; background:transparent;">' +
+                            '<span style="font-size:11px; color:#64748b; background:#f1f5f9; padding:3px 7px; border-radius:6px; font-weight:600;">ESC</span>' +
+                            '<button type="button" onclick="closeGlobalSearchModal()" style="border:none; background:none; color:#64748b; font-size:18px; cursor:pointer; padding:2px 6px;">&times;</button>' +
+                        '</div>' +
+                        '<div id="globalSearchResults" style="max-height:420px; overflow-y:auto; padding:12px 16px;"></div>' +
+                    '</div>';
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) closeGlobalSearchModal();
+                });
+                document.body.appendChild(modal);
+
+                var input = document.getElementById('globalSearchInput');
+                input.addEventListener('input', function() {
+                    var val = input.value.trim();
+                    if (searchTimer) clearTimeout(searchTimer);
+                    if (!val) {
+                        renderQuickLinks();
+                        return;
+                    }
+                    document.getElementById('globalSearchResults').innerHTML =
+                        '<div style="text-align:center; padding:24px; color:#64748b; font-size:13.5px;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tìm kiếm...</div>';
+                    searchTimer = setTimeout(function() { runGlobalSearch(val); }, 220);
+                });
+                return modal;
+            }
+
+            function escSearchHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            function renderQuickLinks() {
+                var box = document.getElementById('globalSearchResults');
+                if (!box) return;
+                box.innerHTML =
+                    '<div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:8px;">Lối tắt nhanh</div>' +
+                    '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+                        '<a href="/courses" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; text-decoration:none; color:#0f172a; font-size:13.5px; font-weight:600;"><i class="fa-solid fa-book-open" style="color:#0284c7;"></i> Khóa học</a>' +
+                        '<a href="/practice" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; text-decoration:none; color:#0f172a; font-size:13.5px; font-weight:600;"><i class="fa-solid fa-graduation-cap" style="color:#0ea5e9;"></i> Luyện tập &amp; Thi thử</a>' +
+                        '<a href="/classrooms" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; text-decoration:none; color:#0f172a; font-size:13.5px; font-weight:600;"><i class="fa-solid fa-video" style="color:#7c3aed;"></i> Lớp học trực tuyến</a>' +
+                        '<a href="/community" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; text-decoration:none; color:#0f172a; font-size:13.5px; font-weight:600;"><i class="fa-solid fa-comments" style="color:#10b981;"></i> Thảo luận</a>' +
+                    '</div>';
+            }
+
+            function renderGroup(label, icon, color, items) {
+                if (!items || !items.length) return '';
+                var html = '<div style="margin-bottom:14px;"><div style="font-size:11.5px; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.4px;">' + label + '</div>';
+                items.forEach(function(it) {
+                    html += '<a href="' + escSearchHtml(it.url) + '" style="display:flex; align-items:center; gap:12px; padding:9px 12px; border-radius:10px; text-decoration:none; color:#0f172a; transition:background 0.15s;" onmouseover="this.style.background=\'#f0f9ff\'" onmouseout="this.style.background=\'transparent\'">' +
+                        '<span style="width:32px; height:32px; border-radius:8px; background:#f0f7ff; color:' + color + '; display:grid; place-items:center; flex-shrink:0;"><i class="fa-solid ' + icon + '"></i></span>' +
+                        '<span style="min-width:0; flex:1;">' +
+                            '<div style="font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escSearchHtml(it.title) + '</div>' +
+                            '<div style="font-size:12px; color:#64748b;">' + escSearchHtml(it.sub) + '</div>' +
+                        '</span>' +
+                        '<i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>' +
+                    '</a>';
+                });
+                return html + '</div>';
+            }
+
+            function runGlobalSearch(q) {
+                fetch('/api/search?q=' + encodeURIComponent(q))
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        var html = ''
+                            + renderGroup('Khóa học', 'fa-book-open', '#0284c7', data.courses)
+                            + renderGroup('Bài giảng', 'fa-file-lines', '#0ea5e9', data.lessons)
+                            + renderGroup('Đề thi thử & MOS', 'fa-graduation-cap', '#d97706', data.exams)
+                            + renderGroup('Luyện tập Code', 'fa-code', '#7c3aed', data.challenges)
+                            + renderGroup('Lớp học trực tuyến', 'fa-video', '#10b981', data.classrooms);
+                        if (!html) {
+                            html = '<div style="text-align:center; padding:32px 16px; color:#64748b; font-size:14px;">Không tìm thấy kết quả phù hợp cho "<b>' + escSearchHtml(q) + '</b>".</div>';
+                        }
+                        document.getElementById('globalSearchResults').innerHTML = html;
+                    })
+                    .catch(function() {
+                        document.getElementById('globalSearchResults').innerHTML =
+                            '<div style="text-align:center; padding:24px; color:#ef4444; font-size:13.5px;">Lỗi kết nối khi tìm kiếm.</div>';
+                    });
+            }
+
+            window.openGlobalSearchModal = function() {
+                var modal = ensureSearchModal();
+                modal.style.display = 'flex';
+                var input = document.getElementById('globalSearchInput');
+                if (input) {
+                    input.value = '';
+                    renderQuickLinks();
+                    setTimeout(function() { input.focus(); }, 40);
+                }
+            };
+
+            window.closeGlobalSearchModal = function() {
+                var modal = document.getElementById('globalSearchModal');
+                if (modal) modal.style.display = 'none';
+            };
+
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    window.openGlobalSearchModal();
+                } else if (e.key === 'Escape') {
+                    window.closeGlobalSearchModal();
+                }
+            });
+        })();
+
+        (function() {
+            var toast = document.getElementById('globalToastNotification');
+            if (toast && toast.parentElement !== document.body) {
+                document.body.appendChild(toast);
+            }
+            setTimeout(function() {
+                closeGlobalToast();
+            }, 4500);
+            fetchHeaderUnreadCount();
+        })();
+    </script>
+</header>

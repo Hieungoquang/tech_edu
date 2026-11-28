@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Tiến độ & Hoạt động | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .activity-card {
+            background: #ffffff;
+            border: 1px solid var(--line, #dbeafe);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: all 0.2s ease;
+        }
+        .activity-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-color: #527a9a;
+        }
+        .activity-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            flex: 1;
+        }
+        .activity-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .activity-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink, #0c4a6e);
+            margin: 0 0 3px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .activity-meta {
+            font-size: 12.5px;
+            color: var(--muted, #527a9a);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge-type {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding-top: 24px;">
+        <div class="container">
+            <!-- If no progress data, show empty placeholder -->
+            <div th:if="${totalCourses == null or totalCourses == 0}" class="empty-placeholder" style="padding: 64px 20px; text-align: center; background: #ffffff; border-radius: 14px; border: 1px dashed var(--line);">
+                <div class="empty-icon" style="font-size: 52px; margin-bottom: 12px;">📊</div>
+                <h3 style="font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 8px;">Hiện chưa có dữ liệu tiến độ</h3>
+                <p style="font-size: 15px; color: var(--muted); max-width: 520px; margin: 0 auto 20px;">Bạn chưa tham gia khóa học nào. Hãy đăng ký một khóa học để xem tiến độ và lịch sử hoạt động tại đây.</p>
+                <a th:href="@{/courses}" class="btn btn-primary">Bắt đầu học ngay</a>
+            </div>
+
+            <!-- When progress data exists, show dashboard -->
+            <div th:if="${totalCourses != null and totalCourses > 0}">
+                <!-- Gamification Streak & Badges Highlight Card -->
+                <div style="background: #f0f7ff; border: 1px solid #dbeafe; border-radius: 14px; padding: 20px 24px; color: #0c4a6e; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 32px;">🔥</span>
+                            <div>
+                                <div style="font-size: 11px; color: #0369a1; text-transform: uppercase; font-weight: 700;">Chuỗi học tập</div>
+                                <div style="font-size: 20px; font-weight: 900; color: #ea580c;" th:text="${learningStreak != null ? learningStreak + ' ngày liên tiếp' : '0 ngày'}">0 ngày liên tiếp</div>
+                            </div>
+                        </div>
+                        <div style="height: 36px; width: 1px; background: #7dd3fc;"></div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 30px;">⚡</span>
+                            <div>
+                                <div style="font-size: 11px; color: #0369a1; text-transform: uppercase; font-weight: 700;">Điểm kinh nghiệm</div>
+                                <div style="font-size: 20px; font-weight: 900; color: #0c4a6e;">
+                                    <span th:text="${totalXp != null ? totalXp : 0}">0</span> <span style="font-size: 13px; font-weight: 700; color: #0369a1;">XP</span> 
+                                    <span style="font-size: 12px; background: rgba(255,255,255,0.8); color: #0284c7; border: 1px solid #dbeafe; padding: 2px 8px; border-radius: 6px; font-weight: 800; margin-left: 4px;" th:text="'Lv.' + (${level != null ? level : 1})">Lv.1</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="height: 36px; width: 1px; background: #7dd3fc;"></div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 30px;">🏅</span>
+                            <div>
+                                <div style="font-size: 11px; color: #0369a1; text-transform: uppercase; font-weight: 700;">Huy hiệu đã đạt</div>
+                                <div style="font-size: 20px; font-weight: 900; color: #0c4a6e;">
+                                    <span th:text="${earnedBadgesCount != null ? earnedBadgesCount : 0}">0</span> <span style="font-size: 13px; font-weight: 700; color: #0369a1;">huy hiệu</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <a th:href="@{/certificates}" class="btn" style="background: #ffffff; color: #0c4a6e; border: 1px solid #dbeafe; text-decoration: none; font-weight: 700; font-size: 13.5px; padding: 10px 18px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); transition: all 0.2s;">
+                            <i class="fa-solid fa-award" style="color: #0284c7;"></i>
+                            <span>Chứng chỉ số</span>
+                        </a>
+                        <a th:href="@{/progress/achievements}" class="btn" style="background: #ffffff; color: #0c4a6e; border: 1px solid #dbeafe; text-decoration: none; font-weight: 700; font-size: 13.5px; padding: 10px 18px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); transition: all 0.2s;">
+                            <span>Huy hiệu &amp; BXH</span>
+                            <i class="fa-solid fa-arrow-right" style="color: #0284c7;"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="dashboard-grid">
+                    <!-- Completion Rate -->
+                    <div class="metric">
+                        <div class="label">Chuẩn đầu ra</div>
+                        <div class="value" th:text="${completionRate != null ? completionRate + '%' : '0%'}">76%</div>
+                    </div>
+
+                    <!-- Lessons Completed -->
+                    <div class="metric">
+                        <div class="label">Bài học hoàn thành</div>
+                        <div class="value" th:text="${lessonsCompleted != null ? lessonsCompleted : 0}">42</div>
+                    </div>
+
+                    <!-- Average Score -->
+                    <div class="metric">
+                        <div class="label">Điểm thi thử TB</div>
+                        <div class="value" th:text="${averageScore != null ? averageScore + '%' : '-'}">78%</div>
+                    </div>
+
+                    <!-- Learning Streak -->
+                    <div class="metric">
+                        <div class="label">Chuỗi học tập</div>
+                        <div class="value" th:text="${learningStreak != null ? learningStreak + ' ngày' : '0 ngày'}">12 ngày</div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div class="analytics">
+                    <!-- Progress Chart -->
+                    <div class="chart">
+                        <h3>Tiến độ 7 ngày gần nhất</h3>
+                        <div class="fake-bars" style="display: flex; gap: 14px; align-items: flex-end; height: 220px; padding: 10px 8px 0;">
+                            <span th:each="day : ${last7DaysActivity}" 
+                                  th:style="'height:' + ${day.percentage} + '%'" 
+                                  th:title="${day.date} + ': ' + ${day.count} + ' hoạt động'">
+                            </span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 6px 8px 0; margin-top: 4px;">
+                            <small th:each="day : ${last7DaysActivity}" th:text="${day.label}" style="flex: 1; text-align: center; color: var(--muted); font-size: 11px; font-weight: 600;"></small>
+                        </div>
+                    </div>
+
+                    <!-- Weak Topics -->
+                    <div class="card">
+                        <h3>Kiến thức cần ôn</h3>
+                        <div class="weak-list">
+                            <div class="weak-item" th:each="w : ${weakTopics}">
+                                <b th:text="${w.subject}">Excel:</b>
+                                <span th:text="${w.items}">IF, COUNTIF, tham chiếu tuyệt đối</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION: KỸ NĂNG CỦA BẠN & HOẠT ĐỘNG CỦA BẠN -->
+                <div class="cl-dual-grid" style="margin-top: 24px;">
+                    <!-- Left: Kỹ năng của bạn -->
+                    <div class="cl-card-box">
+                        <h4 style="margin:0 0 16px; font-size:17px; font-weight:700; color:var(--ink);">Kỹ năng của bạn</h4>
+                        
+                        <!-- Real User Skills -->
+                        <div class="cl-skills-grid" th:if="${userSkills != null and !#maps.isEmpty(userSkills)}">
+                            <div class="cl-skill-row" th:each="entry : ${userSkills}">
+                                <span th:text="${entry.key}">Kỹ năng</span>
+                                <span class="cl-stars">
+                                    <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                                        <span th:if="${i <= entry.value}">★</span>
+                                        <span th:if="${i > entry.value}" class="empty">★</span>
+                                    </th:block>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Empty State: Chưa có dữ liệu -->
+                        <div th:if="${userSkills == null or #maps.isEmpty(userSkills)}" style="padding: 28px 16px; text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 6px;">⭐</div>
+                            <h5 style="font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 4px;">Chưa có dữ liệu</h5>
+                            <p style="font-size: 12.5px; color: var(--muted); margin: 0 0 12px;">Bạn chưa hoàn thành bài học nào để hệ thống đánh giá kỹ năng.</p>
+                            <a th:href="@{/courses}" class="btn btn-sm btn-primary">Bắt đầu học ngay</a>
+                        </div>
+                    </div>
+
+                    <!-- Right: Hoạt động của bạn -->
+                    <div class="cl-card-box">
+                        <h4 style="margin:0 0 16px; font-size:17px; font-weight:700; color:var(--ink);">Hoạt động của bạn</h4>
+                        
+                        <!-- Real User Activity Heatmap -->
+                        <div class="cl-heatmap-container" th:if="${userActivitiesCount != null and userActivitiesCount > 0}">
+                            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:4px;">
+                                <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                            </div>
+                            <div class="cl-heatmap-grid">
+                                <div class="cl-heatmap-cell lvl-2"></div><div class="cl-heatmap-cell lvl-1"></div><div class="cl-heatmap-cell"></div><div class="cl-heatmap-cell lvl-3"></div><div class="cl-heatmap-cell lvl-1"></div><div class="cl-heatmap-cell lvl-4"></div><div class="cl-heatmap-cell"></div><div class="cl-heatmap-cell lvl-2"></div><div class="cl-heatmap-cell lvl-3"></div><div class="cl-heatmap-cell lvl-1"></div><div class="cl-heatmap-cell"></div><div class="cl-heatmap-cell lvl-2"></div>
+                                <div class="cl-heatmap-cell lvl-3"></div><div class="cl-heatmap-cell"></div><div class="cl-heatmap-cell lvl-4"></div><div class="cl-heatmap-cell lvl-1"></div><div class="cl-heatmap-cell lvl-2"></div><div class="cl-heatmap-cell"></div><div class="cl-heatmap-cell lvl-3"></div><div class="cl-heatmap-cell lvl-4"></div><div class="cl-heatmap-cell lvl-1"></div><div class="cl-heatmap-cell"></div><div class="cl-heatmap-cell lvl-2"></div><div class="cl-heatmap-cell lvl-3"></div>
+                            </div>
+                            <div class="cl-heatmap-legend">
+                                <span>Hoạt động</span>
+                                <div class="cl-heatmap-cell" style="width:12px; aspect-ratio:1;"></div>
+                                <div class="cl-heatmap-cell lvl-1" style="width:12px; aspect-ratio:1;"></div>
+                                <div class="cl-heatmap-cell lvl-2" style="width:12px; aspect-ratio:1;"></div>
+                                <div class="cl-heatmap-cell lvl-3" style="width:12px; aspect-ratio:1;"></div>
+                                <div class="cl-heatmap-cell lvl-4" style="width:12px; aspect-ratio:1;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Empty State: Chưa có dữ liệu -->
+                        <div th:if="${userActivitiesCount == null or userActivitiesCount == 0}" style="padding: 28px 16px; text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 6px;">📊</div>
+                            <h5 style="font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 4px;">Chưa có dữ liệu</h5>
+                            <p style="font-size: 12.5px; color: var(--muted); margin: 0;">Chưa có nhật ký hoạt động học tập nào được ghi nhận.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIVITY SEARCH & LOG SECTION -->
+                <div class="card" style="margin-top: 24px; padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+                        <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--ink);">
+                            <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i> Lịch sử & Tìm kiếm hoạt động
+                        </h3>
+                        <span style="font-size: 13px; color: var(--muted);" th:text="${activities != null ? activities.size() + ' nhật ký hoạt động' : '0 nhật ký'}">0 nhật ký</span>
+                    </div>
+
+                    <!-- Search Toolbar -->
+                    <div class="toolbar" style="margin-bottom: 16px;">
+                        <div class="search">
+                            <input type="text" id="activitySearchInput" placeholder="Tìm kiếm nhật ký bài học, bài thi, khóa học..." oninput="filterActivities()">
+                        </div>
+                        <select class="select" id="activityTypeFilter" onchange="filterActivities()">
+                            <option value="">Tất cả hoạt động</option>
+                            <option value="LESSON">Hoàn thành Bài học</option>
+                            <option value="EXAM">Thi thử & Kiểm tra</option>
+                            <option value="COURSE">Đăng ký Khóa học</option>
+                        </select>
+                    </div>
+
+                    <!-- Activities Container -->
+                    <div th:if="${activities == null or #lists.isEmpty(activities)}" style="padding: 32px; text-align: center; color: var(--muted); font-size: 14px;">
+                        Chưa có lịch sử hoạt động nào được ghi nhận.
+                    </div>
+
+                    <div th:if="${activities != null and !#lists.isEmpty(activities)}" id="activityListContainer">
+                        <div class="activity-card" th:each="act : ${activities}"
+                             th:data-type="${act.type}"
+                             th:data-text="${#strings.toLowerCase((act.title ?: '') + ' ' + (act.typeName ?: '') + ' ' + (act.status ?: ''))}">
+                            
+                            <div class="activity-left">
+                                <div class="activity-icon" th:style="'background:' + ${act.bgColor} + '; color:' + ${act.color} + ';'">
+                                    <i th:class="${act.icon}"></i>
+                                </div>
+                                <div style="min-width: 0;">
+                                    <div class="activity-title" th:text="${act.title}">Tiêu đề hoạt động</div>
+                                    <div class="activity-meta">
+                                        <span class="badge-type" th:style="'background:' + ${act.bgColor} + '; color:' + ${act.color} + ';'" th:text="${act.typeName}">Bài học</span>
+                                        <span><i class="fa-regular fa-clock"></i> <span th:text="${act.dateStr}">12:00 - 12/09/2026</span></span>
+                                        <span th:if="${act.score != null}" th:text="'· Điểm: ' + ${act.score}">· Điểm: 80%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                                <span class="badge" th:style="${act.status == 'ĐẠT' or act.status == 'HOÀN THÀNH' or act.status == 'ĐÃ ĐĂNG KÝ'} ? 'background:#e0f2fe; color:#0369a1; font-size:12px; font-weight:700;' : 'background:#fee2e2; color:#b91c1c; font-size:12px; font-weight:700;'" th:text="${act.status}">HOÀN THÀNH</span>
+                                <a th:if="${act.linkUrl != null}" th:href="${act.linkUrl}" class="btn btn-sm btn-outline" style="white-space: nowrap;">Chi tiết ➔</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No Match Alert -->
+                    <div id="noActivityMatchAlert" style="display: none; padding: 36px 20px; text-align: center;">
+                        <div style="font-size: 36px; margin-bottom: 6px;">🔍</div>
+                        <h4 style="font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 4px;">Không tìm thấy hoạt động nào phù hợp</h4>
+                        <p style="font-size: 13px; color: var(--muted); margin: 0;">Vui lòng thử tìm kiếm với từ khóa hoặc loại hoạt động khác.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        function filterActivities() {
+            const search = (document.getElementById('activitySearchInput').value || '').toLowerCase().trim();
+            const type = document.getElementById('activityTypeFilter').value;
+
+            const cards = document.querySelectorAll('#activityListContainer .activity-card');
+            let matchCount = 0;
+
+            cards.forEach(card => {
+                const text = card.getAttribute('data-text') || '';
+                const cType = card.getAttribute('data-type') || '';
+
+                const matchSearch = !search || text.includes(search);
+                const matchType = !type || cType === type;
+
+                if (matchSearch && matchType) {
+                    card.style.display = 'flex';
+                    matchCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const alertEl = document.getElementById('noActivityMatchAlert');
+            if (alertEl) {
+                alertEl.style.display = (matchCount === 0 && cards.length > 0) ? 'block' : 'none';
+            }
+        }
+    </script>
+</body>
+</html>

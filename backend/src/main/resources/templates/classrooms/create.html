@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Thêm Lớp học Trực tuyến | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .create-cls-layout {
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 24px;
+            align-items: flex-start;
+        }
+        @media (max-width: 1024px) {
+            .create-cls-layout {
+                grid-template-columns: 1fr;
+            }
+            .cls-preview-sticky {
+                position: static !important;
+            }
+        }
+        .cls-section-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #dbeafe;
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+        }
+        .cls-form-group {
+            margin-bottom: 18px;
+        }
+        .cls-form-group:last-child {
+            margin-bottom: 0;
+        }
+        .cls-form-group label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            margin-bottom: 6px;
+        }
+        .cls-form-group label .req {
+            color: #ef4444;
+            margin-left: 3px;
+        }
+        .cls-input,
+        .cls-select,
+        .cls-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.92rem;
+            color: #0c4a6e;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .cls-input:focus,
+        .cls-select:focus,
+        .cls-textarea:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+        }
+        .cls-input.is-invalid {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        .field-error {
+            display: none;
+            font-size: 0.8rem;
+            color: #dc2626;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .field-error.show {
+            display: block;
+        }
+        .cls-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 680px) {
+            .cls-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Auto Meet Card Box */
+        .auto-meet-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #f0f9ff 100%);
+            border: 1.5px solid #bae6fd;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .auto-meet-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .auto-meet-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #0ea5e9;
+            
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .quick-time-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .time-chip-btn {
+            border: 1px solid #cbd5e1;
+            background: #f0f7ff;
+            color: #1e4e68;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .time-chip-btn:hover {
+            background: #dbeafe;
+            border-color: #527a9a;
+            color: #0c4a6e;
+        }
+        .cls-preview-sticky {
+            position: sticky;
+            top: 20px;
+        }
+        .preview-classroom-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #dbeafe;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+        .preview-card-top {
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dbeafe;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(2, 132, 199, 0.06) 100%);
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <!-- Sidebar theo vai trò (Admin hoặc Giảng viên) -->
+    <th:block th:if="${portalRole == 'ADMIN' or session.userRole == 'ADMIN'}">
+        <aside th:replace="~{admin/layout/base :: aside}"></aside>
+    </th:block>
+    <th:block th:unless="${portalRole == 'ADMIN' or session.userRole == 'ADMIN'}">
+        <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+    </th:block>
+
+    <div class="admin-main">
+        <th:block th:if="${portalRole == 'ADMIN' or session.userRole == 'ADMIN'}">
+            <header th:replace="~{admin/layout/base :: header}"></header>
+        </th:block>
+        <th:block th:unless="${portalRole == 'ADMIN' or session.userRole == 'ADMIN'}">
+            <header th:replace="~{instructor/layout/base :: header}"></header>
+        </th:block>
+
+        <main class="admin-content" style="max-width:1180px; margin:0 auto; padding:24px 20px;">
+            <!-- Breadcrumb Navigation -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <div style="font-size:0.82rem; font-weight:600; color:#527a9a; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+                        <a th:href="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}" style="color:#527a9a; text-decoration:none;">
+                            Lớp học trực tuyến
+                        </a>
+                        <span>/</span>
+                        <span style="color:#0ea5e9;">Tạo phòng Google Meet tự động</span>
+                    </div>
+                    <h1 style="font-size:1.55rem; font-weight:800; color:#0c4a6e; margin:0; display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-video" style="color:#0ea5e9;"></i> Thêm Lớp Học Trực Tuyến
+                    </h1>
+                </div>
+                <a th:href="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}" class="btn btn-outline" style="border-radius:10px; font-weight:600;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+                </a>
+            </div>
+
+            <form th:action="${portalRole == 'ADMIN' ? '/admin/classrooms/create' : '/instructor/classrooms/create'}"
+                  method="post" id="formCreateClassroom" onsubmit="return validateClassroomForm(event)">
+                <input type="hidden" name="redirect" th:value="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}">
+                <input type="hidden" name="platform" value="GOOGLE_MEET">
+                <input type="hidden" name="meetingUrl" id="inputMeetingUrl" value="AUTO">
+
+                <div class="create-cls-layout">
+                    <!-- CỘT TRÁI: NHẬP LIỆU GỌN GÀNG -->
+                    <div class="cls-section-card">
+
+                        <!-- KHU VỰC PHÒNG MEET TỰ ĐỘNG SINH -->
+                        <div class="auto-meet-box">
+                            <div class="auto-meet-info">
+                                <div class="auto-meet-icon">
+                                    <i class="fa-solid fa-video"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.78rem; font-weight:700; color:#0284c7; text-transform:uppercase; letter-spacing:0.5px;">
+                                        Phòng Google Meet (Tự động cấp phát)
+                                    </div>
+                                    <div style="font-weight:800; font-size:1.05rem; color:#0c4a6e; margin-top:2px;" id="displayMeetUrl">
+                                        https://meet.google.com/loading...
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <button type="button" class="btn btn-sm btn-outline" onclick="refreshMeetCode()" style="background:#fff; border-radius:8px; font-weight:700; font-size:0.8rem; color:#0284c7; border-color: #0284c7;" title="Sinh mã phòng Google Meet ngẫu nhiên khác">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Đổi mã khác
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="toggleCustomUrl()" style="background:#fff; border-radius:8px; font-weight:600; font-size:0.8rem; color:#527a9a;" title="Tùy chọn tự nhập link nếu bạn đã có sẵn link phòng">
+                                    <i class="fa-solid fa-link"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Ô nhập link thủ công nếu người dùng muốn tự nhập -->
+                        <div id="customUrlBox" style="display:none; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:10px; padding:12px; margin-bottom:18px;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; display:block; margin-bottom:4px;">
+                                Tùy chỉnh link thủ công (Để trống để dùng link Google Meet tự động ở trên):
+                            </label>
+                            <input type="text" id="manualMeetingUrl" class="cls-input" style="font-size:0.88rem;"
+                                   oninput="handleManualUrlChange(this.value)">
+                        </div>
+
+                        <!-- 1. TÊN LỚP HỌC -->
+                        <div class="cls-form-group">
+                            <label>
+                                <span>1. Tên lớp học / Chủ đề buổi học <span class="req">*</span></span>
+                                <span id="titleCounter" style="font-size:0.75rem; color:#527a9a; font-weight:500;">0/150</span>
+                            </label>
+                            <input type="text" name="title" id="inputTitle" class="cls-input"
+                                   required minlength="3" maxlength="150"
+                                   oninput="updateClassroomPreview(); clearFieldError('inputTitle', 'errTitle')">
+                            <div class="field-error" id="errTitle">Vui lòng nhập tên lớp học (tối thiểu 3 ký tự).</div>
+                        </div>
+
+                        <!-- 2. GIẢNG VIÊN PHỤ TRÁCH -->
+                        <div class="cls-form-group">
+                            <label>
+                                <span>2. Giảng viên phụ trách <span class="req">*</span></span>
+                            </label>
+                            <select name="instructorName" id="inputInstructor" class="cls-select" required onchange="updateClassroomPreview(); checkConflictRealtime();">
+                                <option th:each="ins : ${instructors}"
+                                        th:with="insDisplayName=${ins.fullName != null and !#strings.isEmpty(ins.fullName) ? ins.fullName : ins.userName}"
+                                        th:value="${insDisplayName}"
+                                        th:selected="${insDisplayName == defaultInstructor}"
+                                        th:text="${insDisplayName + ('ADMIN'.equalsIgnoreCase(ins.role) ? ' (Quản trị viên)' : ' (Giảng viên)')}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 2.1 KHÓA HỌC LIÊN KẾT (TÙY CHỌN) -->
+                        <div class="cls-form-group">
+                            <label>
+                                <span><i class="fa-solid fa-graduation-cap" style="color:#0284c7; margin-right:4px;"></i> Thuộc khóa học (Tùy chọn)</span>
+                                <span style="font-size:0.75rem; color:#527a9a; font-weight:500;">Học viên trong khóa sẽ thấy trong "Lớp của tôi"</span>
+                            </label>
+                            <select name="courseId" id="inputCourseId" class="cls-select" onchange="updateClassroomPreview()">
+                                <option value="">-- Không thuộc khóa học nào (Lớp học tự do) --</option>
+                                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}" th:data-title="${c.title}"></option>
+                            </select>
+                        </div>
+
+                        <!-- 3. THỜI GIAN HỌC (GOOGLE CALENDAR SCHEDULE) -->
+                        <div class="cls-form-group">
+                            <label>
+                                <span>3. Thời gian bắt đầu &amp; kết thúc <span class="req">*</span></span>
+                                <span style="font-size:0.75rem; color:#0ea5e9; font-weight:600;">Đồng bộ lịch Google</span>
+                            </label>
+                            <div class="cls-grid-2">
+                                <div>
+                                    <span style="font-size:0.78rem; font-weight:600; color:#527a9a; display:block; margin-bottom:3px;">Bắt đầu:</span>
+                                    <input type="datetime-local" name="startTime" id="inputStartTime" class="cls-input"
+                                           onchange="handleTimeChange()">
+                                </div>
+                                <div>
+                                    <span style="font-size:0.78rem; font-weight:600; color:#527a9a; display:block; margin-bottom:3px;">Kết thúc:</span>
+                                    <input type="datetime-local" name="endTime" id="inputEndTime" class="cls-input"
+                                           onchange="handleTimeChange()">
+                                </div>
+                            </div>
+                            <div class="quick-time-chips">
+                                <span style="font-size:0.75rem; color:#527a9a; align-self:center; margin-right:4px;">Gợi ý nhanh:</span>
+                                <button type="button" class="time-chip-btn" onclick="setQuickNow()">Bắt đầu ngay bây giờ</button>
+                                <button type="button" class="time-chip-btn" onclick="setQuickTonight()">Tối nay (19:30 - 21:30)</button>
+                                <button type="button" class="time-chip-btn" onclick="setQuickTomorrow()">Tối mai (19:00 - 21:00)</button>
+                            </div>
+                            <div id="scheduleConflictAlert" style="display:none; margin-top:10px; background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:10px 14px; align-items:center; gap:10px; color:#b45309; font-size:13px; font-weight:600;">
+                                <i class="fa-solid fa-triangle-exclamation" style="color:#d97706; font-size:16px;"></i>
+                                <span id="scheduleConflictMessage">Giảng viên đã có lớp học trong khung giờ này!</span>
+                            </div>
+                            <input type="hidden" name="scheduleText" id="inputScheduleText" value="Đang diễn ra trực tuyến">
+                        </div>
+
+                        <!-- TÙY CHỌN BỔ SUNG (ACCORDION / CLEAN GRID) -->
+                        <div style="margin-top:20px; padding-top:16px; border-top:1px solid #dbeafe;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="toggleAdvancedOptions()">
+                                <span style="font-weight:700; font-size:0.88rem; color:#1e4e68;">
+                                    <i class="fa-solid fa-sliders" style="color:#0ea5e9; margin-right:6px;"></i> Tùy chọn bổ sung (Môn học, Mật khẩu, Mô tả)
+                                </span>
+                                <i class="fa-solid fa-chevron-down" id="advChevron" style="font-size:0.8rem; color:#527a9a; transition:transform 0.2s;"></i>
+                            </div>
+
+                            <div id="advancedOptionsBody" style="display:none; margin-top:16px;">
+                                <div class="cls-grid-2" style="margin-bottom:14px;">
+                                    <div>
+                                        <label style="font-size:0.82rem; font-weight:600; color:#1e4e68; margin-bottom:4px; display:block;">Môn học / Chuyên đề</label>
+                                        <select name="subject" id="inputSubject" class="cls-select" onchange="updateClassroomPreview()">
+                                            <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                                                <option th:each="cat, stat : ${categories}" th:value="${cat.name}" th:text="${cat.name}" th:selected="${stat.first}"></option>
+                                            </optgroup>
+                                            <optgroup th:if="${tags != null and !tags.isEmpty()}" label="Chuyên đề &amp; Tags">
+                                                <option th:each="tag : ${tags}" th:value="${tag.name}" th:text="${tag.name}"></option>
+                                            </optgroup>
+                                            <option th:if="${(categories == null or categories.isEmpty()) and (tags == null or tags.isEmpty())}" value="Công nghệ thông tin">Công nghệ thông tin</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="font-size:0.82rem; font-weight:600; color:#1e4e68; margin-bottom:4px; display:block;">Mật khẩu lớp (Để trống nếu mở tự do)</label>
+                                        <input type="text" name="meetingCode" id="inputMeetingCode" class="cls-input" maxlength="100" oninput="updateClassroomPreview()">
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom:14px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                                    <div>
+                                        <div style="font-size:0.82rem; font-weight:700; color:#0369a1;">
+                                            <i class="fa-solid fa-arrows-rotate"></i> Trạng thái hiển thị tự động
+                                        </div>
+                                        <div style="font-size:0.75rem; color:#0369a1; margin-top:2px;">
+                                            Hệ thống tự động cập nhật: <b>Sắp diễn ra</b> &rarr; <b>Đang diễn ra</b> &rarr; <b>Đã kết thúc</b> theo giờ học
+                                        </div>
+                                    </div>
+                                    <span id="autoStatusBadge" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:4px 12px; border-radius:20px; font-weight:700; font-size:0.78rem; white-space:nowrap;">
+                                        Đang diễn ra
+                                    </span>
+                                    <input type="hidden" name="status" id="inputStatus" value="LIVE">
+                                </div>
+
+                                <!-- 5. TÀI LIỆU BUỔI HỌC VÀ RECORDING XEM LẠI -->
+                                <div class="cls-grid-2" style="margin-bottom:14px;">
+                                    <div>
+                                        <label style="font-size:0.82rem; font-weight:600; color:#1e4e68; margin-bottom:4px; display:block;">
+                                            <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Link Tài liệu buổi học (Slide / Drive / PDF)
+                                        </label>
+                                        <input type="url" name="materialsUrl" id="inputMaterialsUrl" class="cls-input" placeholder="https://drive.google.com/..." maxlength="1000">
+                                    </div>
+                                    <div>
+                                        <label style="font-size:0.82rem; font-weight:600; color:#1e4e68; margin-bottom:4px; display:block;">
+                                            <i class="fa-solid fa-circle-play" style="color:#dc2626;"></i> Link Video xem lại / Recording (Sau buổi dạy)
+                                        </label>
+                                        <input type="url" name="recordingUrl" id="inputRecordingUrl" class="cls-input" placeholder="https://youtube.com/... hoặc Drive" maxlength="1000">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label style="font-size:0.82rem; font-weight:600; color:#1e4e68; margin-bottom:4px; display:block;">Mô tả nội dung buổi học</label>
+                                    <textarea name="description" id="inputDescription" rows="2" maxlength="300" class="cls-textarea" oninput="updateClassroomPreview()"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NÚT LƯU FORM -->
+                        <div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; padding-top:20px; border-top:1px solid #edf6ff; margin-top:20px;">
+                            <a th:href="${portalRole == 'ADMIN' ? '/admin/classrooms' : '/instructor/classrooms'}" class="btn btn-outline" style="border-radius:10px; font-weight:600;">
+                                Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary" style="background:#0ea5e9; border:none; padding:11px 24px; border-radius:10px; font-weight:700; font-size:0.95rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                                <i class="fa-solid fa-video"></i> Tạo Lớp &amp; Kích Hoạt Meet Ngay
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: XEM TRƯỚC GIAO DIỆN HỌC VIÊN -->
+                    <div class="cls-preview-sticky">
+                        <div style="font-size:0.78rem; font-weight:700; color:#527a9a; text-transform:uppercase; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-eye" style="color:#0ea5e9;"></i> Thẻ hiển thị phía Học viên
+                        </div>
+
+                        <div class="preview-classroom-card">
+                            <div class="preview-card-top" id="previewCardHeader">
+                                <span class="preview-platform-badge" style="background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe; border-radius:20px; padding:3px 10px; font-size:0.75rem; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fa-solid fa-video"></i> Google Meet
+                                </span>
+                                <span id="previewStatusBadge" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:20px; padding:3px 10px; font-size:0.75rem; font-weight:700;">
+                                    Đang diễn ra
+                                </span>
+                            </div>
+
+                            <div style="padding:18px; display:flex; flex-direction:column; gap:8px;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="display:inline-flex; align-items:center; gap:5px; width:max-content; padding:3px 9px; border-radius:6px; background:#edf6ff; color:#1e4e68; font-size:11.5px; font-weight:700;">
+                                        <i class="fa-solid fa-layer-group" style="color:#0ea5e9;"></i>
+                                        <span id="previewSubjectText">Công nghệ thông tin</span>
+                                    </span>
+                                    <span id="previewCourseTag" style="display:none; align-items:center; gap:5px; width:max-content; padding:3px 9px; border-radius:6px; background:#e0f2fe; color:#0369a1; border:1px solid #dbeafe; font-size:11.5px; font-weight:700;">
+                                        <i class="fa-solid fa-graduation-cap"></i>
+                                        <span id="previewCourseText">Khóa học</span>
+                                    </span>
+                                </div>
+
+                                <h3 id="previewTitleText" style="margin:0; font-size:16px; font-weight:700; color:#0c4a6e; line-height:1.4; word-break:break-word;">
+                                    Tên lớp học trực tuyến
+                                </h3>
+
+                                <p id="previewDescText" style="margin:0; font-size:13px; color:#527a9a; line-height:1.5; word-break:break-word;">
+                                    Học trực tuyến qua Google Meet.
+                                </p>
+
+                                <div style="display:grid; gap:6px; padding-top:8px; border-top:1px dashed #dbeafe; font-size:12.5px; color:#2b5b7c;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <i class="fa-solid fa-chalkboard-user" style="width:15px; text-align:center; color:#0ea5e9;"></i>
+                                        <span>GV: <b style="color:#0c4a6e;" id="previewInstructorText" th:text="${defaultInstructor}">Giảng viên</b></span>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <i class="fa-regular fa-calendar-check" style="width:15px; text-align:center; color:#0ea5e9;"></i>
+                                        <span id="previewScheduleText">Đang diễn ra trực tuyến</span>
+                                    </div>
+                                    <div id="previewPasswordRow" style="display:none; align-items:center; gap:8px;">
+                                        <i class="fa-solid fa-lock" style="width:15px; text-align:center; color:#d97706;"></i>
+                                        <span style="color:#b45309; font-weight:600;">Yêu cầu mật khẩu khi tham gia</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="padding:12px 18px; background:#f0f7ff; border-top:1px solid #dbeafe;">
+                                <button type="button"
+                                        style="width:100%; min-height:38px; padding:8px 14px; border-radius:9px; border:none; font-size:13.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:7px; color:#fff; background:linear-gradient(135deg, #0ea5e9, #38bdf8); cursor:default;">
+                                    <i class="fa-solid fa-video"></i>
+                                    <span>Vào lớp qua Google Meet</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <script>
+                let currentGeneratedUrl = '';
+
+                function generateRandomMeet() {
+                    const letters = 'abcdefghijklmnopqrstuvwxyz';
+                    const rand = (n) => Array.from({length: n}, () => letters[Math.floor(Math.random() * letters.length)]).join('');
+                    return `https://meet.google.com/${rand(3)}-${rand(4)}-${rand(3)}`;
+                }
+
+                function refreshMeetCode() {
+                    fetch('/api/classrooms/generate-meet')
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data && data.meetingUrl) {
+                                currentGeneratedUrl = data.meetingUrl;
+                            } else {
+                                currentGeneratedUrl = generateRandomMeet();
+                            }
+                            applyGeneratedUrl();
+                        })
+                        .catch(() => {
+                            currentGeneratedUrl = generateRandomMeet();
+                            applyGeneratedUrl();
+                        });
+                }
+
+                function applyGeneratedUrl() {
+                    const disp = document.getElementById('displayMeetUrl');
+                    const hidden = document.getElementById('inputMeetingUrl');
+                    const manual = document.getElementById('manualMeetingUrl');
+                    if (disp) disp.innerText = currentGeneratedUrl;
+                    if (hidden && (!manual || !manual.value.trim())) {
+                        hidden.value = currentGeneratedUrl;
+                    }
+                }
+
+                function toggleCustomUrl() {
+                    const box = document.getElementById('customUrlBox');
+                    if (box) {
+                        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+                    }
+                }
+
+                function handleManualUrlChange(val) {
+                    const hidden = document.getElementById('inputMeetingUrl');
+                    const trimmed = (val || '').trim();
+                    if (trimmed) {
+                        hidden.value = trimmed;
+                        document.getElementById('displayMeetUrl').innerText = trimmed;
+                    } else {
+                        hidden.value = currentGeneratedUrl;
+                        document.getElementById('displayMeetUrl').innerText = currentGeneratedUrl;
+                    }
+                }
+
+                function toggleAdvancedOptions() {
+                    const body = document.getElementById('advancedOptionsBody');
+                    const chev = document.getElementById('advChevron');
+                    if (body) {
+                        const isOpen = body.style.display !== 'none';
+                        body.style.display = isOpen ? 'none' : 'block';
+                        if (chev) chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+                    }
+                }
+
+                function pad2(n) { return n < 10 ? '0' + n : n; }
+                function toLocalIso(d) {
+                    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+                }
+
+                function setQuickNow() {
+                    const now = new Date();
+                    const end = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+                    document.getElementById('inputStartTime').value = toLocalIso(now);
+                    document.getElementById('inputEndTime').value = toLocalIso(end);
+                    handleTimeChange();
+                }
+
+                function setQuickTonight() {
+                    const start = new Date();
+                    start.setHours(19, 30, 0, 0);
+                    const end = new Date();
+                    end.setHours(21, 30, 0, 0);
+                    document.getElementById('inputStartTime').value = toLocalIso(start);
+                    document.getElementById('inputEndTime').value = toLocalIso(end);
+                    handleTimeChange();
+                }
+
+                function setQuickTomorrow() {
+                    const tomorrow = new Date();
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    tomorrow.setHours(19, 0, 0, 0);
+                    const end = new Date(tomorrow);
+                    end.setHours(21, 0, 0, 0);
+                    document.getElementById('inputStartTime').value = toLocalIso(tomorrow);
+                    document.getElementById('inputEndTime').value = toLocalIso(end);
+                    handleTimeChange();
+                }
+
+                function handleTimeChange() {
+                    const startVal = document.getElementById('inputStartTime').value;
+                    const endVal = document.getElementById('inputEndTime').value;
+                    const schedInput = document.getElementById('inputScheduleText');
+                    const inputStatus = document.getElementById('inputStatus');
+                    const autoBadge = document.getElementById('autoStatusBadge');
+
+                    let newStatus = 'LIVE';
+                    const now = Date.now();
+
+                    if (startVal) {
+                        const s = new Date(startVal);
+                        const sTime = `${pad2(s.getHours())}:${pad2(s.getMinutes())}`;
+                        const sDate = `${pad2(s.getDate())}/${pad2(s.getMonth() + 1)}/${s.getFullYear()}`;
+                        if (endVal) {
+                            const e = new Date(endVal);
+                            const eTime = `${pad2(e.getHours())}:${pad2(e.getMinutes())}`;
+                            schedInput.value = `${sTime} - ${eTime} • ${sDate}`;
+                            if (now > e.getTime()) {
+                                newStatus = 'ENDED';
+                            } else if (now < s.getTime()) {
+                                newStatus = 'UPCOMING';
+                            } else {
+                                newStatus = 'LIVE';
+                            }
+                        } else {
+                            schedInput.value = `Bắt đầu: ${sTime} • ${sDate}`;
+                            if (now < s.getTime()) {
+                                newStatus = 'UPCOMING';
+                            } else {
+                                newStatus = 'LIVE';
+                            }
+                        }
+                    } else {
+                        schedInput.value = 'Đang diễn ra trực tuyến';
+                        newStatus = 'LIVE';
+                    }
+
+                    if (inputStatus) inputStatus.value = newStatus;
+                    if (autoBadge) {
+                        if (newStatus === 'LIVE') {
+                            autoBadge.style.background = '#fef2f2';
+                            autoBadge.style.color = '#dc2626';
+                            autoBadge.style.borderColor = '#fecaca';
+                            autoBadge.innerHTML = 'Đang diễn ra';
+                        } else if (newStatus === 'UPCOMING') {
+                            autoBadge.style.background = '#fffbeb';
+                            autoBadge.style.color = '#d97706';
+                            autoBadge.style.borderColor = '#fde68a';
+                            autoBadge.innerHTML = 'Sắp diễn ra';
+                        } else {
+                            autoBadge.style.background = '#edf6ff';
+                            autoBadge.style.color = '#527a9a';
+                            autoBadge.style.borderColor = '#cbd5e1';
+                            autoBadge.innerHTML = 'Đã kết thúc';
+                        }
+                    }
+
+                    updateClassroomPreview();
+                    checkConflictRealtime();
+                }
+
+                let conflictTimer = null;
+                function checkConflictRealtime() {
+                    if (conflictTimer) clearTimeout(conflictTimer);
+                    conflictTimer = setTimeout(async () => {
+                        const ins = document.getElementById('inputInstructor') ? document.getElementById('inputInstructor').value : '';
+                        const start = document.getElementById('inputStartTime') ? document.getElementById('inputStartTime').value : '';
+                        const end = document.getElementById('inputEndTime') ? document.getElementById('inputEndTime').value : '';
+                        const alertBox = document.getElementById('scheduleConflictAlert');
+                        const msgBox = document.getElementById('scheduleConflictMessage');
+                        if (!ins || !start || !end) {
+                            if (alertBox) alertBox.style.display = 'none';
+                            return;
+                        }
+                        try {
+                            const res = await fetch(`/api/classrooms/check-conflict?instructorName=${encodeURIComponent(ins)}&startTime=${encodeURIComponent(start)}&endTime=${encodeURIComponent(end)}`);
+                            const data = await res.json();
+                            if (data && data.hasConflict) {
+                                if (msgBox) msgBox.textContent = data.conflictMessage;
+                                if (alertBox) alertBox.style.display = 'flex';
+                            } else {
+                                if (alertBox) alertBox.style.display = 'none';
+                            }
+                        } catch (err) {
+                            console.warn('Lỗi kiểm tra trùng lịch:', err);
+                        }
+                    }, 350);
+                }
+
+                function clearFieldError(inputId, errId) {
+                    const inp = document.getElementById(inputId);
+                    const err = document.getElementById(errId);
+                    if (inp) inp.classList.remove('is-invalid');
+                    if (err) err.classList.remove('show');
+                }
+
+                function showFieldError(inputId, errId) {
+                    const inp = document.getElementById(inputId);
+                    const err = document.getElementById(errId);
+                    if (inp) inp.classList.add('is-invalid');
+                    if (err) err.classList.add('show');
+                }
+
+                function validateClassroomForm(e) {
+                    const titleVal = (document.getElementById('inputTitle').value || '').trim();
+                    if (titleVal.length < 3 || titleVal.length > 150) {
+                        showFieldError('inputTitle', 'errTitle');
+                        if (e) e.preventDefault();
+                        return false;
+                    }
+                    clearFieldError('inputTitle', 'errTitle');
+                    return true;
+                }
+
+                function updateClassroomPreview() {
+                    const title = (document.getElementById('inputTitle').value || '').trim();
+                    const desc = (document.getElementById('inputDescription').value || '').trim();
+                    const subject = document.getElementById('inputSubject') ? document.getElementById('inputSubject').value : 'Công nghệ thông tin';
+                    const instructor = (document.getElementById('inputInstructor').value || '').trim();
+                    const schedule = (document.getElementById('inputScheduleText').value || '').trim();
+                    const status = (document.getElementById('inputStatus') ? document.getElementById('inputStatus').value : 'LIVE') || 'LIVE';
+                    const codeVal = (document.getElementById('inputMeetingCode') ? document.getElementById('inputMeetingCode').value : '').trim();
+
+                    // Khóa học liên kết
+                    const courseSel = document.getElementById('inputCourseId');
+                    const courseTag = document.getElementById('previewCourseTag');
+                    const courseText = document.getElementById('previewCourseText');
+                    if (courseSel && courseSel.value && courseTag && courseText) {
+                        const opt = courseSel.options[courseSel.selectedIndex];
+                        const cTitle = opt ? (opt.getAttribute('data-title') || opt.text) : '';
+                        courseText.innerText = cTitle;
+                        courseTag.style.display = 'inline-flex';
+                    } else if (courseTag) {
+                        courseTag.style.display = 'none';
+                    }
+
+                    document.getElementById('titleCounter').innerText = title.length + '/150';
+                    document.getElementById('previewSubjectText').innerText = subject;
+                    document.getElementById('previewTitleText').innerText = title || 'Tên lớp học trực tuyến';
+                    document.getElementById('previewDescText').innerText = desc || 'Học trực tuyến qua Google Meet.';
+                    document.getElementById('previewInstructorText').innerText = instructor || 'Giảng viên';
+                    document.getElementById('previewScheduleText').innerText = schedule || 'Đang diễn ra trực tuyến';
+
+                    const pwdRow = document.getElementById('previewPasswordRow');
+                    if (pwdRow) {
+                        pwdRow.style.display = codeVal.length > 0 ? 'flex' : 'none';
+                    }
+
+                    const sBadge = document.getElementById('previewStatusBadge');
+                    if (status === 'LIVE') {
+                        sBadge.style.background = '#fef2f2';
+                        sBadge.style.color = '#dc2626';
+                        sBadge.style.borderColor = '#fecaca';
+                        sBadge.innerHTML = 'Đang diễn ra';
+                    } else if (status === 'UPCOMING') {
+                        sBadge.style.background = '#fffbeb';
+                        sBadge.style.color = '#d97706';
+                        sBadge.style.borderColor = '#fde68a';
+                        sBadge.innerHTML = 'Sắp diễn ra';
+                    } else {
+                        sBadge.style.background = '#edf6ff';
+                        sBadge.style.color = '#527a9a';
+                        sBadge.style.borderColor = '#cbd5e1';
+                        sBadge.innerHTML = 'Đã kết thúc';
+                    }
+                }
+
+                // Khởi tạo phòng Google Meet ngay khi load trang
+                window.addEventListener('DOMContentLoaded', () => {
+                    setQuickNow();
+                    refreshMeetCode();
+                });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Quản lý Đề thi thử | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .action-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            color: #2b5b7c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .btn-icon:hover {
+            background: #f0f7ff;
+            border-color: #527a9a;
+        }
+        .btn-icon.builder:hover {
+            color: #7c3aed;
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+        }
+        .btn-icon.results:hover {
+            color: #0ea5e9;
+            border-color: #0284c7;
+            background: #f0f7ff;
+        }
+        .btn-icon.edit:hover {
+            color: #2563eb;
+            border-color: #0284c7;
+            background: #eff6ff;
+        }
+        .btn-icon.delete:hover {
+            color: #ef4444;
+            border-color: #fca5a5;
+            background: #fef2f2;
+        }
+
+        /* Wizard Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .wizard-container {
+            background: #ffffff;
+            width: 820px;
+            max-width: 96vw;
+            border-radius: 18px;
+            padding: 28px 32px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+        .wizard-step-content {
+            display: none;
+        }
+        .wizard-step-content.active {
+            display: block;
+            animation: fadeInStep 0.2s ease-out;
+        }
+        @keyframes fadeInStep {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Format Selection Radio Cards */
+        .format-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 6px;
+        }
+        @media (max-width: 768px) {
+            .format-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+        .format-card {
+            border: 2px solid #dbeafe;
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f0f7ff;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .format-card:hover {
+            border-color: #527a9a;
+            background: #ffffff;
+        }
+        .format-card input[type="radio"] {
+            display: none;
+        }
+        .format-card.selected {
+            border-color: #0ea5e9;
+            background: #f0f7ff;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .format-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .format-card.selected .format-card-title {
+            color: #0369a1;
+        }
+        .format-card-desc {
+            font-size: 12px;
+            color: #527a9a;
+            line-height: 1.4;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 24px 18px;
+            text-align: center;
+            background: #f0f7ff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .upload-box:hover {
+            border-color: #0ea5e9;
+            background: #f0f7ff;
+        }
+
+        .rubric-table th, .rubric-table td {
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+    <div th:replace="~{admin/layout/base :: aside}"></div>
+
+    <div class="admin-main">
+        <div th:replace="~{admin/layout/base :: header}"></div>
+
+        <main class="admin-content" style="padding: 24px;">
+            <!-- Header bar -->
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h2 style="margin:0;"><i class="fa-solid fa-graduation-cap" style="color:#0ea5e9; margin-right:8px;"></i> Quản lý Đề thi thử &amp; Luyện tập</h2>
+                    <p style="color:#527a9a; font-size:14px; margin:4px 0 0;">
+                        Khởi tạo đề thi trắc nghiệm (nhập từ Excel) và bài tập thực hành Office (file PDF/Word + barem chấm điểm).
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="openWizardModal()" style="background:#0ea5e9; border:none; padding:10px 20px; font-weight:700; border-radius:10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                    <i class="fa-solid fa-plus-circle"></i> Thêm đề thi thử mới
+                </button>
+            </div>
+
+            <!-- Exams List Table -->
+            <div class="admin-card" style="background:#fff; border-radius:14px; border:1px solid #dbeafe; overflow-x:auto; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <table class="data-table" style="width:100%; border-collapse:collapse; text-align:left; min-width:960px;">
+                    <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                        <tr>
+                            <th style="padding:12px 16px; width:50px;">STT</th>
+                            <th style="padding:12px 16px;">Tên đề thi thử</th>
+                            <th style="padding:12px 16px; width:150px;">Phân loại &amp; Môn</th>
+                            <th style="padding:12px 16px; width:150px;">Hình thức kiểm tra</th>
+                            <th style="padding:12px 16px; width:100px;">Thời lượng</th>
+                            <th style="padding:12px 16px; width:130px;">Cấu trúc đề</th>
+                            <th style="padding:12px 16px; width:120px;">Điểm chuẩn</th>
+                            <th style="padding:12px 16px; width:90px; text-align:center;">Lượt thi</th>
+                            <th style="padding:12px 16px; width:110px; text-align:center;">Trạng thái</th>
+                            <th style="padding:12px 16px; width:140px; text-align:center;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(exams)}">
+                            <td colspan="10" style="text-align:center; padding:40px; color: #527a9a;">
+                                <i class="fa-solid fa-file-circle-question" style="font-size:36px; display:block; margin-bottom:10px; color: #527a9a;"></i>
+                                Chưa có đề thi thử nào. Hãy bấm <b>"+ Thêm đề thi thử mới"</b> để khởi tạo nhanh qua từng bước!
+                            </td>
+                        </tr>
+                        <tr th:each="e, iter : ${exams}" style="border-bottom:1px solid #edf6ff;">
+                            <td style="padding:12px 16px; font-weight:700; color:#527a9a;" th:text="${iter.count}">1</td>
+                            <td style="padding:12px 16px;">
+                                <div style="font-weight:700; color:#0c4a6e; font-size:15px;" th:text="${e.title}">Tên đề thi</div>
+                                <div style="font-size:12px; color:#527a9a; margin-top:2px;">
+                                    Tạo bởi: <span th:text="${e.createdByName != null ? e.createdByName : 'Quản trị viên'}">Admin</span>
+                                </div>
+                            </td>
+                            <td style="padding:12px 16px;">
+                                <span class="badge" style="background:#e0f2fe; color:#0369a1; font-size:11px; padding:3px 8px; border-radius:6px; font-weight:700;"
+                                      th:text="${e.certificate}">Tin học cơ bản</span>
+                                <div style="font-size:13px; font-weight:600; color:#0ea5e9; margin-top:4px;" th:text="${e.subject.name}">Word</div>
+                            </td>
+                            <td style="padding:12px 16px;">
+                                <span style="font-size:11.5px; padding:3px 10px; border-radius:12px; font-weight:700; display:inline-block;"
+                                      th:style="${e.isTheoryOnly() ? 'background:#dbeafe; color:#1e40af;' : (e.isPracticeOnly() ? 'background:#f3e8ff; color:#6b21a8;' : 'background:#f0f7ff; color:#0369a1;')}"
+                                      th:text="${e.formatLabel}">Kết hợp</span>
+                            </td>
+                            <td style="padding:12px 16px; font-weight:600; color:#1e4e68;" th:text="${e.durationMinutes} + ' phút'">45 phút</td>
+                            <td style="padding:12px 16px; font-size:13px;">
+                                <div th:if="${!e.isPracticeOnly()}"><i class="fa-solid fa-list-check" style="color:#0284c7; width:16px;"></i> <b th:text="${e.questionCount}">0</b> câu TN</div>
+                                <div th:if="${!e.isTheoryOnly()}" style="color:#2b5b7c; margin-top:2px;"><i class="fa-solid fa-file-word" style="color:#0ea5e9; width:16px;"></i> <b th:text="${e.taskCount}">0</b> bài TH</div>
+                            </td>
+                            <td style="padding:12px 16px; font-weight:700;">
+                                <span style="color:#0ea5e9;" th:text="${e.passScore} + ' đ'">700 đ</span>
+                                <span style="color: #527a9a; font-weight:400; font-size:12px;">/ <span th:text="${e.totalScore} + ' đ'">1000 đ</span></span>
+                            </td>
+                            <td style="padding:12px 16px; text-align:center;">
+                                <a th:href="@{/certbank/exams/{id}/results(id=${e.id})}"
+                                   style="font-size:12.5px; font-weight:700; color:#2563eb; text-decoration:none; background:#eff6ff; padding:4px 9px; border-radius:6px;"
+                                   title="Xem bài nộp của học viên">
+                                    <span th:text="${attemptCountMap.get(e.id)}">0</span> lượt
+                                </a>
+                            </td>
+                            <td style="padding:12px 16px; text-align:center;">
+                                <span style="font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:6px; white-space:nowrap;"
+                                      th:style="${e.status == 'PUBLISHED' ? 'background:#f0f7ff; color:#0ea5e9;' : 'background:#fef3c7; color:#d97706;'}"
+                                      th:text="${e.statusLabel}">Đã xuất bản</span>
+                            </td>
+                            <td style="padding:12px 16px; text-align:center;">
+                                <div class="action-btns" style="justify-content:center;">
+                                    <a th:href="@{/certbank/exams/{id}/results(id=${e.id})}" class="btn-icon results" title="Xem kết quả thi">
+                                        <i class="fa-solid fa-square-poll-vertical"></i>
+                                    </a>
+                                    <a th:href="@{/certbank/exams/{id}/builder(id=${e.id})}" class="btn-icon builder" title="Cấu hình nâng cao">
+                                        <i class="fa-solid fa-sliders"></i>
+                                    </a>
+                                    <form th:action="@{/certbank/exams/delete/{id}(id=${e.id})}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đề thi này?');">
+                                        <button type="submit" class="btn-icon delete" title="Xóa đề thi">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MULTI-STEP MODAL: THÊM ĐỀ THI THỬ TỪNG BƯỚC -->
+    <!-- ========================================== -->
+    <div class="modal-overlay" id="wizardModal">
+        <div class="wizard-container">
+            <!-- Modal Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="margin:0; font-size:18px; color:#0c4a6e; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color:#0ea5e9;"></i>
+                    Thêm Đề Thi Thử Mới
+                </h3>
+                <button type="button" onclick="closeWizardModal()" style="background:none; border:none; font-size:20px; color: #527a9a; cursor:pointer;">✕</button>
+            </div>
+
+            <div style="height: 1px; background: #dbeafe; margin-bottom: 22px;"></div>
+
+            <!-- Form -->
+            <form th:action="@{/certbank/exams/create-wizard}" method="post" enctype="multipart/form-data" id="wizardForm">
+                
+                <!-- ================= BƯỚC 1: THÔNG TIN CHUNG ================= -->
+                <div class="wizard-step-content active" id="stepContent1">
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                Tên đề thi thử <span style="color:#ef4444;">*</span>
+                            </label>
+                            <input type="text" name="title" id="inputTitle" required placeholder="VD: Đề thi thử Tin học Văn phòng Chuẩn - Số 01"
+                                   style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px;">
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    Phân loại chứng chỉ / cấp độ <span style="color:#ef4444;">*</span>
+                                </label>
+                                <select name="certificate" id="inputCertificate" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600; font-size:14px;">
+                                    <option value="Tin học cơ bản">Tin học cơ bản</option>
+                                    <option value="Tin học nâng cao">Tin học nâng cao</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    Môn học / Ứng dụng <span style="color:#ef4444;">*</span>
+                                </label>
+                                <select name="subjectId" id="inputSubjectId" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600; font-size:14px;">
+                                    <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.name}" th:data-code="${s.code}">Microsoft Word</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                Hình thức kiểm tra <span style="color:#ef4444;">*</span>
+                            </label>
+                            <div class="format-cards">
+                                <label class="format-card selected" onclick="selectExamFormat('COMBINED', this)">
+                                    <input type="radio" name="examFormat" value="COMBINED" checked>
+                                    <div class="format-card-title">
+                                        <i class="fa-solid fa-layer-group" style="color:#0ea5e9;"></i>
+                                        Kết hợp lý thuyết &amp; thực hành
+                                    </div>
+                                    <div class="format-card-desc">Gồm cả trắc nghiệm Excel và bài thực hành Office có barem chấm.</div>
+                                </label>
+                                <label class="format-card" onclick="selectExamFormat('THEORY_ONLY', this)">
+                                    <input type="radio" name="examFormat" value="THEORY_ONLY">
+                                    <div class="format-card-title">
+                                        <i class="fa-solid fa-list-check" style="color:#0284c7;"></i>
+                                        Chỉ lý thuyết trắc nghiệm
+                                    </div>
+                                    <div class="format-card-desc">Chỉ thi trắc nghiệm (nhập từ Excel), không có bài thực hành.</div>
+                                </label>
+                                <label class="format-card" onclick="selectExamFormat('PRACTICE_ONLY', this)">
+                                    <input type="radio" name="examFormat" value="PRACTICE_ONLY">
+                                    <div class="format-card-title">
+                                        <i class="fa-solid fa-file-word" style="color:#7c3aed;"></i>
+                                        Chỉ thực hành Office
+                                    </div>
+                                    <div class="format-card-desc">Chỉ thi thực hành theo file Word/PDF kèm barem chấm điểm.</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    Thời gian làm bài (Phút)
+                                </label>
+                                <input type="number" name="durationMinutes" id="inputDuration" value="45" min="5" max="300" required
+                                       style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    Điểm đạt chuẩn (Pass Score)
+                                </label>
+                                <input type="number" name="passScore" id="inputPassScore" value="700" min="1" max="1000" required
+                                       style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                Mô tả / Ghi chú (Tùy chọn)
+                            </label>
+                            <textarea name="description" id="inputDescription" rows="2" placeholder="Ghi chú kiến thức hoặc phạm vi bài thi..."
+                                      style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:13.5px;"></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end;">
+                        <button type="button" class="btn btn-primary" onclick="nextStep(1)" style="padding:10px 24px; font-weight:700; border-radius:8px;">
+                            Tiếp tục sang bước tiếp theo ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= BƯỚC 2: CÂU HỎI TRẮC NGHIỆM (EXCEL) ================= -->
+                <div class="wizard-step-content" id="stepContent2">
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <h4 style="margin:0; font-size:15px; color:#0c4a6e;"><i class="fa-solid fa-file-circle-check" style="color:#0ea5e9; margin-right:6px;"></i> Nhập câu hỏi trắc nghiệm (Word, PDF, Excel)</h4>
+                            <p style="margin:2px 0 0; font-size:13px; color:#527a9a;">Hệ thống tự động quét và bóc tách câu hỏi, các đáp án A-B-C-D và đáp án đúng từ file.</p>
+                        </div>
+                        <a th:href="@{/certbank/exams/template/download}" class="btn btn-outline" style="font-size:13px; padding:6px 14px; border-radius:6px; color:#0ea5e9; border-color: #0284c7; background:#f0f7ff;">
+                            <i class="fa-solid fa-download"></i> Tải file mẫu .xlsx
+                        </a>
+                    </div>
+
+                    <div class="upload-box" onclick="document.getElementById('mcqFileInput').click()" style="cursor:pointer; border:2px dashed #0ea5e9; background:#f0f7ff; border-radius:12px; padding:24px; text-align:center;">
+                        <div style="font-size:32px; color:#0ea5e9; margin-bottom:8px;"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <div style="font-size:14.5px; font-weight:700; color:#0c4a6e;">Chọn tệp Word, PDF hoặc Excel câu hỏi hoặc kéo thả vào đây</div>
+                        <div style="font-size:12.5px; color:#527a9a; margin-top:4px;">Chấp nhận <b>Word (.docx, .doc)</b>, <b>PDF (.pdf)</b>, <b>Excel (.xlsx, .xls)</b> hoặc Text (.txt)</div>
+                        <div id="mcqFileDisplay" style="margin-top:12px; font-size:13.5px; font-weight:700; color:#0ea5e9;"></div>
+                        <input type="file" name="mcqFile" id="mcqFileInput" accept=".docx,.doc,.pdf,.xlsx,.xls,.csv,.txt" style="display:none;" onchange="handleMcqFileSelected(this)">
+                    </div>
+
+                    <!-- Khu vực hiển thị kết quả nhận diện tự động -->
+                    <div id="mcqRecognitionStatus" style="margin-top:14px; display:none;"></div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px;">
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">Tổng điểm phần trắc nghiệm</label>
+                            <input type="number" name="mcqTotalScore" id="inputMcqTotalScore" value="400" min="0" max="1000"
+                                   style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                            <small style="color:#527a9a; font-size:12px; display:block; margin-top:4px;">
+                                Điểm mỗi câu hỏi sẽ được chia đều theo tỷ lệ tổng điểm.
+                            </small>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                <i class="fa-solid fa-shuffle" style="color:#0284c7; margin-right:4px;"></i> Số câu lấy ngẫu nhiên (Tùy chọn)
+                            </label>
+                            <input type="number" name="randomMcqCount" id="inputRandomMcqCount" min="1" placeholder="Để trống nếu muốn lấy toàn bộ câu nhận diện..."
+                                   style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                            <small id="randomMcqHint" style="color:#527a9a; font-size:12px; display:block; margin-top:4px;">
+                                VD: File có 50 câu, nhập 20 để hệ thống xáo trộn và lấy ngẫu nhiên 20 câu vào đề thi.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:space-between;">
+                        <button type="button" class="btn btn-outline" onclick="prevStep(2)" style="border-radius:8px; padding:10px 20px;">
+                            ⬅ Quay lại
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)" style="border-radius:8px; padding:10px 24px; font-weight:700;">
+                            Tiếp tục sang bước tiếp theo ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= BƯỚC 3: BÀI TẬP THỰC HÀNH & BAREM ================= -->
+                <div class="wizard-step-content" id="stepContent3">
+                    <div style="margin-bottom:14px;">
+                        <h4 style="margin:0; font-size:15px; color:#0c4a6e;"><i class="fa-solid fa-file-word" style="color:#7c3aed; margin-right:6px;"></i> Thiết lập Bài tập Thực hành &amp; Barem Chấm Điểm</h4>
+                        <p style="margin:2px 0 0; font-size:13px; color:#527a9a;">Đính kèm file đề bài (PDF / Word) và nhập barem chấm điểm tự động.</p>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                Tên bài tập thực hành <span style="color:#ef4444;">*</span>
+                            </label>
+                            <input type="text" name="taskTitle" id="inputTaskTitle" placeholder="VD: Soạn thảo và Định dạng Báo cáo tổng kết theo quy chuẩn"
+                                   style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px;">
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    File đề bài thực hành (.pdf / .docx) <span style="color:#ef4444;">*</span>
+                                </label>
+                                <div class="upload-box" style="padding:14px; cursor:pointer;" onclick="document.getElementById('taskFileInput').click()">
+                                    <i class="fa-solid fa-file-pdf" style="color:#ef4444; font-size:22px;"></i>
+                                    <div style="font-size:12.5px; font-weight:700; margin-top:4px;">Chọn file đề bài (.pdf, .docx, .doc)</div>
+                                    <div id="taskFileDisplay" style="font-size:12px; color:#0ea5e9; font-weight:700; margin-top:2px;"></div>
+                                </div>
+                                <input type="file" name="instructionFile" id="taskFileInput" accept=".pdf,.docx,.doc,.txt" style="display:none;" onchange="handleTaskFileSelected(this)">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    File mẫu / Dữ liệu ban đầu (Tùy chọn)
+                                </label>
+                                <div class="upload-box" style="padding:14px; cursor:pointer;" onclick="document.getElementById('templateFileInput').click()">
+                                    <i class="fa-solid fa-file-lines" style="color:#0284c7; font-size:22px;"></i>
+                                    <div style="font-size:12.5px; font-weight:700; margin-top:4px;">File mẫu (.docx, .xlsx, .pptx)</div>
+                                    <div id="templateFileDisplay" style="font-size:12px; color:#0284c7; font-weight:700; margin-top:2px;"></div>
+                                </div>
+                                <input type="file" name="templateFile" id="templateFileInput" accept=".docx,.xlsx,.pptx,.zip" style="display:none;" onchange="handleTemplateFileSelected(this)">
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">Điểm tối đa bài thực hành</label>
+                                <input type="number" name="taskMaxScore" id="inputTaskMaxScore" value="600" min="10" max="1000"
+                                       style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">Thời gian thực hành gợi ý (phút)</label>
+                                <input type="number" name="taskDuration" value="30" min="5" max="180"
+                                       style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                            </div>
+                        </div>
+
+                        <!-- BAREM CHẤM ĐIỂM TIÊU CHÍ -->
+                        <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:14px; margin-top:6px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <div style="font-size:13.5px; font-weight:700; color:#0c4a6e;">
+                                    <i class="fa-solid fa-list-ol" style="color:#0ea5e9; margin-right:4px;"></i> Barem tiêu chí chấm điểm tự động
+                                </div>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="btn btn-sm btn-outline" onclick="loadSampleRubric()" style="font-size:12px; padding:4px 10px;">
+                                        <i class="fa-solid fa-wand-magic"></i> Nạp tiêu chí mẫu
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="addRubricRow()" style="font-size:12px; padding:4px 10px; background:#0ea5e9; border:none;">
+                                        <i class="fa-solid fa-plus"></i> Thêm tiêu chí
+                                    </button>
+                                </div>
+                            </div>
+
+                            <table class="rubric-table" style="width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; border:1px solid #dbeafe;">
+                                <thead style="background:#edf6ff; text-align:left;">
+                                    <tr>
+                                        <th style="width:30%;">Tên tiêu chí</th>
+                                        <th style="width:28%;">Loại kiểm tra</th>
+                                        <th style="width:26%;">Yêu cầu / Giá trị kỳ vọng</th>
+                                        <th style="width:11%;">Điểm</th>
+                                        <th style="width:5%; text-align:center;">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rubricTableBody">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:space-between;">
+                        <button type="button" class="btn btn-outline" onclick="prevStep(3)" style="border-radius:8px; padding:10px 20px;">
+                            ⬅ Quay lại
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(3)" style="border-radius:8px; padding:10px 24px; font-weight:700;">
+                            Tiếp tục sang bước tiếp theo ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= BƯỚC 4: XÁC NHẬN ================= -->
+                <div class="wizard-step-content" id="stepContent4">
+                    <div style="margin-bottom:16px;">
+                        <h4 style="margin:0; font-size:16px; color:#0c4a6e;"><i class="fa-solid fa-clipboard-check" style="color:#0ea5e9; margin-right:6px;"></i> Xác nhận thông tin Đề thi thử</h4>
+                        <p style="margin:2px 0 0; font-size:13px; color:#527a9a;">Vui lòng kiểm tra lại cấu hình trước khi khởi tạo và xuất bản chính thức.</p>
+                    </div>
+
+                    <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:14px;">
+                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #dbeafe; padding-bottom:10px;">
+                            <span style="color:#527a9a; font-size:13px; font-weight:600;">Tên đề thi:</span>
+                            <span style="font-weight:700; color:#0c4a6e; font-size:14.5px;" id="summaryTitle">-</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; border-bottom:1px solid #dbeafe; padding-bottom:10px;">
+                            <div>
+                                <span style="color:#527a9a; font-size:13px; font-weight:600;">Phân loại:</span>
+                                <div style="font-weight:700; color:#0369a1; margin-top:2px;" id="summaryCertificate">-</div>
+                            </div>
+                            <div>
+                                <span style="color:#527a9a; font-size:13px; font-weight:600;">Môn học:</span>
+                                <div style="font-weight:700; color:#0ea5e9; margin-top:2px;" id="summarySubject">-</div>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; border-bottom:1px solid #dbeafe; padding-bottom:10px;">
+                            <div>
+                                <span style="color:#527a9a; font-size:13px; font-weight:600;">Hình thức kiểm tra:</span>
+                                <div style="font-weight:700; color:#7c3aed; margin-top:2px;" id="summaryFormat">-</div>
+                            </div>
+                            <div>
+                                <span style="color:#527a9a; font-size:13px; font-weight:600;">Thời gian &amp; Điểm đạt:</span>
+                                <div style="font-weight:700; color:#0c4a6e; margin-top:2px;" id="summaryTiming">-</div>
+                            </div>
+                        </div>
+
+                        <!-- Trắc nghiệm summary -->
+                        <div id="summaryMcqBox" style="background:#fff; border:1px solid #dbeafe; border-radius:8px; padding:10px 14px;">
+                            <div style="font-size:13px; font-weight:700; color:#0284c7; display:flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-list-check"></i> Phần trắc nghiệm:
+                            </div>
+                            <div style="font-size:13px; color:#1e4e68; margin-top:4px;" id="summaryMcqFile">Chưa chọn tệp Excel</div>
+                        </div>
+
+                        <!-- Thực hành summary -->
+                        <div id="summaryTaskBox" style="background:#fff; border:1px solid #dbeafe; border-radius:8px; padding:10px 14px;">
+                            <div style="font-size:13px; font-weight:700; color:#7c3aed; display:flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-file-word"></i> Phần bài tập thực hành:
+                            </div>
+                            <div style="font-size:13px; color:#1e4e68; margin-top:4px;" id="summaryTaskFile">Chưa chọn đề bài thực hành</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:space-between;">
+                        <button type="button" class="btn btn-outline" onclick="prevStep(4)" style="border-radius:8px; padding:10px 20px;">
+                            ⬅ Quay lại chỉnh sửa
+                        </button>
+                        <button type="submit" class="btn btn-primary" style="background:#0ea5e9; border:none; padding:11px 28px; font-weight:700; border-radius:8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); font-size:14.5px;">
+                            <i class="fa-solid fa-check"></i> Xác nhận &amp; Khởi tạo Đề thi ➔
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT ĐIỀU HƯỚNG WIZARD TỪNG BƯỚC -->
+    <script th:inline="javascript">
+        let currentStep = 1;
+        let selectedFormat = 'COMBINED';
+
+        function openWizardModal() {
+            currentStep = 1;
+            updateStepView();
+            document.getElementById('wizardModal').classList.add('active');
+            if (document.getElementById('rubricTableBody').children.length === 0) {
+                loadSampleRubric();
+            }
+        }
+
+        function closeWizardModal() {
+            document.getElementById('wizardModal').classList.remove('active');
+        }
+
+        function selectExamFormat(format, el) {
+            selectedFormat = format;
+            document.querySelectorAll('.format-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input[type="radio"]').checked = true;
+
+
+        }
+
+        function nextStep(step) {
+            if (step === 1) {
+                const title = document.getElementById('inputTitle').value.trim();
+                if (!title) {
+                    alert('Vui lòng nhập Tên đề thi thử!');
+                    document.getElementById('inputTitle').focus();
+                    return;
+                }
+                if (selectedFormat === 'PRACTICE_ONLY') {
+                    currentStep = 3; // Nhảy thẳng sang thực hành
+                } else {
+                    currentStep = 2; // Sang trắc nghiệm
+                }
+            } else if (step === 2) {
+                if (selectedFormat === 'THEORY_ONLY') {
+                    currentStep = 4; // Nhảy thẳng sang xác nhận
+                } else {
+                    currentStep = 3; // Sang thực hành
+                }
+            } else if (step === 3) {
+                currentStep = 4; // Sang xác nhận
+            }
+            updateStepView();
+        }
+
+        function prevStep(step) {
+            if (step === 4) {
+                if (selectedFormat === 'THEORY_ONLY') {
+                    currentStep = 2;
+                } else {
+                    currentStep = 3;
+                }
+            } else if (step === 3) {
+                if (selectedFormat === 'PRACTICE_ONLY') {
+                    currentStep = 1;
+                } else {
+                    currentStep = 2;
+                }
+            } else if (step === 2) {
+                currentStep = 1;
+            }
+            updateStepView();
+        }
+
+        function updateStepView() {
+            // Ẩn tất cả content
+            for (let i = 1; i <= 4; i++) {
+                const c = document.getElementById('stepContent' + i);
+                if (c) c.classList.remove('active');
+            }
+            const activeContent = document.getElementById('stepContent' + currentStep);
+            if (activeContent) activeContent.classList.add('active');
+
+            if (currentStep === 4) {
+                renderSummary();
+            }
+        }
+
+        let recognizedQuestionsCount = 0;
+
+        function handleMcqFileSelected(input) {
+            const statusBox = document.getElementById('mcqRecognitionStatus');
+            const fileDisplay = document.getElementById('mcqFileDisplay');
+            const randomInput = document.getElementById('inputRandomMcqCount');
+            const hint = document.getElementById('randomMcqHint');
+
+            if (!input.files || !input.files[0]) {
+                fileDisplay.innerHTML = '';
+                statusBox.style.display = 'none';
+                recognizedQuestionsCount = 0;
+                return;
+            }
+
+            const f = input.files[0];
+            const nameLower = f.name.toLowerCase();
+            let fileIcon = 'fa-file-excel';
+            let fileColor = '#0ea5e9';
+            if (nameLower.endsWith('.docx') || nameLower.endsWith('.doc')) {
+                fileIcon = 'fa-file-word';
+                fileColor = '#2563eb';
+            } else if (nameLower.endsWith('.pdf')) {
+                fileIcon = 'fa-file-pdf';
+                fileColor = '#dc2626';
+            }
+
+            fileDisplay.innerHTML =
+                `<i class="fa-solid ${fileIcon}" style="color:${fileColor};"></i> Đã chọn file: <b>${f.name}</b> (${(f.size/1024).toFixed(1)} KB)`;
+
+            // Hiển thị trạng thái đang đọc
+            statusBox.style.display = 'block';
+            statusBox.innerHTML = `
+                <div style="padding:12px 16px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; color:#0369a1; display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size:18px;"></i>
+                    <span>Đang tải lên và quét nhận diện câu hỏi từ tệp <b>${f.name}</b>, vui lòng đợi trong giây lát...</span>
+                </div>
+            `;
+
+            const formData = new FormData();
+            formData.append('file', f);
+
+            fetch('/certbank/exams/api/preview-mcq-file', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.validCount > 0) {
+                    recognizedQuestionsCount = data.validCount;
+                    randomInput.max = data.validCount;
+                    randomInput.placeholder = `Để trống để lấy toàn bộ ${data.validCount} câu...`;
+                    hint.innerHTML = `<span style="color:#0ea5e9; font-weight:600;"><i class="fa-solid fa-circle-check"></i> Có thể chọn lấy từ 1 đến ${data.validCount} câu ngẫu nhiên.</span>`;
+
+                    let warnHtml = '';
+                    if (data.errorCount > 0) {
+                        warnHtml = `<div style="font-size:12px; color:#d97706; margin-top:4px;"><i class="fa-solid fa-triangle-exclamation"></i> Chú ý: Có ${data.errorCount} câu định dạng chưa chuẩn sẽ được tự động bỏ qua.</div>`;
+                    }
+
+                    statusBox.innerHTML = `
+                        <div style="padding:12px 16px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; color:#0369a1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <div>
+                                    <i class="fa-solid fa-circle-check" style="color:#0ea5e9; font-size:18px; margin-right:6px;"></i>
+                                    <span style="font-size:14px; font-weight:700;">Hệ thống đã nhận diện thành công: <span style="font-size:16px; color:#0284c7;">${data.validCount}</span> câu hỏi trắc nghiệm hợp lệ!</span>
+                                </div>
+                                <span style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:12px; font-weight:700; padding:3px 10px; border-radius:12px;">
+                                    ${data.validCount} / ${data.total} câu
+                                </span>
+                            </div>
+                            ${warnHtml}
+                        </div>
+                    `;
+                } else {
+                    recognizedQuestionsCount = 0;
+                    randomInput.removeAttribute('max');
+                    randomInput.placeholder = "Để trống nếu muốn lấy toàn bộ câu nhận diện...";
+                    const err = data.globalError || data.message || 'Không thể nhận diện câu hỏi từ tệp. Vui lòng đảm bảo cấu trúc câu hỏi có dạng: "Câu 1: ... A. ... B. ... C. ... D. ... Đáp án: A"';
+                    statusBox.innerHTML = `
+                        <div style="padding:12px 16px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; display:flex; align-items:center; gap:10px;">
+                            <i class="fa-solid fa-circle-xmark" style="color:#ef4444; font-size:18px;"></i>
+                            <div style="font-size:13.5px;">${err}</div>
+                        </div>
+                    `;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                statusBox.innerHTML = `
+                    <div style="padding:12px 16px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-circle-xmark" style="color:#ef4444; font-size:18px;"></i>
+                        <span style="font-size:13.5px;">Lỗi kết nối khi gửi tệp đến máy chủ để nhận diện.</span>
+                    </div>
+                `;
+            });
+        }
+
+        function handleTaskFileSelected(input) {
+            if (input.files && input.files[0]) {
+                const f = input.files[0];
+                document.getElementById('taskFileDisplay').innerHTML =
+                    `<i class="fa-solid fa-file-pdf"></i> Đã chọn: <b>${f.name}</b> (${(f.size/1024).toFixed(1)} KB)`;
+            }
+        }
+
+        function handleTemplateFileSelected(input) {
+            if (input.files && input.files[0]) {
+                const f = input.files[0];
+                document.getElementById('templateFileDisplay').innerHTML =
+                    `<i class="fa-solid fa-file"></i> Đã chọn: <b>${f.name}</b>`;
+            }
+        }
+
+        function renderSummary() {
+            document.getElementById('summaryTitle').textContent = document.getElementById('inputTitle').value || '-';
+            document.getElementById('summaryCertificate').textContent = document.getElementById('inputCertificate').value;
+            
+            const subSelect = document.getElementById('inputSubjectId');
+            document.getElementById('summarySubject').textContent = subSelect.options[subSelect.selectedIndex].text;
+            
+            let fmtText = 'Kết hợp lý thuyết & thực hành';
+            if (selectedFormat === 'THEORY_ONLY') fmtText = 'Chỉ lý thuyết trắc nghiệm';
+            else if (selectedFormat === 'PRACTICE_ONLY') fmtText = 'Chỉ thực hành Office';
+            document.getElementById('summaryFormat').textContent = fmtText;
+
+            const dur = document.getElementById('inputDuration').value;
+            const pass = document.getElementById('inputPassScore').value;
+            document.getElementById('summaryTiming').textContent = `${dur} phút | Điểm đạt: ${pass} đ`;
+
+            const mcqBox = document.getElementById('summaryMcqBox');
+            const mcqInput = document.getElementById('mcqFileInput');
+            const randomInput = document.getElementById('inputRandomMcqCount');
+            if (selectedFormat === 'PRACTICE_ONLY') {
+                mcqBox.style.display = 'none';
+            } else {
+                mcqBox.style.display = 'block';
+                if (mcqInput.files && mcqInput.files[0]) {
+                    const rndVal = randomInput.value ? parseInt(randomInput.value) : null;
+                    let extraInfo = '';
+                    if (recognizedQuestionsCount > 0) {
+                        if (rndVal && rndVal > 0) {
+                            extraInfo = ` | Nhận diện: <b>${recognizedQuestionsCount} câu</b> | Rút ngẫu nhiên: <b>${rndVal} câu</b>`;
+                        } else {
+                            extraInfo = ` | Nhận diện: <b>${recognizedQuestionsCount} câu</b> (Lấy toàn bộ)`;
+                        }
+                    }
+                    document.getElementById('summaryMcqFile').innerHTML = `Tệp: <b>${mcqInput.files[0].name}</b> (${(mcqInput.files[0].size/1024).toFixed(1)} KB)${extraInfo}`;
+                } else {
+                    document.getElementById('summaryMcqFile').textContent = 'Chưa chọn file (Hệ thống sẽ giữ đề trống để bổ sung sau)';
+                }
+            }
+
+            const taskBox = document.getElementById('summaryTaskBox');
+            const taskInput = document.getElementById('taskFileInput');
+            if (selectedFormat === 'THEORY_ONLY') {
+                taskBox.style.display = 'none';
+            } else {
+                taskBox.style.display = 'block';
+                const tTitle = document.getElementById('inputTaskTitle').value.trim() || 'Bài thực hành';
+                const rubricCount = document.getElementById('rubricTableBody').children.length;
+                let fileInfo = taskInput.files && taskInput.files[0] ? taskInput.files[0].name : 'Chưa đính kèm file';
+                document.getElementById('summaryTaskFile').innerHTML = `Tên bài: <b>${tTitle}</b> | Đề bài: <b>${fileInfo}</b> | Barem: <b>${rubricCount} tiêu chí</b>`;
+            }
+        }
+
+        // Barem Table Management
+        function addRubricRow(name = '', type = 'PAGE_SIZE', exp = '', score = 10) {
+            const tbody = document.getElementById('rubricTableBody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" name="criteriaNames" value="${name}" placeholder="VD: Khổ giấy A4" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid #cbd5e1; font-size:12.5px;"></td>
+                <td>
+                    <select name="criteriaTypes" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid #cbd5e1; font-size:12.5px;">
+                        <option value="PAGE_SIZE" ${type==='PAGE_SIZE'?'selected':''}>Khổ giấy (Page Size)</option>
+                        <option value="MARGIN" ${type==='MARGIN'?'selected':''}>Căn lề trang (Margins)</option>
+                        <option value="FONT" ${type==='FONT'?'selected':''}>Font chữ (Font Family)</option>
+                        <option value="FONT_SIZE" ${type==='FONT_SIZE'?'selected':''}>Cỡ chữ (Font Size)</option>
+                        <option value="ALIGNMENT" ${type==='ALIGNMENT'?'selected':''}>Căn lề đoạn (Alignment)</option>
+                        <option value="LINE_SPACING" ${type==='LINE_SPACING'?'selected':''}>Giãn dòng (Line Spacing)</option>
+                        <option value="TABLE" ${type==='TABLE'?'selected':''}>Tạo bảng biểu (Table)</option>
+                        <option value="HEADER" ${type==='HEADER'?'selected':''}>Header đầu trang</option>
+                        <option value="FOOTER" ${type==='FOOTER'?'selected':''}>Footer chân trang</option>
+                        <option value="PAGE_NUMBER" ${type==='PAGE_NUMBER'?'selected':''}>Đánh số trang</option>
+                        <option value="CONTAINS_TEXT" ${type==='CONTAINS_TEXT'?'selected':''}>Chứa nội dung văn bản</option>
+                        <option value="CELL_FORMULA" ${type==='CELL_FORMULA'?'selected':''}>Hàm tính Excel (SUM, VLOOKUP...)</option>
+                    </select>
+                </td>
+                <td><input type="text" name="criteriaExpected" value="${exp}" placeholder="VD: top=2;bottom=2;left=3;right=2" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid #cbd5e1; font-size:12.5px;"></td>
+                <td><input type="number" name="criteriaScores" value="${score}" min="1" max="500" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid #cbd5e1; font-size:12.5px; font-weight:700;"></td>
+                <td style="text-align:center;"><button type="button" onclick="this.closest('tr').remove()" style="background:none; border:none; color:#ef4444; font-size:15px; cursor:pointer;">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function loadSampleRubric() {
+            const tbody = document.getElementById('rubricTableBody');
+            tbody.innerHTML = '';
+            addRubricRow('Khổ giấy in chuẩn A4', 'PAGE_SIZE', 'A4', 50);
+            addRubricRow('Căn lề trang văn bản (cm)', 'MARGIN', 'top=2;bottom=2;left=3;right=2', 100);
+            addRubricRow('Font chữ chuẩn Times New Roman', 'FONT', 'Times New Roman', 50);
+            addRubricRow('Cỡ chữ nội dung chuẩn 13pt', 'FONT_SIZE', '13', 50);
+            addRubricRow('Căn đều hai bên (Justify)', 'ALIGNMENT', 'JUSTIFY', 50);
+            addRubricRow('Chèn Header / Footer & Số trang', 'PAGE_NUMBER', '', 50);
+        }
+    </script>
+</body>
+</html>

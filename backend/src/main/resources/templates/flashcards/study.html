@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Học Flashcard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <main class="section">
+        <div class="container">
+            <h1 th:text="${pageTitle}">Học Flashcard</h1>
+
+            <div th:if="${cards == null or #lists.isEmpty(cards)}" class="empty-placeholder" style="padding:48px 20px; text-align:center;">
+                <div class="empty-icon" style="font-size:48px; margin-bottom:12px;">❗</div>
+                <h3 style="font-size:20px; font-weight:700;">Hiện chưa có dữ liệu</h3>
+                <p style="color:var(--muted); max-width:520px; margin:12px auto;">Bộ flashcard này chưa có thẻ nào. Thêm thẻ để bắt đầu học.</p>
+                <a th:href="@{/flashcards/sets}" class="btn btn-primary">Quay lại bộ thẻ</a>
+            </div>
+
+            <div th:if="${cards != null and !#lists.isEmpty(cards)}">
+                <!-- Minimal study layout -->
+                <div class="flashcard-wrap">
+                    <div class="flashcard" id="flashcard">
+                        <div class="flash-face front">
+                            <h2 th:text="${cards.get(0).question}">Câu hỏi</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

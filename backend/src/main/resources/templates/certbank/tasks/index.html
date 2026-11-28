@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Ngân hàng Bài thực hành Office</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .action-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            color: #2b5b7c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .btn-icon:hover {
+            background: #f0f7ff;
+            border-color: #527a9a;
+        }
+        .btn-icon.edit:hover {
+            color: #2563eb;
+            border-color: #0284c7;
+            background: #eff6ff;
+        }
+        .btn-icon.delete:hover {
+            color: #ef4444;
+            border-color: #fca5a5;
+            background: #fef2f2;
+        }
+        .btn-icon.download:hover {
+            color: #0ea5e9;
+            border-color: #0284c7;
+            background: #f0f7ff;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-container {
+            background: #fff;
+            width: 640px;
+            max-width: 95vw;
+            border-radius: 14px;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .file-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: #edf6ff;
+            color: #2b5b7c;
+            text-decoration: none;
+            margin-top: 4px;
+            transition: all 0.2s ease;
+        }
+        .file-badge:hover {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+    <div th:replace="~{admin/layout/base :: aside}"></div>
+
+    <div class="admin-main">
+        <div th:replace="~{admin/layout/base :: header}"></div>
+
+        <main class="admin-content" style="padding: 24px;">
+            <!-- Practice Hub Sub-tabs (Gộp Đề thi, Ngân hàng câu hỏi, Ngân hàng thực hành) -->
+            <div class="practice-hub-tabs">
+                <a th:href="@{/certbank/exams}" class="practice-hub-tab">
+                    <i class="fa-solid fa-graduation-cap"></i> 1. Quản lý Đề luyện tập
+                </a>
+                <a th:href="@{/certbank/questions}" class="practice-hub-tab">
+                    <i class="fa-solid fa-layer-group"></i> 2. Ngân hàng Câu hỏi
+                </a>
+                <a th:href="@{/certbank/practical-tasks}" class="practice-hub-tab active">
+                    <i class="fa-solid fa-laptop-code"></i> 3. Ngân hàng Thực hành
+                </a>
+            </div>
+
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h2><i class="fa-solid fa-file-signature" style="color:#0ea5e9; margin-right:8px;"></i> Ngân hàng Bài thực hành Office</h2>
+                    <p style="color:#527a9a; font-size:14px; margin-top:4px;">Quản lý kho bài tập Word, Excel, PowerPoint kèm tệp đề bài, file mẫu và bộ tiêu chí chấm tự động.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('modalAddTask')">
+                    <i class="fa-solid fa-plus"></i> Thêm bài thực hành
+                </button>
+            </div>
+
+            <!-- Subject Tabs -->
+            <div style="display:flex; gap:10px; border-bottom:2px solid #dbeafe; margin-bottom:20px; overflow-x:auto;">
+                <a th:each="s : ${subjects}"
+                   th:href="@{/certbank/practical-tasks(subjectId=${s.id})}"
+                   th:text="${s.name}"
+                   th:style="${s.id == activeSubjectId ? 'padding:10px 18px; font-weight:700; color:#0ea5e9; border-bottom:3px solid #0ea5e9; text-decoration:none; white-space:nowrap;' : 'padding:10px 18px; color:#527a9a; text-decoration:none; white-space:nowrap;'}">
+                   Word
+                </a>
+            </div>
+
+            <!-- Tasks Table -->
+            <div class="admin-card" style="background:#fff; border-radius:12px; border:1px solid #dbeafe; overflow-x:auto;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; text-align:left; min-width:850px;">
+                    <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                        <tr>
+                            <th style="padding:12px 16px; width:50px;">STT</th>
+                            <th style="padding:12px 16px;">Tên bài thực hành</th>
+                            <th style="padding:12px 16px; width:110px;">Thời lượng</th>
+                            <th style="padding:12px 16px; width:100px;">Điểm tối đa</th>
+                            <th style="padding:12px 16px; width:140px;">Tiêu chí chấm</th>
+                            <th style="padding:12px 16px; width:170px; text-align:center;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(tasks)}">
+                            <td colspan="6" style="text-align:center; padding:36px; color: #527a9a;">
+                                <i class="fa-solid fa-folder-open" style="font-size:32px; display:block; margin-bottom:8px; color: #527a9a;"></i>
+                                Chưa có bài thực hành nào. Nhấn "+ Thêm bài thực hành" để tạo mới.
+                            </td>
+                        </tr>
+                        <tr th:each="t, iter : ${tasks}" style="border-bottom:1px solid #edf6ff;">
+                            <td style="padding:12px 16px;" th:text="${iter.count}">1</td>
+                            <td style="padding:12px 16px;">
+                                <div style="font-weight:700; color:#0c4a6e; font-size:15px;" th:text="${t.title}">Tên bài</div>
+                                <div style="font-size:13px; color:#527a9a; margin-top:2px;" th:text="${t.description}">Mô tả</div>
+                                <div style="display:flex; gap:10px; margin-top:6px; flex-wrap:wrap;">
+                                    <a th:if="${t.instructionFile != null}"
+                                       th:href="@{/certbank/practical-tasks/download/file(path=${t.instructionFile}, name=${t.instructionFileName})}"
+                                       class="file-badge" title="Tải tệp đề bài">
+                                        <i class="fa-solid fa-file-lines" style="color:#2563eb;"></i>
+                                        <span th:text="${t.instructionFileName != null ? t.instructionFileName : 'Tệp đề bài'}">Đề bài</span>
+                                    </a>
+                                    <a th:if="${t.templateFile != null}"
+                                       th:href="@{/certbank/practical-tasks/download/file(path=${t.templateFile}, name=${t.templateFileName})}"
+                                       class="file-badge" title="Tải tệp mẫu">
+                                        <i class="fa-solid fa-file-excel" style="color:#0ea5e9;"></i>
+                                        <span th:text="${t.templateFileName != null ? t.templateFileName : 'Tệp mẫu'}">File mẫu</span>
+                                    </a>
+                                </div>
+                            </td>
+                            <td style="padding:12px 16px; white-space:nowrap;" th:text="${t.duration} + ' phút'">30 phút</td>
+                            <td style="padding:12px 16px; font-weight:700; color:#0ea5e9; white-space:nowrap;" th:text="${t.maxScore} + ' đ'">100 đ</td>
+                            <td style="padding:12px 16px;">
+                                <span style="font-size:12px; font-weight:600; padding:4px 8px; border-radius:6px; background:#eff6ff; color:#2563eb;"
+                                      th:text="${#lists.size(t.criteria)} + ' tiêu chí'">0 tiêu chí</span>
+                            </td>
+                            <td style="padding:12px 16px; text-align:center;">
+                                <div class="action-btns" style="justify-content:center;">
+                                    <a th:href="@{/certbank/practical-tasks/{id}/criteria(id=${t.id})}" class="btn-icon" title="Cấu hình tiêu chí chấm" style="color:#0ea5e9;">
+                                        <i class="fa-solid fa-list-check"></i>
+                                    </a>
+                                    <button type="button" class="btn-icon edit" title="Sửa bài thực hành" th:onclick="'openEditTaskModal(' + ${t.id} + ')'">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <form th:action="@{/certbank/practical-tasks/delete/{id}(id=${t.id})}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài thực hành này cùng toàn bộ tiêu chí chấm liên quan?');">
+                                        <button type="submit" class="btn-icon delete" title="Xóa bài thực hành">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Modal Add Task -->
+            <div id="modalAddTask" class="modal-overlay" onclick="closeOnBackdrop(event, 'modalAddTask')">
+                <div class="modal-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-plus-circle" style="color:#0ea5e9;"></i> Thêm bài thực hành mới</h3>
+                        <button type="button" onclick="closeModal('modalAddTask')" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form th:action="@{/certbank/practical-tasks/create}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="subjectId" th:value="${activeSubjectId}"/>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Tên bài thực hành <span style="color:#ef4444;">*</span></label>
+                            <input type="text" name="title" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;" placeholder="vd: Định dạng văn bản hành chính..."/>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Mô tả ngắn</label>
+                            <textarea name="description" rows="2" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;" placeholder="Mô tả tóm tắt nội dung bài thực hành..."></textarea>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Đề bài / Hướng dẫn thực hiện</label>
+                            <textarea name="instructionText" rows="3" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;" placeholder="Các yêu cầu chi tiết của đề bài..."></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Thời lượng (phút)</label>
+                                <input type="number" name="duration" value="30" min="1" max="300" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                            </div>
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Điểm tối đa</label>
+                                <input type="number" name="maxScore" value="100" min="1" max="1000" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">File đề bài đính kèm (.pdf / .docx)</label>
+                            <input type="file" name="instructionFile" accept=".pdf,.docx,.txt" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;"/>
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">File mẫu dữ liệu (.docx / .xlsx / .pptx)</label>
+                            <input type="file" name="templateFile" accept=".docx,.xlsx,.pptx" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;"/>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('modalAddTask')">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu bài thực hành</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Edit Task -->
+            <div id="modalEditTask" class="modal-overlay" onclick="closeOnBackdrop(event, 'modalEditTask')">
+                <div class="modal-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-pen-to-square" style="color:#2563eb;"></i> Cập nhật bài thực hành</h3>
+                        <button type="button" onclick="closeModal('modalEditTask')" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form id="formEditTask" method="post" enctype="multipart/form-data">
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Tên bài thực hành <span style="color:#ef4444;">*</span></label>
+                            <input type="text" name="title" id="editTaskTitle" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Mô tả ngắn</label>
+                            <textarea name="description" id="editTaskDescription" rows="2" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"></textarea>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Đề bài / Hướng dẫn thực hiện</label>
+                            <textarea name="instructionText" id="editTaskInstructionText" rows="3" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Thời lượng (phút)</label>
+                                <input type="number" name="duration" id="editTaskDuration" min="1" max="300" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                            </div>
+                            <div>
+                                <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Điểm tối đa</label>
+                                <input type="number" name="maxScore" id="editTaskMaxScore" min="1" max="1000" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">
+                                File đề bài đính kèm (.pdf / .docx)
+                                <span id="currentInstructionFileLabel" style="font-weight:400; color:#2563eb; font-size:12px; margin-left:6px;"></span>
+                            </label>
+                            <input type="file" name="instructionFile" accept=".pdf,.docx,.txt" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;"/>
+                            <div style="font-size:11px; color: #527a9a; margin-top:2px;">(Để trống nếu không muốn thay đổi tệp hiện tại)</div>
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">
+                                File mẫu dữ liệu (.docx / .xlsx / .pptx)
+                                <span id="currentTemplateFileLabel" style="font-weight:400; color:#0ea5e9; font-size:12px; margin-left:6px;"></span>
+                            </label>
+                            <input type="file" name="templateFile" accept=".docx,.xlsx,.pptx" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px;"/>
+                            <div style="font-size:11px; color: #527a9a; margin-top:2px;">(Để trống nếu không muốn thay đổi tệp hiện tại)</div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('modalEditTask')">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Cập nhật</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'none';
+        }
+
+        function closeOnBackdrop(e, id) {
+            if (e.target && e.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                ['modalAddTask', 'modalEditTask'].forEach(closeModal);
+            }
+        });
+
+        function openEditTaskModal(taskId) {
+            fetch('/certbank/practical-tasks/api/' + taskId)
+                .then(res => {
+                    if (!res.ok) throw new Error('Không thể tải dữ liệu bài thực hành');
+                    return res.json();
+                })
+                .then(data => {
+                    const form = document.getElementById('formEditTask');
+                    form.action = '/certbank/practical-tasks/update/' + data.id;
+
+                    document.getElementById('editTaskTitle').value = data.title || '';
+                    document.getElementById('editTaskDescription').value = data.description || '';
+                    document.getElementById('editTaskInstructionText').value = data.instructionText || '';
+                    document.getElementById('editTaskDuration').value = data.duration || 30;
+                    document.getElementById('editTaskMaxScore').value = data.maxScore || 100;
+
+                    const instLabel = document.getElementById('currentInstructionFileLabel');
+                    if (data.instructionFileName) {
+                        instLabel.textContent = '(Hiện tại: ' + data.instructionFileName + ')';
+                    } else {
+                        instLabel.textContent = '';
+                    }
+
+                    const tplLabel = document.getElementById('currentTemplateFileLabel');
+                    if (data.templateFileName) {
+                        tplLabel.textContent = '(Hiện tại: ' + data.templateFileName + ')';
+                    } else {
+                        tplLabel.textContent = '';
+                    }
+
+                    openModal('modalEditTask');
+                })
+                .catch(err => {
+                    alert('Lỗi khi tải thông tin bài thực hành: ' + err.message);
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cấu trúc Bài giảng | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Cấu trúc bài giảng & Giáo trình</h1>
+                    <p>Sắp xếp chương/phần, đính kèm Video, PDF/Slide, Source code và bài tập thực hành.</p>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <a class="btn btn-sm btn-outline" th:href="@{/lessons/create(courseId=${selectedCourse != null ? selectedCourse.id : ''})}" style="text-decoration:none;">
+                        <i class="fa-solid fa-folder-plus"></i> Tạo bài học đầy đủ
+                    </a>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('addLessonModal')">
+                        <i class="fa-solid fa-circle-plus"></i> Thêm Bài học nhanh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Course Selector -->
+            <div class="admin-card" style="margin-bottom:20px;">
+                <div class="admin-card-body" style="padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <span style="font-weight:600; color:var(--ink);">Đang chọn khóa học:</span>
+                        <select onchange="location.href='/instructor/courses/curriculum?courseId=' + this.value;" style="padding:8px 14px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                            <option th:each="c : ${courses}"
+                                    th:value="${c.id}"
+                                    th:text="${c.title} + ' (' + (${c.totalLessons != null ? c.totalLessons : 0}) + ' bài)'"
+                                    th:selected="${selectedCourse != null and selectedCourse.id == c.id}">
+                                Khóa học
+                            </option>
+                        </select>
+                    </div>
+                    <span class="badge-status published" th:if="${selectedCourse != null and selectedCourse.isActive}"><i class="fa-solid fa-eye"></i> Chế độ công khai</span>
+                    <span class="badge-status pending" th:if="${selectedCourse != null and !selectedCourse.isActive}"><i class="fa-solid fa-lock"></i> Đang ẩn</span>
+                </div>
+            </div>
+
+            <!-- Curriculum Lessons List -->
+            <div class="curriculum-module">
+                <div class="curriculum-module-header">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-book-open" style="color:#2563eb;"></i>
+                        <span style="font-weight:700; color:var(--ink);" th:text="${selectedCourse != null ? selectedCourse.title : 'Giáo trình khóa học'}">Tên khóa học</span>
+                        <span style="font-size:0.78rem; color:var(--muted); font-weight:normal;" th:text="'(' + (${lessons != null ? lessons.size() : 0}) + ' bài học)'">(0 bài học)</span>
+                    </div>
+                </div>
+
+                <!-- Lessons loop -->
+                <div th:if="${lessons != null and !lessons.isEmpty()}">
+                    <div class="curriculum-lesson-item" th:each="l : ${lessons}">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <i class="fa-solid fa-circle-play" style="color:#0284c7;"></i>
+                            <div>
+                                <b style="font-size:0.88rem;" th:text="${l.orderIndex != null ? l.orderIndex + '. ' : ''} + ${l.title}">1.1 Tiêu đề bài học</b>
+                                <div style="font-size:0.75rem; color:var(--muted);" th:text="'Thời lượng: ' + (${l.duration ?: 15}) + ' phút' + (${l.videoUrl != null ? ' • ' + l.videoUrl : ''})">Video HD (15 phút)</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="lesson-type-tag video"><i class="fa-solid fa-video"></i> Video/Slide</span>
+                            <button type="button" class="btn-action edit" title="Sửa bài học"
+                                    th:data-id="${l.id}"
+                                    th:data-title="${l.title}"
+                                    th:data-orderindex="${l.orderIndex ?: 1}"
+                                    th:data-duration="${l.duration ?: 15}"
+                                    th:data-videourl="${l.videoUrl}"
+                                    th:data-description="${l.description}"
+                                    th:data-content="${l.content}"
+                                    onclick="openEditLessonModal(this)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form th:action="@{/lessons/delete}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài học này?');">
+                                <input type="hidden" name="lessonId" th:value="${l.id}">
+                                <input type="hidden" name="redirect" th:value="@{/instructor/courses/curriculum(courseId=${selectedCourse != null ? selectedCourse.id : l.courseId})}">
+                                <button type="submit" class="btn-action danger" title="Xóa bài học"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- If no lessons -->
+                <div th:if="${lessons == null or lessons.isEmpty()}" style="padding:32px; text-align:center; color:var(--muted);">
+                    Chưa có bài học nào trong giáo trình khóa học này. Hãy bấm <b>"+ Thêm Bài học"</b> ở góc phải để tạo bài giảng mới!
+                </div>
+            </div>
+
+            <!-- Modal Thêm Bài Học -->
+            <div id="addLessonModal" class="admin-modal" th:if="${selectedCourse != null}" onclick="if(event.target === this) closeModal('addLessonModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-file-circle-plus" style="color:var(--primary); margin-right:6px;"></i> Thêm bài học mới</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('addLessonModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/lessons/create}" enctype="multipart/form-data">
+                        <input type="hidden" name="courseId" th:value="${selectedCourse.id}">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:16px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên bài học *</label>
+                                <input type="text" name="title" id="addCurrLessonTitle" placeholder="VD: 1.1 Cài đặt môi trường & Khởi tạo dự án" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);" required>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Thứ tự bài (Index)</label>
+                                <input type="number" name="orderIndex" th:value="${(lessons != null ? lessons.size() : 0) + 1}" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                <input type="hidden" name="duration" value="20">
+                            </div>
+
+                            <!-- Hình thức bài học -->
+                            <div>
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:6px; font-size:0.85rem;">
+                                    <i class="fa-solid fa-layer-group" style="color:var(--primary);"></i> Hình thức bài học
+                                </label>
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:8px;">
+                                        <input type="radio" name="addLessonContentType" value="theory" onchange="handleCurrContentTypeChange(this, 'add')">
+                                        <span><i class="fa-solid fa-book-open" style="color:#2563eb; margin-right:4px;"></i> Chỉ có lý thuyết</span>
+                                    </label>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:8px;">
+                                        <input type="radio" name="addLessonContentType" value="video" checked onchange="handleCurrContentTypeChange(this, 'add')">
+                                        <span><i class="fa-solid fa-video" style="color:#0ea5e9; margin-right:4px;"></i> Có video bài giảng</span>
+                                    </label>
+                                </div>
+                                <div id="addCurrVideoContainer">
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Video URL / Slide PDF</label>
+                                    <input type="text" name="videoUrl" id="addCurrVideoUrl" placeholder="https://youtube.com/... hoặc link video" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:6px; font-size:0.85rem;">
+                                    <i class="fa-solid fa-list-check" style="color:var(--primary);"></i> Bài tập trắc nghiệm đính kèm (Tải lên từ máy)
+                                </label>
+                                <div style="background:#f0f7ff; border:1px solid var(--line); border-radius:10px; padding:12px;">
+                                    <div style="border:2px dashed #cbd5e1; border-radius:8px; padding:12px; text-align:center; background:#fff; position:relative;">
+                                        <input type="file" name="quizFile" id="quizFileCurrAdd" class="quiz-file-input" accept=".txt,.csv,.docx,.xlsx,.doc,.json" onchange="handleQuizFileSelect(this)" style="display:none;">
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('quizFileCurrAdd').click()">
+                                            <i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Chọn tập tin câu hỏi (.txt, .docx, .xlsx, .csv, .json)...
+                                        </button>
+                                        <span class="quiz-file-name" style="display:block; margin-top:6px; font-size:12px; color:var(--muted);">Tự động bóc tách câu hỏi, A B C D & đáp án.</span>
+                                    </div>
+                                    <div class="quiz-preview-box" style="display:none; margin-top:10px; padding:10px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; font-size:12px; color:#0369a1;">
+                                        <div style="font-weight:700; display:flex; align-items:center; justify-content:space-between;">
+                                            <span class="quiz-preview-status">✅ Đã nhận diện tự động</span>
+                                            <span class="quiz-preview-count" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; padding:2px 8px; border-radius:12px; font-size:11px;">0 câu</span>
+                                        </div>
+                                        <div class="quiz-preview-list" style="margin-top:6px; max-height:120px; overflow-y:auto; font-size:11.5px; border-top:1px dashed #bae6fd; padding-top:4px; display:none;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="description" value="">
+
+                            <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+                                    <label style="font-size:0.85rem; font-weight:600; margin:0;">Nội dung chi tiết & Mã nguồn (HTML / Text)</label>
+                                    <div>
+                                        <input type="file" id="addCurrContentFileInput" name="contentFile" accept=".docx,.doc,.pdf,.txt,.md" style="display:none;" onchange="handleContentFileImport(this, 'addCurrLessonContent', 'addCurrLessonTitle', 'addCurrContentFileStatus')">
+                                        <button type="button" class="btn btn-sm" onclick="document.getElementById('addCurrContentFileInput').click()" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; font-size:11.5px; font-weight:700; padding:4px 10px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                                            <i class="fa-solid fa-file-import"></i> 📥 Nhập từ file Word / PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="addCurrContentFileStatus" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:600;"></div>
+                                <textarea name="content" id="addCurrLessonContent" rows="5" placeholder="Nhập lý thuyết hoặc bấm 'Nhập từ file Word / PDF' để tự động nạp từ tài liệu..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); line-height:1.6;"></textarea>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('addLessonModal')">Đóng</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu bài học</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Sửa Bài Học -->
+            <div id="editLessonModal" class="admin-modal" th:if="${selectedCourse != null}" onclick="if(event.target === this) closeModal('editLessonModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-pen-to-square" style="color:var(--primary); margin-right:6px;"></i> Chỉnh sửa bài học</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('editLessonModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/lessons/update}" enctype="multipart/form-data">
+                        <input type="hidden" name="lessonId" id="editLessonId">
+                        <input type="hidden" name="courseId" th:value="${selectedCourse.id}">
+                        <input type="hidden" name="redirect" th:value="@{/instructor/courses/curriculum(courseId=${selectedCourse.id})}">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:16px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên bài học *</label>
+                                <input type="text" name="title" id="editLessonTitle" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);" required>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Thứ tự bài (Index)</label>
+                                <input type="number" name="orderIndex" id="editLessonOrderIndex" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                <input type="hidden" name="duration" id="editLessonDuration" value="20">
+                            </div>
+
+                            <!-- Hình thức bài học -->
+                            <div>
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:6px; font-size:0.85rem;">
+                                    <i class="fa-solid fa-layer-group" style="color:var(--primary);"></i> Hình thức bài học
+                                </label>
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:8px;">
+                                        <input type="radio" name="editLessonContentType" id="editCurrTypeTheory" value="theory" onchange="handleCurrContentTypeChange(this, 'edit')">
+                                        <span><i class="fa-solid fa-book-open" style="color:#2563eb; margin-right:4px;"></i> Chỉ có lý thuyết</span>
+                                    </label>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:12.5px; background:#fff; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:8px;">
+                                        <input type="radio" name="editLessonContentType" id="editCurrTypeVideo" value="video" checked onchange="handleCurrContentTypeChange(this, 'edit')">
+                                        <span><i class="fa-solid fa-video" style="color:#0ea5e9; margin-right:4px;"></i> Có video bài giảng</span>
+                                    </label>
+                                </div>
+                                <div id="editCurrVideoContainer">
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Video URL / Slide PDF</label>
+                                    <input type="text" name="videoUrl" id="editLessonVideoUrl" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:6px; font-size:0.85rem;">
+                                    <i class="fa-solid fa-list-check" style="color:var(--primary);"></i> Bài tập trắc nghiệm đính kèm (Tải lên từ máy)
+                                </label>
+                                <div style="background:#f0f7ff; border:1px solid var(--line); border-radius:10px; padding:12px;">
+                                    <div style="border:2px dashed #cbd5e1; border-radius:8px; padding:12px; text-align:center; background:#fff; position:relative;">
+                                        <input type="file" name="quizFile" id="quizFileCurrEdit" class="quiz-file-input" accept=".txt,.csv,.docx,.xlsx,.doc,.json" onchange="handleQuizFileSelect(this)" style="display:none;">
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('quizFileCurrEdit').click()">
+                                            <i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Chọn tập tin câu hỏi (.txt, .docx, .xlsx, .csv, .json)...
+                                        </button>
+                                        <span class="quiz-file-name" style="display:block; margin-top:6px; font-size:12px; color:var(--muted);">Tự động bóc tách câu hỏi, A B C D & đáp án.</span>
+                                    </div>
+                                    <div class="quiz-preview-box" style="display:none; margin-top:10px; padding:10px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; font-size:12px; color:#0369a1;">
+                                        <div style="font-weight:700; display:flex; align-items:center; justify-content:space-between;">
+                                            <span class="quiz-preview-status">✅ Đã nhận diện tự động</span>
+                                            <span class="quiz-preview-count" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; padding:2px 8px; border-radius:12px; font-size:11px;">0 câu</span>
+                                        </div>
+                                        <div class="quiz-preview-list" style="margin-top:6px; max-height:120px; overflow-y:auto; font-size:11.5px; border-top:1px dashed #bae6fd; padding-top:4px; display:none;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="description" id="editLessonDescription">
+
+                            <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+                                    <label style="font-size:0.85rem; font-weight:600; margin:0;">Nội dung chi tiết & Mã nguồn (HTML / Text)</label>
+                                    <div>
+                                        <input type="file" id="editCurrContentFileInput" name="contentFile" accept=".docx,.doc,.pdf,.txt,.md" style="display:none;" onchange="handleContentFileImport(this, 'editLessonContent', 'editLessonTitle', 'editCurrContentFileStatus')">
+                                        <button type="button" class="btn btn-sm" onclick="document.getElementById('editCurrContentFileInput').click()" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; font-size:11.5px; font-weight:700; padding:4px 10px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                                            <i class="fa-solid fa-file-import"></i> 📥 Nhập từ file Word / PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="editCurrContentFileStatus" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:600;"></div>
+                                <textarea name="content" id="editLessonContent" rows="5" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); line-height:1.6;"></textarea>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('editLessonModal')">Đóng</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.add('open');
+                        document.body.style.overflow = 'hidden';
+                    }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.remove('open');
+                        document.body.style.overflow = '';
+                    }
+                }
+
+                function handleCurrContentTypeChange(radio, mode) {
+                    var val = radio.value;
+                    var container = document.getElementById(mode === 'add' ? 'addCurrVideoContainer' : 'editCurrVideoContainer');
+                    var input = document.getElementById(mode === 'add' ? 'addCurrVideoUrl' : 'editLessonVideoUrl');
+                    if (val === 'theory') {
+                        if (container) container.style.display = 'none';
+                        if (input) input.value = '';
+                    } else {
+                        if (container) container.style.display = 'block';
+                        if (input && mode === 'add' && !input.value) input.focus();
+                    }
+                }
+
+                function openEditLessonModal(id, title, orderIndex, duration, videoUrl, description, content) {
+                    if (typeof id === 'object' && id !== null) {
+                        var btn = id;
+                        id = btn.getAttribute('data-id');
+                        title = btn.getAttribute('data-title');
+                        orderIndex = btn.getAttribute('data-orderindex');
+                        duration = btn.getAttribute('data-duration');
+                        videoUrl = btn.getAttribute('data-videourl');
+                        description = btn.getAttribute('data-description');
+                        content = btn.getAttribute('data-content');
+                    }
+                    document.getElementById('editLessonId').value = id || '';
+                    document.getElementById('editLessonTitle').value = title || '';
+                    document.getElementById('editLessonOrderIndex').value = orderIndex || 1;
+                    document.getElementById('editLessonDuration').value = duration || 15;
+                    document.getElementById('editLessonVideoUrl').value = videoUrl || '';
+
+                    var hasVideo = videoUrl && videoUrl.trim().length > 0;
+                    var radioTheory = document.getElementById('editCurrTypeTheory');
+                    var radioVideo = document.getElementById('editCurrTypeVideo');
+                    var container = document.getElementById('editCurrVideoContainer');
+                    if (hasVideo) {
+                        if (radioVideo) radioVideo.checked = true;
+                        if (container) container.style.display = 'block';
+                    } else {
+                        if (radioTheory) radioTheory.checked = true;
+                        if (container) container.style.display = 'none';
+                    }
+
+                    document.getElementById('editLessonDescription').value = description || '';
+                    document.getElementById('editLessonContent').value = content || '';
+                    if (window.syncRTEValue) window.syncRTEValue('editLessonContent', content || '');
+                    openModal('editLessonModal');
+                }
+
+                function handleContentFileImport(fileInput, textareaId, titleInputId, statusBoxId) {
+                    if (!fileInput.files || fileInput.files.length === 0) return;
+                    var file = fileInput.files[0];
+                    var statusBox = document.getElementById(statusBoxId);
+                    var textarea = document.getElementById(textareaId);
+                    var titleInput = titleInputId ? document.getElementById(titleInputId) : null;
+
+                    if (statusBox) {
+                        statusBox.style.display = 'block';
+                        statusBox.style.background = '#eff6ff';
+                        statusBox.style.color = '#1d4ed8';
+                        statusBox.style.border = '1px solid #bfdbfe';
+                        statusBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang đọc và bóc tách tài liệu <b>' + escapeHtml(file.name) + '</b> (' + Math.round(file.size / 1024) + ' KB)...';
+                    }
+
+                    var formData = new FormData();
+                    formData.append('contentFile', file);
+
+                    fetch('/lessons/parse-document-content', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(function(res) { return res.json(); })
+                    .then(function(data) {
+                        if (data.success) {
+                            if (statusBox) {
+                                statusBox.style.background = '#f0f9ff';
+                                statusBox.style.color = '#0369a1';
+                                statusBox.style.border = '1px solid #bae6fd';
+                                statusBox.innerHTML = '✅ <b>' + data.message + '</b><br><small style="color:#0284c7;">Nội dung đã được nạp tự động vào khung soạn thảo.</small>';
+                            }
+                            if (textarea) {
+                                textarea.value = data.htmlContent || data.plainText || '';
+                                if (window.syncRTEValue) {
+                                    window.syncRTEValue(textareaId, textarea.value);
+                                }
+                            }
+                            if (titleInput && (!titleInput.value || titleInput.value.trim() === '') && data.suggestedTitle) {
+                                titleInput.value = data.suggestedTitle;
+                            }
+                        } else {
+                            if (statusBox) {
+                                statusBox.style.background = '#fef2f2';
+                                statusBox.style.color = '#991b1b';
+                                statusBox.style.border = '1px solid #fca5a5';
+                                statusBox.innerHTML = '⚠️ <b>Không thể nhập tài liệu:</b> ' + (data.message || 'Lỗi không xác định');
+                            }
+                        }
+                    })
+                    .catch(function(err) {
+                        if (statusBox) {
+                            statusBox.style.background = '#fef2f2';
+                            statusBox.style.color = '#991b1b';
+                            statusBox.style.border = '1px solid #fca5a5';
+                            statusBox.innerHTML = '⚠️ <b>Lỗi kết nối máy chủ:</b> ' + err.message;
+                        }
+                    });
+                }
+
+                function escapeHtml(text) {
+                    if (text == null) return '';
+                    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+                }
+            </script>
+            <script th:src="@{/js/app.js}"></script>
+        </main>
+    </div>
+
+</body>
+</html>

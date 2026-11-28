@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng khóa học mới | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar('courses')}"></div>
+
+    <main class="section" style="padding-top: 24px;">
+        <div class="container" style="max-width: 760px;">
+            <div class="card" style="padding: 36px 32px;">
+                <h2 style="font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 20px;">Đăng khóa học mới</h2>
+                <form th:action="@{/courses/create}" method="post" class="auth-form">
+                    <div class="auth-field">
+                        <label for="title">Tên khóa học</label>
+                        <div class="auth-input-wrap">
+                            <input id="title" name="title" type="text" placeholder="Ví dụ: Microsoft Word Căn bản" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="description">Mô tả khóa học</label>
+                        <div class="auth-input-wrap">
+                            <textarea id="description" name="description" class="textarea" placeholder="Nhập tóm tắt nội dung và mục tiêu của khóa học..." rows="4"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="auth-field">
+                            <label for="category">Danh mục / Ngôn ngữ Lập trình</label>
+                            <select id="category" name="category" class="select" style="width: 100%;" required>
+                                <option value="C++">C++ (Lập trình Hướng đối tượng & Thuật toán)</option>
+                                <option value="Java" selected>Java & Spring Boot Framework</option>
+                                <option value="Python">Python (Nhập môn, Data Science & AI)</option>
+                                <option value="JavaScript">JavaScript & React Frontend</option>
+                                <option value="C#">C# / .NET Core Development</option>
+                                <option value="Algorithms">Cấu trúc Dữ liệu & Giải thuật</option>
+                                <option value="SQL">Cơ sở Dữ liệu & SQL</option>
+                                <option value="Backend">Lập trình Backend</option>
+                                <option value="Frontend">Lập trình Frontend</option>
+                                <option value="Word">Microsoft Word</option>
+                                <option value="Excel">Microsoft Excel</option>
+                                <option value="PowerPoint">Microsoft PowerPoint</option>
+                                <option value="CNTT">Kỹ năng CNTT cơ bản</option>
+                            </select>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="level">Mức độ / Trình độ</label>
+                            <select id="level" name="level" class="select" style="width: 100%;" required>
+                                <option value="Người mới bắt đầu">Người mới bắt đầu (Beginner)</option>
+                                <option value="Cơ bản" selected>Cơ bản (Fundamental)</option>
+                                <option value="Trung cấp">Trung cấp (Intermediate)</option>
+                                <option value="Nâng cao">Nâng cao (Advanced)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="auth-field">
+                            <label for="instructor">Tên Giảng viên / Người đăng</label>
+                            <div class="auth-input-wrap">
+                                <input id="instructor" name="instructor" type="text" th:value="${session.userFullName ?: (session.userName ?: 'Giảng viên')}" required>
+                            </div>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="totalLessons">Số lượng bài học dự kiến</label>
+                            <div class="auth-input-wrap">
+                                <input id="totalLessons" name="totalLessons" type="number" value="1" min="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions" style="margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary">✓ Đăng khóa học</button>
+                        <a th:href="@{/courses}" class="btn btn-outline">Hủy bỏ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

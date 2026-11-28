@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Sandbox Authentication | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background:#f0f7ff; display:grid; place-items:center; min-height:100vh; margin:0; font-family:'Inter', sans-serif;">
+    <div style="background:#fff; border-radius:16px; padding:32px; width:100%; max-width:440px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.1); border:1px solid #dbeafe;">
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="width:56px; height:56px; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; font-size:24px;"
+                 th:style="${provider == 'Google' ? 'background:#fef2f2; color:#ef4444;' : (provider == 'Microsoft' ? 'background:#f0f7ff; color:#0284c7;' : 'background:#eff6ff; color:#1877f2;')}">
+                <i th:class="${provider == 'Google' ? 'fa-brands fa-google' : (provider == 'Microsoft' ? 'fa-brands fa-microsoft' : 'fa-brands fa-facebook')}"></i>
+            </div>
+            <h2 style="margin:0 0 6px; font-size:20px; color:#0c4a6e;">Đăng nhập qua <span th:text="${provider}">Google</span></h2>
+            <p style="margin:0; font-size:13px; color:#527a9a;">
+                Môi trường mô phỏng (Sandbox OAuth2) thuận tiện thử nghiệm đồ án khi chưa cấu hình Client Secret chính thức.
+            </p>
+        </div>
+
+        <form th:action="@{/auth/oauth2/sandbox/login}" method="post">
+            <input type="hidden" name="provider" th:value="${provider}"/>
+            
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">Họ và tên hiển thị</label>
+                <input type="text" name="fullName" required value="Nguyễn Văn A" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;"/>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label style="display:block; font-size:13px; font-weight:600; color: #0c4a6e; margin-bottom:6px;">Email tài khoản</label>
+                <input type="email" name="email" required th:value="${provider == 'Google' ? 'user.google@gmail.com' : (provider == 'Microsoft' ? 'user.microsoft@outlook.com' : 'user.fb@facebook.com')}" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;"/>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-weight:700; border-radius:10px; font-size:15px; margin-bottom:12px;">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Đồng ý & Đăng nhập ngay
+            </button>
+
+            <div style="text-align:center;">
+                <a th:href="@{/auth/login}" style="font-size:13px; color:#527a9a; text-decoration:none;">&larr; Quay lại trang đăng nhập thường</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

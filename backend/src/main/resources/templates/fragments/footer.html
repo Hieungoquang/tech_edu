@@ -1,0 +1,208 @@
+<footer class="site-footer" th:fragment="footer" xmlns:th="http://www.thymeleaf.org">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body > main,
+        body > .cc-wrap {
+            flex: 1 0 auto;
+            width: 100%;
+        }
+        .site-footer {
+            margin-top: auto;
+            width: 100%;
+            background: #f0f7ff;
+            color: #1e4e68;
+            padding-top: 48px;
+            border-top: 1px solid #7dd3fc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            flex-shrink: 0;
+        }
+        .site-footer *:not(i):not([class*="fa-"]) {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+        }
+        .site-footer .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr repeat(3, 1fr);
+            gap: 40px;
+            padding-bottom: 36px;
+            align-items: start;
+        }
+        .site-footer .footer-brand {
+            color: #0c4a6e;
+            margin-bottom: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .site-footer .brand-copy strong {
+            color: #0c4a6e !important;
+            font-size: 20px;
+            font-weight: 800;
+            display: block;
+            line-height: 1.15;
+        }
+        .site-footer .brand-copy small {
+            color: #0284c7 !important;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            display: block;
+        }
+        .site-footer .footer-about p {
+            max-width: 340px;
+            font-size: 14px;
+            color: #1e4e68;
+            line-height: 1.65;
+            margin: 0;
+        }
+        .site-footer h4 {
+            color: #0c4a6e;
+            margin: 0 0 14px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .site-footer a:not(.brand):not(.footer-social-link) {
+            display: block;
+            font-size: 14px;
+            color: #0369a1;
+            margin: 9px 0;
+            text-decoration: none;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .site-footer a:not(.brand):not(.footer-social-link):hover {
+            color: #0c4a6e;
+        }
+        .site-footer .support {
+            font-size: 13.5px;
+            color: #1e4e68;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .site-footer .footer-social {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .site-footer .footer-social a.footer-social-link {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #dbeafe;
+            background: rgba(255, 255, 255, 0.65);
+            color: #0369a1;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin: 0 !important;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .site-footer .footer-social a.footer-social-link:hover {
+            border-color: #0284c7;
+            background: #ffffff;
+            color: #0c4a6e;
+            transform: translateY(-2px);
+        }
+        .site-footer .footer-bottom {
+            border-top: 1px solid #7dd3fc;
+            padding: 18px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: #0369a1;
+        }
+        @media (max-width: 1024px) {
+            .site-footer .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 28px;
+            }
+        }
+        @media (max-width: 640px) {
+            .site-footer {
+                padding-top: 36px;
+            }
+            .site-footer .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .site-footer .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+
+    <div class="container footer-grid">
+        <!-- About Section -->
+        <div class="footer-about">
+            <a class="brand footer-brand" th:href="@{/}">
+                <span class="brand-mark">
+                    <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="TechEdu Logo">
+                </span>
+                <span class="brand-copy">
+                    <strong>Tech<span>Edu</span></strong>
+                    <small>LEARNING HUB</small>
+                </span>
+            </a>
+            <p>
+                Nền tảng học tập, luyện thi chứng chỉ MOS và thực hành tin học văn phòng thông minh,
+                tích hợp chấm điểm tự động Apache POI và AI Trợ giảng trực tuyến.
+            </p>
+            <div class="footer-social">
+                <a href="#" class="footer-social-link" aria-label="Facebook"><i class="fa-brands fa-facebook-f" style="font-size: 13px;"></i></a>
+                <a href="#" class="footer-social-link" aria-label="Youtube"><i class="fa-brands fa-youtube" style="font-size: 13px;"></i></a>
+                <a href="mailto:support@officelab.edu.vn" class="footer-social-link" aria-label="Email"><i class="fa-solid fa-envelope" style="font-size: 13px;"></i></a>
+            </div>
+        </div>
+
+        <!-- Features Links -->
+        <div>
+            <h4>Tính năng</h4>
+            <a th:href="@{/courses}">Học tập khóa học</a>
+            <a th:href="@{/practice}">Luyện tập &amp; Đề thi thử</a>
+            <a th:href="@{/practice(tab='mos')}">Thi thử chứng chỉ MOS</a>
+            <a th:href="@{/practice(tab='challenges')}">Luyện Code &amp; Thuật toán</a>
+            <a th:href="@{/practice/typing}">Luyện gõ phím 10 ngón</a>
+        </div>
+
+        <!-- Community & Support Links -->
+        <div>
+            <h4>Cộng đồng &amp; Hỗ trợ</h4>
+            <a th:href="@{/classrooms}">Lớp học trực tuyến</a>
+            <a th:href="@{/community}">Diễn đàn thảo luận</a>
+            <a th:href="@{/progress/achievements}">Huy hiệu &amp; Bảng xếp hạng</a>
+            <a th:href="@{/certificates}">Chứng chỉ của tôi</a>
+            <a th:href="@{/faq}">Hướng dẫn / FAQ</a>
+        </div>
+
+        <!-- Information Links -->
+        <div>
+            <h4>Thông tin liên hệ</h4>
+            <a th:href="@{/about}">Giới thiệu dự án</a>
+            <a th:href="@{/privacy}">Chính sách bảo mật</a>
+            <a th:href="@{/terms}">Điều khoản sử dụng</a>
+            <p class="support"><i class="fa-regular fa-envelope" style="color: #0284c7;"></i> support@officelab.edu.vn</p>
+            <p class="support"><i class="fa-regular fa-clock" style="color: #0284c7;"></i> Hỗ trợ: 08:00 - 21:00</p>
+        </div>
+    </div>
+
+    <!-- Footer Bottom -->
+    <div class="container footer-bottom">
+        <span>© 2026 TechEdu · Hệ thống Học &amp; Luyện thi CNTT thông minh</span>
+        <span>Learning smarter with AI</span>
+    </div>
+
+    <!-- AI Tutor Widget (RAG Integration) -->
+    <div th:replace="~{fragments/ai_chat_modal :: ai_chat_widget}"></div>
+</footer>

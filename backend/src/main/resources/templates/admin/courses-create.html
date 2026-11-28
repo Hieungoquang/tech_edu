@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Khóa học Mới | Admin Hub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .create-course-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .form-section-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .form-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section-step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .form-section-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        .form-section-header p {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 2px 0 0 0;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1e4e68;
+            margin-bottom: 6px;
+        }
+
+        .form-field label span.req {
+            color: #ef4444;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            font-size: 0.92rem;
+            outline: none;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            background: #ffffff;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Tech Category Selector Pills */
+        .tech-pill-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .tech-pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--line);
+            background: #f0f7ff;
+            color: #2b5b7c;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tech-pill:hover,
+        .tech-pill.active {
+            border-color: #0ea5e9;
+            background: #f0f7ff;
+            color: #0369a1;
+        }
+
+        /* Live Preview Card - CodeLearn Style */
+        .preview-sticky-wrap {
+            position: sticky;
+            top: 85px;
+        }
+
+        .preview-card-box {
+            background: #ffffff;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .preview-banner {
+            height: 140px;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 3.5rem;
+            position: relative;
+        }
+
+        .preview-banner .preview-badge-level {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preview-body {
+            padding: 20px;
+        }
+
+        .preview-category-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #0ea5e9;
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .preview-course-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+            min-height: 48px;
+        }
+
+        .preview-desc {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            min-height: 40px;
+        }
+
+        .preview-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #527a9a;
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
+        }
+
+        .preview-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tips-card {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 16px;
+            font-size: 0.82rem;
+            color: #0369a1;
+            line-height: 1.5;
+        }
+
+        .tips-card b {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            color: #0ea5e9;
+        }
+
+        @media (max-width: 960px) {
+            .create-course-layout {
+                grid-template-columns: 1fr;
+            }
+            .preview-sticky-wrap {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Page Header -->
+            <div class="page-title-wrap">
+                <div>
+                    <div style="display:flex; align-items:center; gap:8px; font-size:0.85rem; color:var(--muted); margin-bottom:4px;">
+                        <a th:href="@{/admin/courses/moderation}" style="color:var(--muted); text-decoration:none;">Quản lý Khóa học</a>
+                        <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;"></i>
+                        <span style="color:#0ea5e9; font-weight:600;">Tạo Khóa học</span>
+                    </div>
+                    <h1>Tạo khóa học cho hệ thống của bạn</h1>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <a th:href="@{/admin/courses/moderation}" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-arrow-left"></i> Danh sách Khóa học
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form & Live Preview Layout -->
+            <form method="post" th:action="@{/admin/courses/create}" id="codelearnCourseForm">
+                <input type="hidden" name="redirect" value="/admin/courses/moderation">
+                
+                <div class="create-course-layout">
+                    
+                    <!-- Left Column: Form Sections -->
+                    <div class="form-sections-col">
+                        
+                        <!-- Section 1: Thông tin cơ bản -->
+                        <div class="form-section-card">
+                            <div class="form-section-header">
+                                <div class="section-step-num">1</div>
+                                <div>
+                                    <h3>Thông tin Khóa học & Chuyên môn</h3>
+                                    <p>Tên khóa học, ngôn ngữ lập trình hoặc kỹ năng chuyên ngành.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Tiêu đề Khóa học <span class="req">*</span></label>
+                                <input type="text" name="title" id="inputTitle" required
+                                       oninput="updatePreview()">
+                            </div>
+
+                            <div class="form-field">
+                                <label>Danh mục / Chuyên đề <span class="req">*</span></label>
+                                <select name="category" id="selectCategory" onchange="updatePreviewCategory()" style="font-weight:600;">
+                                    <optgroup th:if="${categories != null and !categories.isEmpty()}" label="📂 Danh mục môn học">
+                                        <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}">Microsoft Word</option>
+                                    </optgroup>
+                                    <optgroup th:if="${tags != null and !tags.isEmpty()}" label="🏷️ Chuyên đề &amp; Thẻ nhãn (Tags)">
+                                        <option th:each="tag : ${tags}" th:value="${tag.name}" th:text="${tag.name}">#mos-word-2019</option>
+                                    </optgroup>
+                                    <option th:if="${(categories == null or categories.isEmpty()) and (tags == null or tags.isEmpty())}" value="Microsoft Word">Microsoft Word</option>
+                                </select>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-field">
+                                    <label>Cấp độ người học <span class="req">*</span></label>
+                                    <select name="level" id="selectLevel" onchange="updatePreview()" style="font-weight:600;">
+                                        <option value="Người mới bắt đầu">Người mới bắt đầu</option>
+                                        <option value="Cơ bản" selected>Cơ bản</option>
+                                        <option value="Trung cấp">Trung cấp</option>
+                                        <option value="Nâng cao">Nâng cao</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Giảng viên / Tác giả phụ trách <span class="req">*</span></label>
+                                    <select name="instructor" id="inputInstructor" onchange="updatePreview()" required style="font-weight:600;">
+                                        <option th:each="ins : ${instructors}"
+                                                th:with="insDisplayName=${ins.fullName != null and !#strings.isEmpty(ins.fullName) ? ins.fullName : ins.userName}"
+                                                th:value="${insDisplayName}"
+                                                th:selected="${insDisplayName == session.userFullName}"
+                                                th:text="${insDisplayName + ('ADMIN'.equalsIgnoreCase(ins.role) ? ' (Quản trị viên)' : ' (Giảng viên)')}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-field">
+                                    <label>Trạng thái phát hành</label>
+                                    <select name="isActive" id="selectStatus" style="font-weight:600;">
+                                        <option value="true">Xuất bản ngay (Công khai cho học viên)</option>
+                                        <option value="false">Lưu bản nháp (Chỉ Admin/Giảng viên xem)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Mật khẩu khóa học (Tùy chọn)</label>
+                                    <input type="password" name="password" id="inputPassword" placeholder="Để trống nếu không cài mật khẩu">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Mô tả & Chuẩn đầu ra -->
+                        <div class="form-section-card">
+                            <div class="form-section-header">
+                                <div class="section-step-num">2</div>
+                                <div>
+                                    <h3>Chi tiết Khóa học & Chuẩn đầu ra</h3>
+                                    <p>Tóm tắt ngắn gọn và mục tiêu học viên đạt được sau khi hoàn thành khóa học.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Mô tả tổng quan & Mục tiêu học tập</label>
+                                <textarea name="description" id="inputDescription" rows="4"
+                                          placeholder="Giới thiệu về khóa học, lộ trình từng bước từ lý thuyết đến thực hành chấm code tự động..."
+                                          oninput="updatePreview()"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Bài học đầu tiên -->
+                        <div class="form-section-card">
+                            <div class="form-section-header">
+                                <div class="section-step-num">3</div>
+                                <div>
+                                    <h3>Bài học đầu tiên (Tùy chọn)</h3>
+                                    <p>Tạo ngay bài giảng mở đầu để học viên bắt đầu ngay.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Tiêu đề bài học đầu tiên</label>
+                                <input type="text" name="firstLessonTitle"
+                                       placeholder="VD: Giới thiệu khóa học & cài đặt môi trường">
+                            </div>
+                            <div class="form-field">
+                                <label>Nội dung bài học đầu tiên</label>
+                                <textarea name="firstLessonContent" rows="3"
+                                          placeholder="Nội dung bài giảng mở đầu..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+                            <a th:href="@{/admin/courses/moderation}" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-xmark"></i> Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-plus"></i> Tạo Khóa học
+                            </button>
+                        </div>
+
+                    </div><!-- /.form-sections-col -->
+
+                    <!-- Right Column: Live Sticky Preview -->
+                    <div class="preview-sticky-wrap">
+
+                        <div style="font-size:0.85rem; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-eye" style="color:#0ea5e9;"></i> Xem trước thẻ Khóa học (Live Preview)
+                        </div>
+
+                        <div class="preview-card-box">
+                            <div class="preview-banner" id="previewBanner">
+                                <i id="previewIcon"></i>
+                                <span class="preview-badge-level" id="previewLevelBadge">CƠ BẢN</span>
+                            </div>
+
+                            <div class="preview-body">
+                                <span class="preview-category-tag" id="previewCategoryTag">WORD</span>
+                                <h4 class="preview-course-title" id="previewTitleDisplay">Tiêu đề Khóa học</h4>
+                                <p class="preview-desc" id="previewDescDisplay">Mô tả khóa học sẽ hiển thị ở đây khi bạn nhập ở bên trái.</p>
+
+                                <div class="preview-meta">
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-chalkboard-user" style="color:#0ea5e9;"></i>
+                                        <span id="previewInstructorDisplay">Giảng viên</span>
+                                    </div>
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-star" style="color:#f59e0b;"></i>
+                                        <b>5.0</b>&nbsp;(Mới)
+                                    </div>
+                                </div>
+
+                                <div style="margin-top:16px;">
+                                    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" disabled>
+                                        <i class="fa-solid fa-play" style="font-size:0.8rem;"></i> Bắt đầu học ngay
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tips -->
+                        <div class="tips-card">
+                            <b><i class="fa-solid fa-lightbulb"></i> Mẹo thiết kế khóa học:</b>
+                            Tiêu đề nên súc tích, nêu bật nội dung bài học. Khóa học có bài giảng đầu tiên và bài tập chấm tự động sẽ thu hút học viên hoàn thành tốt hơn!
+                        </div>
+
+                    </div><!-- /.preview-sticky-wrap -->
+
+                </div><!-- /.create-course-layout -->
+            </form>
+
+            <script>
+                var categoryIcons = {
+                    'C++': { icon: 'fa-solid fa-code', bg: 'linear-gradient(135deg, #00599c, #004482)' },
+                    'Java': { icon: 'fa-brands fa-java', bg: 'linear-gradient(135deg, #e76f00, #b04b00)' },
+                    'Python': { icon: 'fa-brands fa-python', bg: 'linear-gradient(135deg, #3776ab, #ffd43b)' },
+                    'JavaScript': { icon: 'fa-brands fa-js', bg: 'linear-gradient(135deg, #f7df1e, #d4b800)' },
+                    'C#': { icon: 'fa-solid fa-laptop-code', bg: 'linear-gradient(135deg, #68217a, #4a1557)' },
+                    'Algorithms': { icon: 'fa-solid fa-brain', bg: 'linear-gradient(135deg, #0ea5e9, #0284c7)' },
+                    'SQL': { icon: 'fa-solid fa-database', bg: 'linear-gradient(135deg, #0284c7, #0369a1)' },
+                    'Backend': { icon: 'fa-solid fa-server', bg: 'linear-gradient(135deg, #0ea5e9, #0284c7)' },
+                    'Frontend': { icon: 'fa-solid fa-palette', bg: 'linear-gradient(135deg, #ec4899, #be185d)' },
+                    'Word': { icon: 'fa-solid fa-file-word', bg: 'linear-gradient(135deg, #2b579a, #183769)' },
+                    'Excel': { icon: 'fa-solid fa-file-excel', bg: 'linear-gradient(135deg, #217346, #104828)' },
+                    'PowerPoint': { icon: 'fa-solid fa-file-powerpoint', bg: 'linear-gradient(135deg, #d24726, #962c14)' },
+                    'CNTT': { icon: 'fa-solid fa-network-wired', bg: 'linear-gradient(135deg, #527a9a, #1e4e68)' }
+                };
+
+                function updatePreview() {
+                    var title = document.getElementById('inputTitle').value.trim();
+                    var level = document.getElementById('selectLevel').value;
+                    var instructor = document.getElementById('inputInstructor').value.trim();
+                    var desc = document.getElementById('inputDescription').value.trim();
+
+                    document.getElementById('previewTitleDisplay').innerText =
+                        title || 'Tiêu đề Khóa học';
+                    document.getElementById('previewLevelBadge').innerText =
+                        level.toUpperCase();
+                    document.getElementById('previewInstructorDisplay').innerText =
+                        instructor || 'Giảng viên';
+                    document.getElementById('previewDescDisplay').innerText =
+                        desc || 'Mô tả khóa học sẽ hiển thị ở đây khi bạn nhập ở bên trái.';
+                }
+
+                function updatePreviewCategory() {
+                    var cat = document.getElementById('selectCategory').value;
+                    document.getElementById('previewCategoryTag').innerText = cat;
+
+                    var info = categoryIcons[cat] || {
+                        icon: 'fa-solid fa-graduation-cap',
+                        bg: 'linear-gradient(135deg, #0ea5e9, #0284c7)'
+                    };
+                    var iconEl = document.getElementById('previewIcon');
+                    iconEl.className = info.icon;
+                    iconEl.style.fontSize = '3.5rem';
+                    iconEl.style.color = '#ffffff';
+                    document.getElementById('previewBanner').style.background = info.bg;
+
+                    document.querySelectorAll('.tech-pill').forEach(function(pill) {
+                        pill.classList.remove('active');
+                        if (pill.innerText.trim().includes(cat)) {
+                            pill.classList.add('active');
+                        }
+                    });
+                }
+
+                function quickSelectCategory(cat) {
+                    document.getElementById('selectCategory').value = cat;
+                    updatePreviewCategory();
+                }
+
+                // Initial sync: load values from form inputs into preview
+                updatePreviewCategory();
+                updatePreview();
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

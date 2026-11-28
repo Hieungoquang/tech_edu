@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Chi tiết bài thảo luận</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding: 32px 0; background: #f0f7ff; min-height: 80vh;">
+        <div class="container" style="max-width: 1140px;">
+            <!-- Back Button -->
+            <div style="margin-bottom: 20px;">
+                <a th:href="@{/community}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 8px 16px; border-radius: 20px; background: #fff;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại Diễn đàn thảo luận
+                </a>
+            </div>
+
+            <!-- Main Layout Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start;">
+                <!-- Left Main Content Column -->
+                <div>
+                    <!-- Post Article Card -->
+                    <article style="background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 32px; box-shadow: var(--shadow-sm);">
+                        <!-- Meta Info Header -->
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                            <span th:if="${post.isPinned}" style="font-size: 12px; background: #fef3c7; color: #d97706; padding: 4px 10px; border-radius: 6px; font-weight: 700;">📌 Ghim bài viết</span>
+                            <span class="tag" th:style="${post.category == '💡 Mẹo & Thủ thuật'} ? 'background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:700;' : 'background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:600;'" th:text="${post.category ?: 'Excel'}">Excel</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--ink);" th:text="${post.authorName ?: 'Học viên'}">Tên người dùng</span>
+                            <span th:if="${post.authorRole == 'ADMIN'}" style="font-size: 11.5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fa-solid fa-crown" style="color: #f59e0b;"></i> Quản trị viên
+                            </span>
+                            <span style="font-size: 13px; color: var(--muted); margin-left: auto;" th:text="${post.createdAt != null ? #temporals.format(post.createdAt, 'dd/MM/yyyy HH:mm') : ''}">01/01/2026</span>
+                        </div>
+
+                        <!-- Post Title -->
+                        <h1 style="font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1.4; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;" th:text="${post.title}">
+                            Tiêu đề bài viết thảo luận
+                        </h1>
+
+                        <!-- Post Content Body (HTML Enabled) -->
+                        <div class="post-content-body" style="font-size: 15px; color: #1e4e68; line-height: 1.8; white-space: pre-line; margin-bottom: 32px;" th:utext="${post.content}">
+                            Nội dung chi tiết bài viết...
+                        </div>
+
+                        <!-- Interaction / Stats Row -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 20px; flex-wrap: wrap; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <button type="button" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 6px 16px;">
+                                    <i class="fa-regular fa-thumbs-up" style="color: var(--primary);"></i>
+                                    <span>Bình chọn</span>
+                                    <b style="color: var(--primary);" th:text="${post.voteCount ?: 0}">0</b>
+                                </button>
+                                <span style="font-size: 14px; color: var(--muted); font-weight: 600;">
+                                    <i class="fa-regular fa-comment"></i> <span th:text="${post.commentCount ?: 0}">0</span> bình luận
+                                </span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div th:if="${session.userId == post.userId or session.userRole == 'ADMIN'}" style="display: inline-flex; gap: 6px;">
+                                    <a th:href="@{/community/post/{id}/edit(id=${post.id})}" class="btn btn-outline btn-sm" style="border-radius: 20px; padding: 6px 14px; font-size: 13px;">
+                                        <i class="fa-solid fa-pen"></i> Chỉnh sửa
+                                    </a>
+                                    <form th:action="@{/community/post/{id}/delete(id=${post.id})}" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài viết này không?');">
+                                        <button type="submit" class="btn btn-outline btn-sm" style="border-radius: 20px; padding: 6px 14px; font-size: 13px; color: #dc2626; border-color: #fca5a5; background: #fef2f2;">
+                                            <i class="fa-solid fa-trash"></i> Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(window.location.href); alert('Đã sao chép liên kết bài viết!');" style="border-radius: 20px; padding: 6px 14px; font-size: 13px;">
+                                    <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Comments Section -->
+                    <div id="commentsSection" style="margin-top: 24px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm);">
+                        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 18px; color: var(--ink); display: flex; align-items: center; justify-content: space-between;">
+                            <span><i class="fa-solid fa-comments" style="color: var(--primary); margin-right: 6px;"></i> Phản hồi & Bình luận</span>
+                            <span style="font-size: 13px; color: var(--muted); font-weight: 600;" th:text="${comments != null ? comments.size() + ' bình luận' : '0 bình luận'}">0 bình luận</span>
+                        </h3>
+
+                        <!-- Comment Form (Plain Textarea) -->
+                        <form method="post" th:action="@{/community/post/{id}/comment(id=${post.id})}" style="margin-bottom: 24px;">
+                            <textarea name="content" data-no-rte="true" data-rte="false" rows="3" required placeholder="Viết bình luận hoặc ý kiến của bạn..." style="width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-family: inherit; margin-bottom: 10px; resize: vertical; min-height: 85px; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--line)'"></textarea>
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="submit" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 22px; border-radius: 20px; font-weight: 700; cursor: pointer;">
+                                    <i class="fa-solid fa-paper-plane"></i> Gửi bình luận
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Comments List -->
+                        <div th:if="${comments != null and !#lists.isEmpty(comments)}" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                            <div th:each="c : ${comments}" style="background: #f0f7ff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 32px; height: 32px; border-radius: 50%; background: #f0f7ff; color: #0c4a6e; border: 1px solid #dbeafe;  font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; text-transform: uppercase;"
+                                             th:text="${c.authorName != null and !#strings.isEmpty(c.authorName) ? #strings.substring(c.authorName, 0, 1) : 'H'}">H</div>
+                                        <div>
+                                            <span style="font-size: 13.5px; font-weight: 700; color: var(--ink);" th:text="${c.authorName ?: 'Học viên'}">Ngô Quang Hiếu</span>
+                                            <span th:if="${c.authorRole == 'ADMIN'}" style="font-size: 10.5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 1px 7px; border-radius: 10px; font-weight: 700; margin-left: 4px;">Quản trị viên</span>
+                                        </div>
+                                    </div>
+                                    <span style="font-size: 12px; color: var(--muted);" th:text="${c.createdAt != null ? #temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm') : ''}">13/09/2026 14:00</span>
+                                </div>
+                                <p style="font-size: 14px; color: #1e4e68; line-height: 1.6; margin: 0; white-space: pre-line;" th:text="${c.content}">Nội dung bình luận...</p>
+                            </div>
+                        </div>
+
+                        <!-- Empty State: Chưa có bình luận -->
+                        <div th:if="${comments == null or #lists.isEmpty(comments)}" style="padding: 28px 16px; text-align: center; background: #f0f7ff; border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 24px;">
+                            <div style="font-size: 32px; margin-bottom: 6px;">💬</div>
+                            <div style="font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">Chưa có bình luận</div>
+                            <p style="font-size: 13px; color: var(--muted); margin: 0;">Bài viết chưa có bình luận nào. Hãy gửi bình luận đầu tiên của bạn!</p>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                <!-- Right Sidebar Column: Related Posts -->
+                <aside style="display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px;">
+                    <div style="background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm);">
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 16px 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-fire" style="color: #f59e0b;"></i> Bài viết liên quan
+                        </h3>
+
+                        <!-- Empty state when no related posts exist -->
+                        <div th:if="${relatedPosts == null or #lists.isEmpty(relatedPosts)}" style="text-align: center; padding: 32px 12px; color: var(--muted);">
+                            <div style="font-size: 28px; margin-bottom: 8px;">📂</div>
+                            <div style="font-size: 14px; font-weight: 600; color: var(--muted);">Không có dữ liệu</div>
+                        </div>
+
+                        <!-- Related Posts List -->
+                        <div th:if="${relatedPosts != null and !#lists.isEmpty(relatedPosts)}" style="display: flex; flex-direction: column; gap: 12px;">
+                            <a th:each="rel : ${relatedPosts}" th:href="@{/community/post/{id}(id=${rel.id})}" style="text-decoration: none; color: inherit; display: block; padding: 12px; border-radius: 10px; background: #f0f7ff; border: 1px solid var(--line); transition: all 0.2s ease;">
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                                    <span class="tag" style="font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: #f0f7ff; color: #0284c7; border: 1px solid #dbeafe;" th:text="${rel.category}">Excel</span>
+                                    <span style="font-size: 11px; color: var(--muted);" th:text="${rel.createdAt != null ? #temporals.format(rel.createdAt, 'dd/MM/yyyy') : ''}">12/09/2026</span>
+                                </div>
+                                <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" th:text="${rel.title}">Tiêu đề bài viết liên quan</h4>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

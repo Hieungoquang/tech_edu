@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm duyệt & Quản lý Khóa học | Admin Hub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .moderation-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card-box {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        }
+        .stat-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+        .category-tab-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--line);
+            background: #ffffff;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .category-tab-btn:hover,
+        .category-tab-btn.active {
+            border-color: #0ea5e9;
+            background: #f0f7ff;
+            color: #0369a1;
+        }
+        .course-mini-thumb {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Page Header -->
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Kiểm duyệt & Quản lý Toàn bộ Khóa học</h1>
+                    <p>Phân loại, kiểm duyệt trạng thái xuất bản, cấu hình nội dung và quản lý bài giảng theo chuyên ngành.</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a th:href="@{/admin/courses/create}" class="btn btn-sm btn-primary">
+                        Thêm Khóa học
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics Overview Cards -->
+            <div class="moderation-stats-grid">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrap" style="background:linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:0.8rem; color:var(--muted); font-weight:600;">Tổng số khóa học</div>
+                        <div style="font-size:1.6rem; font-weight:800; color:var(--ink);" th:text="${totalCourses ?: (courses != null ? courses.size() : 0)}">0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrap" style="background:linear-gradient(135deg, #107c41, #0c572e);">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:0.8rem; color:var(--muted); font-weight:600;">Tin học văn phòng</div>
+                        <div style="font-size:1.6rem; font-weight:800; color:#107c41;" th:text="${officeCount ?: 0}">0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrap" style="background:linear-gradient(135deg, #e76f00, #b04b00);">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:0.8rem; color:var(--muted); font-weight:600;">Lập trình & CNTT</div>
+                        <div style="font-size:1.6rem; font-weight:800; color:#e76f00;" th:text="${progCount ?: 0}">0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrap" style="background:linear-gradient(135deg, #38bdf8, #0ea5e9);">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:0.8rem; color:var(--muted); font-weight:600;">Đã xuất bản</div>
+                        <div style="font-size:1.6rem; font-weight:800; color:#0ea5e9;" th:text="${activeCount ?: 0}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Filter Tabs -->
+            <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                <button type="button" class="category-tab-btn active" onclick="setQuickTab('ALL', this)">
+                    Tất cả (<span th:text="${courses != null ? courses.size() : 0}">0</span>)
+                </button>
+                <button type="button" class="category-tab-btn" onclick="setQuickTab('OFFICE', this)">
+                    Tin học văn phòng & MOS (<span th:text="${officeCount ?: 0}">0</span>)
+                </button>
+                <button type="button" class="category-tab-btn" onclick="setQuickTab('DEV', this)">
+                    Lập trình & CNTT (<span th:text="${progCount ?: 0}">0</span>)
+                </button>
+                <button type="button" class="category-tab-btn" onclick="setQuickTab('ACTIVE', this)">
+                    Đã xuất bản (<span th:text="${activeCount ?: 0}">0</span>)
+                </button>
+                <button type="button" class="category-tab-btn" onclick="setQuickTab('HIDDEN', this)">
+                    Đang ẩn (<span th:text="${hiddenCount ?: 0}">0</span>)
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar" style="background:#ffffff; border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                <div style="position:relative; flex:1; min-width:260px;">
+                    <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted);"></i>
+                    <input type="text" id="courseSearchInput" oninput="filterCourses()" placeholder="Tìm theo tên khóa học, giảng viên, từ khóa..." style="width:100%; padding-left:38px; border-radius:10px; border:1px solid var(--line);">
+                </div>
+                
+                <select id="courseCategoryFilter" onchange="filterCourses()" style="border-radius:10px; border:1px solid var(--line); font-weight:600; min-width:200px;">
+                    <option value="">-- Tất cả danh mục môn --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}">Microsoft Word</option>
+                </select>
+
+                <select id="courseLevelFilter" onchange="filterCourses()" style="border-radius:10px; border:1px solid var(--line); font-weight:600;">
+                    <option value="">-- Tất cả cấp độ --</option>
+                    <option value="Người mới bắt đầu">Người mới bắt đầu (Beginner)</option>
+                    <option value="Cơ bản">Cơ bản (Fundamental)</option>
+                    <option value="Trung cấp">Trung cấp (Intermediate)</option>
+                    <option value="Nâng cao">Nâng cao (Advanced)</option>
+                </select>
+
+                <select id="courseStatusFilter" onchange="filterCourses()" style="border-radius:10px; border:1px solid var(--line); font-weight:600;">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="ACTIVE">Đã xuất bản (Active)</option>
+                    <option value="HIDDEN">Đang ẩn (Hidden/Draft)</option>
+                </select>
+            </div>
+
+            <!-- Main Course Moderation Table -->
+            <div class="admin-card" style="box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+                <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3><i class="fa-solid fa-list-check" style="color:#0ea5e9; margin-right:6px;"></i> Danh sách Toàn bộ Khóa học (<span id="visibleCourseCount" th:text="${courses != null ? courses.size() : 0}">0</span>)</h3>
+                    <small style="color:var(--muted);">Nhấp vào biểu tượng mắt để xem bài giảng thực tế</small>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table" id="courseTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 320px;">Khóa học & Phân loại</th>
+                                <th>Chuyên ngành</th>
+                                <th>Cấp độ</th>
+                                <th>Giảng viên</th>
+                                <th>Bài giảng</th>
+                                <th>Học viên</th>
+                                <th>Trạng thái</th>
+                                <th style="text-align:center;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${courses}" class="course-row"
+                                th:data-title="${#strings.toLowerCase(c.title ?: '')}"
+                                th:data-desc="${#strings.toLowerCase(c.description ?: '')}"
+                                th:data-instructor="${#strings.toLowerCase(c.instructor ?: '')}"
+                                th:data-category="${c.category}"
+                                th:data-level="${c.level}"
+                                th:data-group="${c.category == 'Word' or c.category == 'Excel' or c.category == 'PowerPoint' or c.category == 'CNTT' or c.category == 'Office' ? 'OFFICE' : 'DEV'}"
+                                th:data-status="${c.isActive ? 'ACTIVE' : 'HIDDEN'}">
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:12px;">
+                                        <!-- Mini Category Thumbnail -->
+                                        <div class="course-mini-thumb"
+                                             th:style="${c.category == 'Word'} ? 'background:linear-gradient(135deg, #185abd, #103f91);' : (${c.category == 'Excel'} ? 'background:linear-gradient(135deg, #107c41, #0c572e);' : (${c.category == 'PowerPoint'} ? 'background:linear-gradient(135deg, #c43e1c, #8c2c14);' : (${c.category == 'CNTT' or c.category == 'Office'} ? 'background:linear-gradient(135deg, #4f46e5, #3730a3);' : (${c.category == 'Java'} ? 'background:linear-gradient(135deg, #e76f00, #b04b00);' : (${c.category == 'Python'} ? 'background:linear-gradient(135deg, #3776ab, #20507a);' : (${c.category == 'JavaScript'} ? 'background:linear-gradient(135deg, #ca8a04, #a16207);' : (${c.category == 'SQL'} ? 'background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe;' : (${c.category == 'Algorithms'} ? 'background:linear-gradient(135deg, #7c3aed, #5b21b6);' : (${c.category == 'C++'} ? 'background:linear-gradient(135deg, #00599c, #004482);' : (${c.category == 'C#'} ? 'background:linear-gradient(135deg, #68217a, #4a1557);' : 'background:linear-gradient(135deg, #0ea5e9, #0284c7);'))))))))))">
+                                            <i th:if="${c.category == 'Word'}" class="fa-solid fa-file-word"></i>
+                                            <i th:if="${c.category == 'Excel'}" class="fa-solid fa-file-excel"></i>
+                                            <i th:if="${c.category == 'PowerPoint'}" class="fa-solid fa-file-powerpoint"></i>
+                                            <i th:if="${c.category == 'CNTT' or c.category == 'Office'}" class="fa-solid fa-desktop"></i>
+                                            <i th:if="${c.category == 'Java'}" class="fa-brands fa-java"></i>
+                                            <i th:if="${c.category == 'Python'}" class="fa-brands fa-python"></i>
+                                            <i th:if="${c.category == 'JavaScript'}" class="fa-brands fa-js"></i>
+                                            <i th:if="${c.category == 'SQL'}" class="fa-solid fa-database"></i>
+                                            <i th:if="${c.category == 'Algorithms'}" class="fa-solid fa-brain"></i>
+                                            <i th:if="${c.category == 'C++'}" class="fa-solid fa-code"></i>
+                                            <i th:if="${c.category == 'C#'}" class="fa-solid fa-laptop-code"></i>
+                                            <i th:if="${c.category != 'Word' and c.category != 'Excel' and c.category != 'PowerPoint' and c.category != 'CNTT' and c.category != 'Office' and c.category != 'Java' and c.category != 'Python' and c.category != 'JavaScript' and c.category != 'SQL' and c.category != 'Algorithms' and c.category != 'C++' and c.category != 'C#'}" class="fa-solid fa-graduation-cap"></i>
+                                        </div>
+                                        <div>
+                                            <div style="display:flex; align-items:center; gap:6px;">
+                                                <a th:href="@{'/courses/lesson?courseId=' + ${c.id}}" style="color:var(--ink); font-weight:700; text-decoration:none; font-size:0.92rem;" th:text="${c.title}">Tiêu đề khóa học</a>
+                                                <span th:if="${c.password != null && !#strings.isEmpty(c.password)}" style="font-size:11px; background:#fef3c7; color:#d97706; padding:2px 6px; border-radius:4px; font-weight:700;" title="Khóa học có bảo mật mật khẩu"><i class="fa-solid fa-lock"></i> Mật khẩu</span>
+                                            </div>
+                                            <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">
+                                                <span th:if="${c.category == 'Word' or c.category == 'Excel' or c.category == 'PowerPoint' or c.category == 'CNTT' or c.category == 'Office'}" style="color:#185abd; font-weight:600;">[Tin học văn phòng]</span>
+                                                <span th:unless="${c.category == 'Word' or c.category == 'Excel' or c.category == 'PowerPoint' or c.category == 'CNTT' or c.category == 'Office'}" style="color:#e76f00; font-weight:600;">[Lập trình & CNTT]</span>
+                                                <span th:text="${c.description != null ? #strings.abbreviate(c.description, 48) : ''}">Mô tả ngắn...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-status"
+                                          th:style="${c.category == 'Word'} ? 'background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;' : (${c.category == 'Excel'} ? 'background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe;' : (${c.category == 'PowerPoint'} ? 'background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;' : (${c.category == 'Java'} ? 'background:#fff7ed; color:#ea580c; border:1px solid #ffedd5;' : (${c.category == 'Python'} ? 'background:#f0f7ff; color:#0369a1; border:1px solid #dbeafe;' : (${c.category == 'SQL'} ? 'background:#f0f7ff; color:#0369a1; border:1px solid #dbeafe;' : 'background:#f0f7ff; color:#1e4e68; border:1px solid #dbeafe;')))))"
+                                          th:text="${c.category == 'Word' ? 'Microsoft Word' : (c.category == 'Excel' ? 'Microsoft Excel' : (c.category == 'PowerPoint' ? 'PowerPoint' : (c.category == 'CNTT' ? 'CNTT Cơ bản' : c.category)))}">
+                                        Word
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge" th:text="${c.level ?: 'Cơ bản'}">Cơ bản</span>
+                                </td>
+                                <td style="font-size:0.875rem;" th:text="${c.instructor != null && !c.instructor.isEmpty() ? c.instructor : 'Quản trị viên'}">Giảng viên</td>
+                                <td>
+                                    <a th:href="@{'/courses/lesson?courseId=' + ${c.id}}" style="text-decoration:none; font-weight:700; color:var(--primary); font-size:0.875rem;">
+                                        📖 <span th:text="${c.totalLessons != null ? c.totalLessons + ' bài' : '0 bài'}">0 bài</span>
+                                    </a>
+                                </td>
+                                <td style="font-size:0.875rem;">
+                                    <b th:text="${c.enrolledCount ?: 0}">0</b> <span style="font-size:0.75rem; color:var(--muted);">học viên</span>
+                                </td>
+                                <td>
+                                    <span th:if="${c.isActive}" class="badge-status active"><i class="fa-solid fa-circle-check"></i> Xuất bản</span>
+                                    <span th:unless="${c.isActive}" class="badge-status pending"><i class="fa-solid fa-lock"></i> Đang ẩn</span>
+                                </td>
+                                <td style="text-align:center;">
+                                    <div style="display:flex; gap:6px; justify-content:center;">
+                                        <!-- Xem khóa học -->
+                                        <a th:href="@{'/courses/lesson?courseId=' + ${c.id}}" class="btn-action" title="Xem chi tiết & bài giảng">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+
+                                        <!-- Sửa khóa học -->
+                                        <button type="button" class="btn-action edit" title="Chỉnh sửa thông tin khóa học"
+                                                th:data-id="${c.id}"
+                                                th:data-title="${c.title}"
+                                                th:data-desc="${c.description ?: ''}"
+                                                th:data-category="${c.category}"
+                                                th:data-level="${c.level}"
+                                                th:data-instructor="${c.instructor ?: ''}"
+                                                th:data-password="${c.password ?: ''}"
+                                                th:data-active="${c.isActive}"
+                                                onclick="openEditFromBtn(this)">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+
+                                        <!-- Bật / Tắt trạng thái xuất bản -->
+                                        <form method="post" th:action="@{/admin/courses/toggle-status}" style="display:inline;">
+                                            <input type="hidden" name="courseId" th:value="${c.id}">
+                                            <button type="submit" class="btn-action" th:classappend="${c.isActive} ? ' danger' : ' success'"
+                                                    th:title="${c.isActive} ? 'Ẩn khóa học (Draft)' : 'Xuất bản công khai (Publish)'">
+                                                <i class="fa-solid" th:classappend="${c.isActive} ? ' fa-eye-slash' : ' fa-circle-check'"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Xóa khóa học -->
+                                        <button type="button" class="btn-action danger" title="Xóa khóa học vĩnh viễn"
+                                                th:data-id="${c.id}"
+                                                th:data-title="${c.title}"
+                                                onclick="confirmDeleteFromBtn(this)">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${courses == null || courses.isEmpty()}">
+                                <td colspan="8" style="text-align:center; color:var(--muted); padding:32px;">
+                                    <div style="font-size:32px; margin-bottom:8px;">📚</div>
+                                    <b>Chưa có khóa học nào trong hệ thống.</b>
+                                    <div style="margin-top:8px;">
+                                        <a th:href="@{/admin/courses/create}" class="btn btn-sm btn-primary">+ Tạo khóa học đầu tiên</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- No Search Results -->
+                            <tr id="noCourseSearchResultRow" style="display:none;">
+                                <td colspan="8" style="text-align:center; color:var(--muted); padding:32px;">
+                                    <div style="font-size:32px; margin-bottom:8px;">🔍</div>
+                                    <b>Không tìm thấy khóa học nào phù hợp với bộ lọc hiện tại.</b>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Tạo Khóa Học Mới -->
+            <div id="createCourseModal" class="admin-modal" onclick="if(event.target === this) closeModal('createCourseModal')">
+                <div class="admin-modal-dialog" style="max-width:650px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-folder-plus" style="color:#0ea5e9; margin-right:6px;"></i> Thêm mới Khóa học</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('createCourseModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/courses/create}">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tiêu đề Khóa học *</label>
+                                <input type="text" name="title" required placeholder="VD: Microsoft Excel - Phân tích Dữ liệu Chuyên nghiệp" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Phân loại Danh mục *</label>
+                                    <select name="category" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}">Microsoft Word</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Cấp độ</label>
+                                    <select name="level" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="Người mới bắt đầu">Người mới bắt đầu (Beginner)</option>
+                                        <option value="Cơ bản" selected>Cơ bản (Fundamental)</option>
+                                        <option value="Trung cấp">Trung cấp (Intermediate)</option>
+                                        <option value="Nâng cao">Nâng cao (Advanced)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Giảng viên phụ trách</label>
+                                    <input type="text" name="instructor" th:value="${session.userFullName ?: 'Ngô Quang Hiếu'}" placeholder="Tên giảng viên" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Trạng thái xuất bản</label>
+                                    <select name="isActive" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="true">✅ Xuất bản ngay (Công khai)</option>
+                                        <option value="false">🔒 Lưu bản nháp (Ẩn)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mật khẩu khóa học (Tùy chọn)</label>
+                                <input type="password" name="password" placeholder="Để trống nếu không cài mật khẩu" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mô tả chi tiết & Lộ trình khóa học</label>
+                                <textarea name="description" rows="3" placeholder="Mục tiêu, chuẩn đầu ra, kỹ năng đạt được sau khóa học..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); resize:vertical;"></textarea>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('createCourseModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu khóa học</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Sửa Khóa Học -->
+            <div id="editCourseModal" class="admin-modal" onclick="if(event.target === this) closeModal('editCourseModal')">
+                <div class="admin-modal-dialog" style="max-width:650px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-pen-to-square" style="color:#0ea5e9; margin-right:6px;"></i> Chỉnh sửa thông tin Khóa học</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('editCourseModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/courses/update}">
+                        <input type="hidden" name="courseId" id="editCourseId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tiêu đề Khóa học *</label>
+                                <input type="text" name="title" id="editCourseTitle" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Phân loại Danh mục</label>
+                                    <select name="category" id="editCourseCategory" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}">Microsoft Word</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Cấp độ</label>
+                                    <select name="level" id="editCourseLevel" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="Người mới bắt đầu">Người mới bắt đầu (Beginner)</option>
+                                        <option value="Cơ bản">Cơ bản (Fundamental)</option>
+                                        <option value="Trung cấp">Trung cấp (Intermediate)</option>
+                                        <option value="Nâng cao">Nâng cao (Advanced)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Giảng viên phụ trách</label>
+                                    <input type="text" name="instructor" id="editCourseInstructor" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Trạng thái xuất bản</label>
+                                    <select name="isActive" id="editCourseIsActive" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="true">Đã xuất bản (Công khai)</option>
+                                        <option value="false">Đang ẩn (Bản nháp)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mật khẩu khóa học (Tùy chọn)</label>
+                                <input type="password" name="password" id="editCoursePassword" placeholder="Nhập mật khẩu mới hoặc để trống nếu bỏ qua mật khẩu" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mô tả chi tiết khóa học</label>
+                                <textarea name="description" id="editCourseDescription" rows="3" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); resize:vertical;"></textarea>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('editCourseModal')">Đóng</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Xác Nhận Xóa Khóa Học -->
+            <div id="deleteCourseModal" class="admin-modal" onclick="if(event.target === this) closeModal('deleteCourseModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; margin-right:6px;"></i> Xác nhận xóa khóa học</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('deleteCourseModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/courses/delete}">
+                        <input type="hidden" name="courseId" id="deleteCourseId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <p style="font-size:0.95rem; color:var(--ink); margin:0;">
+                                Bạn có chắc chắn muốn xóa khóa học <b id="deleteCourseTitle" style="color:#ef4444;"></b> không? Tất cả bài giảng và dữ liệu liên quan sẽ bị xóa vĩnh viễn!
+                            </p>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('deleteCourseModal')">Hủy bỏ</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#dc2626; border-color:#dc2626;">Xóa vĩnh viễn</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                var currentQuickTab = 'ALL';
+
+                function setQuickTab(tab, btn) {
+                    currentQuickTab = tab;
+                    document.querySelectorAll('.category-tab-btn').forEach(function(b) {
+                        b.classList.remove('active');
+                    });
+                    if (btn) btn.classList.add('active');
+                    filterCourses();
+                }
+
+                function filterCourses() {
+                    var searchInput = document.getElementById('courseSearchInput');
+                    var globalSearchInput = document.querySelector('.topbar-search input');
+                    
+                    var search = (searchInput ? searchInput.value : '').toLowerCase().trim();
+                    if (!search && globalSearchInput) {
+                        search = globalSearchInput.value.toLowerCase().trim();
+                    }
+
+                    var category = document.getElementById('courseCategoryFilter').value;
+                    var level = document.getElementById('courseLevelFilter').value;
+                    var status = document.getElementById('courseStatusFilter').value;
+
+                    var rows = document.querySelectorAll('#courseTable tbody tr.course-row');
+                    var visibleCount = 0;
+
+                    rows.forEach(function(row) {
+                        var title = row.getAttribute('data-title') || '';
+                        var desc = row.getAttribute('data-desc') || '';
+                        var instructor = row.getAttribute('data-instructor') || '';
+                        var rowCat = row.getAttribute('data-category') || '';
+                        var rowLevel = row.getAttribute('data-level') || '';
+                        var rowGroup = row.getAttribute('data-group') || '';
+                        var rowStatus = row.getAttribute('data-status') || '';
+
+                        var matchSearch = !search || title.includes(search) || desc.includes(search) || instructor.includes(search) || rowCat.toLowerCase().includes(search);
+
+                        var matchCategory = !category || rowCat === category || (category === 'CNTT' && rowCat === 'Office');
+                        var matchLevel = !level || rowLevel === level;
+                        var matchStatus = !status || rowStatus === status;
+
+                        var matchTab = true;
+                        if (currentQuickTab === 'OFFICE') matchTab = (rowGroup === 'OFFICE');
+                        else if (currentQuickTab === 'DEV') matchTab = (rowGroup === 'DEV');
+                        else if (currentQuickTab === 'ACTIVE') matchTab = (rowStatus === 'ACTIVE');
+                        else if (currentQuickTab === 'HIDDEN') matchTab = (rowStatus === 'HIDDEN');
+
+                        if (matchSearch && matchCategory && matchLevel && matchStatus && matchTab) {
+                            row.style.display = '';
+                            visibleCount++;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    var visibleCountEl = document.getElementById('visibleCourseCount');
+                    if (visibleCountEl) visibleCountEl.innerText = visibleCount;
+
+                    var noResultRow = document.getElementById('noCourseSearchResultRow');
+                    if (noResultRow) {
+                        noResultRow.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+                    }
+                }
+
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.add('open');
+                        document.body.style.overflow = 'hidden';
+                    }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.remove('open');
+                        document.body.style.overflow = '';
+                    }
+                }
+
+                function openEditCourseModal(id, title, description, category, level, instructor, password, isActive) {
+                    document.getElementById('editCourseId').value = id;
+                    document.getElementById('editCourseTitle').value = title;
+                    document.getElementById('editCourseDescription').value = description;
+                    document.getElementById('editCourseCategory').value = category;
+                    document.getElementById('editCourseLevel').value = level;
+                    document.getElementById('editCourseInstructor').value = instructor;
+                    var passEl = document.getElementById('editCoursePassword');
+                    if (passEl) passEl.value = password || '';
+                    document.getElementById('editCourseIsActive').value = isActive ? 'true' : 'false';
+                    openModal('editCourseModal');
+                }
+
+                function confirmDeleteCourse(id, title) {
+                    document.getElementById('deleteCourseId').value = id;
+                    document.getElementById('deleteCourseTitle').innerText = title;
+                    openModal('deleteCourseModal');
+                }
+
+                function openEditFromBtn(btn) {
+                    var id       = btn.getAttribute('data-id');
+                    var title    = btn.getAttribute('data-title');
+                    var desc     = btn.getAttribute('data-desc');
+                    var category = btn.getAttribute('data-category');
+                    var level    = btn.getAttribute('data-level');
+                    var instr    = btn.getAttribute('data-instructor');
+                    var pwd      = btn.getAttribute('data-password');
+                    var active   = btn.getAttribute('data-active') === 'true';
+                    openEditCourseModal(id, title, desc, category, level, instr, pwd, active);
+                }
+
+                function confirmDeleteFromBtn(btn) {
+                    var id    = btn.getAttribute('data-id');
+                    var title = btn.getAttribute('data-title');
+                    confirmDeleteCourse(id, title);
+                }
+
+                document.addEventListener('DOMContentLoaded', function() {
+                    var globalSearchInput = document.querySelector('.topbar-search input');
+                    if (globalSearchInput) {
+                        globalSearchInput.addEventListener('input', filterCourses);
+                    }
+
+                    // Reset all filter inputs to ensure nothing is pre-selected
+                    var searchInput = document.getElementById('courseSearchInput');
+                    if (searchInput) searchInput.value = '';
+                    var catFilter = document.getElementById('courseCategoryFilter');
+                    if (catFilter) catFilter.value = '';
+                    var levelFilter = document.getElementById('courseLevelFilter');
+                    if (levelFilter) levelFilter.value = '';
+                    var statusFilter = document.getElementById('courseStatusFilter');
+                    if (statusFilter) statusFilter.value = '';
+
+                    // Show all courses on initial load
+                    filterCourses();
+                });
+
+                // Close when pressing Escape
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.admin-modal.open').forEach(function(modal) {
+                            modal.classList.remove('open');
+                        });
+                        document.body.style.overflow = '';
+                    }
+                });
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

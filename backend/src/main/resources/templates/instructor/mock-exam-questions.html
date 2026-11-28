@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Câu hỏi đề thi | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <a th:href="@{/instructor/mock-exams}" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại
+                    </a>
+                    <div>
+                        <h1>Câu hỏi: <span th:text="${exam.title}">Đề thi</span></h1>
+                        <p>
+                            <span th:text="${exam.type}">Đề thi thử</span> ·
+                            <span th:text="${exam.durationMinutes} + ' phút'">60 phút</span> ·
+                            <strong th:text="${#lists.size(questions)} + ' câu hỏi'">0 câu hỏi</strong>
+                        </p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <a th:href="@{/instructor/mock-exams/{id}/questions/template(id=${exam.id})}" class="btn btn-sm btn-outline" style="border-color:#38bdf8;color:#0284c7;background:#f0f7ff;font-weight:700;text-decoration:none;">
+                        <i class="fa-solid fa-download"></i> Tải file mẫu .xlsx
+                    </a>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('importExcelModal')" style="background:#0ea5e9;border:none;font-weight:700;">
+                        <i class="fa-solid fa-file-excel"></i> Import Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question List -->
+            <div class="admin-card">
+                <div th:if="${questions == null or #lists.isEmpty(questions)}" style="text-align:center;padding:3rem;">
+                    <div style="font-size:3rem;margin-bottom:1rem;">📋</div>
+                    <h3>Chưa có câu hỏi nào</h3>
+                    <p style="color:#527a9a;">Nhấn "Import Excel" để tải file mẫu và nhập câu hỏi vào đề thi.</p>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('importExcelModal')" style="background:#0ea5e9;border:none;font-weight:700;margin-top:8px;">
+                        <i class="fa-solid fa-file-excel"></i> Import Excel ngay
+                    </button>
+                </div>
+
+                <div th:each="q, qStat : ${questions}"
+                     style="border:1px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:0.75rem;background:#fafafa;">
+                    <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+                        <div style="flex:1;">
+                            <p style="font-weight:600;margin:0 0 0.5rem 0;">
+                                <span style="color:#527a9a;" th:text="'Câu ' + ${qStat.index + 1} + '. '"></span>
+                                <span th:text="${q.questionText}"></span>
+                            </p>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.2rem;font-size:0.85rem;margin-bottom:0.4rem;">
+                                <span th:if="${q.optionA != null}"
+                                      th:style="${q.correctAnswer == 'A'} ? 'color:#0ea5e9;font-weight:700;' : 'color:#527a9a;'"
+                                      th:text="'A. ' + ${q.optionA}"></span>
+                                <span th:if="${q.optionB != null}"
+                                      th:style="${q.correctAnswer == 'B'} ? 'color:#0ea5e9;font-weight:700;' : 'color:#527a9a;'"
+                                      th:text="'B. ' + ${q.optionB}"></span>
+                                <span th:if="${q.optionC != null}"
+                                      th:style="${q.correctAnswer == 'C'} ? 'color:#0ea5e9;font-weight:700;' : 'color:#527a9a;'"
+                                      th:text="'C. ' + ${q.optionC}"></span>
+                                <span th:if="${q.optionD != null}"
+                                      th:style="${q.correctAnswer == 'D'} ? 'color:#0ea5e9;font-weight:700;' : 'color:#527a9a;'"
+                                      th:text="'D. ' + ${q.optionD}"></span>
+                            </div>
+                            <span style="background:#e0f2fe;color:#0284c7;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.8rem;"
+                                  th:text="'Đáp án đúng: ' + ${q.correctAnswer}"></span>
+                        </div>
+                        <!-- Instructor không có nút xóa — chỉ Admin mới xóa được -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Import Excel -->
+            <div id="importExcelModal" class="admin-modal" onclick="if(event.target === this) closeModal('importExcelModal')">
+                <div class="admin-modal-dialog" style="max-width:640px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-file-excel" style="color:#0ea5e9;margin-right:6px;"></i> Nhập câu hỏi từ file Excel (.xlsx)</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('importExcelModal')" title="Đóng">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <form th:action="@{/instructor/mock-exams/{id}/questions/import/preview(id=${exam.id})}" method="post" enctype="multipart/form-data">
+                        <div class="admin-card-body" style="display:flex;flex-direction:column;gap:14px;">
+                            <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:14px; font-size:0.85rem; color:#0369a1;">
+                                <b><i class="fa-solid fa-list-check"></i> Quy trình 3 bước chuẩn (Rất nhanh):</b>
+                                <ol style="margin:8px 0 0 18px; padding:0; line-height:1.6;">
+                                    <li>Nhấn <b>"Tải file mẫu .xlsx"</b> về máy tính.</li>
+                                    <li>Mở file Excel điền nội dung câu hỏi, <b>4 đáp án A-B-C-D</b> và <b>đáp án đúng</b> (A/B/C/D).</li>
+                                    <li>Tải file lên hệ thống. Bạn sẽ kiểm tra lại trên màn hình <b>Xem trước (Preview)</b> trước khi lưu chính thức vào đề thi.</li>
+                                </ol>
+                                <div style="margin-top:10px;">
+                                    <a th:href="@{/instructor/mock-exams/{id}/questions/template(id=${exam.id})}" class="btn btn-sm btn-outline" style="border-color:#0284c7; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-weight:700; text-decoration:none;">
+                                        <i class="fa-solid fa-download"></i> Tải file mẫu .xlsx
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div style="border: 2px dashed #38bdf8; background: #f0f7ff; border-radius: 12px; padding: 22px 14px; text-align: center; cursor: pointer;" onclick="document.getElementById('insExcelFile').click()">
+                                <i class="fa-solid fa-cloud-arrow-up" style="font-size:32px; color:#38bdf8; margin-bottom:8px; display:block;"></i>
+                                <div style="font-weight:700; color:#0c4a6e; font-size:13.5px;" id="insSelectedFileLabel">Bấm để chọn file Excel (.xlsx)</div>
+                                <div style="font-size:12px; color:#527a9a; margin-top:4px;">Chấp nhận: .xlsx, .xls, .csv</div>
+                                <input type="file" id="insExcelFile" name="file" accept=".xlsx,.xls,.csv" required style="display:none;" onchange="if(this.files && this.files[0]) document.getElementById('insSelectedFileLabel').textContent = '📄 ' + this.files[0].name;"/>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px;background:#f0f7ff;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('importExcelModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#0ea5e9; border:none; font-weight:700;">
+                                <i class="fa-solid fa-eye" style="margin-right:6px;"></i> Tải file lên &amp; Xem trước (Preview)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.add('open'); document.body.style.overflow = 'hidden'; }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.remove('open'); document.body.style.overflow = ''; }
+                }
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.admin-modal.open').forEach(function(m) {
+                            m.classList.remove('open');
+                        });
+                        document.body.style.overflow = '';
+                    }
+                });
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

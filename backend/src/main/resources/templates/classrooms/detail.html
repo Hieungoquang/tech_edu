@@ -1,0 +1,2944 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Chi tiết Lớp học Trực tuyến | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cls-detail-hero {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 22px;
+            padding: clamp(22px, 3.5vw, 34px);
+            color: #0c4a6e;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .cls-detail-hero.teams-theme {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 52%, #dbeafe 100%);
+            border: 1px solid #a5b4fc;
+            color: #1e1b4b;
+            box-shadow: 0 14px 36px rgba(99, 102, 241, 0.15);
+        }
+        .cls-detail-hero::after {
+            content: '';
+            position: absolute;
+            right: -70px;
+            top: -70px;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.45), transparent 70%);
+            pointer-events: none;
+        }
+        .cls-breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0369a1;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .cls-breadcrumb a {
+            color: #0c4a6e;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid #dbeafe;
+            padding: 5px 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .cls-breadcrumb a:hover {
+            background: #ffffff;
+        }
+        .cls-hero-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(6px);
+            border: 1px solid #dbeafe;
+            color: #0c4a6e;
+        }
+        .hero-pill.live {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .hero-pill.upcoming {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+        .hero-pill.ended {
+            background: rgba(255, 255, 255, 0.85);
+            color: #0369a1;
+            border-color: #0284c7;
+        }
+        .live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ef4444;
+            display: inline-block;
+            animation: pulseRed 1.5s infinite;
+        }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .cls-hero-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 24px;
+            align-items: center;
+        }
+        @media (max-width: 860px) {
+            .cls-hero-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .cls-hero-title {
+            margin: 0 0 12px;
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 800;
+            line-height: 1.3;
+            color: #0c4a6e;
+        }
+        .cls-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 24px;
+            font-size: 14px;
+            color: #0369a1;
+        }
+        .cls-hero-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cls-hero-actions {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 18px 20px;
+            min-width: 270px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .btn-hero-join {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 20px;
+            border-radius: 12px;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            color: #0c4a6e;
+            font-size: 15px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-hero-join:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+        /* Sticky Section Nav */
+        .cls-section-nav {
+            position: sticky;
+            top: 72px;
+            z-index: 90;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 8px 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+        .cls-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+        .cls-nav-pill {
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #2b5b7c;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            background: transparent;
+        }
+        .cls-nav-pill:hover {
+            background: #edf6ff;
+            color: #0c4a6e;
+        }
+        .cls-nav-pill.active {
+            background: #f0f7ff;
+            color: #0ea5e9;
+            border-color: #0284c7;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .cls-nav-badge {
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #0c4a6e;
+            font-weight: 800;
+        }
+        .cls-nav-pill.active .cls-nav-badge {
+            background: #0ea5e9;
+            
+        }
+        /* Tab Panels: chỉ hiện mục đang được chọn */
+        .cls-tab-panel {
+            display: none;
+            animation: clsTabFadeIn 0.2s ease-out;
+        }
+        .cls-tab-panel.active {
+            display: block;
+        }
+        @keyframes clsTabFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Main Layout Grid */
+        .cls-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            .cls-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .cls-main-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+        .cls-side-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+        .cls-card {
+            background: #fff;
+            border: 1.5px solid #dbeafe;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+        }
+        .cls-card-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid #edf6ff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #f0f7ff;
+        }
+        .cls-card-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cls-card-title i {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-grid;
+            place-items: center;
+            font-size: 15px;
+        }
+        .cls-card-body {
+            padding: 22px;
+        }
+        /* Recording & Audio Recorder */
+        .recording-player-frame {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0c4a6e;
+            border: 1px solid #cbd5e1;
+        }
+        .audio-player-box {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 20px;
+            color: #0c4a6e;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .web-recorder-box {
+            background: #f0f7ff;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+        .web-recorder-box.recording {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            border-style: solid;
+        }
+        /* Material Item */
+        .material-list {
+            display: grid;
+            gap: 12px;
+        }
+        .material-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            flex-wrap: wrap;
+        }
+        .material-item:hover {
+            border-color: #0284c7;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .material-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        /* Assignment Item */
+        .assignment-card {
+            border: 1.5px solid #dbeafe;
+            border-radius: 16px;
+            padding: 18px 20px;
+            background: #fff;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+        .assignment-card:last-child {
+            margin-bottom: 0;
+        }
+        .assignment-card:hover {
+            border-color: #527a9a;
+        }
+        /* Q&A Comment Thread */
+        .qna-item {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .qna-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            
+            font-weight: 800;
+            font-size: 15px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .qna-reply-box {
+            background: #f0f7ff;
+            border-left: 4px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-left: 24px;
+        }
+        /* Q&A Reactions & Interactive Replies */
+        .qna-action-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 48px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+        .qna-react-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .qna-btn-action {
+            border: 1px solid #dbeafe;
+            background: #fff;
+            color: #2b5b7c;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s;
+        }
+        .qna-btn-action:hover {
+            border-color: #0ea5e9;
+            color: #0ea5e9;
+            background: #f0f7ff;
+        }
+        .qna-btn-action.reacted {
+            border-color: #0284c7;
+            background: #f0f7ff;
+            color: #0284c7;
+        }
+        .qna-react-picker {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 0;
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 999px;
+            padding: 5px 8px;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .qna-react-wrapper:hover .qna-react-picker,
+        .qna-react-wrapper.open .qna-react-picker {
+            display: inline-flex;
+        }
+        .qna-react-picker::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 10px;
+        }
+        .qna-emoji-btn {
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .qna-emoji-btn:hover {
+            transform: scale(1.28) translateY(-2px);
+            background: #edf6ff;
+        }
+        .qna-react-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .qna-react-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            color: #1e4e68;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .qna-react-badge.active {
+            background: #f0f7ff;
+            border-color: #0284c7;
+            color: #0369a1;
+        }
+        .qna-replies-thread {
+            margin-left: 48px;
+            padding-left: 14px;
+            border-left: 2.5px solid #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .qna-reply-item {
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .qna-reply-item.staff-reply {
+            background: #f0f7ff;
+            border-color: #0284c7;
+        }
+        /* Modal */
+        .cls-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .cls-modal-overlay.open {
+            display: flex;
+        }
+        .cls-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .cls-modal-header {
+            padding: 16px 20px;
+            background: #f0f7ff;
+            border-bottom: 1px solid #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .cls-modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .cls-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0c4a6e;
+            margin-bottom: 5px;
+        }
+        .cls-field input, .cls-field select, .cls-field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .cls-field input:focus, .cls-field select:focus, .cls-field textarea:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <main class="section" style="padding-top: 22px; padding-bottom: 60px;">
+        <div class="container">
+
+            <!-- HERO BANNER CHI TIẾT BUỔI HỌC -->
+            <section class="cls-detail-hero" th:classappend="${cls.platform == 'MS_TEAMS'} ? ' teams-theme'">
+                <div class="cls-breadcrumb">
+                    <a th:href="@{/classrooms}"><i class="fa-solid fa-arrow-left"></i> Danh sách lớp học</a>
+                    <span>/</span>
+                    <span th:text="${cls.subject ?: 'Công nghệ thông tin'}">Môn học</span>
+                    <th:block th:if="${cls.courseTitle != null and !#strings.isEmpty(cls.courseTitle)}">
+                        <span>/</span>
+                        <a th:if="${cls.courseId != null}" th:href="@{'/courses/' + ${cls.courseId}}" style="background:rgba(255,255,255,0.18);">
+                            <i class="fa-solid fa-graduation-cap"></i> <span th:text="${cls.courseTitle}">Khóa học</span>
+                        </a>
+                    </th:block>
+                </div>
+
+                <div class="cls-hero-grid">
+                    <div>
+                        <div class="cls-hero-badges">
+                            <!-- Platform -->
+                            <span class="hero-pill">
+                                <i th:class="${cls.platform == 'MS_TEAMS' ? 'fa-solid fa-users-rectangle' : 'fa-solid fa-video'}"></i>
+                                <span th:text="${cls.platform == 'MS_TEAMS' ? 'Microsoft Teams' : 'Google Meet'}">Google Meet</span>
+                            </span>
+                            <!-- Status -->
+                            <span th:if="${cls.status == 'LIVE'}" class="hero-pill live">
+                                <span class="live-dot"></span> Đang diễn ra trực tuyến
+                            </span>
+                            <span th:if="${cls.status == 'UPCOMING'}" class="hero-pill upcoming">
+                                <i class="fa-regular fa-clock"></i> Sắp diễn ra
+                                <span th:if="${cls.startTime != null}" id="heroCountdownText" th:data-start="${cls.startTime}" style="margin-left:4px; font-weight:800;"></span>
+                            </span>
+                            <span th:if="${cls.status == 'ENDED'}" class="hero-pill ended">
+                                <i class="fa-solid fa-circle-check"></i> Đã kết thúc
+                            </span>
+                            <!-- Attendance status -->
+                            <span th:if="${cls.isAttended}" class="hero-pill" style="background:rgba(56, 189, 248,0.28); border-color: #0284c7;">
+                                <i class="fa-solid fa-user-check"></i> Đã điểm danh
+                            </span>
+                            <!-- Rating -->
+                            <span class="hero-pill" style="background:rgba(245,158,11,0.25); border-color:rgba(253,230,138,0.5);">
+                                <i class="fa-solid fa-star" style="color:#fde047;"></i>
+                                <span th:text="${cls.rating ?: 5.0}">5.0</span>
+                                <span style="opacity:0.85; font-weight:500;" th:text="'(' + (${cls.ratingCount ?: 0}) + ' đánh giá)'">(0)</span>
+                            </span>
+                        </div>
+
+                        <h1 class="cls-hero-title" th:text="${cls.title}">Tên buổi học trực tuyến</h1>
+
+                        <div class="cls-hero-meta">
+                            <div class="cls-hero-meta-item">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                                <span>Giảng viên: <b th:text="${cls.instructorName}">ThS. Ngô Quang Hiếu</b></span>
+                            </div>
+                            <div class="cls-hero-meta-item">
+                                <i class="fa-regular fa-calendar-check"></i>
+                                <span>Lịch học: <b th:text="${cls.scheduleText ?: 'Đang diễn ra trực tuyến'}">19:00 - 21:00</b></span>
+                            </div>
+                            <div class="cls-hero-meta-item">
+                                <i class="fa-solid fa-users"></i>
+                                <span>Tham gia: <b th:text="${cls.attendeeCount ?: 0}">0</b> / <span th:text="${cls.maxParticipants ?: 100}">100</span> học viên</span>
+                            </div>
+                            <div class="cls-hero-meta-item" th:if="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}">
+                                <i class="fa-solid fa-lock" style="color:#fde047;"></i>
+                                <span>Phòng có mật khẩu bảo vệ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Hành động: 2 nút Vào học & Nhắc tôi -->
+                    <div class="cls-hero-actions">
+                        <th:block th:if="${cls.status != 'ENDED'}">
+                            <!-- Đã đăng ký hoặc lớp tự do hoặc Staff -->
+                            <th:block th:if="${isEnrolled}">
+                                <!-- Nếu có mật khẩu -->
+                                <div th:if="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}" style="display:flex; flex-direction:column; gap:8px;">
+                                    <input type="password" id="heroJoinCodeInput" placeholder="Nhập mật khẩu phòng học..."
+                                           style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4); background:rgba(255,255,255,0.95); color:#0c4a6e; font-size:13.5px; box-sizing:border-box; outline:none;">
+                                    <button type="button" class="btn-hero-join" onclick="joinClassroomWithCode()">
+                                        <i class="fa-solid fa-video"></i> Vào học
+                                    </button>
+                                </div>
+                                <!-- Không có mật khẩu -->
+                                <a th:unless="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}"
+                                   th:href="@{'/classrooms/' + ${cls.id} + '/join'}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="btn-hero-join">
+                                    <i class="fa-solid fa-video"></i> Vào học
+                                </a>
+                            </th:block>
+
+                            <!-- Chưa đăng ký khóa học -->
+                            <a th:unless="${isEnrolled}"
+                               th:href="@{'/courses/' + ${cls.courseId}}"
+                               class="btn-hero-join" style="color:#0284c7;">
+                                <i class="fa-solid fa-graduation-cap"></i> Đăng ký khóa học để vào học
+                            </a>
+                        </th:block>
+
+                        <th:block th:if="${cls.status == 'ENDED'}">
+                            <a href="#section-recording" onclick="switchClassroomTab('section-recording', event)" class="btn-hero-join" style="color:#dc2626;">
+                                <i class="fa-solid fa-circle-play"></i> Vào học (Xem lại)
+                            </a>
+                        </th:block>
+
+                        <button type="button" id="heroRemindMeBtn" onclick="toggleClassroomReminder()"
+                                style="width:100%; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,0.72); color:#0c4a6e; font-size:13.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1.5px solid #7dd3fc; cursor:pointer; transition:all 0.2s;">
+                            <i class="fa-regular fa-bell" id="heroRemindMeIcon"></i>
+                            <span id="heroRemindMeText">Nhắc tôi</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- THANH ĐIỀU HƯỚNG TABS: ẤN VÀO MỤC NÀO HIỆN MỤC ĐÓ -->
+            <nav class="cls-section-nav">
+                <div class="cls-nav-links">
+                    <a href="#section-overview" data-tab="section-overview" onclick="switchClassroomTab('section-overview', event)" class="cls-nav-pill active">
+                        <i class="fa-solid fa-book-open"></i> Mô tả lớp học
+                    </a>
+                    <a href="#section-recording" data-tab="section-recording" onclick="switchClassroomTab('section-recording', event)" class="cls-nav-pill">
+                        <i class="fa-solid fa-microphone-lines" style="color:#dc2626;"></i> Ghi âm &amp; Xem lại buổi học
+                    </a>
+                    <a href="#section-materials" data-tab="section-materials" onclick="switchClassroomTab('section-materials', event)" class="cls-nav-pill">
+                        <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Tài liệu liên quan
+                        <span class="cls-nav-badge" th:text="${materials != null ? materials.size() : 0}">0</span>
+                    </a>
+                    <a href="#section-assignments" data-tab="section-assignments" onclick="switchClassroomTab('section-assignments', event)" class="cls-nav-pill">
+                        <i class="fa-solid fa-laptop-code" style="color:#d97706;"></i> Bài tập buổi học
+                        <span class="cls-nav-badge" th:text="${assignments != null ? assignments.size() : 0}">0</span>
+                    </a>
+                    <a href="#section-qna" data-tab="section-qna" onclick="switchClassroomTab('section-qna', event)" class="cls-nav-pill">
+                        <i class="fa-solid fa-comments" style="color:#0ea5e9;"></i> Góc bình luận &amp; Hỏi đáp
+                        <span class="cls-nav-badge" id="navQnaBadge" th:text="${questions != null ? questions.size() : 0}">0</span>
+                    </a>
+                </div>
+
+                <!-- Công cụ nhanh cho Giảng viên / Admin -->
+                <div th:if="${isStaff}" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <form th:if="${cls.status != 'LIVE'}" th:action="@{'/classrooms/' + ${cls.id} + '/start-now'}" method="post" style="margin:0;">
+                        <input type="hidden" name="redirect" th:value="'/classrooms/' + ${cls.id}">
+                        <button type="submit" class="btn btn-sm" style="background:#f0f7ff; color:#0ea5e9; border:1px solid #dbeafe; border-radius:8px; font-weight:700; font-size:12.5px; padding:6px 12px; cursor:pointer;">
+                            <i class="fa-solid fa-play"></i> Mở LIVE ngay
+                        </button>
+                    </form>
+                    <form th:if="${cls.status == 'LIVE'}" th:action="@{'/classrooms/' + ${cls.id} + '/end-now'}" method="post" style="margin:0;">
+                        <input type="hidden" name="redirect" th:value="'/classrooms/' + ${cls.id}">
+                        <button type="submit" class="btn btn-sm" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:700; font-size:12.5px; padding:6px 12px; cursor:pointer;">
+                            <i class="fa-solid fa-stop"></i> Kết thúc buổi học
+                        </button>
+                    </form>
+                    <a th:href="@{'/classrooms/' + ${cls.id} + '/attendance/export'}" class="btn btn-sm btn-outline" style="border-radius:8px; font-size:12.5px; font-weight:700; padding:6px 12px; text-decoration:none;">
+                        <i class="fa-solid fa-file-csv" style="color:#0ea5e9;"></i> Xuất điểm danh CSV
+                    </a>
+                </div>
+            </nav>
+
+            <!-- BỐ CỤC 2 CỘT CHÍNH -->
+            <div class="cls-detail-grid">
+
+                <!-- ==================== CỘT TRÁI (NỘI DUNG CHÍNH) ==================== -->
+                <div class="cls-main-col">
+
+                    <!-- 1. MÔ TẢ LỚP HỌC & NỘI DUNG BUỔI HỌC -->
+                    <section id="section-overview" class="cls-card cls-tab-panel active">
+                        <div class="cls-card-header">
+                            <h2 class="cls-card-title">
+                                <i class="fa-solid fa-circle-info" style="background:#f0f7ff; color:#0ea5e9;"></i>
+                                <span>Mô tả lớp học &amp; Nội dung trọng tâm</span>
+                            </h2>
+                            <button th:if="${isStaff}" type="button" class="btn btn-sm btn-outline" onclick="openModal('editDescModal')" style="border-radius:8px; font-size:12.5px; font-weight:700;">
+                                <i class="fa-solid fa-pen"></i> Chỉnh sửa mô tả
+                            </button>
+                        </div>
+                        <div class="cls-card-body">
+                            <!-- Hiển thị khi Giảng viên đã thêm mô tả -->
+                            <div th:if="${cls.description != null and !#strings.isEmpty(#strings.trim(cls.description))}"
+                                 style="background:#f0f7ff; border:1px solid #dbeafe; border-left:4px solid #0ea5e9; border-radius:12px; padding:16px 18px; color:#0c4a6e; font-size:14.5px; line-height:1.7; white-space:pre-line;"
+                                 th:text="${cls.description}">
+                                Mô tả chi tiết buổi học
+                            </div>
+
+                            <!-- Hiển thị Không có dữ liệu khi Giảng viên chưa thêm mô tả -->
+                            <div th:if="${cls.description == null or #strings.isEmpty(#strings.trim(cls.description))}"
+                                 style="text-align:center; padding:32px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a;">
+                                <i class="fa-regular fa-file-lines" style="font-size:32px; color: #527a9a; margin-bottom:8px; display:block;"></i>
+                                <div style="font-size:14.5px; font-weight:700; color:#2b5b7c;">Không có dữ liệu</div>
+                                <div style="font-size:12.5px; color: #527a9a; margin-top:4px;">Giảng viên chưa thêm nội dung mô tả cho buổi học này.</div>
+                            </div>
+
+                            <!-- Khóa học liên kết nếu có -->
+                            <div th:if="${linkedCourse != null}" style="margin-top:18px; padding:14px 18px; border-radius:14px; background:#f0f7ff; border:1px solid #dbeafe; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div style="width:42px; height:42px; border-radius:10px; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; display:grid; place-items:center; font-size:18px; flex-shrink:0;">
+                                        <i class="fa-solid fa-graduation-cap"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:11.5px; font-weight:700; color:#0369a1; text-transform:uppercase;">Buổi học thuộc chương trình đào tạo</div>
+                                        <div style="font-size:15px; font-weight:800; color:#0c4a6e;" th:text="${linkedCourse.title}">Tên khóa học</div>
+                                    </div>
+                                </div>
+                                <a th:href="@{'/courses/' + ${linkedCourse.id}}" class="btn btn-sm btn-primary" style="background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe; border-radius:8px; font-weight:700; text-decoration:none;">
+                                    Xem giáo trình khóa học <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. GHI ÂM LẠI BUỔI HỌC & VIDEO XEM LẠI (SESSION RECORDING & AUDIO RECORDER) -->
+                    <section id="section-recording" class="cls-card cls-tab-panel">
+                        <div class="cls-card-header">
+                            <h2 class="cls-card-title">
+                                <i class="fa-solid fa-microphone-lines" style="background:#fef2f2; color:#dc2626;"></i>
+                                <span>Ghi âm lại buổi học &amp; Video xem lại</span>
+                            </h2>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <button th:if="${isStaff}" type="button" class="btn btn-sm btn-outline" onclick="openModal('updateRecordingModal')" style="border-radius:8px; font-size:12.5px; font-weight:700;">
+                                    <i class="fa-solid fa-cloud-arrow-up" style="color:#dc2626;"></i> Cập nhật file / link bản ghi
+                                </button>
+                            </div>
+                        </div>
+                        <div class="cls-card-body">
+
+                            <!-- TRƯỜNG HỢP 1: ĐÃ CÓ BẢN GHI ÂM / VIDEO TRÊN LỚP HỌC -->
+                            <th:block th:if="${cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl)}">
+                                <!-- Nếu là File Ghi âm Audio (.mp3, .wav, .ogg, .webm, .m4a) -->
+                                <div th:if="${cls.audioRecording}" class="audio-player-box">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                                        <div style="display:flex; align-items:center; gap:12px;">
+                                            <div style="width:46px; height:46px; border-radius:12px; background:#dc2626; color:#fff; display:grid; place-items:center; font-size:20px;">
+                                                <i class="fa-solid fa-headphones"></i>
+                                            </div>
+                                            <div>
+                                                <div style="font-size:11.5px; font-weight:700; color:#dc2626; text-transform:uppercase;">Bản ghi âm buổi học chính thức</div>
+                                                <div style="font-size:15px; font-weight:800; color:#0c4a6e;" th:text="${cls.title}">Tên buổi học</div>
+                                            </div>
+                                        </div>
+                                        <div style="display:flex; align-items:center; gap:6px;">
+                                            <span style="font-size:12px; color:#0369a1; margin-right:4px;">Tốc độ:</span>
+                                            <button type="button" onclick="setAudioSpeed(1)" class="btn btn-sm" style="padding:3px 8px; font-size:11.5px; border-radius:6px; background:rgba(255,255,255,0.85); color:#0c4a6e; border:1px solid #dbeafe; cursor:pointer;">1x</button>
+                                            <button type="button" onclick="setAudioSpeed(1.25)" class="btn btn-sm" style="padding:3px 8px; font-size:11.5px; border-radius:6px; background:rgba(255,255,255,0.85); color:#0c4a6e; border:1px solid #dbeafe; cursor:pointer;">1.25x</button>
+                                            <button type="button" onclick="setAudioSpeed(1.5)" class="btn btn-sm" style="padding:3px 8px; font-size:11.5px; border-radius:6px; background:rgba(255,255,255,0.85); color:#0c4a6e; border:1px solid #dbeafe; cursor:pointer;">1.5x</button>
+                                            <button type="button" onclick="setAudioSpeed(2)" class="btn btn-sm" style="padding:3px 8px; font-size:11.5px; border-radius:6px; background:rgba(255,255,255,0.85); color:#0c4a6e; border:1px solid #dbeafe; cursor:pointer;">2x</button>
+                                        </div>
+                                    </div>
+                                    <audio id="mainSessionAudioPlayer" controls style="width:100%; height:44px; border-radius:8px;" th:src="${cls.recordingUrl}">
+                                        Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                                    </audio>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:#0369a1; flex-wrap:wrap; gap:8px;">
+                                        <span><i class="fa-solid fa-volume-high" style="color:#0284c7;"></i> Âm thanh chất lượng cao — Có thể tua nhanh hoặc tải về máy để nghe ngoại tuyến</span>
+                                        <a th:href="${cls.recordingUrl}" download style="color:#0284c7; font-weight:700; text-decoration:none;">
+                                            <i class="fa-solid fa-download"></i> Tải bản ghi âm về máy
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Nếu là YouTube / Google Drive Embed -->
+                                <div th:if="${!cls.audioRecording and cls.embeddedRecordingUrl != null}">
+                                    <div class="recording-player-frame">
+                                        <iframe th:src="${cls.embeddedRecordingUrl}"
+                                                style="width:100%; height:100%; border:none;"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowfullscreen></iframe>
+                                    </div>
+                                    <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                                        <span style="font-size:13px; color:#2b5b7c;"><i class="fa-solid fa-circle-play" style="color:#dc2626;"></i> Bản ghi hình &amp; âm thanh buổi học</span>
+                                        <a th:href="${cls.recordingUrl}" target="_blank" rel="noopener noreferrer" style="font-size:13px; font-weight:700; color:#0ea5e9; text-decoration:none;">
+                                            Mở trong cửa sổ mới <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Nếu là File Video trực tiếp (.mp4 / .webm) -->
+                                <div th:if="${!cls.audioRecording and cls.embeddedRecordingUrl == null and cls.directVideoFile}">
+                                    <video controls class="recording-player-frame" th:src="${cls.recordingUrl}"></video>
+                                    <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                                        <span style="font-size:13px; color:#2b5b7c;">Bản ghi video buổi học trực tuyến</span>
+                                        <a th:href="${cls.recordingUrl}" download style="font-size:13px; font-weight:700; color:#0ea5e9; text-decoration:none;">
+                                            <i class="fa-solid fa-download"></i> Tải video về máy
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Nếu là Link ngoài khác -->
+                                <div th:if="${!cls.audioRecording and cls.embeddedRecordingUrl == null and !cls.directVideoFile}"
+                                     style="background:linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%); border:1.5px solid #fecaca; border-radius:14px; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                                    <div style="display:flex; align-items:center; gap:14px;">
+                                        <div style="width:48px; height:48px; border-radius:12px; background:#dc2626; color:#fff; display:grid; place-items:center; font-size:20px; flex-shrink:0;">
+                                            <i class="fa-solid fa-circle-play"></i>
+                                        </div>
+                                        <div>
+                                            <div style="font-size:15px; font-weight:800; color:#991b1b;">Đã có bản ghi âm / ghi hình buổi học</div>
+                                            <div style="font-size:13px; color:#b91c1c;">Nhấn vào nút bên cạnh để phát lại toàn bộ nội dung buổi học.</div>
+                                        </div>
+                                    </div>
+                                    <a th:href="${cls.recordingUrl}" target="_blank" rel="noopener noreferrer"
+                                       class="btn btn-primary" style="background:#dc2626; border:none; border-radius:10px; font-weight:700; text-decoration:none;">
+                                        <i class="fa-solid fa-play"></i> Mở bản ghi buổi học
+                                    </a>
+                                </div>
+                            </th:block>
+
+                            <!-- TRƯỜNG HỢP 2: CHƯA CÓ FILE RECORDING DO GIẢNG VIÊN THÊM -->
+                            <div th:if="${cls.recordingUrl == null or #strings.isEmpty(#strings.trim(cls.recordingUrl))}"
+                                 style="text-align:center; padding:32px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a;">
+                                <i class="fa-solid fa-microphone-slash" style="font-size:32px; color: #527a9a; margin-bottom:8px; display:block;"></i>
+                                <div style="font-size:14.5px; font-weight:700; color:#2b5b7c;">Không có dữ liệu</div>
+                                <div style="font-size:12.5px; color: #527a9a; margin-top:4px;">Giảng viên chưa đăng tải bản ghi âm hoặc video cho buổi học này.</div>
+                            </div>
+
+                            <!-- CÔNG CỤ GHI ÂM TRỰC TIẾP BUỔI HỌC (CHỈ HIỆN CHO GIẢNG VIÊN / ADMIN THÊM) -->
+                            <div th:if="${isStaff}" class="web-recorder-box" id="webAudioRecorderBox">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                                    <div style="display:flex; align-items:center; gap:12px;">
+                                        <div id="recIndicatorIcon" style="width:40px; height:40px; border-radius:50%; background:#fee2e2; color:#dc2626; display:grid; place-items:center; font-size:16px; flex-shrink:0;">
+                                            <i class="fa-solid fa-microphone-lines"></i>
+                                        </div>
+                                        <div>
+                                            <div style="font-size:14px; font-weight:800; color:#0c4a6e; display:flex; align-items:center; gap:8px;">
+                                                <span>Trình ghi âm buổi học trực tiếp</span>
+                                                <span id="recTimerBadge" style="display:none; background:#dc2626; color:#fff; font-size:11.5px; padding:2px 8px; border-radius:999px; font-family:monospace;">00:00</span>
+                                            </div>
+                                            <div id="recStatusText" style="font-size:12.5px; color:#527a9a;">
+                                                Ghi âm lại lời giảng hoặc nội dung trao đổi trong buổi học để nghe lại và lưu trữ vào tài liệu lớp.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" id="btnStartRecord" onclick="startBrowserAudioRecord()"
+                                                class="btn btn-sm" style="background:#dc2626; color:#fff; border:none; border-radius:9px; font-weight:700; padding:8px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                            <i class="fa-solid fa-circle"></i> Bắt đầu ghi âm
+                                        </button>
+                                        <button type="button" id="btnStopRecord" onclick="stopBrowserAudioRecord()"
+                                                class="btn btn-sm" style="display:none; background:#0c4a6e; color:#fff; border:none; border-radius:9px; font-weight:700; padding:8px 14px; cursor:pointer; align-items:center; gap:6px;">
+                                            <i class="fa-solid fa-stop"></i> Dừng ghi âm
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Khu vực nghe thử & Lưu bản ghi vừa thu âm -->
+                                <div id="recordedAudioPreviewWrap" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
+                                    <div style="font-size:12.5px; font-weight:700; color:#0284c7; margin-bottom:6px;">
+                                        <i class="fa-solid fa-check-circle"></i> Bản ghi âm vừa thu xong — Nghe thử hoặc lưu trữ:
+                                    </div>
+                                    <audio id="recordedAudioPreview" controls style="width:100%; height:40px; margin-bottom:10px;"></audio>
+                                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                                        <a id="btnDownloadRecordedAudio" href="#" download="GhiAm_BuoiHoc.webm"
+                                           class="btn btn-sm btn-outline" style="border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none;">
+                                            <i class="fa-solid fa-download"></i> Tải về máy (.webm)
+                                        </a>
+                                        <button type="button" id="btnUploadRecordedAudio" onclick="uploadRecordedAudioToServer()"
+                                                class="btn btn-sm btn-primary" style="background:#0ea5e9; border:none; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i> Lưu bản ghi âm vào lớp học
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- 3. CÁC TÀI LIỆU LIÊN QUAN CỦA BUỔI HỌC (RELATED MATERIALS) -->
+                    <section id="section-materials" class="cls-card cls-tab-panel">
+                        <div class="cls-card-header">
+                            <h2 class="cls-card-title">
+                                <i class="fa-solid fa-folder-open" style="background:#f0f7ff; color:#0284c7;"></i>
+                                <span>Tài liệu liên quan của buổi học</span>
+                            </h2>
+                            <button th:if="${isStaff}" type="button" class="btn btn-sm btn-primary" onclick="openModal('addMaterialModal')" style="background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe; border-radius:8px; font-size:12.5px; font-weight:700;">
+                                <i class="fa-solid fa-plus"></i> Thêm tài liệu mới
+                            </button>
+                        </div>
+                        <div class="cls-card-body">
+
+                            <!-- Hiển thị Không có dữ liệu khi Giảng viên chưa thêm tài liệu nào -->
+                            <div th:if="${(cls.materialsUrl == null or #strings.isEmpty(#strings.trim(cls.materialsUrl))) and (materials == null or materials.isEmpty())}"
+                                 style="text-align:center; padding:32px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a;">
+                                <i class="fa-regular fa-folder-open" style="font-size:32px; color: #527a9a; margin-bottom:8px; display:block;"></i>
+                                <div style="font-size:14.5px; font-weight:700; color:#2b5b7c;">Không có dữ liệu</div>
+                                <div style="font-size:12.5px; color: #527a9a; margin-top:4px;">Giảng viên chưa đăng tải tài liệu liên quan cho buổi học này.</div>
+                            </div>
+
+                            <!-- Link tài liệu tổng hợp nếu có trên OnlineClassroom -->
+                            <div th:if="${cls.materialsUrl != null and !#strings.isEmpty(#strings.trim(cls.materialsUrl))}"
+                                 style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:14px; padding:14px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div style="width:42px; height:42px; border-radius:10px; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; display:grid; place-items:center; font-size:18px; flex-shrink:0;">
+                                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:14px; font-weight:800; color:#0c4a6e;">Thư mục Tài liệu chính thức của buổi học (Slide / Google Drive)</div>
+                                        <div style="font-size:12.5px; color:#0369a1;">Bao gồm trọn bộ slide trình chiếu và thư mục dữ liệu thực hành do giảng viên chia sẻ.</div>
+                                    </div>
+                                </div>
+                                <a th:href="${cls.materialsUrl}" target="_blank" rel="noopener noreferrer"
+                                   class="btn btn-sm btn-primary" style="background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe; border-radius:8px; font-weight:700; text-decoration:none;">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở thư mục tài liệu
+                                </a>
+                            </div>
+
+                            <!-- Danh sách ClassroomMaterial -->
+                            <div class="material-list" th:if="${materials != null and !materials.isEmpty()}">
+                                <div class="material-item" th:each="mat : ${materials}">
+                                    <div style="display:flex; align-items:flex-start; gap:14px; flex:1; min-width:220px;">
+                                        <div class="material-icon"
+                                             th:style="${mat.fileType == 'SLIDE' ? 'background:#fff7ed; color:#ea580c;' : (mat.fileType == 'PDF' ? 'background:#fef2f2; color:#dc2626;' : (mat.fileType == 'AUDIO' ? 'background:#fdf4ff; color:#c026d3;' : (mat.fileType == 'SOURCE_CODE' ? 'background:#f0f7ff; color:#0284c7;' : 'background:#f0f7ff; color:#0284c7;')))}">
+                                            <i th:class="${mat.fileType == 'SLIDE' ? 'fa-solid fa-file-powerpoint' : (mat.fileType == 'PDF' ? 'fa-solid fa-file-pdf' : (mat.fileType == 'AUDIO' ? 'fa-solid fa-file-audio' : (mat.fileType == 'SOURCE_CODE' ? 'fa-solid fa-file-code' : 'fa-solid fa-file-lines')))}"></i>
+                                        </div>
+                                        <div style="flex:1;">
+                                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                                <span style="font-size:14.5px; font-weight:700; color:#0c4a6e;" th:text="${mat.title}">Tên tài liệu</span>
+                                                <span style="font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:#edf6ff; color:#2b5b7c;" th:text="${mat.fileType}">PDF</span>
+                                            </div>
+                                            <p th:if="${mat.description != null and !#strings.isEmpty(mat.description)}"
+                                               style="margin:4px 0 6px; font-size:13px; color:#527a9a; line-height:1.45;" th:text="${mat.description}">Mô tả tài liệu</p>
+                                            <div style="display:flex; align-items:center; gap:14px; font-size:12px; color: #527a9a; flex-wrap:wrap;">
+                                                <span><i class="fa-regular fa-user"></i> <span th:text="${mat.uploadedBy ?: 'Giảng viên'}">Giảng viên</span></span>
+                                                <span><i class="fa-solid fa-hard-drive"></i> <span th:text="${mat.formattedSize}">1.2 MB</span></span>
+                                                <span th:if="${mat.createdAt != null}"><i class="fa-regular fa-clock"></i> <span th:text="${#temporals.format(mat.createdAt, 'HH:mm dd/MM/yyyy')}">10:00</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <a th:href="${mat.fileUrl}" target="_blank" rel="noopener noreferrer"
+                                           class="btn btn-sm btn-outline" style="border-radius:8px; font-size:12.5px; font-weight:700; color:#0284c7; border-color: #0284c7; background:#f0f7ff; text-decoration:none;">
+                                            <i class="fa-solid fa-download"></i> Xem / Tải về
+                                        </a>
+                                        <form th:if="${isStaff}" th:action="@{'/classrooms/' + ${cls.id} + '/materials/' + ${mat.id} + '/delete'}" method="post" style="margin:0;"
+                                              onsubmit="return confirm('Xóa tài liệu này khỏi buổi học?');">
+                                            <button type="submit" class="btn btn-sm" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:6px 10px; cursor:pointer;" title="Xóa tài liệu">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- 4. BÀI TẬP CỦA BUỔI HỌC ĐÓ (SESSION ASSIGNMENTS & SUBMISSIONS) -->
+                    <section id="section-assignments" class="cls-card cls-tab-panel">
+                        <div class="cls-card-header">
+                            <h2 class="cls-card-title">
+                                <i class="fa-solid fa-laptop-code" style="background:#fffbeb; color:#d97706;"></i>
+                                <span>Bài tập thực hành &amp; Nhiệm vụ của buổi học</span>
+                            </h2>
+                            <button th:if="${isStaff}" type="button" class="btn btn-sm btn-primary" onclick="openModal('addAssignmentModal')" style="background:#d97706; border:none; border-radius:8px; font-size:12.5px; font-weight:700;">
+                                <i class="fa-solid fa-plus"></i> Giao bài tập mới
+                            </button>
+                        </div>
+                        <div class="cls-card-body">
+
+                            <div th:if="${assignments == null or assignments.isEmpty()}"
+                                 style="text-align:center; padding:32px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a;">
+                                <i class="fa-solid fa-clipboard-check" style="font-size:32px; color: #527a9a; margin-bottom:8px; display:block;"></i>
+                                <div style="font-size:14.5px; font-weight:700; color:#2b5b7c;">Không có dữ liệu</div>
+                                <div style="font-size:12.5px; color: #527a9a; margin-top:4px;">Giảng viên chưa thêm bài tập nào cho buổi học này.</div>
+                            </div>
+
+                            <div class="assignment-card" th:each="assign : ${assignments}">
+                                <!-- Header Bài tập -->
+                                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+                                    <div>
+                                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                                            <span th:if="${assign.assignmentType == 'PRACTICE'}" style="font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:6px; background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe;">
+                                                <i class="fa-solid fa-terminal"></i> Thực hành tại lớp
+                                            </span>
+                                            <span th:if="${assign.assignmentType == 'HOMEWORK'}" style="font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
+                                                <i class="fa-solid fa-house-laptop"></i> Bài tập về nhà
+                                            </span>
+                                            <span th:if="${assign.assignmentType == 'QUIZ'}" style="font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:6px; background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;">
+                                                <i class="fa-solid fa-list-check"></i> Trắc nghiệm ôn tập
+                                            </span>
+
+                                            <span style="font-size:12px; font-weight:700; color:#2b5b7c; background:#edf6ff; padding:3px 9px; border-radius:6px;">
+                                                Thang điểm: <b th:text="${assign.maxScore ?: 10.0}">10.0</b>
+                                            </span>
+
+                                            <span th:if="${assign.dueDate != null}"
+                                                  th:style="${assign.overdue ? 'font-size:12px; font-weight:700; color:#dc2626; background:#fef2f2; padding:3px 9px; border-radius:6px;' : 'font-size:12px; font-weight:600; color:#0369a1; background:#f0f7ff; padding:3px 9px; border-radius:6px;'}">
+                                                <i class="fa-regular fa-calendar-xmark"></i>
+                                                Hạn nộp: <span th:text="${#temporals.format(assign.dueDate, 'HH:mm dd/MM/yyyy')}">23:59</span>
+                                            </span>
+                                        </div>
+                                        <h3 style="margin:0; font-size:16px; font-weight:800; color:#0c4a6e;" th:text="${assign.title}">Tiêu đề bài tập</h3>
+                                    </div>
+
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <!-- Trạng thái nộp bài của học viên -->
+                                        <span th:if="${assign.mySubmission != null and assign.mySubmission.status == 'GRADED'}"
+                                              style="font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:999px; background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe;">
+                                            <i class="fa-solid fa-award"></i> Điểm: <span th:text="${assign.mySubmission.score}">9.5</span> / <span th:text="${assign.maxScore}">10</span>
+                                        </span>
+                                        <span th:if="${assign.mySubmission != null and assign.mySubmission.status != 'GRADED'}"
+                                              style="font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe;">
+                                            <i class="fa-solid fa-circle-check"></i> Đã nộp bài
+                                        </span>
+                                        <span th:if="${assign.mySubmission == null}"
+                                              style="font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; background:#edf6ff; color:#527a9a;">
+                                            Chưa nộp bài
+                                        </span>
+
+                                        <form th:if="${isStaff}" th:action="@{'/classrooms/' + ${cls.id} + '/assignments/' + ${assign.id} + '/delete'}" method="post" style="margin:0;"
+                                              onsubmit="return confirm('Xóa bài tập này khỏi buổi học?');">
+                                            <button type="submit" class="btn btn-sm" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:5px 9px; cursor:pointer;" title="Xóa bài tập">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Nội dung đề bài -->
+                                <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:12px 14px; font-size:13.5px; color:#1e4e68; line-height:1.6; white-space:pre-line; margin-bottom:12px;"
+                                     th:text="${assign.description ?: 'Hoàn thành bài tập theo hướng dẫn của giảng viên trong buổi học.'}">
+                                    Nội dung yêu cầu bài tập
+                                </div>
+
+                                <!-- File đề bài đính kèm hoặc Đề thi trắc nghiệm -->
+                                <div th:if="${(assign.attachmentUrl != null and !#strings.isEmpty(assign.attachmentUrl)) or assign.examId != null}"
+                                     style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                                    <a th:if="${assign.attachmentUrl != null and !#strings.isEmpty(assign.attachmentUrl)}"
+                                       th:href="${assign.attachmentUrl}" target="_blank" rel="noopener noreferrer"
+                                       style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:#0284c7; background:#f0f7ff; padding:6px 12px; border-radius:8px; border:1px solid #dbeafe; text-decoration:none;">
+                                        <i class="fa-solid fa-paperclip"></i>
+                                        <span th:text="${assign.attachmentName ?: 'Tải file đề bài & dữ liệu mẫu'}">Tải đề bài</span>
+                                    </a>
+                                    <a th:if="${assign.examId != null}"
+                                       th:href="@{'/mock-exam/info/' + ${assign.examId}}"
+                                       style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:#fff; background:#4f46e5; padding:6px 14px; border-radius:8px; text-decoration:none;">
+                                        <i class="fa-solid fa-play"></i> Làm bài trắc nghiệm trực tuyến
+                                    </a>
+                                </div>
+
+                                <!-- Kết quả chấm điểm & Nhận xét của giảng viên (nếu đã nộp) -->
+                                <div th:if="${assign.mySubmission != null}"
+                                     style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:12px; padding:12px 16px; margin-bottom:12px;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                                        <div style="font-size:13px; font-weight:700; color:#0369a1;">
+                                            <i class="fa-solid fa-file-circle-check"></i>
+                                            Bài nộp của bạn (<span th:text="${#temporals.format(assign.mySubmission.submittedAt, 'HH:mm dd/MM/yyyy')}"></span>):
+                                            <a th:if="${assign.mySubmission.submissionUrl != null}" th:href="${assign.mySubmission.submissionUrl}" target="_blank"
+                                               style="color:#0284c7; text-decoration:underline; margin-left:6px;" th:text="${assign.mySubmission.fileName ?: 'Xem file bài làm'}">File</a>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline"
+                                                th:onclick="'toggleSubmitBox(' + ${assign.id} + ')'"
+                                                style="font-size:12px; padding:4px 10px; border-radius:6px; background:#fff;">
+                                            <i class="fa-solid fa-rotate"></i> Nộp lại bản mới
+                                        </button>
+                                    </div>
+                                    <div th:if="${assign.mySubmission.note != null and !#strings.isEmpty(assign.mySubmission.note)}"
+                                         style="font-size:12.5px; color:#1e4e68; margin-top:4px;">
+                                        Ghi chú bài làm: <span th:text="${assign.mySubmission.note}"></span>
+                                    </div>
+                                    <div th:if="${assign.mySubmission.status == 'GRADED'}"
+                                         style="margin-top:8px; padding-top:8px; border-top:1px dashed #7dd3fc; font-size:13px; color:#0369a1;">
+                                        <div><b>Điểm số: <span style="font-size:15px; color:#0284c7;" th:text="${assign.mySubmission.score}"></span> / <span th:text="${assign.maxScore}">10</span></b> (Chấm bởi: <span th:text="${assign.mySubmission.gradedBy ?: 'Giảng viên'}"></span>)</div>
+                                        <div th:if="${assign.mySubmission.feedback != null and !#strings.isEmpty(assign.mySubmission.feedback)}" style="margin-top:3px;">
+                                            <b>Nhận xét của Giảng viên:</b> <span th:text="${assign.mySubmission.feedback}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Form Nộp bài tập cho Học viên -->
+                                <div th:id="'submitBox_' + ${assign.id}" th:style="${assign.mySubmission != null ? 'display:none;' : 'display:block;'}"
+                                     style="background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:14px;">
+                                    <form th:action="@{'/classrooms/' + ${cls.id} + '/assignments/' + ${assign.id} + '/submit'}" method="post" enctype="multipart/form-data">
+                                        <div style="font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:10px;">
+                                            <i class="fa-solid fa-cloud-arrow-up" style="color:#0ea5e9;"></i> Nộp bài làm của bạn
+                                        </div>
+                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                                            <div>
+                                                <label style="font-size:12px; font-weight:600; color:#2b5b7c; display:block; margin-bottom:4px;">Tải lên file bài làm (.zip, .pdf, .docx, .xlsx, code...)</label>
+                                                <input type="file" name="submissionFile" style="width:100%; font-size:12.5px; padding:6px; border:1px solid #cbd5e1; border-radius:8px; background:#f0f7ff;">
+                                            </div>
+                                            <div>
+                                                <label style="font-size:12px; font-weight:600; color:#2b5b7c; display:block; margin-bottom:4px;">Hoặc dán link bài làm (Google Drive / GitHub)</label>
+                                                <input type="url" name="submissionUrl" placeholder="https://drive.google.com/... hoặc https://github.com/..."
+                                                       style="width:100%; font-size:12.5px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                                            </div>
+                                        </div>
+                                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                            <input type="text" name="note" placeholder="Ghi chú hoặc lời nhắn gửi giảng viên khi chấm bài..."
+                                                   style="flex:1; min-width:200px; font-size:12.5px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+                                            <button type="submit" class="btn btn-sm btn-primary" style="background:#0ea5e9; border:none; border-radius:8px; font-weight:700; padding:8px 16px; cursor:pointer;">
+                                                <i class="fa-solid fa-paper-plane"></i> Nộp bài ngay
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Khu vực Giảng viên xem danh sách bài nộp & Chấm điểm -->
+                                <div th:if="${isStaff}" style="margin-top:12px; padding-top:12px; border-top:1px solid #edf6ff;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;"
+                                         th:onclick="'toggleStaffSubmissions(' + ${assign.id} + ')'">
+                                        <span style="font-size:13px; font-weight:700; color:#0c4a6e;">
+                                            <i class="fa-solid fa-users-viewfinder" style="color:#0284c7;"></i>
+                                            Danh sách học viên nộp bài (<span th:text="${assign.submissionCount ?: 0}">0</span> bài nộp)
+                                        </span>
+                                        <span style="font-size:12px; color:#0284c7; font-weight:700;">Xem &amp; Chấm điểm <i class="fa-solid fa-chevron-down"></i></span>
+                                    </div>
+
+                                    <div th:id="'staffSubList_' + ${assign.id}" style="display:none; margin-top:10px;">
+                                        <div th:with="subs=${submissionsByAssignment.get(assign.id)}">
+                                            <div th:if="${subs == null or subs.isEmpty()}" style="font-size:12.5px; color:#527a9a; padding:8px 0;">
+                                                Chưa có học viên nào nộp bài tập này.
+                                            </div>
+                                            <div th:each="sub : ${subs}" style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+                                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                                                    <div>
+                                                        <b style="font-size:13px; color:#0c4a6e;" th:text="${sub.userFullName ?: sub.userName}">Học viên</b>
+                                                        <span style="font-size:11.5px; color:#527a9a; margin-left:6px;" th:text="${#temporals.format(sub.submittedAt, 'HH:mm dd/MM/yyyy')}"></span>
+                                                    </div>
+                                                    <a th:if="${sub.submissionUrl != null}" th:href="${sub.submissionUrl}" target="_blank"
+                                                       style="font-size:12px; font-weight:700; color:#0284c7; text-decoration:none;">
+                                                        <i class="fa-solid fa-download"></i> <span th:text="${sub.fileName ?: 'Mở bài làm'}">Mở bài làm</span>
+                                                    </a>
+                                                </div>
+                                                <div th:if="${sub.note != null and !#strings.isEmpty(sub.note)}" style="font-size:12.5px; color:#1e4e68; margin-bottom:8px;" th:text="'Ghi chú: ' + ${sub.note}"></div>
+                                                <form th:action="@{'/classrooms/' + ${cls.id} + '/submissions/' + ${sub.id} + '/grade'}" method="post" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                                    <input type="number" name="score" step="0.1" min="0" th:max="${assign.maxScore ?: 10}" required
+                                                           th:value="${sub.score}" placeholder="Điểm"
+                                                           style="width:85px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
+                                                    <input type="text" name="feedback" th:value="${sub.feedback}" placeholder="Nhận xét bài làm..."
+                                                           style="flex:1; min-width:160px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
+                                                    <button type="submit" class="btn btn-sm btn-primary" style="padding:6px 12px; font-size:12px; border-radius:6px;">
+                                                        Lưu điểm
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. GÓC BÌNH LUẬN & HỎI ĐÁP BUỔI HỌC (Q&A & DISCUSSION CORNER) -->
+                    <section id="section-qna" class="cls-card cls-tab-panel">
+                        <div class="cls-card-header">
+                            <h2 class="cls-card-title">
+                                <i class="fa-solid fa-comments" style="background:#f0f7ff; color:#0ea5e9;"></i>
+                                <span>Góc bình luận &amp; Hỏi đáp buổi học</span>
+                            </h2>
+                            <span style="font-size:12.5px; color:#527a9a; font-weight:600;">
+                                Trao đổi trực tiếp với Giảng viên &amp; các học viên trong lớp
+                            </span>
+                        </div>
+                        <div class="cls-card-body">
+
+                            <!-- Khung nhập bình luận / câu hỏi mới -->
+                            <div style="background:#f0f7ff; border:1.5px solid #dbeafe; border-radius:14px; padding:16px; margin-bottom:20px;">
+                                <label for="detailQuestionInput" style="font-size:13.5px; font-weight:700; color:#0c4a6e; display:block; margin-bottom:8px;">
+                                    <i class="fa-regular fa-comment-dots" style="color:#0ea5e9;"></i> Đặt câu hỏi hoặc để lại bình luận về buổi học:
+                                </label>
+                                <textarea id="detailQuestionInput" rows="3"
+                                          placeholder="Nhập câu hỏi thắc mắc về bài giảng, tài liệu, bài tập hoặc thảo luận cùng lớp..."
+                                          style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; font-family:inherit; box-sizing:border-box; outline:none; background:#fff;"></textarea>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
+                                    <span style="font-size:12px; color:#527a9a;">
+                                        <i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> Giảng viên sẽ nhận được thông báo khi bạn gửi câu hỏi.
+                                    </span>
+                                    <button type="button" onclick="postDetailQuestion()" class="btn btn-primary" style="background:#0ea5e9; border:none; border-radius:10px; font-weight:700; padding:9px 18px; cursor:pointer;">
+                                        <i class="fa-solid fa-paper-plane"></i> Gửi bình luận / Câu hỏi
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Danh sách câu hỏi & bình luận -->
+                            <div id="detailQuestionsContainer" style="display:flex; flex-direction:column; gap:14px;">
+                                <div th:if="${questions == null or questions.isEmpty()}" id="emptyQuestionsNotice"
+                                     style="text-align:center; padding:32px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a;">
+                                    <i class="fa-regular fa-comments" style="font-size:32px; color: #527a9a; margin-bottom:8px; display:block;"></i>
+                                    <div style="font-size:14.5px; font-weight:700; color:#2b5b7c;">Không có dữ liệu</div>
+                                    <div style="font-size:12.5px; color: #527a9a; margin-top:4px;">Chưa có câu hỏi hay bình luận nào trong buổi học này.</div>
+                                </div>
+
+                                <div class="qna-item" th:each="q : ${questions}" th:id="'qnaCard_' + ${q.id}" th:data-reactions="${q.reactionsData ?: ''}">
+                                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+                                        <div style="display:flex; align-items:center; gap:10px;">
+                                            <div class="qna-avatar" th:text="${q.userFullName != null and !#strings.isEmpty(q.userFullName) ? #strings.substring(q.userFullName, 0, 1).toUpperCase() : 'H'}">H</div>
+                                            <div>
+                                                <div style="font-size:14px; font-weight:700; color:#0c4a6e; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                    <span th:text="${q.userFullName ?: q.userName}">Học viên</span>
+                                                    <span th:if="${q.userRole == 'INSTRUCTOR' or q.userRole == 'ADMIN'}"
+                                                          style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:10.5px; padding:1px 7px; border-radius:999px; font-weight:700;">
+                                                        <i class="fa-solid fa-chalkboard-user"></i> Giảng viên
+                                                    </span>
+                                                    <span th:unless="${q.userRole == 'INSTRUCTOR' or q.userRole == 'ADMIN'}"
+                                                          style="background:#dbeafe; color:#2b5b7c; font-size:10.5px; padding:1px 7px; border-radius:999px; font-weight:600;">
+                                                        Học viên
+                                                    </span>
+                                                </div>
+                                                <div style="font-size:11.5px; color: #527a9a;" th:text="${q.createdAt != null ? #temporals.format(q.createdAt, 'HH:mm - dd/MM/yyyy') : ''}">19:30</div>
+                                            </div>
+                                        </div>
+
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <button th:if="${isStaff or (userId != null and userId == q.userId)}"
+                                                    type="button"
+                                                    th:onclick="'deleteDetailQuestion(' + ${q.id} + ')'"
+                                                    style="border:none; background:transparent; color: #527a9a; cursor:pointer; font-size:13px;" title="Xóa bình luận">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div style="font-size:14px; color:#0c4a6e; line-height:1.55; padding-left:48px; white-space:pre-line;" th:text="${q.content}">
+                                        Nội dung câu hỏi
+                                    </div>
+
+                                    <!-- Thanh tương tác: Nút Thả cảm xúc + Nút Trả lời + Huy hiệu cảm xúc -->
+                                    <div class="qna-action-bar">
+                                        <div class="qna-react-wrapper" th:id="'reactWrap_' + ${q.id}">
+                                            <button type="button" class="qna-btn-action" th:id="'reactMainBtn_' + ${q.id}"
+                                                    th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'like\')'">
+                                                <span th:id="'reactMainIcon_' + ${q.id}">👍</span>
+                                                <span th:id="'reactMainLabel_' + ${q.id}">Thả cảm xúc</span>
+                                            </button>
+                                            <div class="qna-react-picker">
+                                                <button type="button" class="qna-emoji-btn" title="Thích" th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'like\')'">👍</button>
+                                                <button type="button" class="qna-emoji-btn" title="Yêu thích" th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'love\')'">❤️</button>
+                                                <button type="button" class="qna-emoji-btn" title="Tuyệt vời" th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'fire\')'">🔥</button>
+                                                <button type="button" class="qna-emoji-btn" title="Hữu ích" th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'idea\')'">💡</button>
+                                                <button type="button" class="qna-emoji-btn" title="Vỗ tay" th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'clap\')'">👏</button>
+                                                <button type="button" class="qna-emoji-btn" title="Haha" th:onclick="'toggleQnaReaction(' + ${q.id} + ', \'haha\')'">😂</button>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" class="qna-btn-action"
+                                                th:data-author="${q.userFullName ?: q.userName}"
+                                                th:onclick="'toggleReplyBox(' + ${q.id} + ', this.getAttribute(\'data-author\'))'">
+                                            <i class="fa-regular fa-comment-dots"></i>
+                                            <span>Trả lời</span>
+                                        </button>
+
+                                        <div class="qna-react-badges" th:id="'reactBadges_' + ${q.id}"></div>
+                                    </div>
+
+                                    <!-- Danh sách câu trả lời của Giảng viên & các Học viên khác -->
+                                    <div class="qna-replies-thread"
+                                         th:id="'repliesList_' + ${q.id}"
+                                         th:style="${(q.reply != null and !#strings.isEmpty(q.reply)) or (q.replies != null and !q.replies.isEmpty())} ? 'display:flex;' : 'display:none;'">
+
+                                        <!-- Phản hồi cũ (nếu lưu trên cột reply) -->
+                                        <div th:if="${q.reply != null and !#strings.isEmpty(q.reply)}" class="qna-reply-item staff-reply">
+                                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                                <span style="font-size:12.5px; font-weight:800; color:#0369a1; display:inline-flex; align-items:center; gap:6px;">
+                                                    <i class="fa-solid fa-chalkboard-user"></i>
+                                                    <span th:text="${q.repliedBy ?: cls.instructorName}">Giảng viên</span>
+                                                    <span style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:10px; padding:1px 6px; border-radius:4px;">Giảng viên</span>
+                                                </span>
+                                                <span style="font-size:11px; color:#527a9a;" th:if="${q.repliedAt != null}" th:text="${#temporals.format(q.repliedAt, 'HH:mm dd/MM/yyyy')}"></span>
+                                            </div>
+                                            <div style="font-size:13.5px; color:#0c4a6e; line-height:1.5;" th:text="${q.reply}">Nội dung trả lời</div>
+                                        </div>
+
+                                        <!-- Các câu trả lời tương tác từ học viên & giảng viên -->
+                                        <div th:each="rep : ${q.replies}"
+                                             th:id="'qnaCard_' + ${rep.id}"
+                                             th:data-reactions="${rep.reactionsData ?: ''}"
+                                             class="qna-reply-item"
+                                             th:classappend="${rep.userRole == 'INSTRUCTOR' or rep.userRole == 'ADMIN'} ? ' staff-reply'">
+                                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                                    <span style="width:26px; height:26px; border-radius:50%; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:11.5px; font-weight:800; display:grid; place-items:center;"
+                                                          th:text="${rep.userFullName != null and !#strings.isEmpty(rep.userFullName) ? #strings.substring(rep.userFullName, 0, 1).toUpperCase() : 'H'}">H</span>
+                                                    <b style="font-size:13px; color:#0c4a6e;" th:text="${rep.userFullName ?: rep.userName}">Người trả lời</b>
+                                                    <span th:if="${rep.userRole == 'INSTRUCTOR' or rep.userRole == 'ADMIN'}"
+                                                          style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:10px; padding:1px 6px; border-radius:999px; font-weight:700;">
+                                                        Giảng viên
+                                                    </span>
+                                                    <span style="font-size:11px; color: #527a9a;" th:if="${rep.createdAt != null}" th:text="${#temporals.format(rep.createdAt, 'HH:mm - dd/MM/yyyy')}"></span>
+                                                </div>
+                                                <button th:if="${isStaff or (userId != null and userId == rep.userId)}"
+                                                        type="button"
+                                                        th:onclick="'deleteDetailQuestion(' + ${rep.id} + ')'"
+                                                        style="border:none; background:transparent; color: #527a9a; cursor:pointer; font-size:12px;" title="Xóa câu trả lời">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+
+                                            <div style="font-size:13.5px; color:#0c4a6e; line-height:1.5; padding-left:34px; white-space:pre-line;" th:text="${rep.content}">Nội dung câu trả lời</div>
+
+                                            <!-- Nút thả cảm xúc & trả lời cho từng phản hồi con -->
+                                            <div style="display:flex; align-items:center; gap:8px; padding-left:34px; flex-wrap:wrap;">
+                                                <div class="qna-react-wrapper" th:id="'reactWrap_' + ${rep.id}">
+                                                    <button type="button" class="qna-btn-action" style="padding:3px 9px; font-size:11.5px;" th:id="'reactMainBtn_' + ${rep.id}"
+                                                            th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'like\')'">
+                                                        <span th:id="'reactMainIcon_' + ${rep.id}">👍</span>
+                                                        <span th:id="'reactMainLabel_' + ${rep.id}">Thả cảm xúc</span>
+                                                    </button>
+                                                    <div class="qna-react-picker">
+                                                        <button type="button" class="qna-emoji-btn" title="Thích" th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'like\')'">👍</button>
+                                                        <button type="button" class="qna-emoji-btn" title="Yêu thích" th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'love\')'">❤️</button>
+                                                        <button type="button" class="qna-emoji-btn" title="Tuyệt vời" th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'fire\')'">🔥</button>
+                                                        <button type="button" class="qna-emoji-btn" title="Hữu ích" th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'idea\')'">💡</button>
+                                                        <button type="button" class="qna-emoji-btn" title="Vỗ tay" th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'clap\')'">👏</button>
+                                                        <button type="button" class="qna-emoji-btn" title="Haha" th:onclick="'toggleQnaReaction(' + ${rep.id} + ', \'haha\')'">😂</button>
+                                                    </div>
+                                                </div>
+
+                                                <button type="button" class="qna-btn-action" style="padding:3px 9px; font-size:11.5px;"
+                                                        th:data-author="${rep.userFullName ?: rep.userName}"
+                                                        th:onclick="'toggleReplyBox(' + ${q.id} + ', this.getAttribute(\'data-author\'))'">
+                                                    <i class="fa-solid fa-reply"></i> Trả lời
+                                                </button>
+
+                                                <div class="qna-react-badges" th:id="'reactBadges_' + ${rep.id}"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ô nhập câu trả lời cho TẤT CẢ học viên & giảng viên -->
+                                    <div th:id="'replyBox_' + ${q.id}" style="display:none; padding-left:48px; margin-top:6px;">
+                                        <div style="display:flex; gap:8px; align-items:center;">
+                                            <input type="text" th:id="'detailReplyInput_' + ${q.id}"
+                                                   placeholder="Viết câu trả lời hoặc trao đổi với bạn học..."
+                                                   th:onkeydown="'if(event.key===\'Enter\'){event.preventDefault(); replyDetailQuestion(' + ${q.id} + ');}'"
+                                                   style="flex:1; padding:9px 13px; border:1.5px solid #cbd5e1; border-radius:999px; font-size:13px; background:#fff; outline:none;">
+                                            <button type="button" class="btn btn-sm btn-primary"
+                                                    th:onclick="'replyDetailQuestion(' + ${q.id} + ')'"
+                                                    style="border-radius:999px; padding:8px 15px; font-size:12.5px; font-weight:700; white-space:nowrap; background:#0ea5e9; border:none;">
+                                                <i class="fa-solid fa-paper-plane"></i> Gửi trả lời
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- ==================== CỘT PHẢI (SIDEBAR THÔNG TIN & ĐÁNH GIÁ) ==================== -->
+                <aside class="cls-side-col">
+
+                    <!-- THẺ THÔNG TIN PHÒNG HỌC & GIẢNG VIÊN -->
+                    <div class="cls-card">
+                        <div class="cls-card-header">
+                            <h3 class="cls-card-title" style="font-size:15.5px;">
+                                <i class="fa-solid fa-video" style="background:#f0f7ff; color:#0ea5e9;"></i>
+                                <span>Thông tin kết nối phòng học</span>
+                            </h3>
+                        </div>
+                        <div class="cls-card-body" style="display:flex; flex-direction:column; gap:12px; font-size:13.5px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px dashed #dbeafe;">
+                                <span style="color:#527a9a;">Nền tảng:</span>
+                                <b style="color:#0c4a6e;" th:text="${cls.platform == 'MS_TEAMS' ? 'Microsoft Teams' : 'Google Meet'}">Google Meet</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px dashed #dbeafe;">
+                                <span style="color:#527a9a;">Giảng viên:</span>
+                                <b style="color:#0c4a6e;" th:text="${cls.instructorName}">Giảng viên</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px dashed #dbeafe;">
+                                <span style="color:#527a9a;">Chuyên đề:</span>
+                                <b style="color:#0ea5e9;" th:text="${cls.subject ?: 'CNTT'}">CNTT</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px dashed #dbeafe;">
+                                <span style="color:#527a9a;">Chế độ bảo mật:</span>
+                                <b th:if="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}" style="color:#d97706;">
+                                    <i class="fa-solid fa-lock"></i> Có mật khẩu
+                                </b>
+                                <b th:unless="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}" style="color:#0ea5e9;">
+                                    <i class="fa-solid fa-lock-open"></i> Mở tự do
+                                </b>
+                            </div>
+                            <div th:if="${isStaff and cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}"
+                                 style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px; font-size:12.5px; color:#92400e;">
+                                Mật khẩu lớp (Staff): <code style="font-weight:800;" th:text="${cls.meetingCode}"></code>
+                            </div>
+
+                            <button type="button" onclick="copyClassroomPageUrl()" class="btn btn-outline" style="width:100%; border-radius:10px; font-weight:700; font-size:13px; justify-content:center; display:inline-flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-share-nodes"></i> <span id="copyShareBtnText">Sao chép link trang lớp học</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- THẺ ĐÁNH GIÁ CHẤT LƯỢNG BUỔI HỌC -->
+                    <div class="cls-card">
+                        <div class="cls-card-header">
+                            <h3 class="cls-card-title" style="font-size:15.5px;">
+                                <i class="fa-solid fa-star" style="background:#fffbeb; color:#f59e0b;"></i>
+                                <span>Đánh giá buổi học</span>
+                            </h3>
+                            <span style="font-size:13px; font-weight:800; color:#d97706;">
+                                <i class="fa-solid fa-star"></i> <span id="sideAvgRating" th:text="${cls.rating ?: 5.0}">5.0</span>/5
+                            </span>
+                        </div>
+                        <div class="cls-card-body">
+                            <div style="text-align:center; margin-bottom:12px;">
+                                <div style="font-size:13px; color:#2b5b7c; margin-bottom:8px;">Chấm điểm mức độ hài lòng của bạn:</div>
+                                <div id="detailStarPicker" style="display:inline-flex; gap:8px; font-size:24px; color:#f59e0b; cursor:pointer;">
+                                    <i class="fa-solid fa-star" onclick="pickDetailStar(1)"></i>
+                                    <i class="fa-solid fa-star" onclick="pickDetailStar(2)"></i>
+                                    <i class="fa-solid fa-star" onclick="pickDetailStar(3)"></i>
+                                    <i class="fa-solid fa-star" onclick="pickDetailStar(4)"></i>
+                                    <i class="fa-solid fa-star" onclick="pickDetailStar(5)"></i>
+                                </div>
+                                <div id="detailStarText" style="font-size:12.5px; font-weight:700; color:#0ea5e9; margin-top:4px;">5 sao - Rất tuyệt vời</div>
+                            </div>
+
+                            <textarea id="detailFeedbackComment" rows="2"
+                                      th:text="${myFeedback != null ? myFeedback.comment : ''}"
+                                      placeholder="Chia sẻ cảm nhận về bài giảng, âm thanh, tài liệu..."
+                                      style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; box-sizing:border-box; margin-bottom:10px;"></textarea>
+
+                            <button type="button" onclick="submitDetailFeedback()" class="btn btn-primary" style="width:100%; border-radius:10px; font-weight:700; font-size:13px;">
+                                <i class="fa-solid fa-paper-plane"></i> Gửi đánh giá buổi học
+                            </button>
+
+                            <!-- Dòng nhỏ Xem thêm mở cửa sổ tổng hợp đánh giá -->
+                            <div style="margin-top:10px; text-align:center;">
+                                <a href="javascript:void(0)" onclick="openFeedbackSummaryModal()"
+                                   style="font-size:12.5px; font-weight:600; color:#527a9a; text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:color 0.2s;"
+                                   onmouseover="this.style.color='#0ea5e9'; this.style.textDecoration='underline';"
+                                   onmouseout="this.style.color='#527a9a'; this.style.textDecoration='none';">
+                                    <span>Xem thêm đánh giá (<span th:text="${feedbacks != null ? feedbacks.size() : 0}">0</span>)</span>
+                                    <i class="fa-solid fa-angle-right" style="font-size:11px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DANH SÁCH HỌC VIÊN ĐÃ ĐIỂM DANH -->
+                    <div class="cls-card">
+                        <div class="cls-card-header">
+                            <h3 class="cls-card-title" style="font-size:15.5px;">
+                                <i class="fa-solid fa-user-check" style="background:#f0f7ff; color:#0ea5e9;"></i>
+                                <span>Học viên tham gia</span>
+                            </h3>
+                            <span style="font-size:12px; font-weight:800; background:#f0f7ff; color:#0ea5e9; padding:3px 9px; border-radius:999px;"
+                                  th:text="${attendances != null ? attendances.size() : 0} + ' HV'">0 HV</span>
+                        </div>
+                        <div class="cls-card-body">
+                            <div th:if="${attendances == null or attendances.isEmpty()}" style="font-size:13px; color:#527a9a; text-align:center; padding:16px 0; font-weight:600;">
+                                Không có dữ liệu
+                            </div>
+                            <div th:if="${attendances != null and !attendances.isEmpty()}" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+                                <div th:each="att, stat : ${attendances}" th:if="${stat.index < 12}"
+                                     style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; padding:6px 8px; border-radius:8px; background:#f0f7ff;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span style="width:24px; height:24px; border-radius:50%; background:#e0f2fe; color:#0284c7; font-weight:700; font-size:11px; display:grid; place-items:center;"
+                                              th:text="${att.userFullName != null and !#strings.isEmpty(att.userFullName) ? #strings.substring(att.userFullName, 0, 1).toUpperCase() : 'H'}">H</span>
+                                        <span style="font-weight:600; color:#0c4a6e;" th:text="${att.userFullName ?: att.userName}">Học viên</span>
+                                    </div>
+                                    <span style="font-size:11px; color:#527a9a;" th:if="${att.joinedAt != null}" th:text="${#temporals.format(att.joinedAt, 'HH:mm dd/MM')}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CÁC BUỔI HỌC LIÊN QUAN -->
+                    <div class="cls-card" th:if="${relatedClassrooms != null and !relatedClassrooms.isEmpty()}">
+                        <div class="cls-card-header">
+                            <h3 class="cls-card-title" style="font-size:15.5px;">
+                                <i class="fa-solid fa-layer-group" style="background:#eef2ff; color:#4f46e5;"></i>
+                                <span>Các buổi học liên quan</span>
+                            </h3>
+                        </div>
+                        <div class="cls-card-body" style="display:flex; flex-direction:column; gap:10px;">
+                            <a th:each="rel : ${relatedClassrooms}" th:href="@{'/classrooms/' + ${rel.id}}"
+                               style="display:block; padding:10px 12px; border-radius:12px; border:1px solid #dbeafe; text-decoration:none; transition:border-color 0.2s;">
+                                <div style="font-size:13.5px; font-weight:700; color:#0c4a6e; margin-bottom:4px;" th:text="${rel.title}">Lớp học</div>
+                                <div style="font-size:12px; color:#527a9a; display:flex; justify-content:space-between;">
+                                    <span th:text="${rel.instructorName}">GV</span>
+                                    <span style="color:#0ea5e9; font-weight:700;">Xem chi tiết &rarr;</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODALS DÀNH CHO GIẢNG VIÊN / ADMIN ==================== -->
+
+    <!-- MODAL 1: CHỈNH SỬA MÔ TẢ LỚP HỌC -->
+    <div th:if="${isStaff}" id="editDescModal" class="cls-modal-overlay" onclick="if(event.target === this) closeModal('editDescModal')">
+        <div class="cls-modal-card">
+            <div class="cls-modal-header">
+                <h3 style="margin:0; font-size:16.5px; color:#0c4a6e;"><i class="fa-solid fa-pen-to-square" style="color:#0ea5e9;"></i> Cập nhật mô tả chi tiết buổi học</h3>
+                <button type="button" onclick="closeModal('editDescModal')" style="border:none; background:#dbeafe; width:30px; height:30px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{'/classrooms/' + ${cls.id} + '/description'}" method="post">
+                <div class="cls-modal-body">
+                    <div class="cls-field">
+                        <label>Nội dung mô tả, mục tiêu và lịch trình buổi học (để trống nếu muốn xóa mô tả):</label>
+                        <textarea name="description" rows="6" th:text="${cls.description}" placeholder="Nhập mô tả chi tiết về nội dung buổi học, các phần kiến thức sẽ đi qua và lưu ý chuẩn bị cho học viên..."></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 20px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('editDescModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu mô tả</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CẬP NHẬT FILE / LINK GHI ÂM HOẶC VIDEO BUỔI HỌC -->
+    <div th:if="${isStaff}" id="updateRecordingModal" class="cls-modal-overlay" onclick="if(event.target === this) closeModal('updateRecordingModal')">
+        <div class="cls-modal-card">
+            <div class="cls-modal-header">
+                <h3 style="margin:0; font-size:16.5px; color:#0c4a6e;"><i class="fa-solid fa-microphone-lines" style="color:#dc2626;"></i> Cập nhật Ghi âm / Video buổi học</h3>
+                <button type="button" onclick="closeModal('updateRecordingModal')" style="border:none; background:#dbeafe; width:30px; height:30px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{'/classrooms/' + ${cls.id} + '/recording'}" method="post" enctype="multipart/form-data">
+                <div class="cls-modal-body">
+                    <div class="cls-field">
+                        <label>Cách 1: Tải lên file Ghi âm (.mp3, .wav, .m4a, .webm) hoặc Video (.mp4) từ máy tính</label>
+                        <input type="file" name="recordingFile" accept="audio/*,video/*">
+                    </div>
+                    <div style="text-align:center; font-size:12px; color: #527a9a; font-weight:700;">— HOẶC —</div>
+                    <div class="cls-field">
+                        <label>Cách 2: Dán đường dẫn Video / Ghi âm (YouTube, Google Drive, Cloud...)</label>
+                        <input type="url" name="recordingUrl" th:value="${cls.recordingUrl}" placeholder="https://www.youtube.com/watch?v=... hoặc https://drive.google.com/...">
+                    </div>
+                </div>
+                <div style="padding:14px 20px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('updateRecordingModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#dc2626; border:none;">Lưu bản ghi buổi học</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: THÊM TÀI LIỆU MỚI CHO BUỔI HỌC -->
+    <div th:if="${isStaff}" id="addMaterialModal" class="cls-modal-overlay" onclick="if(event.target === this) closeModal('addMaterialModal')">
+        <div class="cls-modal-card" style="max-width:600px;">
+            <div class="cls-modal-header">
+                <h3 style="margin:0; font-size:16.5px; color:#0c4a6e;"><i class="fa-solid fa-folder-plus" style="color:#0284c7;"></i> Thêm tài liệu cho buổi học</h3>
+                <button type="button" onclick="closeModal('addMaterialModal')" style="border:none; background:#dbeafe; width:30px; height:30px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{'/classrooms/' + ${cls.id} + '/materials/add'}" method="post" enctype="multipart/form-data">
+                <div class="cls-modal-body">
+
+                    <!-- Bộ chọn Nguồn Tài Liệu: Kho Quản lý tài liệu / Máy tính / Link ngoài -->
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:8px;">Chọn nguồn tài liệu:</label>
+                        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; background:#edf6ff; padding:5px; border-radius:12px;">
+                            <button type="button" id="matSrcBtn_repo" onclick="switchMaterialSource('repo')"
+                                    style="padding:9px 10px; border-radius:9px; border:none; font-size:12.5px; font-weight:700; cursor:pointer; background:#fff; color:#0284c7; box-shadow:0 2px 6px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fa-solid fa-box-archive"></i> Quản lý tài liệu
+                            </button>
+                            <button type="button" id="matSrcBtn_upload" onclick="switchMaterialSource('upload')"
+                                    style="padding:9px 10px; border-radius:9px; border:none; font-size:12.5px; font-weight:700; cursor:pointer; background:transparent; color:#2b5b7c; display:flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fa-solid fa-laptop-file"></i> Chọn trên máy
+                            </button>
+                            <button type="button" id="matSrcBtn_link" onclick="switchMaterialSource('link')"
+                                    style="padding:9px 10px; border-radius:9px; border:none; font-size:12.5px; font-weight:700; cursor:pointer; background:transparent; color:#2b5b7c; display:flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fa-solid fa-link"></i> Dán đường dẫn
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- NGUỒN 1: CHỌN TỪ TRANG QUẢN LÝ TÀI LIỆU (GIAO DIỆN THẺ TRỰC QUAN THÂN THIỆN) -->
+                    <div id="matSrcPanel_repo" style="background:#f0f7ff; border:1.5px solid #bae6fd; border-radius:14px; padding:14px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                            <label style="font-size:13px; font-weight:700; color:#0369a1; margin:0; display:flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-folder-open"></i> Kho tài liệu của bạn
+                                <span th:if="${managedDocuments != null}"
+                                      style="background:#e0f2fe; color:#0284c7; padding:1px 8px; border-radius:999px; font-size:11.5px; font-weight:800;"
+                                      th:text="${managedDocuments.size() + ' tệp'}">0 tệp</span>
+                            </label>
+                            <a th:href="@{/admin/documents}" target="_blank"
+                               style="font-size:12px; font-weight:700; color:#0284c7; text-decoration:none; background:#fff; padding:4px 10px; border-radius:8px; border:1px solid #dbeafe; display:inline-flex; align-items:center; gap:5px;">
+                                <i class="fa-solid fa-plus"></i> Quản lý kho <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;"></i>
+                            </a>
+                        </div>
+
+                        <div th:if="${managedDocuments == null or managedDocuments.isEmpty()}"
+                             style="padding:22px 14px; text-align:center; background:#fff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a; font-size:13px;">
+                            <i class="fa-regular fa-folder-open" style="font-size:26px; color: #527a9a; margin-bottom:6px; display:block;"></i>
+                            Kho tài liệu hiện đang trống. Hãy chuyển sang tab <b>"Chọn trên máy"</b> hoặc tải tài liệu lên trang Quản lý tài liệu.
+                        </div>
+
+                        <div th:if="${managedDocuments != null and !managedDocuments.isEmpty()}">
+                            <!-- Input ẩn gửi documentId về server -->
+                            <input type="hidden" id="repoDocHiddenInput" name="documentId" value="">
+
+                            <!-- Ô tìm kiếm có icon -->
+                            <div style="position:relative; margin-bottom:10px;">
+                                <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color: #527a9a; font-size:13px;"></i>
+                                <input type="text" id="repoDocSearchInput" oninput="filterRepoDocuments()"
+                                       placeholder="Nhập tên tài liệu hoặc định dạng (.pdf, .docx...) để lọc nhanh..."
+                                       style="width:100%; padding:9px 12px 9px 34px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; box-sizing:border-box; background:#fff; outline:none;">
+                            </div>
+
+                            <!-- Danh sách thẻ tài liệu thân thiện dễ nhìn -->
+                            <div id="repoDocCardList" style="max-height:215px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-right:3px;">
+                                <div th:each="doc : ${managedDocuments}"
+                                     class="repo-doc-card"
+                                     th:data-id="${doc.id}"
+                                     th:data-title="${doc.title}"
+                                     th:data-filename="${doc.fileName}"
+                                     th:data-desc="${doc.description}"
+                                     onclick="selectRepoDocCard(this)"
+                                     style="display:flex; align-items:center; gap:11px; padding:10px 12px; background:#fff; border:1.5px solid #dbeafe; border-radius:11px; cursor:pointer; transition:all 0.15s;">
+
+                                    <!-- Icon tự động đổi màu theo đuôi file -->
+                                    <div th:with="fn=${doc.fileName != null ? doc.fileName.toLowerCase() : ''}"
+                                         style="width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;"
+                                         th:styleappend="${fn.endsWith('.pdf') ? 'background:#fef2f2; color:#ef4444;' : (fn.endsWith('.doc') or fn.endsWith('.docx') ? 'background:#eff6ff; color:#2563eb;' : (fn.endsWith('.ppt') or fn.endsWith('.pptx') ? 'background:#fff7ed; color:#ea580c;' : (fn.endsWith('.xls') or fn.endsWith('.xlsx') or fn.endsWith('.csv') ? 'background:#f0f7ff; color:#0ea5e9;' : 'background:#f0f7ff; color:#0284c7;')))}">
+                                        <i th:if="${doc.fileName != null and doc.fileName.toLowerCase().endsWith('.pdf')}" class="fa-solid fa-file-pdf"></i>
+                                        <i th:if="${doc.fileName != null and (doc.fileName.toLowerCase().endsWith('.doc') or doc.fileName.toLowerCase().endsWith('.docx'))}" class="fa-solid fa-file-word"></i>
+                                        <i th:if="${doc.fileName != null and (doc.fileName.toLowerCase().endsWith('.ppt') or doc.fileName.toLowerCase().endsWith('.pptx'))}" class="fa-solid fa-file-powerpoint"></i>
+                                        <i th:if="${doc.fileName != null and (doc.fileName.toLowerCase().endsWith('.xls') or doc.fileName.toLowerCase().endsWith('.xlsx') or doc.fileName.toLowerCase().endsWith('.csv'))}" class="fa-solid fa-file-excel"></i>
+                                        <i th:if="${doc.fileName == null or (!doc.fileName.toLowerCase().endsWith('.pdf') and !doc.fileName.toLowerCase().endsWith('.doc') and !doc.fileName.toLowerCase().endsWith('.docx') and !doc.fileName.toLowerCase().endsWith('.ppt') and !doc.fileName.toLowerCase().endsWith('.pptx') and !doc.fileName.toLowerCase().endsWith('.xls') and !doc.fileName.toLowerCase().endsWith('.xlsx') and !doc.fileName.toLowerCase().endsWith('.csv'))}" class="fa-solid fa-file-lines"></i>
+                                    </div>
+
+                                    <!-- Thông tin tên tài liệu + tên file gốc gọn gàng -->
+                                    <div style="flex:1; min-width:0;">
+                                        <div style="font-size:13.5px; font-weight:700; color:#0c4a6e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                                             th:text="${doc.title}">Tên tài liệu</div>
+                                        <div style="font-size:11.5px; color:#527a9a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px; margin-top:2px;">
+                                            <i class="fa-solid fa-paperclip" style="font-size:10px; color: #527a9a;"></i>
+                                            <span th:text="${doc.fileName}">ten_file.docx</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Nút tròn đánh dấu đã chọn -->
+                                    <div class="repo-card-check"
+                                         style="width:22px; height:22px; border-radius:50%; border:1.5px solid #cbd5e1; display:flex; align-items:center; justify-content:center; color:transparent; font-size:11px; flex-shrink:0; transition:all 0.15s;">
+                                        <i class="fa-solid fa-check"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thông báo khi lọc không khớp -->
+                            <div id="repoDocEmptySearch" style="display:none; padding:16px; text-align:center; background:#fff; border:1px dashed #cbd5e1; border-radius:10px; color:#527a9a; font-size:12.5px;">
+                                Không tìm thấy tài liệu nào phù hợp với từ khóa.
+                            </div>
+
+                            <div style="font-size:11.5px; color:#527a9a; margin-top:8px; display:flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-wand-magic-sparkles" style="color:#0284c7;"></i>
+                                <span>Nhấp vào thẻ tài liệu bất kỳ để tự động điền thông tin bên dưới.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NGUỒN 2: TẢI FILE TRỰC TIẾP TỪ MÁY TÍNH (DROPZONE THÂN THIỆN) -->
+                    <div id="matSrcPanel_upload" style="display:none; background:#f0f7ff; border:2px dashed #93c5fd; border-radius:14px; padding:20px; text-align:center; transition:all 0.2s;">
+                        <label for="matFileInput" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px; margin:0;">
+                            <div style="width:48px; height:48px; border-radius:50%; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-size:20px;">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:700; color:#0c4a6e;" id="localFilePromptText">
+                                Nhấp vào đây để chọn tệp từ máy tính
+                            </div>
+                            <div style="font-size:12px; color:#527a9a;" id="localFileSubText">
+                                Hỗ trợ PDF, Word (.docx), PowerPoint (.pptx), Excel, ZIP, MP3...
+                            </div>
+                            <input type="file" id="matFileInput" name="file" onchange="onSelectLocalMaterialFile(this)" style="display:none;">
+                        </label>
+                    </div>
+
+                    <!-- NGUỒN 3: DÁN ĐƯỜNG DẪN NGOÀI -->
+                    <div id="matSrcPanel_link" style="display:none; background:#f0f7ff; border:1.5px solid #bae6fd; border-radius:14px; padding:14px;">
+                        <div class="cls-field">
+                            <label style="color:#0369a1;"><i class="fa-solid fa-link" style="color:#0284c7;"></i> Đường dẫn tài liệu (Google Drive / OneDrive / GitHub):</label>
+                            <input type="url" id="matUrlInput" name="fileUrl" placeholder="https://drive.google.com/..." style="background:#fff;">
+                            <div style="font-size:11.5px; color:#527a9a; margin-top:4px;">
+                                🔗 Hãy đảm bảo đường dẫn đã được bật quyền xem cho học viên trong lớp.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 200px; gap:12px;">
+                        <div class="cls-field">
+                            <label>Tên tài liệu <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="matTitleInput" name="title" required placeholder="VD: Slide bài giảng buổi 1, Source code mẫu...">
+                        </div>
+                        <div class="cls-field">
+                            <label>Phân loại tài liệu</label>
+                            <select id="matTypeSelect" name="fileType">
+                                <option value="SLIDE">Slide trình chiếu (PPTX / Slides)</option>
+                                <option value="PDF">Tài liệu PDF / Giáo trình</option>
+                                <option value="SOURCE_CODE">Source Code / Dữ liệu thực hành (.zip, .sql, .xlsx)</option>
+                                <option value="WORD">Tài liệu Word / Hướng dẫn (.docx)</option>
+                                <option value="AUDIO">File Ghi âm bài giảng (.mp3 / .wav)</option>
+                                <option value="DRIVE">Thư mục Google Drive / Liên kết ngoài</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="cls-field">
+                        <label>Mô tả ngắn (Tùy chọn)</label>
+                        <textarea id="matDescInput" name="description" rows="2" placeholder="Hướng dẫn học viên cách sử dụng tài liệu này..."></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 20px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addMaterialModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe;">Thêm tài liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: GIAO BÀI TẬP MỚI CHO BUỔI HỌC -->
+    <div th:if="${isStaff}" id="addAssignmentModal" class="cls-modal-overlay" onclick="if(event.target === this) closeModal('addAssignmentModal')">
+        <div class="cls-modal-card">
+            <div class="cls-modal-header">
+                <h3 style="margin:0; font-size:16.5px; color:#0c4a6e;"><i class="fa-solid fa-laptop-code" style="color:#d97706;"></i> Giao bài tập mới cho buổi học</h3>
+                <button type="button" onclick="closeModal('addAssignmentModal')" style="border:none; background:#dbeafe; width:30px; height:30px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{'/classrooms/' + ${cls.id} + '/assignments/add'}" method="post" enctype="multipart/form-data">
+                <div class="cls-modal-body">
+                    <div class="cls-field">
+                        <label>Tiêu đề bài tập <span style="color:#ef4444;">*</span></label>
+                        <input type="text" name="title" required placeholder="VD: Bài tập thực hành số 1 - Thiết kế CSDL...">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="cls-field">
+                            <label>Loại bài tập</label>
+                            <select name="assignmentType">
+                                <option value="PRACTICE">Thực hành tại lớp</option>
+                                <option value="HOMEWORK">Bài tập về nhà</option>
+                                <option value="QUIZ">Trắc nghiệm ôn tập</option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label>Thang điểm tối đa</label>
+                            <input type="number" name="maxScore" value="10.0" step="0.5" min="1" max="100">
+                        </div>
+                    </div>
+                    <div class="cls-field">
+                        <label>Hạn nộp bài (Tùy chọn)</label>
+                        <input type="datetime-local" name="dueDate">
+                    </div>
+                    <div class="cls-field">
+                        <label>Nội dung yêu cầu &amp; hướng dẫn làm bài <span style="color:#ef4444;">*</span></label>
+                        <textarea name="description" rows="4" required placeholder="Mô tả chi tiết yêu cầu đề bài, định dạng file cần nộp..."></textarea>
+                    </div>
+                    <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                        <div style="font-size:12.5px; font-weight:700; color:#0c4a6e;">
+                            <i class="fa-solid fa-paperclip" style="color:#d97706;"></i> Đính kèm file đề bài / dữ liệu mẫu (Tùy chọn):
+                        </div>
+                        <div class="cls-field" th:if="${managedDocuments != null and !managedDocuments.isEmpty()}">
+                            <label style="font-size:12px; color:#0369a1;">Cách 1: Chọn từ kho Quản lý tài liệu</label>
+                            <select name="documentId" style="background:#fff;">
+                                <option value="">-- Không chọn từ Quản lý tài liệu --</option>
+                                <option th:each="doc : ${managedDocuments}" th:value="${doc.id}" th:text="${doc.title + ' (' + doc.fileName + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label style="font-size:12px; color:#2b5b7c;">Cách 2: Hoặc tải file đề bài trực tiếp từ máy tính</label>
+                            <input type="file" name="attachmentFile" style="background:#fff;">
+                        </div>
+                    </div>
+                    <div class="cls-field" th:if="${mockExams != null and !mockExams.isEmpty()}">
+                        <label>Gắn kèm Đề thi trắc nghiệm trên hệ thống (Tùy chọn)</label>
+                        <select name="examId">
+                            <option value="">-- Không gắn đề trắc nghiệm --</option>
+                            <option th:each="ex : ${mockExams}" th:value="${ex.id}" th:text="${ex.title}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div style="padding:14px 20px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addAssignmentModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#d97706; border:none;">Giao bài tập</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: CỬA SỔ TỔNG HỢP ĐÁNH GIÁ CỦA CÁC HỌC VIÊN KHÁC (CÓ BỘ LỌC PHÂN LOẠI) -->
+    <div id="allFeedbacksModal" class="cls-modal-overlay" onclick="if(event.target === this) closeModal('allFeedbacksModal')">
+        <div class="cls-modal-card" style="max-width:680px;">
+            <div class="cls-modal-header" style="background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-bottom:1px solid #fde68a;">
+                <div>
+                    <h3 style="margin:0; font-size:17px; color:#0c4a6e; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-star" style="color:#f59e0b;"></i>
+                        <span>Tổng hợp đánh giá từ học viên</span>
+                    </h3>
+                    <div style="font-size:12.5px; color:#92400e; font-weight:600; margin-top:2px;" th:text="${cls.title}">Tên buổi học</div>
+                </div>
+                <button type="button" onclick="closeModal('allFeedbacksModal')" style="border:none; background:#fff; border:1px solid #fde68a; width:32px; height:32px; border-radius:50%; cursor:pointer; color:#92400e;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="cls-modal-body" style="gap:16px;">
+                <!-- Khung thống kê tổng quan điểm đánh giá & phân bố số sao -->
+                <div style="display:grid; grid-template-columns:160px 1fr; gap:18px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:14px; padding:16px; align-items:center;">
+                    <div style="text-align:center; border-right:1px solid #dbeafe; padding-right:14px;">
+                        <div style="font-size:34px; font-weight:800; color:#0c4a6e; line-height:1;">
+                            <span id="modalOverallRating" th:text="${cls.rating ?: 5.0}">5.0</span><span style="font-size:16px; color:#527a9a; font-weight:600;">/5</span>
+                        </div>
+                        <div style="color:#f59e0b; font-size:14px; margin:6px 0;">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div style="font-size:12px; color:#527a9a; font-weight:600;">
+                            Tổng cộng <b id="modalTotalFeedbackCount" style="color:#0c4a6e;" th:text="${feedbacks != null ? feedbacks.size() : 0}">0</b> đánh giá
+                        </div>
+                    </div>
+
+                    <!-- Thanh tỷ lệ phân bố 5 sao -> 1 sao -->
+                    <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="setFeedbackModalFilter('5')">
+                            <span style="width:42px; font-weight:700; color:#1e4e68;">5 <i class="fa-solid fa-star" style="color:#f59e0b; font-size:10px;"></i></span>
+                            <div style="flex:1; height:8px; background:#dbeafe; border-radius:999px; overflow:hidden;">
+                                <div id="fbBar_5" style="height:100%; width:0%; background:#38bdf8; border-radius:999px; transition:width 0.3s;"></div>
+                            </div>
+                            <span id="fbCount_5" style="width:28px; text-align:right; color:#527a9a; font-weight:700;">0</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="setFeedbackModalFilter('4')">
+                            <span style="width:42px; font-weight:700; color:#1e4e68;">4 <i class="fa-solid fa-star" style="color:#f59e0b; font-size:10px;"></i></span>
+                            <div style="flex:1; height:8px; background:#dbeafe; border-radius:999px; overflow:hidden;">
+                                <div id="fbBar_4" style="height:100%; width:0%; background:#3b82f6; border-radius:999px; transition:width 0.3s;"></div>
+                            </div>
+                            <span id="fbCount_4" style="width:28px; text-align:right; color:#527a9a; font-weight:700;">0</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="setFeedbackModalFilter('3')">
+                            <span style="width:42px; font-weight:700; color:#1e4e68;">3 <i class="fa-solid fa-star" style="color:#f59e0b; font-size:10px;"></i></span>
+                            <div style="flex:1; height:8px; background:#dbeafe; border-radius:999px; overflow:hidden;">
+                                <div id="fbBar_3" style="height:100%; width:0%; background:#f59e0b; border-radius:999px; transition:width 0.3s;"></div>
+                            </div>
+                            <span id="fbCount_3" style="width:28px; text-align:right; color:#527a9a; font-weight:700;">0</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="setFeedbackModalFilter('2')">
+                            <span style="width:42px; font-weight:700; color:#1e4e68;">2 <i class="fa-solid fa-star" style="color:#f59e0b; font-size:10px;"></i></span>
+                            <div style="flex:1; height:8px; background:#dbeafe; border-radius:999px; overflow:hidden;">
+                                <div id="fbBar_2" style="height:100%; width:0%; background:#f97316; border-radius:999px; transition:width 0.3s;"></div>
+                            </div>
+                            <span id="fbCount_2" style="width:28px; text-align:right; color:#527a9a; font-weight:700;">0</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="setFeedbackModalFilter('1')">
+                            <span style="width:42px; font-weight:700; color:#1e4e68;">1 <i class="fa-solid fa-star" style="color:#f59e0b; font-size:10px;"></i></span>
+                            <div style="flex:1; height:8px; background:#dbeafe; border-radius:999px; overflow:hidden;">
+                                <div id="fbBar_1" style="height:100%; width:0%; background:#ef4444; border-radius:999px; transition:width 0.3s;"></div>
+                            </div>
+                            <span id="fbCount_1" style="width:28px; text-align:right; color:#527a9a; font-weight:700;">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bộ lọc phân loại đánh giá (Filter Pills + Tìm kiếm + Sắp xếp) -->
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                        <span style="font-size:12.5px; font-weight:800; color:#1e4e68; text-transform:uppercase;">
+                            <i class="fa-solid fa-filter" style="color:#0ea5e9;"></i> Lọc phân loại đánh giá:
+                        </span>
+                        <select id="fbModalSortSelect" onchange="applyFeedbackModalFilters()"
+                                style="padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px; font-weight:600; color:#1e4e68; background:#fff; outline:none;">
+                            <option value="NEWEST">Sắp xếp: Mới nhất</option>
+                            <option value="HIGHEST">Số sao: Cao đến thấp</option>
+                            <option value="LOWEST">Số sao: Thấp đến cao</option>
+                        </select>
+                    </div>
+
+                    <div id="fbModalFilterPills" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button type="button" data-filter="ALL" onclick="setFeedbackModalFilter('ALL')"
+                                class="fb-filter-pill active"
+                                style="padding:6px 12px; border-radius:999px; border:1.5px solid #0ea5e9; background:#f0f7ff; color:#0369a1; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            Tất cả
+                        </button>
+                        <button type="button" data-filter="POSITIVE" onclick="setFeedbackModalFilter('POSITIVE')"
+                                class="fb-filter-pill"
+                                style="padding:6px 12px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            👍 Tích cực (4-5★)
+                        </button>
+                        <button type="button" data-filter="CRITICAL" onclick="setFeedbackModalFilter('CRITICAL')"
+                                class="fb-filter-pill"
+                                style="padding:6px 12px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            💡 Cần cải thiện (1-3★)
+                        </button>
+                        <button type="button" data-filter="WITH_COMMENT" onclick="setFeedbackModalFilter('WITH_COMMENT')"
+                                class="fb-filter-pill"
+                                style="padding:6px 12px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            💬 Có nhận xét
+                        </button>
+                        <button type="button" data-filter="5" onclick="setFeedbackModalFilter('5')"
+                                class="fb-filter-pill"
+                                style="padding:6px 11px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            5 ★
+                        </button>
+                        <button type="button" data-filter="4" onclick="setFeedbackModalFilter('4')"
+                                class="fb-filter-pill"
+                                style="padding:6px 11px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            4 ★
+                        </button>
+                        <button type="button" data-filter="3" onclick="setFeedbackModalFilter('3')"
+                                class="fb-filter-pill"
+                                style="padding:6px 11px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            3 ★
+                        </button>
+                        <button type="button" data-filter="2" onclick="setFeedbackModalFilter('2')"
+                                class="fb-filter-pill"
+                                style="padding:6px 11px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            2 ★
+                        </button>
+                        <button type="button" data-filter="1" onclick="setFeedbackModalFilter('1')"
+                                class="fb-filter-pill"
+                                style="padding:6px 11px; border-radius:999px; border:1.5px solid #dbeafe; background:#fff; color:#2b5b7c; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            1 ★
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danh sách nhận xét của học viên -->
+                <div th:if="${feedbacks == null or feedbacks.isEmpty()}"
+                     style="text-align:center; padding:32px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a; font-size:13.5px; font-weight:600;">
+                    Chưa có đánh giá nào từ học viên cho buổi học này.
+                </div>
+
+                <div th:if="${feedbacks != null and !feedbacks.isEmpty()}"
+                     id="fbModalItemsContainer"
+                     style="display:flex; flex-direction:column; gap:10px; max-height:340px; overflow-y:auto; padding-right:4px;">
+                    <div th:each="fb, stat : ${feedbacks}"
+                         class="fb-modal-item"
+                         th:data-rating="${fb.rating ?: 5}"
+                         th:data-has-comment="${(fb.comment != null and !#strings.isEmpty(#strings.trim(fb.comment))) ? '1' : '0'}"
+                         th:data-index="${stat.index}"
+                         style="background:#fff; border:1px solid #dbeafe; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:9px;">
+                                <span style="width:32px; height:32px; border-radius:50%; background:#f0f7ff; color:#0284c7; font-weight:800; font-size:13px; display:grid; place-items:center; border:1px solid #dbeafe;"
+                                      th:text="${(fb.userFullName != null and !#strings.isEmpty(fb.userFullName)) ? #strings.substring(fb.userFullName, 0, 1).toUpperCase() : 'H'}">H</span>
+                                <div>
+                                    <div style="font-size:13.5px; font-weight:700; color:#0c4a6e; display:flex; align-items:center; gap:6px;">
+                                        <span th:text="${fb.userFullName ?: fb.userName}">Học viên</span>
+                                        <!-- Nhãn phân loại cảm xúc tự động theo mức sao -->
+                                        <span th:if="${fb.rating >= 5}" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#f0f7ff; color:#0ea5e9; border:1px solid #dbeafe;">Rất tuyệt vời</span>
+                                        <span th:if="${fb.rating == 4}" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;">Tốt, hữu ích</span>
+                                        <span th:if="${fb.rating == 3}" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#fffbeb; color:#d97706; border:1px solid #fde68a;">Bình thường</span>
+                                        <span th:if="${fb.rating <= 2}" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca;">Cần cải thiện</span>
+                                    </div>
+                                    <div style="font-size:11.5px; color: #527a9a;" th:if="${fb.createdAt != null}" th:text="${#temporals.format(fb.createdAt, 'HH:mm - dd/MM/yyyy')}"></div>
+                                </div>
+                            </div>
+
+                            <div style="display:inline-flex; align-items:center; gap:3px; color:#f59e0b; font-size:13px; font-weight:800; background:#fffbeb; padding:4px 10px; border-radius:999px; border:1px solid #fde68a;">
+                                <i class="fa-solid fa-star"></i>
+                                <span th:text="${fb.rating} + '/5'">5/5</span>
+                            </div>
+                        </div>
+
+                        <div th:if="${fb.comment != null and !#strings.isEmpty(#strings.trim(fb.comment))}"
+                             style="font-size:13.5px; color:#1e4e68; line-height:1.55; padding-left:41px; white-space:pre-line;"
+                             th:text="${fb.comment}">Nội dung nhận xét</div>
+                        <div th:unless="${fb.comment != null and !#strings.isEmpty(#strings.trim(fb.comment))}"
+                             style="font-size:12.5px; color: #527a9a; font-style:italic; padding-left:41px;">
+                            Đã chấm điểm sao (không kèm nhận xét chi tiết)
+                        </div>
+                    </div>
+
+                    <div id="noFilteredFeedbackMsg" style="display:none; text-align:center; padding:28px 16px; background:#f0f7ff; border:1px dashed #cbd5e1; border-radius:12px; color:#527a9a; font-size:13px; font-weight:600;">
+                        Không có đánh giá nào thuộc phân loại đang chọn.
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding:14px 20px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('allFeedbacksModal')">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const CLASSROOM_ID = /*[[${cls.id}]]*/ 0;
+        const IS_STAFF = /*[[${isStaff}]]*/ false;
+        const CURRENT_USER_ID = /*[[${userId}]]*/ null;
+        const CURRENT_USER_NAME = /*[[${userFullName ?: 'Học viên'}]]*/ 'Học viên';
+        let selectedDetailStar = /*[[${myFeedback != null ? myFeedback.rating : 5}]]*/ 5;
+        window.CURRENT_CLASSROOM_TITLE = /*[[${cls != null ? cls.title : ''}]]*/ '';
+        window.CURRENT_COURSE_ID = /*[[${linkedCourse != null ? linkedCourse.id : (cls != null ? cls.courseId : null)}]]*/ null;
+        /*]]>*/
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('open');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        // ==================== CHỌN TÀI LIỆU TỪ QUẢN LÝ TÀI LIỆU HOẶC TRÊN MÁY ====================
+        function switchMaterialSource(mode) {
+            const modes = ['repo', 'upload', 'link'];
+            modes.forEach(m => {
+                const panel = document.getElementById('matSrcPanel_' + m);
+                const btn = document.getElementById('matSrcBtn_' + m);
+                if (panel) panel.style.display = (m === mode) ? 'block' : 'none';
+                if (btn) {
+                    if (m === mode) {
+                        btn.style.background = '#fff';
+                        btn.style.color = '#0284c7';
+                        btn.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
+                    } else {
+                        btn.style.background = 'transparent';
+                        btn.style.color = '#2b5b7c';
+                        btn.style.boxShadow = 'none';
+                    }
+                }
+            });
+            const repoHidden = document.getElementById('repoDocHiddenInput');
+            const fileInput = document.getElementById('matFileInput');
+            const urlInput = document.getElementById('matUrlInput');
+            if (mode !== 'repo' && repoHidden) {
+                repoHidden.value = '';
+                document.querySelectorAll('#repoDocCardList .repo-doc-card').forEach(c => {
+                    c.style.borderColor = '#dbeafe';
+                    c.style.background = '#fff';
+                    const chk = c.querySelector('.repo-card-check');
+                    if (chk) {
+                        chk.style.background = 'transparent';
+                        chk.style.borderColor = '#cbd5e1';
+                        chk.style.color = 'transparent';
+                    }
+                });
+            }
+            if (mode !== 'upload' && fileInput) {
+                fileInput.value = '';
+                const pText = document.getElementById('localFilePromptText');
+                const sText = document.getElementById('localFileSubText');
+                if (pText) pText.textContent = 'Nhấp vào đây để chọn tệp từ máy tính';
+                if (sText) sText.textContent = 'Hỗ trợ PDF, Word (.docx), PowerPoint (.pptx), Excel, ZIP, MP3...';
+            }
+            if (mode !== 'link' && urlInput) urlInput.value = '';
+        }
+
+        function filterRepoDocuments() {
+            const searchEl = document.getElementById('repoDocSearchInput');
+            const listEl = document.getElementById('repoDocCardList');
+            if (!searchEl || !listEl) return;
+            const q = searchEl.value.trim().toLowerCase();
+            let visible = 0;
+            listEl.querySelectorAll('.repo-doc-card').forEach(card => {
+                const title = (card.getAttribute('data-title') || '').toLowerCase();
+                const fn = (card.getAttribute('data-filename') || '').toLowerCase();
+                const match = !q || title.includes(q) || fn.includes(q);
+                card.style.display = match ? 'flex' : 'none';
+                if (match) visible++;
+            });
+            const emptyEl = document.getElementById('repoDocEmptySearch');
+            if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+        }
+
+        function detectMaterialFileType(fileName) {
+            if (!fileName) return null;
+            const lower = fileName.toLowerCase();
+            if (lower.endsWith('.ppt') || lower.endsWith('.pptx')) return 'SLIDE';
+            if (lower.endsWith('.pdf')) return 'PDF';
+            if (lower.endsWith('.doc') || lower.endsWith('.docx')) return 'WORD';
+            if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg') || lower.endsWith('.m4a') || lower.endsWith('.webm')) return 'AUDIO';
+            if (lower.endsWith('.zip') || lower.endsWith('.rar') || lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv') || lower.endsWith('.sql')) return 'SOURCE_CODE';
+            return null;
+        }
+
+        function selectRepoDocCard(cardEl) {
+            if (!cardEl) return;
+            const docId = cardEl.getAttribute('data-id') || '';
+            const title = cardEl.getAttribute('data-title') || '';
+            const filename = cardEl.getAttribute('data-filename') || '';
+            const desc = cardEl.getAttribute('data-desc') || '';
+
+            const hiddenInput = document.getElementById('repoDocHiddenInput');
+            if (hiddenInput) hiddenInput.value = docId;
+
+            // Highlight thẻ đang chọn
+            document.querySelectorAll('#repoDocCardList .repo-doc-card').forEach(c => {
+                const active = (c === cardEl);
+                c.style.borderColor = active ? '#0284c7' : '#dbeafe';
+                c.style.background = active ? '#f0f9ff' : '#fff';
+                const chk = c.querySelector('.repo-card-check');
+                if (chk) {
+                    chk.style.background = active ? '#0284c7' : 'transparent';
+                    chk.style.borderColor = active ? '#0284c7' : '#cbd5e1';
+                    chk.style.color = active ? '#fff' : 'transparent';
+                }
+            });
+
+            const titleInput = document.getElementById('matTitleInput');
+            const descInput = document.getElementById('matDescInput');
+            const typeSelect = document.getElementById('matTypeSelect');
+            if (titleInput && title) titleInput.value = title;
+            if (descInput && desc && !descInput.value.trim()) descInput.value = desc;
+            const detected = detectMaterialFileType(filename);
+            if (typeSelect && detected) typeSelect.value = detected;
+        }
+
+        function onSelectLocalMaterialFile(inputEl) {
+            if (!inputEl || !inputEl.files || inputEl.files.length === 0) return;
+            const file = inputEl.files[0];
+            const pText = document.getElementById('localFilePromptText');
+            const sText = document.getElementById('localFileSubText');
+            if (pText) pText.textContent = 'Đã chọn: ' + file.name;
+            if (sText) {
+                const kb = (file.size / 1024).toFixed(1);
+                sText.textContent = `Dung lượng: ${kb} KB — Nhấp lại nếu muốn đổi tệp khác`;
+            }
+            const titleInput = document.getElementById('matTitleInput');
+            const typeSelect = document.getElementById('matTypeSelect');
+            if (titleInput && !titleInput.value.trim()) {
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                titleInput.value = baseName;
+            }
+            const detected = detectMaterialFileType(file.name);
+            if (typeSelect && detected) typeSelect.value = detected;
+        }
+
+        // ==================== CHUYỂN TAB NỘI DUNG CHI TIẾT LỚP HỌC (ẤN MỤC NÀO HIỆN MỤC ĐÓ) ====================
+        function switchClassroomTab(tabId, event) {
+            if (event) {
+                event.preventDefault();
+            }
+            const targetId = tabId ? tabId.replace(/^#/, '') : 'section-overview';
+            const panels = document.querySelectorAll('.cls-tab-panel');
+            const targetPanel = document.getElementById(targetId);
+            if (!targetPanel) return;
+
+            panels.forEach(p => {
+                p.classList.toggle('active', p.id === targetId);
+            });
+
+            const pills = document.querySelectorAll('.cls-nav-pill[data-tab]');
+            pills.forEach(pill => {
+                pill.classList.toggle('active', pill.getAttribute('data-tab') === targetId);
+            });
+
+            if (history.replaceState) {
+                history.replaceState(null, null, '#' + targetId);
+            }
+        }
+
+        function initClassroomTabFromHash() {
+            const hash = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+            const validTabs = ['section-overview', 'section-recording', 'section-materials', 'section-assignments', 'section-qna'];
+            if (validTabs.includes(hash)) {
+                switchClassroomTab(hash);
+            } else {
+                switchClassroomTab('section-overview');
+            }
+        }
+        window.addEventListener('hashchange', initClassroomTabFromHash);
+        initClassroomTabFromHash();
+
+        function joinClassroomWithCode() {
+            const inp = document.getElementById('heroJoinCodeInput');
+            const code = inp ? inp.value.trim() : '';
+            if (!code) {
+                alert('Vui lòng nhập mật khẩu lớp học để tham gia!');
+                if (inp) inp.focus();
+                return;
+            }
+            window.open(`/classrooms/${CLASSROOM_ID}/join?code=${encodeURIComponent(code)}`, '_blank');
+        }
+
+        // ==================== NÚT NHẮC TÔI & LƯU VÀO LỊCH HỆ THỐNG ====================
+        function showFloatingToast(msg, isSuccess = true, actionUrl = null, actionLabel = null) {
+            let stack = document.getElementById('globalToastStack');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.id = 'globalToastStack';
+                stack.className = 'global-toast-stack';
+                stack.style.cssText = 'position:fixed; top:24px; right:24px; z-index:999999; display:flex; flex-direction:column; gap:10px; max-width:440px;';
+                document.body.appendChild(stack);
+            }
+            const toast = document.createElement('div');
+            toast.style.cssText = `background:${isSuccess ? '#f0f9ff' : '#fef2f2'}; border:1.5px solid ${isSuccess ? '#7dd3fc' : '#fca5a5'}; color:${isSuccess ? '#0369a1' : '#991b1b'}; padding:13px 16px; border-radius:12px; box-shadow:0 12px 28px rgba(15,23,42,0.16); display:flex; flex-direction:column; gap:6px; font-size:13.5px; font-weight:700; transition:all 0.3s;`;
+            const linkHtml = actionUrl
+                ? `<a href="${actionUrl}" style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:4px 10px; border-radius:8px; text-decoration:none; width:max-content; margin-left:24px;">
+                       <i class="fa-solid fa-calendar-days"></i> ${actionLabel || 'Xem Thời khóa biểu trên hệ thống ➔'}
+                   </a>`
+                : '';
+            toast.innerHTML = `
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid ${isSuccess ? 'fa-calendar-check' : 'fa-bell-slash'}" style="font-size:16px;"></i>
+                    <span>${msg}</span>
+                </div>
+                ${linkHtml}
+            `;
+            stack.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function applyReminderButtonState(reminded) {
+            const btn = document.getElementById('heroRemindMeBtn');
+            const icon = document.getElementById('heroRemindMeIcon');
+            const txt = document.getElementById('heroRemindMeText');
+            if (!btn || !icon || !txt) return;
+            if (reminded) {
+                btn.style.background = '#fef9c3';
+                btn.style.borderColor = '#fcd34d';
+                btn.style.color = '#854d0e';
+                icon.className = 'fa-solid fa-calendar-check';
+                txt.textContent = 'Đã lưu vào Lịch học';
+            } else {
+                btn.style.background = 'rgba(255, 255, 255, 0.72)';
+                btn.style.borderColor = '#7dd3fc';
+                btn.style.color = '#0c4a6e';
+                icon.className = 'fa-regular fa-bell';
+                txt.textContent = 'Nhắc tôi';
+            }
+        }
+
+        function initClassroomReminder() {
+            const key = `cls_remind_${CURRENT_USER_ID || 'guest'}_${CLASSROOM_ID}`;
+            const anyKey = `cls_remind_any_${CLASSROOM_ID}`;
+            const reminded = localStorage.getItem(key) === '1' || localStorage.getItem(anyKey) === '1';
+            applyReminderButtonState(reminded);
+        }
+
+        async function toggleClassroomReminder() {
+            const key = `cls_remind_${CURRENT_USER_ID || 'guest'}_${CLASSROOM_ID}`;
+            const anyKey = `cls_remind_any_${CLASSROOM_ID}`;
+            const currentlyReminded = localStorage.getItem(key) === '1' || localStorage.getItem(anyKey) === '1';
+            const nextState = !currentlyReminded;
+            localStorage.setItem(key, nextState ? '1' : '0');
+            localStorage.setItem(anyKey, nextState ? '1' : '0');
+            applyReminderButtonState(nextState);
+
+            if (nextState) {
+                showFloatingToast(
+                    'Đã bật nhắc nhở & thêm buổi học vào Thời khóa biểu trên hệ thống!',
+                    true,
+                    '/classrooms?view=timetable',
+                    'Mở Thời khóa biểu hệ thống ➔'
+                );
+                try {
+                    await fetch(`/api/classrooms/${CLASSROOM_ID}/remind`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ active: true })
+                    });
+                    if (typeof fetchUnreadNotifCount === 'function') fetchUnreadNotifCount();
+                } catch (e) {}
+            } else {
+                showFloatingToast('Đã tắt nhắc nhở và gỡ khỏi Thời khóa biểu.', false);
+                try {
+                    await fetch(`/api/classrooms/${CLASSROOM_ID}/remind`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ active: false })
+                    });
+                } catch (e) {}
+            }
+        }
+        initClassroomReminder();
+
+        function toggleSubmitBox(assignId) {
+            const box = document.getElementById('submitBox_' + assignId);
+            if (box) {
+                box.style.display = box.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function toggleStaffSubmissions(assignId) {
+            const box = document.getElementById('staffSubList_' + assignId);
+            if (box) {
+                box.style.display = box.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function setAudioSpeed(rate) {
+            const player = document.getElementById('mainSessionAudioPlayer');
+            if (player) {
+                player.playbackRate = rate;
+                player.play();
+            }
+        }
+
+        function copyClassroomPageUrl() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const txt = document.getElementById('copyShareBtnText');
+                if (txt) {
+                    txt.textContent = 'Đã sao chép liên kết!';
+                    setTimeout(() => { txt.textContent = 'Sao chép link trang lớp học'; }, 2000);
+                }
+            });
+        }
+
+        // ==================== WEB AUDIO RECORDER (GHI ÂM BUỔI HỌC TRỰC TIẾP) ====================
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordedBlob = null;
+        let recordTimerInterval = null;
+        let recordSeconds = 0;
+
+        function formatRecTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        async function startBrowserAudioRecord() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Trình duyệt của bạn không hỗ trợ ghi âm trực tiếp. Vui lòng tải file ghi âm lên!');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) {
+                        audioChunks.push(e.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    recordedBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const audioUrl = URL.createObjectURL(recordedBlob);
+                    const previewPlayer = document.getElementById('recordedAudioPreview');
+                    const downloadLink = document.getElementById('btnDownloadRecordedAudio');
+                    const previewWrap = document.getElementById('recordedAudioPreviewWrap');
+                    if (previewPlayer) previewPlayer.src = audioUrl;
+                    if (downloadLink) downloadLink.href = audioUrl;
+                    if (previewWrap) previewWrap.style.display = 'block';
+                    stream.getTracks().forEach(t => t.stop());
+                };
+
+                mediaRecorder.start();
+                recordSeconds = 0;
+                document.getElementById('webAudioRecorderBox').classList.add('recording');
+                document.getElementById('btnStartRecord').style.display = 'none';
+                document.getElementById('btnStopRecord').style.display = 'inline-flex';
+                const badge = document.getElementById('recTimerBadge');
+                if (badge) {
+                    badge.style.display = 'inline-block';
+                    badge.textContent = '00:00';
+                }
+                document.getElementById('recStatusText').textContent = '🔴 Đang thu âm buổi học trực tiếp từ microphone của bạn...';
+
+                recordTimerInterval = setInterval(() => {
+                    recordSeconds++;
+                    if (badge) badge.textContent = formatRecTime(recordSeconds);
+                }, 1000);
+            } catch (err) {
+                alert('Không thể truy cập Microphone để ghi âm. Vui lòng cấp quyền Microphone trên trình duyệt!');
+            }
+        }
+
+        function stopBrowserAudioRecord() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            if (recordTimerInterval) clearInterval(recordTimerInterval);
+            document.getElementById('webAudioRecorderBox').classList.remove('recording');
+            document.getElementById('btnStartRecord').style.display = 'inline-flex';
+            document.getElementById('btnStopRecord').style.display = 'none';
+            document.getElementById('recStatusText').textContent = 'Đã hoàn tất phiên ghi âm (' + formatRecTime(recordSeconds) + '). Bạn có thể nghe lại hoặc lưu lên lớp học.';
+        }
+
+        async function uploadRecordedAudioToServer() {
+            if (!recordedBlob) return;
+            const btn = document.getElementById('btnUploadRecordedAudio');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu lên lớp học...';
+            }
+            const formData = new FormData();
+            formData.append('audioFile', recordedBlob, `GhiAm_LopHoc_${CLASSROOM_ID}_${Date.now()}.webm`);
+            try {
+                const res = await fetch(`/api/classrooms/${CLASSROOM_ID}/recording/upload-audio`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    window.location.hash = '#section-recording';
+                    window.location.reload();
+                } else {
+                    alert(data ? data.message : 'Lỗi khi lưu bản ghi âm.');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Lưu bản ghi âm vào lớp học';
+                    }
+                }
+            } catch (e) {
+                alert('Lỗi kết nối khi tải bản ghi âm lên server.');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Lưu bản ghi âm vào lớp học';
+                }
+            }
+        }
+
+        // ==================== Q&A COMMENTS, INTERACTIVE REPLIES & EMOJI REACTIONS ====================
+        const QNA_EMOJI_MAP = {
+            like: { icon: '👍', label: 'Thích' },
+            love: { icon: '❤️', label: 'Yêu thích' },
+            fire: { icon: '🔥', label: 'Tuyệt vời' },
+            idea: { icon: '💡', label: 'Hữu ích' },
+            clap: { icon: '👏', label: 'Vỗ tay' },
+            haha: { icon: '😂', label: 'Haha' }
+        };
+
+        function getReactionStateKey(qId) {
+            return `cls_qna_react_${CLASSROOM_ID}_${qId}`;
+        }
+
+        function getLocalRepliesKey(qId) {
+            return `cls_qna_replies_${CLASSROOM_ID}_${qId}`;
+        }
+
+        function loadQnaReactionState(qId) {
+            const card = document.getElementById('qnaCard_' + qId);
+            const serverRaw = card ? (card.getAttribute('data-reactions') || '').trim() : '';
+            const localRaw = localStorage.getItem(getReactionStateKey(qId));
+            let state = { counts: {}, myReactions: {} };
+            try {
+                if (localRaw) {
+                    state = JSON.parse(localRaw);
+                } else if (serverRaw) {
+                    state = JSON.parse(serverRaw);
+                }
+            } catch (e) {
+                state = { counts: {}, myReactions: {} };
+            }
+            if (!state.counts) state.counts = {};
+            if (!state.myReactions) state.myReactions = {};
+            return state;
+        }
+
+        function renderQnaReactions(qId) {
+            const state = loadQnaReactionState(qId);
+            const uid = String(CURRENT_USER_ID || 'guest');
+            const myType = state.myReactions[uid] || null;
+
+            const mainBtn = document.getElementById('reactMainBtn_' + qId);
+            const mainIcon = document.getElementById('reactMainIcon_' + qId);
+            const mainLabel = document.getElementById('reactMainLabel_' + qId);
+            if (mainBtn && mainIcon && mainLabel) {
+                if (myType && QNA_EMOJI_MAP[myType]) {
+                    mainBtn.classList.add('reacted');
+                    mainIcon.textContent = QNA_EMOJI_MAP[myType].icon;
+                    mainLabel.textContent = QNA_EMOJI_MAP[myType].label;
+                } else {
+                    mainBtn.classList.remove('reacted');
+                    mainIcon.textContent = '👍';
+                    mainLabel.textContent = 'Thả cảm xúc';
+                }
+            }
+
+            const badgesEl = document.getElementById('reactBadges_' + qId);
+            if (!badgesEl) return;
+            badgesEl.innerHTML = '';
+            Object.keys(QNA_EMOJI_MAP).forEach(type => {
+                const count = parseInt(state.counts[type] || 0, 10);
+                if (count > 0) {
+                    const pill = document.createElement('span');
+                    pill.className = 'qna-react-badge' + (myType === type ? ' active' : '');
+                    pill.title = QNA_EMOJI_MAP[type].label;
+                    pill.onclick = () => toggleQnaReaction(qId, type);
+                    pill.innerHTML = `<span>${QNA_EMOJI_MAP[type].icon}</span> <span>${count}</span>`;
+                    badgesEl.appendChild(pill);
+                }
+            });
+        }
+
+        async function toggleQnaReaction(qId, type) {
+            if (!QNA_EMOJI_MAP[type]) type = 'like';
+            const state = loadQnaReactionState(qId);
+            const uid = String(CURRENT_USER_ID || 'guest');
+            const prevType = state.myReactions[uid] || null;
+
+            if (prevType === type) {
+                // Bỏ cảm xúc đang chọn
+                delete state.myReactions[uid];
+                state.counts[type] = Math.max(0, (parseInt(state.counts[type] || 1, 10) - 1));
+            } else {
+                if (prevType && state.counts[prevType]) {
+                    state.counts[prevType] = Math.max(0, parseInt(state.counts[prevType], 10) - 1);
+                }
+                state.myReactions[uid] = type;
+                state.counts[type] = (parseInt(state.counts[type] || 0, 10) + 1);
+            }
+
+            const serialized = JSON.stringify(state);
+            localStorage.setItem(getReactionStateKey(qId), serialized);
+            renderQnaReactions(qId);
+
+            try {
+                await fetch(`/api/classrooms/${CLASSROOM_ID}/questions/${qId}/react`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reactionsData: serialized })
+                });
+            } catch (e) {}
+        }
+
+        function toggleReplyBox(qId, authorName) {
+            const box = document.getElementById('replyBox_' + qId);
+            const input = document.getElementById('detailReplyInput_' + qId);
+            if (!box) return;
+            const isHidden = box.style.display === 'none' || !box.style.display;
+            box.style.display = 'block';
+            if (input) {
+                if (authorName && !input.value.trim()) {
+                    input.value = `@${authorName} `;
+                }
+                input.focus();
+            } else if (!isHidden) {
+                box.style.display = 'none';
+            }
+        }
+
+        function appendReplyDomItem(qId, replyObj) {
+            const thread = document.getElementById('repliesList_' + qId);
+            if (!thread) return;
+            thread.style.display = 'flex';
+            const repId = replyObj.id || ('local_' + Date.now());
+            if (document.getElementById('qnaCard_' + repId)) return;
+
+            const name = replyObj.userFullName || replyObj.userName || CURRENT_USER_NAME || 'Học viên';
+            const initial = name.trim().charAt(0).toUpperCase();
+            const isStaffRole = replyObj.userRole === 'INSTRUCTOR' || replyObj.userRole === 'ADMIN';
+            const timeText = replyObj.timeText || 'Vừa xong';
+
+            const item = document.createElement('div');
+            item.id = 'qnaCard_' + repId;
+            item.className = 'qna-reply-item' + (isStaffRole ? ' staff-reply' : '');
+            item.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span style="width:26px; height:26px; border-radius:50%; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:11.5px; font-weight:800; display:grid; place-items:center;">${initial}</span>
+                        <b style="font-size:13px; color:#0c4a6e;"></b>
+                        ${isStaffRole ? '<span style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:10px; padding:1px 6px; border-radius:999px; font-weight:700;">Giảng viên</span>' : '<span style="background:#dbeafe; color:#2b5b7c; font-size:10px; padding:1px 6px; border-radius:999px; font-weight:600;">Học viên</span>'}
+                        <span style="font-size:11px; color: #527a9a;">${timeText}</span>
+                    </div>
+                </div>
+                <div class="rep-content-text" style="font-size:13.5px; color:#0c4a6e; line-height:1.5; padding-left:34px; white-space:pre-line;"></div>
+                <div style="display:flex; align-items:center; gap:8px; padding-left:34px; flex-wrap:wrap;">
+                    <div class="qna-react-wrapper" id="reactWrap_${repId}">
+                        <button type="button" class="qna-btn-action" style="padding:3px 9px; font-size:11.5px;" id="reactMainBtn_${repId}" onclick="toggleQnaReaction('${repId}', 'like')">
+                            <span id="reactMainIcon_${repId}">👍</span>
+                            <span id="reactMainLabel_${repId}">Thả cảm xúc</span>
+                        </button>
+                        <div class="qna-react-picker">
+                            <button type="button" class="qna-emoji-btn" title="Thích" onclick="toggleQnaReaction('${repId}', 'like')">👍</button>
+                            <button type="button" class="qna-emoji-btn" title="Yêu thích" onclick="toggleQnaReaction('${repId}', 'love')">❤️</button>
+                            <button type="button" class="qna-emoji-btn" title="Tuyệt vời" onclick="toggleQnaReaction('${repId}', 'fire')">🔥</button>
+                            <button type="button" class="qna-emoji-btn" title="Hữu ích" onclick="toggleQnaReaction('${repId}', 'idea')">💡</button>
+                            <button type="button" class="qna-emoji-btn" title="Vỗ tay" onclick="toggleQnaReaction('${repId}', 'clap')">👏</button>
+                            <button type="button" class="qna-emoji-btn" title="Haha" onclick="toggleQnaReaction('${repId}', 'haha')">😂</button>
+                        </div>
+                    </div>
+                    <button type="button" class="qna-btn-action rep-btn-reply" style="padding:3px 9px; font-size:11.5px;">
+                        <i class="fa-solid fa-reply"></i> Trả lời
+                    </button>
+                    <div class="qna-react-badges" id="reactBadges_${repId}"></div>
+                </div>
+            `;
+            item.querySelector('b').textContent = name;
+            item.querySelector('.rep-content-text').textContent = replyObj.content || '';
+            item.querySelector('.rep-btn-reply').onclick = () => toggleReplyBox(qId, name);
+            thread.appendChild(item);
+            renderQnaReactions(repId);
+        }
+
+        function initAllQnaReactionsAndReplies() {
+            document.querySelectorAll('[id^="qnaCard_"]').forEach(el => {
+                const qId = el.id.replace('qnaCard_', '');
+                renderQnaReactions(qId);
+            });
+            document.querySelectorAll('.qna-item[id^="qnaCard_"]').forEach(el => {
+                const qId = el.id.replace('qnaCard_', '');
+                try {
+                    const cached = JSON.parse(localStorage.getItem(getLocalRepliesKey(qId)) || '[]');
+                    cached.forEach(r => appendReplyDomItem(qId, r));
+                } catch (e) {}
+            });
+        }
+        initAllQnaReactionsAndReplies();
+
+        async function postDetailQuestion() {
+            const input = document.getElementById('detailQuestionInput');
+            const content = (input ? input.value : '').trim();
+            if (!content) {
+                alert('Vui lòng nhập nội dung câu hỏi hoặc bình luận!');
+                if (input) input.focus();
+                return;
+            }
+            try {
+                const res = await fetch(`/api/classrooms/${CLASSROOM_ID}/questions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: content })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    window.location.hash = '#section-qna';
+                    window.location.reload();
+                } else {
+                    alert(data ? data.message : 'Không thể gửi bình luận.');
+                }
+            } catch (e) {
+                alert('Lỗi kết nối khi gửi bình luận.');
+            }
+        }
+
+        async function replyDetailQuestion(qId) {
+            const input = document.getElementById('detailReplyInput_' + qId);
+            const reply = (input ? input.value : '').trim();
+            if (!reply) {
+                alert('Vui lòng nhập nội dung câu trả lời!');
+                if (input) input.focus();
+                return;
+            }
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const formattedNow = `${pad(now.getHours())}:${pad(now.getMinutes())} - ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+
+            try {
+                const res = await fetch(`/api/classrooms/${CLASSROOM_ID}/questions/${qId}/reply`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reply: reply })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    if (input) input.value = '';
+                    const replyObj = data.reply || {
+                        id: 'r_' + Date.now(),
+                        userFullName: CURRENT_USER_NAME,
+                        userRole: IS_STAFF ? 'INSTRUCTOR' : 'STUDENT',
+                        content: reply,
+                        timeText: formattedNow
+                    };
+                    if (!data.reply) {
+                        const list = JSON.parse(localStorage.getItem(getLocalRepliesKey(qId)) || '[]');
+                        list.push(replyObj);
+                        localStorage.setItem(getLocalRepliesKey(qId), JSON.stringify(list));
+                    }
+                    appendReplyDomItem(qId, replyObj);
+                    showFloatingToast('💬 Đã gửi câu trả lời của bạn!', true);
+                } else {
+                    // Fallback lưu trực tiếp cho học viên nếu server chưa kịp khởi động lại
+                    if (input) input.value = '';
+                    const fallbackObj = {
+                        id: 'r_' + Date.now(),
+                        userFullName: CURRENT_USER_NAME,
+                        userRole: IS_STAFF ? 'INSTRUCTOR' : 'STUDENT',
+                        content: reply,
+                        timeText: formattedNow
+                    };
+                    const list = JSON.parse(localStorage.getItem(getLocalRepliesKey(qId)) || '[]');
+                    list.push(fallbackObj);
+                    localStorage.setItem(getLocalRepliesKey(qId), JSON.stringify(list));
+                    appendReplyDomItem(qId, fallbackObj);
+                    showFloatingToast('💬 Đã gửi câu trả lời của bạn!', true);
+                }
+            } catch (e) {
+                alert('Lỗi kết nối khi gửi câu trả lời.');
+            }
+        }
+
+        async function deleteDetailQuestion(qId) {
+            if (!confirm('Bạn có chắc chắn muốn xóa bình luận này?')) return;
+            try {
+                const res = await fetch(`/api/classrooms/${CLASSROOM_ID}/questions/${qId}/delete`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    const card = document.getElementById('qnaCard_' + qId);
+                    if (card) card.remove();
+                } else {
+                    alert(data ? data.message : 'Không thể xóa bình luận.');
+                }
+            } catch (e) {
+                alert('Lỗi kết nối khi xóa bình luận.');
+            }
+        }
+
+        // ==================== ĐÁNH GIÁ BUỔI HỌC (RATING & FEEDBACK) ====================
+        function pickDetailStar(val) {
+            selectedDetailStar = val;
+            const stars = document.querySelectorAll('#detailStarPicker i');
+            const labels = [
+                '1 sao - Chưa hài lòng',
+                '2 sao - Cần cải thiện',
+                '3 sao - Bình thường',
+                '4 sao - Tốt, hữu ích',
+                '5 sao - Rất tuyệt vời'
+            ];
+            stars.forEach((s, idx) => {
+                s.style.color = idx < val ? '#f59e0b' : '#cbd5e1';
+            });
+            const txt = document.getElementById('detailStarText');
+            if (txt) txt.textContent = labels[val - 1];
+        }
+
+        async function submitDetailFeedback() {
+            const comment = (document.getElementById('detailFeedbackComment') ? document.getElementById('detailFeedbackComment').value : '').trim();
+            try {
+                const res = await fetch(`/api/classrooms/${CLASSROOM_ID}/feedback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rating: selectedDetailStar, comment: comment })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    const avgEl = document.getElementById('sideAvgRating');
+                    if (avgEl && data.rating) avgEl.textContent = data.rating;
+                    showFloatingToast('⭐ Đã lưu đánh giá buổi học của bạn!', true);
+                    setTimeout(() => { window.location.reload(); }, 900);
+                } else {
+                    alert(data ? data.message : 'Lỗi gửi đánh giá.');
+                }
+            } catch (e) {
+                alert('Lỗi khi gửi đánh giá buổi học.');
+            }
+        }
+
+        // ==================== CỬA SỔ TỔNG HỢP & LỌC PHÂN LOẠI ĐÁNH GIÁ ====================
+        let currentFeedbackModalFilter = 'ALL';
+
+        function openFeedbackSummaryModal() {
+            computeFeedbackBreakdown();
+            setFeedbackModalFilter('ALL');
+            openModal('allFeedbacksModal');
+        }
+
+        function computeFeedbackBreakdown() {
+            const items = document.querySelectorAll('#fbModalItemsContainer .fb-modal-item');
+            const total = items.length;
+            const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            items.forEach(item => {
+                const r = parseInt(item.getAttribute('data-rating') || '5', 10);
+                if (counts[r] !== undefined) counts[r]++;
+            });
+            [1, 2, 3, 4, 5].forEach(star => {
+                const bar = document.getElementById('fbBar_' + star);
+                const cnt = document.getElementById('fbCount_' + star);
+                if (cnt) cnt.textContent = counts[star];
+                if (bar) {
+                    const pct = total > 0 ? Math.round((counts[star] / total) * 100) : 0;
+                    bar.style.width = pct + '%';
+                }
+            });
+        }
+
+        function setFeedbackModalFilter(filterVal) {
+            currentFeedbackModalFilter = filterVal;
+            const pills = document.querySelectorAll('#fbModalFilterPills .fb-filter-pill');
+            pills.forEach(p => {
+                const isMatch = p.getAttribute('data-filter') === filterVal;
+                p.style.borderColor = isMatch ? '#0ea5e9' : '#dbeafe';
+                p.style.background = isMatch ? '#f0f9ff' : '#fff';
+                p.style.color = isMatch ? '#0369a1' : '#2b5b7c';
+            });
+            applyFeedbackModalFilters();
+        }
+
+        function applyFeedbackModalFilters() {
+            const container = document.getElementById('fbModalItemsContainer');
+            if (!container) return;
+            const items = Array.from(container.querySelectorAll('.fb-modal-item'));
+            const sortSelect = document.getElementById('fbModalSortSelect');
+            const sortMode = sortSelect ? sortSelect.value : 'NEWEST';
+
+            // Sắp xếp danh sách
+            items.sort((a, b) => {
+                const rA = parseInt(a.getAttribute('data-rating') || '5', 10);
+                const rB = parseInt(b.getAttribute('data-rating') || '5', 10);
+                const iA = parseInt(a.getAttribute('data-index') || '0', 10);
+                const iB = parseInt(b.getAttribute('data-index') || '0', 10);
+                if (sortMode === 'HIGHEST') return rB !== rA ? rB - rA : iA - iB;
+                if (sortMode === 'LOWEST') return rA !== rB ? rA - rB : iA - iB;
+                return iA - iB;
+            });
+            items.forEach(item => container.appendChild(item));
+
+            // Lọc hiển thị theo phân loại
+            let visibleCount = 0;
+            items.forEach(item => {
+                const r = parseInt(item.getAttribute('data-rating') || '5', 10);
+                const hasComment = item.getAttribute('data-has-comment') === '1';
+                let show = true;
+                if (currentFeedbackModalFilter === 'POSITIVE') {
+                    show = r >= 4;
+                } else if (currentFeedbackModalFilter === 'CRITICAL') {
+                    show = r <= 3;
+                } else if (currentFeedbackModalFilter === 'WITH_COMMENT') {
+                    show = hasComment;
+                } else if (['1', '2', '3', '4', '5'].includes(currentFeedbackModalFilter)) {
+                    show = r === parseInt(currentFeedbackModalFilter, 10);
+                }
+                item.style.display = show ? 'flex' : 'none';
+                if (show) visibleCount++;
+            });
+
+            const emptyMsg = document.getElementById('noFilteredFeedbackMsg');
+            if (emptyMsg) {
+                emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+                container.appendChild(emptyMsg);
+            }
+        }
+
+        // Khởi tạo số sao đã chọn
+        pickDetailStar(selectedDetailStar);
+
+        // Đếm ngược nếu lớp UPCOMING
+        setInterval(() => {
+            const el = document.getElementById('heroCountdownText');
+            if (!el) return;
+            const startStr = el.getAttribute('data-start');
+            if (!startStr) return;
+            const diff = new Date(startStr).getTime() - Date.now();
+            if (diff > 0) {
+                const totalSec = Math.floor(diff / 1000);
+                const d = Math.floor(totalSec / 86400);
+                const h = Math.floor((totalSec % 86400) / 3600);
+                const m = Math.floor((totalSec % 3600) / 60);
+                const s = totalSec % 60;
+                el.textContent = d > 0 ? `(còn ${d} ngày ${h}h)` : `(còn ${h}h ${m}p ${s}s)`;
+            } else {
+                el.textContent = '';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

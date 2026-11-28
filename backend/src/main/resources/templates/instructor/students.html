@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Theo dõi Học viên | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý &amp; Theo dõi Học viên</h1>
+                    <p>Xem danh sách học viên tham gia khóa học, giám sát tiến độ hoàn thành và điểm trung bình thực tế.</p>
+                </div>
+                <a th:href="@{/instructor/students/export}" class="btn btn-sm btn-outline" style="text-decoration:none;"><i class="fa-solid fa-file-excel"></i> Xuất file CSV/Excel</a>
+            </div>
+
+            <!-- Filter -->
+            <form method="get" th:action="@{/instructor/students}" class="filter-bar">
+                <input type="text" name="search" th:value="${search}" placeholder="Tìm kiếm theo tên, email..." style="width:280px;">
+                <select name="courseId" onchange="this.form.submit()">
+                    <option value="">Tất cả khóa học</option>
+                    <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}" th:selected="${selectedCourseId == c.id}">Khóa học</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Lọc</button>
+            </form>
+
+            <!-- Students List -->
+            <div class="admin-card">
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Học viên</th>
+                                <th>Khóa học tham gia</th>
+                                <th>Tiến độ học</th>
+                                <th>Điểm TB Thi thử</th>
+                                <th>Ngày đăng ký</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${studentRows == null or studentRows.isEmpty()}">
+                                <td colspan="5" style="text-align:center; padding:32px; color:var(--muted);">Chưa có học viên nào đăng ký khóa học.</td>
+                            </tr>
+                            <tr th:each="row : ${studentRows}">
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <div class="avatar-sm" style="background:#0ea5e9;"
+                                             th:text="${#strings.substring((row.user.fullName != null and !row.user.fullName.isEmpty() ? row.user.fullName : row.user.userName), 0, 1).toUpperCase()}">U</div>
+                                        <div>
+                                            <b th:text="${row.user.fullName != null ? row.user.fullName : row.user.userName}">Học viên</b>
+                                            <div style="font-size:0.75rem; color:var(--muted);" th:text="${row.user.email}">email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${row.course.title}">Khóa học</td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <div style="background:#dbeafe; border-radius:999px; height:6px; width:100px; overflow:hidden;">
+                                            <div style="background:#0ea5e9; height:100%;" th:style="'background:#0ea5e9; height:100%; width:' + ${row.progressPct} + '%;'"></div>
+                                        </div>
+                                        <span style="font-weight:700; font-size:0.8rem;" th:text="${row.progressPct + '%'}">0%</span>
+                                    </div>
+                                </td>
+                                <td><span style="color:#0ea5e9; font-weight:700;" th:text="${row.avgScore + ' / 10'}">0 / 10</span></td>
+                                <td th:text="${row.enrolledAt != null ? #temporals.format(row.enrolledAt, 'dd/MM/yyyy') : '--'}">--</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

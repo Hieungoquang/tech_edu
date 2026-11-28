@@ -1,0 +1,900 @@
+<div th:fragment="ai_quiz_generator_modal" xmlns:th="http://www.thymeleaf.org">
+    <!-- ========================================================
+         TechEdu AI Mock Exam & Quiz Generator Modal
+         ======================================================== -->
+    <div id="aiQuizModal" class="ai-modal-overlay" style="display: none;" role="dialog" aria-modal="true">
+        <div class="ai-modal-box">
+            <!-- Modal Header -->
+            <div class="ai-modal-header">
+                <div class="ai-modal-title-group">
+                    <div class="ai-modal-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generator</div>
+                    <h2 class="ai-modal-title">Tạo Đề Thi &amp; Bộ Câu Hỏi Trắc Nghiệm Tự Động</h2>
+                    <p class="ai-modal-sub">Trích xuất nội dung từ Bài học hoặc Tài liệu để Gemini 1.5 Flash tạo câu hỏi khảo thí chuẩn hóa.</p>
+                </div>
+                <button type="button" class="ai-modal-close-btn" onclick="closeAiQuizModal()" title="Đóng modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Steps) -->
+            <div class="ai-modal-body">
+                <!-- STEP 1: CONFIGURATION FORM -->
+                <div id="ai-quiz-step-config">
+                    <!-- Source Selection Tabs -->
+                    <div class="ai-source-tabs">
+                        <button type="button" class="ai-source-tab active" onclick="selectQuizSourceTab('lesson')" id="tabSourceLesson">
+                            <i class="fa-solid fa-book-open"></i> Theo Bài học
+                        </button>
+                        <button type="button" class="ai-source-tab" onclick="selectQuizSourceTab('document')" id="tabSourceDoc">
+                            <i class="fa-solid fa-file-pdf"></i> Theo File Tài liệu
+                        </button>
+                        <button type="button" class="ai-source-tab" onclick="selectQuizSourceTab('topic')" id="tabSourceTopic">
+                            <i class="fa-solid fa-lightbulb"></i> Nhập Chủ đề tự do
+                        </button>
+                    </div>
+
+                    <!-- Source Details -->
+                    <div class="ai-source-content">
+                        <!-- Pane 1: Lesson -->
+                        <div id="paneSourceLesson" class="ai-tab-pane">
+                            <label class="ai-form-label">Chọn Bài học nguồn:</label>
+                            <select id="aiQuizLessonSelect" class="ai-form-select">
+                                <option value="">-- Đang tải danh sách bài học... --</option>
+                            </select>
+                            <small class="ai-form-help">AI sẽ phân tích toàn bộ tiêu đề, lý thuyết và hướng dẫn thực hành của bài học này.</small>
+                        </div>
+
+                        <!-- Pane 2: Document -->
+                        <div id="paneSourceDoc" class="ai-tab-pane" style="display: none;">
+                            <label class="ai-form-label">Chọn File Tài liệu PDF / Word:</label>
+                            <select id="aiQuizDocSelect" class="ai-form-select">
+                                <option value="">-- Đang tải danh sách tài liệu... --</option>
+                            </select>
+                            <small class="ai-form-help">AI sẽ đọc trực tiếp nội dung các trang tài liệu văn bản để đặt câu hỏi.</small>
+                        </div>
+
+                        <!-- Pane 3: Topic -->
+                        <div id="paneSourceTopic" class="ai-tab-pane" style="display: none;">
+                            <label class="ai-form-label">Chủ đề hoặc kỹ năng cần kiểm tra:</label>
+                            <input type="text" id="aiQuizTopicInput" class="ai-form-input" placeholder="Ví dụ: Hàm VLOOKUP và IF nhiều điều kiện, phím tắt định dạng bảng trong Word..." />
+                            <small class="ai-form-help">Mô tả cụ thể những kiến thức bạn muốn có trong đề thi.</small>
+                        </div>
+                    </div>
+
+                    <!-- Exam Attributes Grid -->
+                    <div class="ai-config-grid">
+                        <div>
+                            <label class="ai-form-label">Chuyên môn / Môn học:</label>
+                            <select id="aiQuizCategory" class="ai-form-select">
+                                <option value="Microsoft Word">Microsoft Word</option>
+                                <option value="Microsoft Excel">Microsoft Excel</option>
+                                <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                                <option value="Tin học cơ bản - IC3">Tin học cơ bản - IC3</option>
+                                <option value="Lập trình &amp; CNTT đại cương">Lập trình &amp; CNTT đại cương</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="ai-form-label">Số lượng câu hỏi:</label>
+                            <select id="aiQuizNumQuestions" class="ai-form-select">
+                                <option value="3">3 câu (Kiểm tra nhanh)</option>
+                                <option value="5" selected>5 câu (Tiêu chuẩn)</option>
+                                <option value="10">10 câu (Đề thi thử mở rộng)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="ai-form-label">Độ khó mong muốn:</label>
+                            <select id="aiQuizDifficulty" class="ai-form-select">
+                                <option value="1">Dễ (Nhận biết khái niệm)</option>
+                                <option value="2" selected>Trung bình (Thông hiểu &amp; Áp dụng)</option>
+                                <option value="3">Khó (Vận dụng cao &amp; Tình huống)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <div class="ai-modal-action-row">
+                        <button type="button" class="btn btn-outline" onclick="closeAiQuizModal()">Hủy</button>
+                        <button type="button" class="ai-btn-generate" onclick="startGenerateQuiz()" id="btnStartGenerate">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Khởi tạo với Gemini AI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LOADING STATE -->
+                <div id="ai-quiz-step-loading" style="display: none; text-align: center; padding: 40px 20px;">
+                    <div class="ai-loading-spinner"></div>
+                    <h3 style="font-size: 17px; font-weight: 800; color: #0c4a6e; margin-top: 18px;">Gemini Flash đang đọc tài liệu &amp; soạn đề thi...</h3>
+                    <p style="color: #64748b; font-size: 13.5px; max-width: 480px; margin: 6px auto 0;">Hệ thống đang phân tích ngữ cảnh, tạo 4 đáp án logic và viết lời giải chi tiết cho từng câu hỏi.</p>
+                </div>
+
+                <!-- STEP 2: REVIEW & EDIT QUESTIONS -->
+                <div id="ai-quiz-step-review" style="display: none;">
+                    <div class="ai-review-header-bar">
+                        <div>
+                            <span class="ai-review-count-badge" id="aiReviewCountBadge">5 câu hỏi đã tạo</span>
+                            <span style="font-size: 12.5px; color: #64748b; margin-left: 8px;">Bạn có thể chỉnh sửa nội dung, đổi đáp án đúng hoặc xóa bớt câu không vừa ý.</span>
+                        </div>
+                        <button type="button" class="ai-btn-sm-secondary" onclick="addCustomQuestionCard()">
+                            <i class="fa-solid fa-plus"></i> Thêm câu hỏi
+                        </button>
+                    </div>
+
+                    <!-- Questions List Container -->
+                    <div id="ai-questions-review-list" class="ai-questions-review-list"></div>
+
+                    <!-- Save Target Destination Options -->
+                    <div class="ai-save-destination-card">
+                        <h4 style="font-size: 14.5px; font-weight: 800; color: #0c4a6e; margin: 0 0 10px;">Lựa chọn nơi lưu trữ:</h4>
+                        <div class="ai-dest-radios">
+                            <label class="ai-radio-item">
+                                <input type="radio" name="saveDestType" value="newExam" checked onchange="handleSaveDestChange()" />
+                                <div>
+                                    <strong>Tạo Đề thi thử (Mock Exam) mới</strong>
+                                    <small>Tạo một đề thi hoàn chỉnh với các câu hỏi này để học viên làm bài tính giờ.</small>
+                                </div>
+                            </label>
+                            <label class="ai-radio-item">
+                                <input type="radio" name="saveDestType" value="existingExam" onchange="handleSaveDestChange()" />
+                                <div>
+                                    <strong>Gắn vào Đề thi đã có sẵn</strong>
+                                    <small>Bổ sung các câu hỏi này vào một đề thi thử có sẵn trong hệ thống.</small>
+                                </div>
+                            </label>
+                            <label class="ai-radio-item">
+                                <input type="radio" name="saveDestType" value="bankOnly" onchange="handleSaveDestChange()" />
+                                <div>
+                                    <strong>Chỉ lưu vào Ngân hàng câu hỏi</strong>
+                                    <small>Lưu câu hỏi tự do để sử dụng ghép đề ngẫu nhiên sau này.</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Form details when creating new exam -->
+                        <div id="destNewExamForm" class="ai-dest-subform" style="margin-top: 12px;">
+                            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+                                <div>
+                                    <label class="ai-form-label">Tên Đề thi mới:</label>
+                                    <input type="text" id="aiNewExamTitle" class="ai-form-input" placeholder="Ví dụ: Đề thi thử Tin học văn phòng MOS Word - Chuyên đề 1" />
+                                </div>
+                                <div>
+                                    <label class="ai-form-label">Thời gian làm bài (phút):</label>
+                                    <input type="number" id="aiNewExamDuration" class="ai-form-input" value="45" min="5" max="180" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form details when appending to existing exam -->
+                        <div id="destExistingExamForm" class="ai-dest-subform" style="display: none; margin-top: 12px;">
+                            <label class="ai-form-label">Chọn Đề thi muốn bổ sung câu hỏi:</label>
+                            <select id="aiExistingExamSelect" class="ai-form-select">
+                                <option value="">-- Chọn đề thi --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Review Actions -->
+                    <div class="ai-modal-action-row" style="margin-top: 18px;">
+                        <button type="button" class="btn btn-outline" onclick="backToQuizConfig()">
+                            <i class="fa-solid fa-arrow-left"></i> Quay lại cấu hình
+                        </button>
+                        <button type="button" class="ai-btn-save-quiz" onclick="saveGeneratedQuizToSystem()" id="btnSaveQuiz">
+                            <i class="fa-solid fa-floppy-disk"></i> Xác nhận &amp; Lưu vào Hệ thống
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Quiz Generator Styling -->
+    <style>
+        .ai-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            animation: aiFadeIn 0.2s ease;
+        }
+
+        .ai-modal-box {
+            background: #ffffff;
+            width: 860px;
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: aiSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .ai-modal-header {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
+            border-bottom: 1px solid #bae6fd;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .ai-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: #0284c7;
+            border: 1px solid #7dd3fc;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .ai-modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0c4a6e;
+            letter-spacing: -0.2px;
+        }
+
+        .ai-modal-sub {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .ai-modal-close-btn {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #bae6fd;
+            color: #0c4a6e;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .ai-modal-close-btn:hover {
+            background: #ffffff;
+            color: #ef4444;
+            transform: scale(1.05);
+        }
+
+        .ai-modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Source tabs */
+        .ai-source-tabs {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .ai-source-tab {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .ai-source-tab.active {
+            background: #ffffff;
+            color: #0284c7;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .ai-form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .ai-form-select, .ai-form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+            font-family: inherit;
+            background: #ffffff;
+        }
+
+        .ai-form-select:focus, .ai-form-input:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+
+        .ai-form-help {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .ai-config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+            padding: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+        }
+
+        .ai-modal-action-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .ai-btn-generate {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .ai-btn-generate:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38);
+        }
+
+        .ai-loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e0f2fe;
+            border-top-color: #0ea5e9;
+            border-radius: 50%;
+            animation: aiSpin 0.9s infinite linear;
+            margin: 0 auto;
+        }
+
+        @keyframes aiSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Review List */
+        .ai-review-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .ai-review-count-badge {
+            background: #e0f2fe;
+            color: #0284c7;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        .ai-btn-sm-secondary {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ai-btn-sm-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .ai-questions-review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 440px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .ai-q-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            position: relative;
+        }
+
+        .ai-q-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .ai-q-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0284c7;
+            background: #f0f7ff;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .ai-btn-del-q {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .ai-btn-del-q:hover {
+            background: #fecaca;
+        }
+
+        .ai-option-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .ai-option-radio-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 65px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .ai-option-radio-wrap.active {
+            color: #059669;
+        }
+
+        /* Save Destination Form */
+        .ai-save-destination-card {
+            margin-top: 20px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .ai-dest-radios {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-radio-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13.5px;
+        }
+
+        .ai-radio-item small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .ai-btn-save-quiz {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .ai-btn-save-quiz:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
+        }
+    </style>
+
+    <!-- AI Quiz Generator Script -->
+    <script>
+        (function() {
+            let currentSourceTab = 'lesson';
+            let currentQuestions = [];
+            let sourcesLoaded = false;
+
+            window.openAiQuizModal = function() {
+                const modal = document.getElementById('aiQuizModal');
+                if (!modal) return;
+                modal.style.display = 'flex';
+                resetQuizWizard();
+                if (!sourcesLoaded) {
+                    loadQuizSources();
+                }
+            };
+
+            window.closeAiQuizModal = function() {
+                const modal = document.getElementById('aiQuizModal');
+                if (modal) modal.style.display = 'none';
+            };
+
+            function resetQuizWizard() {
+                document.getElementById('ai-quiz-step-config').style.display = 'block';
+                document.getElementById('ai-quiz-step-loading').style.display = 'none';
+                document.getElementById('ai-quiz-step-review').style.display = 'none';
+                currentQuestions = [];
+            }
+
+            window.selectQuizSourceTab = function(type) {
+                currentSourceTab = type;
+                document.getElementById('tabSourceLesson').classList.toggle('active', type === 'lesson');
+                document.getElementById('tabSourceDoc').classList.toggle('active', type === 'document');
+                document.getElementById('tabSourceTopic').classList.toggle('active', type === 'topic');
+
+                document.getElementById('paneSourceLesson').style.display = (type === 'lesson') ? 'block' : 'none';
+                document.getElementById('paneSourceDoc').style.display = (type === 'document') ? 'block' : 'none';
+                document.getElementById('paneSourceTopic').style.display = (type === 'topic') ? 'block' : 'none';
+            };
+
+            async function loadQuizSources() {
+                try {
+                    const res = await fetch('/api/ai/quiz-sources');
+                    const data = await res.json();
+                    sourcesLoaded = true;
+
+                    // Lessons dropdown
+                    const lessonSel = document.getElementById('aiQuizLessonSelect');
+                    if (lessonSel && data.lessons) {
+                        lessonSel.innerHTML = '<option value="">-- Chọn bài học --</option>' +
+                            data.lessons.map(l => `<option value="${l.id}">📘 ${escapeHtml(l.title)}</option>`).join('');
+                        if (window.CURRENT_LESSON_ID && data.lessons.some(l => l.id == window.CURRENT_LESSON_ID)) {
+                            lessonSel.value = window.CURRENT_LESSON_ID;
+                        }
+                    }
+
+                    // Documents dropdown
+                    const docSel = document.getElementById('aiQuizDocSelect');
+                    if (docSel && data.documents) {
+                        docSel.innerHTML = '<option value="">-- Chọn file tài liệu --</option>' +
+                            data.documents.map(d => `<option value="${d.id}">📄 ${escapeHtml(d.title || d.fileName)}</option>`).join('');
+                    }
+
+                    // Existing exams dropdown
+                    const examSel = document.getElementById('aiExistingExamSelect');
+                    if (examSel && data.exams) {
+                        examSel.innerHTML = '<option value="">-- Chọn đề thi --</option>' +
+                            data.exams.map(e => `<option value="${e.id}">📝 ${escapeHtml(e.title)} (${e.totalQuestions} câu)</option>`).join('');
+                    }
+                } catch (err) {
+                    console.error('Failed to load quiz sources:', err);
+                }
+            }
+
+            window.startGenerateQuiz = async function() {
+                const lessonId = (currentSourceTab === 'lesson') ? document.getElementById('aiQuizLessonSelect').value : null;
+                const docId = (currentSourceTab === 'document') ? document.getElementById('aiQuizDocSelect').value : null;
+                const topic = (currentSourceTab === 'topic') ? document.getElementById('aiQuizTopicInput').value.trim() : null;
+
+                if (currentSourceTab === 'lesson' && !lessonId) {
+                    alert('Vui lòng chọn một bài học để AI đọc nội dung!');
+                    return;
+                }
+                if (currentSourceTab === 'document' && !docId) {
+                    alert('Vui lòng chọn một file tài liệu!');
+                    return;
+                }
+                if (currentSourceTab === 'topic' && !topic) {
+                    alert('Vui lòng nhập chủ đề câu hỏi!');
+                    return;
+                }
+
+                const category = document.getElementById('aiQuizCategory').value;
+                const numQuestions = parseInt(document.getElementById('aiQuizNumQuestions').value, 10);
+                const difficulty = parseInt(document.getElementById('aiQuizDifficulty').value, 10);
+
+                // Show loading
+                document.getElementById('ai-quiz-step-config').style.display = 'none';
+                document.getElementById('ai-quiz-step-loading').style.display = 'block';
+
+                try {
+                    const response = await fetch('/api/ai/generate-quiz', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            lessonId: lessonId ? parseInt(lessonId, 10) : null,
+                            documentId: docId ? parseInt(docId, 10) : null,
+                            topic: topic,
+                            category: category,
+                            numQuestions: numQuestions,
+                            difficulty: difficulty
+                        })
+                    });
+
+                    const data = await response.json();
+                    document.getElementById('ai-quiz-step-loading').style.display = 'none';
+
+                    if (data.success && data.questions && data.questions.length > 0) {
+                        currentQuestions = data.questions;
+                        renderReviewList();
+                        document.getElementById('ai-quiz-step-review').style.display = 'block';
+
+                        // Default new exam title
+                        const titleInput = document.getElementById('aiNewExamTitle');
+                        if (titleInput) {
+                            const nowStr = new Date().toLocaleDateString('vi-VN');
+                            titleInput.value = `Đề thi thử ${category} - Tạo bởi AI (${nowStr})`;
+                        }
+                    } else {
+                        alert(data.message || 'Không thể tạo câu hỏi trắc nghiệm. Vui lòng thử lại!');
+                        document.getElementById('ai-quiz-step-config').style.display = 'block';
+                    }
+                } catch (err) {
+                    document.getElementById('ai-quiz-step-loading').style.display = 'none';
+                    document.getElementById('ai-quiz-step-config').style.display = 'block';
+                    alert('Lỗi kết nối máy chủ khi tạo câu hỏi: ' + err.message);
+                }
+            };
+
+            function renderReviewList() {
+                const list = document.getElementById('ai-questions-review-list');
+                const badge = document.getElementById('aiReviewCountBadge');
+                if (badge) badge.innerText = `${currentQuestions.length} câu hỏi đã tạo`;
+
+                list.innerHTML = currentQuestions.map((q, idx) => `
+                    <div class="ai-q-card" id="qcard-${q.tempId}">
+                        <div class="ai-q-card-header">
+                            <span class="ai-q-badge">Câu ${idx + 1}</span>
+                            <button type="button" class="ai-btn-del-q" onclick="deleteQuestionCard('${q.tempId}')" title="Xóa câu này">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        <div>
+                            <label class="ai-form-label" style="font-size:12px;">Nội dung câu hỏi:</label>
+                            <input type="text" class="ai-form-input" value="${escapeHtml(q.questionText)}"
+                                   onchange="updateQuestionField('${q.tempId}', 'questionText', this.value)" />
+                        </div>
+                        <div style="margin-top: 10px;">
+                            ${renderOptionRow(q, 'A', q.optionA)}
+                            ${renderOptionRow(q, 'B', q.optionB)}
+                            ${renderOptionRow(q, 'C', q.optionC)}
+                            ${renderOptionRow(q, 'D', q.optionD)}
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label class="ai-form-label" style="font-size:12px;">Lời giải thích chi tiết:</label>
+                            <input type="text" class="ai-form-input" style="font-size:12.5px; color:#475569;"
+                                   value="${escapeHtml(q.explanation || '')}"
+                                   onchange="updateQuestionField('${q.tempId}', 'explanation', this.value)" />
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function renderOptionRow(q, optKey, optValue) {
+                const isCorrect = (q.correctAnswer === optKey);
+                return `
+                    <div class="ai-option-row">
+                        <label class="ai-option-radio-wrap ${isCorrect ? 'active' : ''}">
+                            <input type="radio" name="opt_correct_${q.tempId}" value="${optKey}"
+                                   ${isCorrect ? 'checked' : ''}
+                                   onchange="updateCorrectAnswer('${q.tempId}', '${optKey}')" />
+                            <span>${optKey}. ${isCorrect ? '✓' : ''}</span>
+                        </label>
+                        <input type="text" class="ai-form-input" style="font-size:13px;" value="${escapeHtml(optValue || '')}"
+                               onchange="updateQuestionField('${q.tempId}', 'option${optKey}', this.value)" />
+                    </div>
+                `;
+            }
+
+            window.updateQuestionField = function(tempId, field, val) {
+                const q = currentQuestions.find(item => item.tempId === tempId);
+                if (q) q[field] = val;
+            };
+
+            window.updateCorrectAnswer = function(tempId, correctKey) {
+                const q = currentQuestions.find(item => item.tempId === tempId);
+                if (q) {
+                    q.correctAnswer = correctKey;
+                    renderReviewList();
+                }
+            };
+
+            window.deleteQuestionCard = function(tempId) {
+                currentQuestions = currentQuestions.filter(item => item.tempId !== tempId);
+                renderReviewList();
+            };
+
+            window.addCustomQuestionCard = function() {
+                currentQuestions.push({
+                    tempId: 'custom-' + Math.random().toString(36).substring(2, 9),
+                    questionText: 'Câu hỏi mới tự soạn...',
+                    optionA: 'Lựa chọn A',
+                    optionB: 'Lựa chọn B',
+                    optionC: 'Lựa chọn C',
+                    optionD: 'Lựa chọn D',
+                    correctAnswer: 'A',
+                    explanation: 'Giải thích câu trả lời đúng...',
+                    difficulty: 2,
+                    category: document.getElementById('aiQuizCategory').value
+                });
+                renderReviewList();
+            };
+
+            window.handleSaveDestChange = function() {
+                const destType = document.querySelector('input[name="saveDestType"]:checked').value;
+                document.getElementById('destNewExamForm').style.display = (destType === 'newExam') ? 'block' : 'none';
+                document.getElementById('destExistingExamForm').style.display = (destType === 'existingExam') ? 'block' : 'none';
+            };
+
+            window.backToQuizConfig = function() {
+                document.getElementById('ai-quiz-step-review').style.display = 'none';
+                document.getElementById('ai-quiz-step-config').style.display = 'block';
+            };
+
+            window.saveGeneratedQuizToSystem = async function() {
+                if (!currentQuestions || currentQuestions.length === 0) {
+                    alert('Chưa có câu hỏi nào để lưu!');
+                    return;
+                }
+
+                const destType = document.querySelector('input[name="saveDestType"]:checked').value;
+                const category = document.getElementById('aiQuizCategory').value;
+
+                let createNewExam = false;
+                let existingExamId = null;
+                let saveToQuestionBank = false;
+                let examTitle = '';
+                let durationMinutes = 45;
+
+                if (destType === 'newExam') {
+                    createNewExam = true;
+                    examTitle = document.getElementById('aiNewExamTitle').value.trim();
+                    durationMinutes = parseInt(document.getElementById('aiNewExamDuration').value, 10) || 45;
+                    if (!examTitle) {
+                        alert('Vui lòng nhập tên Đề thi mới!');
+                        return;
+                    }
+                } else if (destType === 'existingExam') {
+                    const selVal = document.getElementById('aiExistingExamSelect').value;
+                    if (!selVal) {
+                        alert('Vui lòng chọn một đề thi đã có!');
+                        return;
+                    }
+                    existingExamId = parseInt(selVal, 10);
+                } else {
+                    saveToQuestionBank = true;
+                }
+
+                const saveBtn = document.getElementById('btnSaveQuiz');
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu vào hệ thống...';
+                }
+
+                try {
+                    const res = await fetch('/api/ai/save-quiz', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            createNewExam: createNewExam,
+                            existingExamId: existingExamId,
+                            saveToQuestionBank: saveToQuestionBank,
+                            examTitle: examTitle,
+                            examCategory: category,
+                            durationMinutes: durationMinutes,
+                            questions: currentQuestions
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (data.success) {
+                        window.closeAiQuizModal();
+                        const goNext = () => {
+                            if (data.createdExamId) {
+                                window.location.href = '/mock-exam?search=' + encodeURIComponent(data.createdExamTitle || '');
+                            } else {
+                                window.location.reload();
+                            }
+                        };
+                        if (window.showAlertModal) {
+                            window.showAlertModal(`🎉 Thành công! Đã lưu ${data.savedCount} câu hỏi trắc nghiệm vào hệ thống!`, goNext);
+                        } else {
+                            alert(`🎉 Thành công! Đã lưu ${data.savedCount} câu hỏi trắc nghiệm vào hệ thống!`);
+                            goNext();
+                        }
+                    } else {
+                        alert(data.message || 'Không thể lưu câu hỏi.');
+                        if (saveBtn) {
+                            saveBtn.disabled = false;
+                            saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Xác nhận &amp; Lưu vào Hệ thống';
+                        }
+                    }
+                } catch (err) {
+                    alert('Lỗi lưu câu hỏi: ' + err.message);
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Xác nhận &amp; Lưu vào Hệ thống';
+                    }
+                }
+            };
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                return String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+        })();
+    </script>
+</div>

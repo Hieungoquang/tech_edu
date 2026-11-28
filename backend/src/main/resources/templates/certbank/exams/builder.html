@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Cấu trúc đề luyện tập</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+    <div th:replace="~{admin/layout/base :: aside}"></div>
+
+    <div class="admin-main">
+        <div th:replace="~{admin/layout/base :: header}"></div>
+
+        <main class="admin-content" style="padding: 24px;">
+            <div style="margin-bottom:16px;">
+                <a th:href="@{/certbank/exams}" style="color:#0ea5e9; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách đề luyện tập
+                </a>
+            </div>
+
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h2><i class="fa-solid fa-sliders" style="color:#0ea5e9; margin-right:8px;"></i> Cấu trúc đề: <span th:text="${exam.title}">Tên đề</span></h2>
+                    <p style="color:#527a9a; font-size:14px; margin-top:4px;">Ghép các câu hỏi trắc nghiệm và bài thực hành vào đề, điều chỉnh điểm số và xuất bản đề.</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <!-- Trạng thái -->
+                    <form th:action="@{/certbank/exams/{id}/status(id=${exam.id})}" method="post" style="display:inline-flex; gap:8px;">
+                        <select name="status" style="padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; font-weight:600;">
+                            <option value="DRAFT" th:selected="${exam.status == 'DRAFT'}">Bản nháp (DRAFT)</option>
+                            <option value="REVIEW" th:selected="${exam.status == 'REVIEW'}">Chờ duyệt (REVIEW)</option>
+                            <option th:if="${user.admin}" value="PUBLISHED" th:selected="${exam.status == 'PUBLISHED'}">Xuất bản (PUBLISHED)</option>
+                            <option th:if="${user.admin}" value="CLOSED" th:selected="${exam.status == 'CLOSED'}">Đóng đề (CLOSED)</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu trạng thái</button>
+                    </form>
+                    <a th:href="@{/certbank/exams/{id}/results(id=${exam.id})}" class="btn btn-outline" style="text-decoration:none;">
+                        <i class="fa-solid fa-square-poll-vertical"></i> Xem kết quả
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tổng quan đề -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
+                <div style="background:#fff; padding:16px; border-radius:10px; border:1px solid #dbeafe;">
+                    <div style="font-size:12px; color:#527a9a; font-weight:600;">DẠNG ĐỀ THI</div>
+                    <div style="font-size:16px; font-weight:800; margin-top:6px; color:#0c4a6e;" th:text="${exam.formatLabel}">Kết hợp lý thuyết và thực hành</div>
+                </div>
+                <div style="background:#fff; padding:16px; border-radius:10px; border:1px solid #dbeafe;">
+                    <div style="font-size:12px; color:#527a9a; font-weight:600;">THỜI LƯỢNG</div>
+                    <div style="font-size:22px; font-weight:800; margin-top:4px;" th:text="${exam.durationMinutes} + ' phút'">50 phút</div>
+                </div>
+                <div th:if="${!exam.isPracticeOnly()}" style="background:#fff; padding:16px; border-radius:10px; border:1px solid #dbeafe;">
+                    <div style="font-size:12px; color:#527a9a; font-weight:600;">PHẦN 1: TRẮC NGHIỆM</div>
+                    <div style="font-size:22px; font-weight:800; color:#2563eb; margin-top:4px;" th:text="${exam.questionCount} + ' câu (' + ${exam.effectiveMcqTotal} + ' đ)'">20 câu (400 đ)</div>
+                </div>
+                <div th:if="${!exam.isTheoryOnly()}" style="background:#fff; padding:16px; border-radius:10px; border:1px solid #dbeafe;">
+                    <div style="font-size:12px; color:#527a9a; font-weight:600;">PHẦN 2: THỰC HÀNH</div>
+                    <div style="font-size:22px; font-weight:800; color:#7c3aed; margin-top:4px;" th:text="${exam.taskCount} + ' bài (' + ${exam.practicalTotalScore} + ' đ)'">1 bài (600 đ)</div>
+                </div>
+                <div style="background:#fff; padding:16px; border-radius:10px; border:1px solid #dbeafe;">
+                    <div style="font-size:12px; color:#527a9a; font-weight:600;">ĐIỂM ĐẠT / TỔNG ĐIỂM</div>
+                    <div style="font-size:22px; font-weight:800; color:#0ea5e9; margin-top:4px;" th:text="${exam.passScore} + ' / ' + ${exam.totalScore} + ' đ'">700 / 1000 đ</div>
+                </div>
+            </div>
+
+            <!-- PHẦN 1: TRẮC NGHIỆM -->
+            <div th:if="${!exam.isPracticeOnly()}" class="admin-card" style="background:#fff; border-radius:12px; border:1px solid #dbeafe; padding:20px; margin-bottom:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+                    <h3 style="margin:0;"><i class="fa-solid fa-list-check" style="color:#2563eb;"></i> PHẦN 1: CÂU HỎI TRẮC NGHIỆM</h3>
+                    <button th:if="${!exam.randomMode}" class="btn btn-sm btn-outline" onclick="document.getElementById('modalAddExamQuestions').style.display='flex'">
+                        <i class="fa-solid fa-plus"></i> Chọn câu hỏi từ ngân hàng
+                    </button>
+                </div>
+
+                <div th:if="${exam.randomMode}" style="background:#eff6ff; padding:14px; border-radius:8px; color:#1e40af; font-size:14px; border:1px solid #bfdbfe;">
+                    <i class="fa-solid fa-shuffle"></i> Đề thi sử dụng cơ chế <b>Lấy ngẫu nhiên</b>:
+                    <b><span th:text="${exam.randomCount}">20</span> câu</b> từ ngân hàng câu hỏi
+                    (Dễ: <span th:text="${exam.easyPercent}">30</span>%, Trung bình: <span th:text="${exam.mediumPercent}">50</span>%, Khó: <span th:text="${exam.hardPercent}">20</span>%).
+                    Các câu hỏi sẽ được sinh tự động khi học viên nhấn Bắt đầu làm đề.
+                </div>
+
+                <div th:if="${!exam.randomMode}" style="overflow-x:auto;">
+                    <table class="data-table" style="width:100%; border-collapse:collapse; min-width:700px;">
+                        <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                            <tr>
+                                <th style="padding:10px 14px; width:50px;">STT</th>
+                                <th style="padding:10px 14px;">Nội dung câu hỏi</th>
+                                <th style="padding:10px 14px; width:130px;">Chủ đề</th>
+                                <th style="padding:10px 14px; width:80px;">Độ khó</th>
+                                <th style="padding:10px 14px; width:80px;">Đáp án</th>
+                                <th style="padding:10px 14px; width:60px; text-align:center;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(exam.examQuestions)}">
+                                <td colspan="6" style="text-align:center; padding:28px; color: #527a9a;">Chưa chọn câu hỏi nào vào đề. Bấm "+ Chọn câu hỏi từ ngân hàng".</td>
+                            </tr>
+                            <tr th:each="eq, iter : ${exam.examQuestions}" style="border-bottom:1px solid #edf6ff;">
+                                <td style="padding:10px 14px;" th:text="${iter.count}">1</td>
+                                <td style="padding:10px 14px; font-weight:600;" th:text="${eq.question.content}">Nội dung</td>
+                                <td style="padding:10px 14px;" th:text="${eq.question.topic != null ? eq.question.topic.name : 'Chung'}">Font</td>
+                                <td style="padding:10px 14px;" th:text="${eq.question.difficultyLabel}">Dễ</td>
+                                <td style="padding:10px 14px; font-weight:700; color:#38bdf8;" th:text="${eq.question.correctLetters}">A</td>
+                                <td style="padding:10px 14px; text-align:center;">
+                                    <form th:action="@{/certbank/exams/{id}/questions/remove/{qId}(id=${exam.id}, qId=${eq.question.id})}" method="post" onsubmit="return confirm('Bỏ câu hỏi này khỏi đề thi?');">
+                                        <button type="submit" style="width:28px; height:28px; border:1px solid #dbeafe; border-radius:4px; background:#fff; color:#ef4444; cursor:pointer;" title="Xóa khỏi đề">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PHẦN 2: BÀI THỰC HÀNH -->
+            <div th:if="${!exam.isTheoryOnly()}" class="admin-card" style="background:#fff; border-radius:12px; border:1px solid #dbeafe; padding:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+                    <h3 style="margin:0;"><i class="fa-solid fa-laptop-code" style="color:#7c3aed;"></i> PHẦN 2: BÀI THỰC HÀNH OFFICE</h3>
+                    <button class="btn btn-sm btn-outline" onclick="document.getElementById('modalAddExamTask').style.display='flex'">
+                        <i class="fa-solid fa-plus"></i> Chọn bài thực hành từ ngân hàng
+                    </button>
+                </div>
+
+                <div style="overflow-x:auto;">
+                    <table class="data-table" style="width:100%; border-collapse:collapse; min-width:700px;">
+                        <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                            <tr>
+                                <th style="padding:10px 14px; width:50px;">STT</th>
+                                <th style="padding:10px 14px;">Tên bài thực hành</th>
+                                <th style="padding:10px 14px; width:150px;">Số tiêu chí chấm</th>
+                                <th style="padding:10px 14px; width:140px;">Điểm trong đề</th>
+                                <th style="padding:10px 14px; width:60px; text-align:center;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(exam.examTasks)}">
+                                <td colspan="5" style="text-align:center; padding:28px; color: #527a9a;">Chưa có bài thực hành nào trong đề. Bấm "+ Chọn bài thực hành từ ngân hàng".</td>
+                            </tr>
+                            <tr th:each="et, iter : ${exam.examTasks}" style="border-bottom:1px solid #edf6ff;">
+                                <td style="padding:10px 14px;" th:text="${iter.count}">1</td>
+                                <td style="padding:10px 14px; font-weight:700;" th:text="${et.task.title}">Bài 1</td>
+                                <td style="padding:10px 14px;" th:text="${#lists.size(et.task.criteria)} + ' tiêu chí'">5 tiêu chí</td>
+                                <td style="padding:10px 14px; font-weight:700; color:#7c3aed;" th:text="${et.examScore} + ' điểm'">600 điểm</td>
+                                <td style="padding:10px 14px; text-align:center;">
+                                    <form th:action="@{/certbank/exams/{id}/tasks/remove/{tId}(id=${exam.id}, tId=${et.task.id})}" method="post" onsubmit="return confirm('Bỏ bài thực hành này khỏi đề thi?');">
+                                        <button type="submit" style="width:28px; height:28px; border:1px solid #dbeafe; border-radius:4px; background:#fff; color:#ef4444; cursor:pointer;" title="Xóa khỏi đề">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Add Questions -->
+            <div id="modalAddExamQuestions" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(2px); z-index:9999; justify-content:center; align-items:center;" onclick="if(event.target.id==='modalAddExamQuestions') this.style.display='none';">
+                <div style="background:#fff; width:700px; max-width:95vw; border-radius:12px; padding:24px; max-height:85vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-plus-circle" style="color:#2563eb;"></i> Chọn câu hỏi từ Ngân hàng</h3>
+                        <button type="button" onclick="document.getElementById('modalAddExamQuestions').style.display='none'" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form th:action="@{/certbank/exams/{id}/questions/add(id=${exam.id})}" method="post">
+                        <div style="max-height:400px; overflow-y:auto; border:1px solid #dbeafe; border-radius:6px; padding:8px;">
+                            <div th:if="${#lists.isEmpty(availableQuestions)}" style="text-align:center; padding:20px; color: #527a9a;">
+                                Không có câu hỏi nào trong ngân hàng của môn này. Vui lòng vào Ngân hàng câu hỏi để thêm trước!
+                            </div>
+                            <div th:each="q : ${availableQuestions}" style="display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #edf6ff;">
+                                <input type="checkbox" name="questionIds" th:value="${q.id}"/>
+                                <div style="flex:1;">
+                                    <div style="font-weight:600; font-size:13px; color:#0c4a6e;" th:text="${q.content}">Nội dung</div>
+                                    <div style="font-size:12px; color:#527a9a; margin-top:2px;">
+                                        <span th:text="${q.topic != null ? q.topic.name : 'Chung'}" style="background:#edf6ff; padding:2px 6px; border-radius:4px;">Chủ đề</span>
+                                        <span th:text="${q.difficultyLabel}" style="margin-left:6px; font-weight:600;">Dễ</span>
+                                        <span style="margin-left:6px; color:#0ea5e9; font-weight:700;">Đáp án: <span th:text="${q.correctLetters}">A</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('modalAddExamQuestions').style.display='none'">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm vào đề</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Add Task -->
+            <div id="modalAddExamTask" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(2px); z-index:9999; justify-content:center; align-items:center;" onclick="if(event.target.id==='modalAddExamTask') this.style.display='none';">
+                <div style="background:#fff; width:520px; max-width:95vw; border-radius:12px; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-plus-circle" style="color:#7c3aed;"></i> Chọn bài thực hành từ Ngân hàng</h3>
+                        <button type="button" onclick="document.getElementById('modalAddExamTask').style.display='none'" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form th:action="@{/certbank/exams/{id}/tasks/add(id=${exam.id})}" method="post">
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Bài thực hành</label>
+                            <select name="taskId" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">
+                                <option th:each="t : ${availableTasks}" th:value="${t.id}" th:text="${t.title} + ' (' + ${#lists.size(t.criteria)} + ' tiêu chí chấm)'"></option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Điểm của bài trong đề này</label>
+                            <input type="number" name="examScore" value="600" min="1" max="2000" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('modalAddExamTask').style.display='none'">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm vào đề</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const m1 = document.getElementById('modalAddExamQuestions');
+                if (m1) m1.style.display = 'none';
+                const m2 = document.getElementById('modalAddExamTask');
+                if (m2) m2.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

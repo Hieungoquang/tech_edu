@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${exam.title} + ' - Phòng thi trực tuyến'">Phòng thi trực tuyến Azota</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script th:src="@{/js/dialog.js}"></script>
+    <style>
+        :root {
+            --azota-primary: #0ea5e9;
+            --azota-primary-dark: #0284c7;
+            --azota-primary-light: #f0f9ff;
+            --azota-primary-border: #bae6fd;
+            --azota-warning: #f59e0b;
+            --azota-warning-light: #fffbeb;
+            --azota-danger: #f43f5e;
+            --azota-danger-light: #fff1f2;
+            --azota-bg: #f0f7ff;
+            --azota-card: #ffffff;
+            --azota-text: #0c4a6e;
+            --azota-text-muted: #527a9a;
+            --azota-border: #dbeafe;
+        }
+
+        body {
+            background-color: var(--azota-bg);
+            color: var(--azota-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* AZOTA STICKY HEADER */
+        .azota-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #ffffff;
+            border-bottom: 1px solid var(--azota-border);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .azota-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .azota-exit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #2b5b7c;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .azota-exit-btn:hover {
+            background: #f0f7ff;
+            border-color: #527a9a;
+            color: #0c4a6e;
+        }
+
+        .azota-exam-meta {
+            min-width: 0;
+        }
+
+        .azota-exam-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0c4a6e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 460px;
+        }
+
+        .azota-student-badge {
+            font-size: 12px;
+            color: #527a9a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .azota-header-center {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .azota-timer-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0f7ff;
+            border: 1.5px solid #bae6fd;
+            color: #0369a1;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: all 0.3s ease;
+        }
+        .azota-timer-box i {
+            color: #0ea5e9;
+        }
+
+        .azota-timer-box.warning {
+            background: var(--azota-danger-light);
+            border-color: #fca5a5;
+            color: var(--azota-danger);
+            animation: pulseTimer 1.2s infinite;
+        }
+
+        @keyframes pulseTimer {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
+            50% { transform: scale(1.03); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.1); }
+        }
+
+        .azota-save-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #0284c7;
+            font-weight: 600;
+            background: #f0f7ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #dbeafe;
+            transition: opacity 0.3s ease;
+        }
+
+        .azota-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .azota-btn-fullscreen {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #527a9a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .azota-btn-fullscreen:hover {
+            color: #0c4a6e;
+            border-color: #527a9a;
+            background: #f0f7ff;
+        }
+
+        .azota-btn-submit-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1.5px solid #7dd3fc;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .azota-btn-submit-header:hover {
+            background: #bae6fd;
+            border-color: #38bdf8;
+            transform: translateY(-1px);
+        }
+
+        /* AZOTA CONTAINER */
+        .azota-container {
+            max-width: 1380px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .azota-main-col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .azota-sidebar-col {
+            width: 320px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 86px;
+        }
+
+        /* TABS SECTION */
+        .azota-section-tabs {
+            display: flex;
+            gap: 10px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--azota-border);
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .azota-tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #527a9a;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .azota-tab-btn.active {
+            background: #e0f2fe;
+            color: #0284c7;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        /* QUESTION CARDS */
+        .azota-q-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid var(--azota-border);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .azota-q-card:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        .azota-q-card.card-highlight {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+            animation: highlightPulse 1.4s ease-out;
+        }
+
+        @keyframes highlightPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+
+        .azota-q-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #dbeafe;
+        }
+
+        .azota-q-badge-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .azota-q-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 13.5px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid #dbeafe;
+            letter-spacing: 0.3px;
+        }
+
+        .azota-q-points {
+            font-size: 13px;
+            color: #527a9a;
+            font-weight: 600;
+        }
+
+        .azota-flag-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #527a9a;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .azota-flag-btn:hover {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #b45309;
+        }
+
+        .azota-flag-btn.flagged {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #b45309;
+        }
+
+        .azota-q-content {
+            font-size: 15.5px;
+            font-weight: 600;
+            color: #0c4a6e;
+            line-height: 1.65;
+            margin-bottom: 20px;
+        }
+
+        /* Options list */
+        .azota-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .azota-option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1.5px solid #dbeafe;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            user-select: none;
+        }
+
+        .azota-option-label:hover {
+            background: #f0f7ff;
+            border-color: #0284c7;
+        }
+
+        .azota-option-label.selected {
+            background: #f0f7ff;
+            border-color: #0284c7;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .azota-option-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid #cbd5e1;
+            background: #f0f7ff;
+            color: #2b5b7c;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
+            margin-top: 1px;
+        }
+
+        .azota-option-label:hover .azota-option-circle {
+            border-color: #0284c7;
+            color: #0284c7;
+            background: #e0f2fe;
+        }
+
+        .azota-option-label.selected .azota-option-circle {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+            font-weight: 800;
+        }
+
+        .azota-option-text {
+            flex: 1;
+            font-size: 15px;
+            color: #1e4e68;
+            line-height: 1.5;
+            padding-top: 6px;
+        }
+
+        .azota-option-label.selected .azota-option-text {
+            font-weight: 600;
+            color: #075985;
+        }
+
+        /* PALETTE SIDEBAR */
+        .azota-palette-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid var(--azota-border);
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .azota-palette-header {
+            margin-bottom: 14px;
+        }
+
+        .azota-palette-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .azota-progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #527a9a;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .azota-progress-track {
+            height: 7px;
+            background: #dbeafe;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .azota-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .azota-palette-legend {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-top: 1px solid #edf6ff;
+            border-bottom: 1px solid #edf6ff;
+            margin-bottom: 14px;
+            font-size: 11.5px;
+            color: #527a9a;
+            font-weight: 600;
+        }
+
+        .azota-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .azota-legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .azota-legend-dot.answered { background: #7dd3fc; border: 1px solid #38bdf8; }
+        .azota-legend-dot.flagged { background: #fcd34d; border: 1px solid #f59e0b; }
+        .azota-legend-dot.unanswered { background: #edf6ff; border: 1px solid #cbd5e1; }
+
+        .azota-palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-height: calc(100vh - 360px);
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 18px;
+        }
+
+        .azota-palette-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+        .azota-palette-grid::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .azota-p-btn {
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #2b5b7c;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s ease;
+        }
+
+        .azota-p-btn:hover {
+            border-color: #38bdf8;
+            color: #0284c7;
+            transform: translateY(-1px);
+        }
+
+        .azota-p-btn.answered {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            color: #0369a1;
+            font-weight: 700;
+        }
+
+        .azota-p-btn.flagged::after {
+            content: '⚑';
+            position: absolute;
+            top: 1px;
+            right: 3px;
+            font-size: 10px;
+            color: #f59e0b;
+        }
+
+        .azota-p-btn.answered.flagged::after {
+            color: #d97706;
+        }
+
+        .azota-p-btn.flagged:not(.answered) {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #b45309;
+        }
+
+        .azota-sidebar-submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1.5px solid #7dd3fc;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .azota-sidebar-submit-btn:hover {
+            background: #bae6fd;
+            border-color: #38bdf8;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        /* MODAL */
+        .azota-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .azota-modal-overlay.active {
+            display: flex;
+        }
+
+        .azota-modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: modalFadeIn 0.25s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .azota-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .azota-modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .azota-modal-close {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            color: #527a9a;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: color 0.15s;
+        }
+        .azota-modal-close:hover {
+            color: #0c4a6e;
+        }
+
+        .azota-modal-stat-box {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .azota-modal-stat-item {
+            font-size: 13px;
+            color: #527a9a;
+        }
+        .azota-modal-stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0c4a6e;
+            margin-top: 2px;
+        }
+
+        .azota-unanswered-alert {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+
+        .azota-unanswered-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .azota-unanswered-badge {
+            background: #ffffff;
+            border: 1px solid #f59e0b;
+            color: #b45309;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .azota-unanswered-badge:hover {
+            background: #f59e0b;
+            
+        }
+
+        .azota-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+            .azota-container {
+                flex-direction: column;
+            }
+            .azota-sidebar-col {
+                width: 100%;
+                position: static;
+            }
+            .azota-exam-title {
+                max-width: 220px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .azota-header {
+                padding: 0 12px;
+                height: 60px;
+            }
+            .azota-timer-box {
+                font-size: 16px;
+                padding: 4px 10px;
+            }
+            .azota-save-indicator {
+                display: none;
+            }
+            .azota-btn-submit-header span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STICKY HEADER AZOTA -->
+    <header class="azota-header">
+        <div class="azota-header-left">
+            <a th:href="@{/practice}" class="azota-exit-btn" onclick="return confirmExit();">
+                <i class="fa-solid fa-arrow-left"></i> <span>Rời phòng</span>
+            </a>
+            <div class="azota-exam-meta">
+                <h1 class="azota-exam-title" th:text="${exam.title}">Tên đề thi thử</h1>
+                <div class="azota-student-badge">
+                    <i class="fa-solid fa-user-graduate" style="color: #0284c7;"></i>
+                    <span>Thí sinh: <b th:text="${attempt.studentName}">Học viên</b></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="azota-header-center">
+            <div class="azota-timer-box" id="timerBox">
+                <i class="fa-regular fa-clock"></i>
+                <span id="countdownDisplay">00:00:00</span>
+            </div>
+            <div class="azota-save-indicator" id="saveIndicator">
+                <i class="fa-solid fa-circle-check"></i> <span>Đã lưu tự động</span>
+            </div>
+        </div>
+
+        <div class="azota-header-right">
+            <button type="button" class="azota-btn-fullscreen" onclick="toggleFullScreen()" title="Toàn màn hình">
+                <i class="fa-solid fa-expand" id="fsIcon"></i>
+            </button>
+            <button type="button" class="azota-btn-submit-header" onclick="openSubmitModal()">
+                <i class="fa-solid fa-paper-plane"></i> <span>Nộp bài thi</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hidden Form for submission -->
+    <form id="submitExamForm" th:action="@{/certbank/simulation/room/{id}/submit(id=${attempt.id})}" method="post">
+        <input type="hidden" name="autoSubmit" id="autoSubmitInput" value="false"/>
+    </form>
+
+    <!-- MAIN CONTENT -->
+    <div class="azota-container">
+
+        <!-- CỘT TRÁI: DANH SÁCH CÂU HỎI -->
+        <main class="azota-main-col">
+
+            <!-- Tabs nếu có cả Trắc nghiệm & Thực hành -->
+            <div th:if="${!#lists.isEmpty(answers) and !#lists.isEmpty(submissions)}" class="azota-section-tabs">
+                <button type="button" class="azota-tab-btn active" id="tabBtnMcq" onclick="switchSection('mcq')">
+                    <i class="fa-solid fa-list-check"></i> PHẦN LÝ THUYẾT TRẮC NGHIỆM (<span th:text="${#lists.size(answers)}">0</span> CÂU)
+                </button>
+                <button type="button" class="azota-tab-btn" id="tabBtnPractical" onclick="switchSection('practical')">
+                    <i class="fa-solid fa-file-word"></i> PHẦN THỰC HÀNH OFFICE (<span th:text="${#lists.size(submissions)}">0</span> BÀI)
+                </button>
+            </div>
+
+            <!-- PHẦN 1: TRẮC NGHIỆM -->
+            <div id="sectionMcq" th:if="${!#lists.isEmpty(answers)}">
+                <div th:each="ans : ${answers}" class="azota-q-card" th:id="'qCard_' + ${ans.question.id}" th:data-qid="${ans.question.id}" th:data-order="${ans.orderIndex}">
+                    
+                    <!-- Card Top Header -->
+                    <div class="azota-q-header">
+                        <div class="azota-q-badge-wrap">
+                            <span class="azota-q-badge" th:text="'Câu ' + ${ans.orderIndex}">Câu 1</span>
+                            <span class="azota-q-points" th:text="${ans.maxScore} + ' điểm'">10 điểm</span>
+                            <span th:if="${ans.question.type == 'MULTIPLE_CHOICE'}" style="font-size:12px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:3px 10px; border-radius:20px;">Chọn nhiều đáp án</span>
+                        </div>
+                        <button type="button" class="azota-flag-btn" th:id="'flagBtn_' + ${ans.question.id}" th:data-qid="${ans.question.id}" onclick="toggleFlag(this)">
+                            <i class="fa-regular fa-bookmark"></i> <span class="flag-text">Đánh dấu</span>
+                        </button>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="azota-q-content" th:text="${ans.question.content}">Nội dung câu hỏi trắc nghiệm...</div>
+
+                    <!-- Options List Azota Style -->
+                    <div class="azota-options-list">
+                        <div th:each="opt : ${ans.displayOptions}" class="azota-option-label"
+                               th:classappend="${ans.isSelected(opt.id)} ? 'selected' : ''"
+                               th:data-attempt-id="${attempt.id}"
+                               th:data-qid="${ans.question.id}"
+                               th:data-optid="${opt.id}"
+                               th:data-qtype="${ans.question.type}"
+                               onclick="handleAzotaOptionClick(this)">
+                            <input th:type="${ans.question.type == 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'}"
+                                   th:name="'q_' + ${ans.question.id}"
+                                   th:value="${opt.id}"
+                                   th:checked="${ans.isSelected(opt.id)}"
+                                   style="display:none;"/>
+                            <div class="azota-option-circle" th:text="${opt.letter}">A</div>
+                            <div class="azota-option-text" th:text="${opt.content}">Nội dung phương án</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHẦN 2: THỰC HÀNH OFFICE -->
+            <div id="sectionPractical" th:if="${!#lists.isEmpty(submissions)}" th:style="${#lists.isEmpty(answers) ? 'display:block;' : 'display:none;'}">
+                <div th:each="sub : ${submissions}" style="background:#ffffff; border-radius:16px; border:1px solid var(--azota-border); padding:28px; margin-bottom:24px; box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+                        <div>
+                            <span style="font-size:12px; font-weight:700; color:#7c3aed; background:#faf5ff; padding:4px 10px; border-radius:12px;" th:text="${sub.task.subject.name}">Word</span>
+                            <h2 style="margin:8px 0 4px 0; font-size:20px; color:#0c4a6e;" th:text="${sub.task.title}">Tên bài thực hành</h2>
+                            <div style="font-size:13px; color:#527a9a;" th:text="${sub.task.description}">Mô tả bài thực hành</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:22px; font-weight:800; color:#7c3aed;" th:text="${sub.examScore} + ' điểm'">600 điểm</div>
+                            <div style="font-size:12px; color:#527a9a;">Thời lượng đề xuất: <span th:text="${sub.task.duration}">30</span> phút</div>
+                        </div>
+                    </div>
+
+                    <!-- Đề bài & File mẫu -->
+                    <div style="background:#f0f7ff; border-radius:12px; border:1px solid #dbeafe; padding:20px; margin-bottom:20px;">
+                        <h4 style="margin-top:0; margin-bottom:8px; font-size:14.5px;"><i class="fa-solid fa-list-ol" style="color:#0284c7;"></i> Yêu cầu đề bài thực hành</h4>
+                        <pre style="white-space:pre-wrap; font-family:inherit; color:#1e4e68; font-size:14px; line-height:1.6;" th:text="${sub.task.instructionText}">Hướng dẫn làm bài...</pre>
+
+                        <div style="display:flex; gap:12px; margin-top:16px; border-top:1px dashed #cbd5e1; padding-top:16px; flex-wrap:wrap;">
+                            <a th:if="${sub.task.instructionFile != null}"
+                               th:href="@{/certbank/simulation/download/file(path=${sub.task.instructionFile}, name=${sub.task.instructionFileName})}"
+                               class="btn btn-sm btn-outline" style="text-decoration:none; padding:8px 14px; border-radius:8px;">
+                                <i class="fa-solid fa-file-pdf" style="color:#dc2626;"></i> Tải Đề bài (.pdf)
+                            </a>
+                            <a th:if="${sub.task.templateFile != null}"
+                               th:href="@{/certbank/simulation/download/file(path=${sub.task.templateFile}, name=${sub.task.templateFileName})}"
+                               class="btn btn-sm btn-primary" style="text-decoration:none; padding:8px 14px; border-radius:8px; background:#e0f2fe; color:#0369a1; border:1.5px solid #7dd3fc;">
+                                <i class="fa-solid fa-download"></i> Tải File mẫu để làm bài (.docx/.xlsx/.pptx)
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Tiêu chí chấm tham khảo -->
+                    <div style="margin-bottom:24px;">
+                        <h4 style="margin-bottom:10px; font-size:14px;"><i class="fa-solid fa-ruler-combined" style="color:#7c3aed;"></i> Bộ tiêu chí chấm tự động của bài</h4>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">
+                            <div th:each="c : ${sub.task.criteria}" style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; padding:10px 14px; font-size:12.5px;">
+                                <div style="font-weight:700; color:#0c4a6e;" th:text="${c.name}">Tiêu chí</div>
+                                <div style="color:#527a9a; margin-top:3px;" th:text="'Yêu cầu: ' + ${c.expectedValue}">Yêu cầu</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nộp file bài làm -->
+                    <div style="border-top:1px solid #dbeafe; padding-top:20px;">
+                        <h4 style="margin-top:0; margin-bottom:12px; font-size:14.5px;"><i class="fa-solid fa-cloud-arrow-up" style="color:#0284c7;"></i> Nộp tệp bài làm thực hành</h4>
+
+                        <div th:if="${error}" style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; font-weight:600;">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span th:text="${error}"></span>
+                        </div>
+                        <div th:if="${success}" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; font-weight:600;">
+                            <i class="fa-solid fa-circle-check"></i> <span th:text="${success}"></span>
+                        </div>
+                        
+                        <div th:if="${sub.hasFile()}" style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:12px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <span style="color:#0369a1; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Đã nộp file:</span>
+                                <span style="font-weight:600; color:#0c4a6e;" th:text="${sub.originalFileName}">bai_lam.docx</span>
+                                <small style="color:#527a9a; margin-left:8px;" th:text="'(' + ${#temporals.format(sub.uploadedAt, 'HH:mm:ss')} + ')'">10:00:00</small>
+                            </div>
+                            <span style="font-size:12px; color:#0284c7; font-weight:700; background:#fff; padding:3px 10px; border-radius:12px; border:1px solid #dbeafe;">
+                                Sẵn sàng chấm khi nộp đề
+                            </span>
+                        </div>
+
+                        <form th:action="@{/certbank/simulation/room/{id}/upload-task(id=${attempt.id})}" method="post" enctype="multipart/form-data"
+                              onsubmit="isSubmitted = true; window.__techeduForceLeave = true; window.onbeforeunload = null;"
+                              style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                            <input type="hidden" name="taskId" th:value="${sub.task.id}"/>
+                            <input type="file" name="file" required style="flex:1; min-width:240px; padding:8px 12px; border:1px dashed #cbd5e1; border-radius:8px; background:#f0f7ff; font-size:13px;"/>
+                            <button type="submit" class="btn btn-outline" style="font-weight:700; padding:9px 18px; border-radius:8px;">
+                                <i class="fa-solid fa-upload"></i> Tải lên bài làm
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- CỘT PHẢI: BẢNG CÂU HỎI AZOTA (STICKY SIDEBAR) -->
+        <aside class="azota-sidebar-col">
+            <div class="azota-palette-card">
+                
+                <div class="azota-palette-header">
+                    <div class="azota-palette-title">
+                        <i class="fa-solid fa-grip-vertical" style="color: #0284c7;"></i>
+                        <span>Bảng câu hỏi</span>
+                    </div>
+                    <div class="azota-progress-info">
+                        <span>Đã làm: <b id="answeredCountDisplay">0</b> / <span th:text="${#lists.size(answers)}">0</span></span>
+                        <span id="percentDisplay" style="color: #0284c7; font-weight:800;">0%</span>
+                    </div>
+                    <div class="azota-progress-track">
+                        <div class="azota-progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <!-- Chú thích -->
+                <div class="azota-palette-legend">
+                    <div class="azota-legend-item">
+                        <div class="azota-legend-dot answered"></div>
+                        <span>Đã làm</span>
+                    </div>
+                    <div class="azota-legend-item">
+                        <div class="azota-legend-dot flagged"></div>
+                        <span>Đánh dấu</span>
+                    </div>
+                    <div class="azota-legend-item">
+                        <div class="azota-legend-dot unanswered"></div>
+                        <span>Chưa làm</span>
+                    </div>
+                </div>
+
+                <!-- Grid ma trận câu hỏi -->
+                <div class="azota-palette-grid" id="paletteGrid">
+                    <button type="button" th:each="ans : ${answers}"
+                            class="azota-p-btn"
+                            th:classappend="${ans.isAnswered()} ? 'answered' : ''"
+                            th:id="'paletteBtn_' + ${ans.question.id}"
+                            th:data-qid="${ans.question.id}"
+                            onclick="scrollToAzotaQuestion(this.getAttribute('data-qid'))"
+                            th:text="${ans.orderIndex}">
+                        1
+                    </button>
+                </div>
+
+                <!-- Nút nộp bài sidebar -->
+                <button type="button" class="azota-sidebar-submit-btn" onclick="openSubmitModal()">
+                    <i class="fa-solid fa-paper-plane"></i> NỘP BÀI THI
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL XÁC NHẬN NỘP BÀI AZOTA -->
+    <div class="azota-modal-overlay" id="submitModal">
+        <div class="azota-modal-box">
+            <div class="azota-modal-header">
+                <h3 class="azota-modal-title">
+                    <i class="fa-solid fa-clipboard-check" style="color:#0284c7;"></i>
+                    <span>Xác nhận nộp bài thi</span>
+                </h3>
+                <button type="button" class="azota-modal-close" onclick="closeSubmitModal()">✕</button>
+            </div>
+
+            <!-- Stats Box -->
+            <div class="azota-modal-stat-box">
+                <div class="azota-modal-stat-item">
+                    <div>Thời gian còn lại</div>
+                    <div class="azota-modal-stat-val" id="modalTimeLeft" style="color:#0284c7;">--:--</div>
+                </div>
+                <div class="azota-modal-stat-item">
+                    <div>Tiến độ trắc nghiệm</div>
+                    <div class="azota-modal-stat-val" id="modalProgressVal">0 / 0</div>
+                </div>
+            </div>
+
+            <!-- Alert nếu còn câu chưa làm -->
+            <div id="modalUnansweredBox" class="azota-unanswered-alert" style="display:none;">
+                <div style="font-weight:700; color:#b45309; font-size:13.5px; display:flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>
+                    <span>Cảnh báo: Bạn vẫn còn <span id="modalUnansweredCount" style="font-size:15px; text-decoration:underline;">0</span> câu chưa chọn đáp án!</span>
+                </div>
+                <div style="font-size:12px; color:#92400e; margin-top:4px;">Bấm vào số câu bên dưới để cuộn đến làm tiếp:</div>
+                <div class="azota-unanswered-grid" id="modalUnansweredList"></div>
+            </div>
+
+            <!-- Alert nếu đã làm hết -->
+            <div id="modalAllDoneBox" style="display:none; background:#f0f7ff; border:1px solid #dbeafe; border-radius:12px; padding:12px 16px; margin-bottom:18px; color:#0369a1; font-size:13.5px; font-weight:700;">
+                <i class="fa-solid fa-circle-check" style="color:#0284c7; font-size:16px; margin-right:6px;"></i>
+                Tuyệt vời! Bạn đã hoàn thành tất cả các câu hỏi trắc nghiệm.
+            </div>
+
+            <p style="margin:0 0 16px; font-size:13.5px; color:#527a9a; line-height:1.5;">
+                Sau khi nộp bài, hệ thống sẽ kết thúc lượt thi và tự động chấm điểm bài làm của bạn. Bạn có chắc chắn muốn nộp bài?
+            </p>
+
+            <div class="azota-modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeSubmitModal()" style="border-radius:8px; padding:9px 18px; font-weight:700;">
+                    Làm tiếp
+                </button>
+                <button type="button" class="btn btn-primary" onclick="confirmSubmitNow()" style="border-radius:8px; padding:9px 22px; font-weight:800; background:#0ea5e9; border:none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                    Nộp bài ngay ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script th:inline="javascript">
+        let remainingSeconds = /*[[${attempt.remainingSeconds}]]*/ 3000;
+        let isSubmitted = false;
+        const flaggedMap = {};
+
+        // 1. COUNTDOWN TIMER
+        let countdownTimerId = null;
+        function updateCountdown() {
+            if (remainingSeconds <= 0) {
+                if (countdownTimerId) clearInterval(countdownTimerId);
+                document.getElementById('countdownDisplay').innerText = "00:00:00";
+                document.getElementById('autoSubmitInput').value = "true";
+                isSubmitted = true;
+                window.onbeforeunload = null;
+                if (window.showAlertModal) {
+                    window.showAlertModal("⏱️ Đã hết thời gian làm bài! Hệ thống tự động nộp bài thi của bạn.", function() {
+                        document.getElementById('submitExamForm').submit();
+                    });
+                    setTimeout(function() {
+                        document.getElementById('submitExamForm').submit();
+                    }, 2500);
+                } else {
+                    document.getElementById('submitExamForm').submit();
+                }
+                return;
+            }
+
+            const hrs = Math.floor(remainingSeconds / 3600);
+            const mins = Math.floor((remainingSeconds % 3600) / 60);
+            const secs = remainingSeconds % 60;
+
+            const timeStr = 
+                (hrs > 0 ? (hrs < 10 ? '0' : '') + hrs + ':' : '') +
+                (mins < 10 ? '0' : '') + mins + ':' + 
+                (secs < 10 ? '0' : '') + secs;
+
+            const timerEl = document.getElementById('countdownDisplay');
+            timerEl.innerText = timeStr;
+
+            const timerBox = document.getElementById('timerBox');
+            if (remainingSeconds <= 300) {
+                timerBox.classList.add('warning');
+            }
+
+            remainingSeconds--;
+        }
+        countdownTimerId = setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 2. TABS SECTION
+        function switchSection(sec) {
+            const mcqSection = document.getElementById('sectionMcq');
+            const practicalSection = document.getElementById('sectionPractical');
+            const tabMcq = document.getElementById('tabBtnMcq');
+            const tabPrac = document.getElementById('tabBtnPractical');
+
+            if (mcqSection) mcqSection.style.display = (sec === 'mcq') ? 'block' : 'none';
+            if (practicalSection) practicalSection.style.display = (sec === 'practical') ? 'block' : 'none';
+            if (tabMcq) tabMcq.className = 'azota-tab-btn' + (sec === 'mcq' ? ' active' : '');
+            if (tabPrac) tabPrac.className = 'azota-tab-btn' + (sec === 'practical' ? ' active' : '');
+        }
+
+        // 3. OPTION SELECTION & AUTO-SAVE
+        function handleAzotaOptionClick(labelEl) {
+            const attemptId = parseInt(labelEl.getAttribute('data-attempt-id'), 10);
+            const qId = parseInt(labelEl.getAttribute('data-qid'), 10);
+            const optId = parseInt(labelEl.getAttribute('data-optid'), 10);
+            const qType = labelEl.getAttribute('data-qtype') || 'SINGLE_CHOICE';
+            handleAzotaOptionSelect(attemptId, qId, optId, qType, labelEl);
+        }
+
+        function handleAzotaOptionSelect(attemptId, qId, optId, qType, labelEl) {
+            const card = document.getElementById('qCard_' + qId);
+            if (!card) return;
+            const inputs = card.querySelectorAll('input');
+            const selectedIds = [];
+
+            if (qType !== 'MULTIPLE_CHOICE') {
+                card.querySelectorAll('.azota-option-label').forEach(l => l.classList.remove('selected'));
+                card.querySelectorAll('input').forEach(inp => inp.checked = false);
+                labelEl.classList.add('selected');
+                const inp = labelEl.querySelector('input');
+                if (inp) inp.checked = true;
+                selectedIds.push(optId);
+            } else {
+                const cb = labelEl.querySelector('input');
+                if (cb) {
+                    cb.checked = !cb.checked;
+                    labelEl.classList.toggle('selected', cb.checked);
+                }
+                inputs.forEach(input => {
+                    if (input.checked) selectedIds.push(parseInt(input.value, 10));
+                });
+            }
+
+            const paletteBtn = document.getElementById('paletteBtn_' + qId);
+            if (paletteBtn) {
+                if (selectedIds.length > 0) {
+                    paletteBtn.classList.add('answered');
+                } else {
+                    paletteBtn.classList.remove('answered');
+                }
+            }
+
+            updateProgressStats();
+
+            const saveIndicator = document.getElementById('saveIndicator');
+            saveIndicator.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang lưu...</span>';
+
+            fetch('/certbank/simulation/room/' + attemptId + '/answer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ questionId: qId, optionIds: selectedIds })
+            })
+            .then(() => {
+                setTimeout(() => {
+                    saveIndicator.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Đã lưu tự động</span>';
+                }, 300);
+            })
+            .catch(() => {
+                saveIndicator.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> <span style="color:#ef4444;">Lỗi lưu bài</span>';
+            });
+        }
+
+        // 4. SCROLL TO QUESTION & PULSE EFFECT
+        function scrollToAzotaQuestion(qId) {
+            switchSection('mcq');
+            const card = document.getElementById('qCard_' + qId);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.remove('card-highlight');
+                void card.offsetWidth;
+                card.classList.add('card-highlight');
+                setTimeout(() => {
+                    card.classList.remove('card-highlight');
+                }, 1400);
+            }
+        }
+
+        // 5. FLAG QUESTION
+        function toggleFlag(btnEl) {
+            const qId = btnEl.getAttribute('data-qid');
+            const paletteBtn = document.getElementById('paletteBtn_' + qId);
+            const flagText = btnEl.querySelector('.flag-text');
+
+            if (flaggedMap[qId]) {
+                delete flaggedMap[qId];
+                btnEl.classList.remove('flagged');
+                if (flagText) flagText.textContent = 'Đánh dấu';
+                if (paletteBtn) paletteBtn.classList.remove('flagged');
+            } else {
+                flaggedMap[qId] = true;
+                btnEl.classList.add('flagged');
+                if (flagText) flagText.textContent = 'Đã đánh dấu';
+                if (paletteBtn) paletteBtn.classList.add('flagged');
+            }
+        }
+
+        // 6. PROGRESS STATS
+        function updateProgressStats() {
+            const allCards = document.querySelectorAll('.azota-q-card');
+            const total = allCards.length;
+            if (total === 0) return;
+
+            let answered = 0;
+            allCards.forEach(card => {
+                const selected = card.querySelectorAll('.azota-option-label.selected');
+                if (selected.length > 0) answered++;
+            });
+
+            const percent = Math.round((answered / total) * 100);
+
+            const countEl = document.getElementById('answeredCountDisplay');
+            const percentEl = document.getElementById('percentDisplay');
+            const barEl = document.getElementById('progressBar');
+
+            if (countEl) countEl.innerText = answered;
+            if (percentEl) percentEl.innerText = percent + '%';
+            if (barEl) barEl.style.width = percent + '%';
+        }
+
+        // 7. SUBMIT CONFIRMATION MODAL
+        function openSubmitModal() {
+            const allCards = document.querySelectorAll('.azota-q-card');
+            const total = allCards.length;
+            let answered = 0;
+            const unansweredList = [];
+
+            allCards.forEach(card => {
+                const selected = card.querySelectorAll('.azota-option-label.selected');
+                const order = card.getAttribute('data-order');
+                const qId = card.getAttribute('data-qid');
+                if (selected.length > 0) {
+                    answered++;
+                } else {
+                    unansweredList.push({ order, qId });
+                }
+            });
+
+            document.getElementById('modalTimeLeft').innerText = document.getElementById('countdownDisplay').innerText;
+            document.getElementById('modalProgressVal').innerText = answered + ' / ' + total + ' (' + (total>0 ? Math.round(answered/total*100) : 0) + '%)';
+
+            const unBox = document.getElementById('modalUnansweredBox');
+            const unGrid = document.getElementById('modalUnansweredList');
+            const unCount = document.getElementById('modalUnansweredCount');
+            const allDoneBox = document.getElementById('modalAllDoneBox');
+
+            if (unansweredList.length > 0) {
+                unBox.style.display = 'block';
+                allDoneBox.style.display = 'none';
+                unCount.innerText = unansweredList.length;
+                unGrid.innerHTML = '';
+                unansweredList.forEach(item => {
+                    const badge = document.createElement('span');
+                    badge.className = 'azota-unanswered-badge';
+                    badge.innerText = 'Câu ' + item.order;
+                    badge.onclick = function() {
+                        closeSubmitModal();
+                        scrollToAzotaQuestion(item.qId);
+                    };
+                    unGrid.appendChild(badge);
+                });
+            } else {
+                unBox.style.display = 'none';
+                allDoneBox.style.display = 'block';
+            }
+
+            document.getElementById('submitModal').classList.add('active');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitModal').classList.remove('active');
+        }
+
+        function confirmSubmitNow() {
+            isSubmitted = true;
+            window.onbeforeunload = null;
+            document.getElementById('submitExamForm').submit();
+        }
+
+        // 8. FULLSCREEN TOGGLE
+        function toggleFullScreen() {
+            const icon = document.getElementById('fsIcon');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+                if (icon) icon.className = 'fa-solid fa-compress';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    if (icon) icon.className = 'fa-solid fa-expand';
+                }
+            }
+        }
+
+        // 9. ANTI-EXIT WARNING
+        function confirmExit() {
+            if (isSubmitted || window.__techeduForceLeave) return true;
+            if (confirm("⚠️ Bạn có chắc chắn muốn rời khỏi phòng thi? Bài làm có thể chưa được hoàn tất!")) {
+                isSubmitted = true;
+                window.onbeforeunload = null;
+                return true;
+            }
+            return false;
+        }
+
+        window.addEventListener('beforeunload', function (e) {
+            if (!isSubmitted && !window.__techeduForceLeave) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Initialize progress on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgressStats();
+        });
+    </script>
+</body>
+</html>

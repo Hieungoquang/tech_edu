@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Luyện code | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cc-wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+        .cc-hero { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+        .cc-hero h1 { margin:0 0 6px; font-size:1.75rem; }
+        .cc-hero p { margin:0; color:var(--muted, #527a9a); font-size: 0.95rem; }
+        .cc-progress { background:#fff; border:1px solid var(--line, #dbeafe); border-radius:14px; padding:14px 20px; min-width:240px; width: 100%; max-width: 320px; box-sizing: border-box; }
+        .cc-progress .bar { height:8px; background:#dbeafe; border-radius:99px; overflow:hidden; margin-top:8px; }
+        .cc-progress .bar > div { height:100%; background:linear-gradient(90deg,#38bdf8,#0284c7); }
+        .cc-filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; width: 100%; }
+        .cc-filters select, .cc-filters input { padding:9px 12px; border-radius:10px; border:1px solid var(--line, #dbeafe); background:#fff; font-size:0.9rem; }
+        .cc-filters input { flex: 1; min-width: 180px; }
+        
+        /* Responsive Table & Card Layout */
+        .cc-table-container { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; border: 1px solid var(--line, #dbeafe); background: #fff; }
+        .cc-table { width:100%; border-collapse:collapse; background:#fff; }
+        .cc-table th { text-align:left; font-size:0.8rem; text-transform:uppercase; color:#527a9a; background:#f0f7ff; padding:12px 16px; border-bottom: 1px solid #dbeafe; white-space: nowrap; }
+        .cc-table td { padding:14px 16px; border-top:1px solid #edf6ff; font-size:0.92rem; vertical-align: middle; }
+        .cc-table tr:hover td { background:#f0f7ff; }
+        .cc-title a { color:var(--ink, #0c4a6e); font-weight:600; text-decoration:none; }
+        .cc-title a:hover { color:var(--primary, #2563eb); }
+        .cc-title small { display:block; color: #527a9a; font-size:0.76rem; margin-top:2px; }
+        .cc-diff { padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:700; display: inline-block; }
+        .cc-diff.EASY { background:#f0f7ff; color:#0284c7; }
+        .cc-diff.MEDIUM { background:#fffbeb; color:#b45309; }
+        .cc-diff.HARD { background:#fee2e2; color:#b91c1c; }
+        .cc-state { font-size:1.1rem; text-align: center; width: 44px; }
+        .cc-tag { display:inline-block; background:#edf6ff; color:#2b5b7c; border-radius:6px; padding:1px 7px; font-size:0.72rem; margin-right:4px; margin-top: 3px; }
+        .cc-empty { text-align:center; padding:50px; color: #527a9a; }
+
+        @media (max-width: 768px) {
+            .cc-wrap { padding: 16px 12px 40px; }
+            .cc-hero h1 { font-size: 1.4rem; }
+            .cc-progress { max-width: 100%; }
+            .cc-filters { flex-direction: column; }
+            .cc-filters select, .cc-filters input { width: 100%; min-width: 0; box-sizing: border-box; }
+            .col-hide-mobile { display: none !important; }
+            .cc-table td, .cc-table th { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar('challenges')}"></div>
+
+<div class="cc-wrap">
+    <div class="cc-hero">
+        <div>
+            <h1><i class="fa-solid fa-laptop-code" style="color:var(--primary,#2563eb)"></i> Luyện code</h1>
+            <p>Giải bài tập lập trình, chạy thử và nộp bài để hệ thống chấm tự động bằng test case.</p>
+        </div>
+        <div class="cc-progress">
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+                <b>Tiến độ của bạn</b>
+                <span><b th:text="${solvedCount}">0</b> / <span th:text="${totalPublished}">0</span> bài</span>
+            </div>
+            <div class="bar"><div th:style="'width:' + (${totalPublished} == 0 ? 0 : ${solvedCount} * 100 / ${totalPublished}) + '%'"></div></div>
+        </div>
+    </div>
+
+    <form class="cc-filters" method="get" th:action="@{/challenges}">
+        <select name="courseId" onchange="this.form.submit()">
+            <option value="">Tất cả khóa học</option>
+            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"
+                    th:selected="${selectedCourseId != null and selectedCourseId == c.id}"></option>
+        </select>
+        <select name="difficulty" onchange="this.form.submit()">
+            <option value="">Mọi độ khó</option>
+            <option value="EASY" th:selected="${selectedDifficulty == 'EASY'}">Dễ</option>
+            <option value="MEDIUM" th:selected="${selectedDifficulty == 'MEDIUM'}">Trung bình</option>
+            <option value="HARD" th:selected="${selectedDifficulty == 'HARD'}">Khó</option>
+        </select>
+        <input type="text" id="search" placeholder="Tìm tên bài..." oninput="filterRows(this.value)">
+    </form>
+
+    <div class="cc-table-container">
+        <table class="cc-table">
+            <thead>
+            <tr>
+                <th style="width:40px;"></th>
+                <th>Bài tập</th>
+                <th>Độ khó</th>
+                <th class="col-hide-mobile">Điểm</th>
+                <th class="col-hide-mobile">Tỷ lệ AC</th>
+                <th style="text-align:right;"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(challenges)}">
+                <td colspan="6" class="cc-empty">Chưa có bài tập nào được xuất bản.</td>
+            </tr>
+            <tr th:each="c : ${challenges}" class="cc-row" th:attr="data-title=${#strings.toLowerCase(c.title)}">
+                <td class="cc-state">
+                    <i th:if="${solved.contains(c.id)}" class="fa-solid fa-circle-check" style="color:#0284c7" title="Đã giải"></i>
+                    <i th:if="${!solved.contains(c.id) and attempted.contains(c.id)}" class="fa-solid fa-circle-half-stroke" style="color:#f59e0b" title="Đang làm"></i>
+                    <i th:if="${!solved.contains(c.id) and !attempted.contains(c.id)}" class="fa-regular fa-circle" style="color: #527a9a"></i>
+                </td>
+                <td class="cc-title">
+                    <a th:href="@{/challenges/{id}(id=${c.id})}" th:text="${c.title}">Tên bài</a>
+                    <small>
+                        <span th:if="${c.courseId != null}" th:text="${courseTitles[c.courseId]}"></span>
+                        <span th:if="${c.tags != null and !#strings.isEmpty(c.tags)}">
+                            <span th:each="t : ${#strings.arraySplit(c.tags, ',')}" class="cc-tag" th:text="${#strings.trim(t)}"></span>
+                        </span>
+                    </small>
+                </td>
+                <td><span class="cc-diff" th:classappend="${c.difficulty}" th:text="${c.difficulty == 'EASY' ? 'Dễ' : (c.difficulty == 'MEDIUM' ? 'Trung bình' : 'Khó')}"></span></td>
+                <td class="col-hide-mobile" th:text="${c.points}">100</td>
+                <td class="col-hide-mobile">
+                    <span th:text="${stats[c.id]['acRate']} + '%'">0%</span>
+                    <small style="color: #527a9a;" th:text="'(' + ${stats[c.id]['submissionCount']} + ' lượt)'"></small>
+                </td>
+                <td style="text-align:right;"><a class="btn btn-sm btn-primary" th:href="@{/challenges/{id}(id=${c.id})}"
+                       th:text="${solved.contains(c.id) ? 'Làm lại' : 'Giải bài'}">Giải bài</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script>
+    function filterRows(q) {
+        q = q.trim().toLowerCase();
+        document.querySelectorAll('.cc-row').forEach(r => {
+            r.style.display = !q || r.dataset.title.includes(q) ? '' : 'none';
+        });
+    }
+</script>
+</body>
+</html>

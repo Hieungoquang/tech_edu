@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thử thách Gõ phím &amp; Soạn thảo Chuẩn thể thức Văn bản | TechEdu</title>
+    
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/typing.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="background: #f0f7ff; color: #0c4a6e;">
+
+    <!-- Navigation Header -->
+    <div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+    <main class="typing-container">
+
+        <!-- Hero Banner -->
+        <div class="typing-hero">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.75); color: #0284c7; border: 1px solid #dbeafe; padding: 4px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px;">
+                    <i class="fa-solid fa-keyboard"></i> Rèn luyện kỹ năng Soạn thảo Tin học Văn phòng
+                </div>
+                <h1>Thử thách Gõ phím 10 ngón &amp; Soạn thảo Chuẩn Thể thức</h1>
+                <p>Kiểm tra tốc độ gõ (WPM), độ chính xác và độ chuẩn hóa thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP cùng các tài liệu văn phòng thực tế.</p>
+            </div>
+
+            <!-- Personal Best Mini Badge -->
+            <div style="background: rgba(255,255,255,0.78); border: 1px solid #dbeafe; border-radius: 16px; padding: 14px 22px; text-align: center; color: #0c4a6e;">
+                <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #0369a1; letter-spacing: 0.5px;">Kỷ lục cá nhân</div>
+                <div style="font-size: 32px; font-weight: 900; line-height: 1.1; margin-top: 2px; color: #0c4a6e;">
+                    <span th:text="${personalBest != null ? personalBest.wpm : 0}">0</span> <span style="font-size: 15px; font-weight: 700; color: #0284c7;">WPM</span>
+                </div>
+                <div style="font-size: 12px; color: #0369a1; font-weight: 600; margin-top: 4px;" th:text="${personalBest != null ? ('Độ chính xác: ' + personalBest.accuracy + '%') : 'Chưa có kỷ lục'}">Chưa có kỷ lục</div>
+            </div>
+        </div>
+
+        <!-- Controls Bar: Time Duration, Category, Sound Toggle -->
+        <div class="typing-controls-bar">
+            <!-- Time Picker -->
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 12.5px; font-weight: 700; color: #527a9a; text-transform: uppercase;">Thời gian:</span>
+                <div class="pill-group" id="timeSelector">
+                    <button type="button" class="pill-btn active" data-time="60" onclick="selectDuration(60, this)">
+                        <i class="fa-solid fa-stopwatch"></i> 60 giây
+                    </button>
+                    <button type="button" class="pill-btn" data-time="180" onclick="selectDuration(180, this)">
+                        <i class="fa-solid fa-clock"></i> 3 phút
+                    </button>
+                    <button type="button" class="pill-btn" data-time="300" onclick="selectDuration(300, this)">
+                        <i class="fa-solid fa-hourglass-half"></i> 5 phút
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category / Document Type Selector -->
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 12.5px; font-weight: 700; color: #527a9a; text-transform: uppercase;">Chủ đề văn bản:</span>
+                <select id="sampleSelect" onchange="changeSampleDoc()" style="padding: 7px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13.5px; font-weight: 600; color: #0c4a6e; background: #fff; outline: none; cursor: pointer;">
+                    <option th:each="s : ${samples}" th:value="${s.id}" th:text="'[' + ${s.categoryName} + '] ' + ${s.title}" th:data-category="${s.category}" th:data-title="${s.title}" th:data-content="${s.content}">Mẫu văn bản</option>
+                </select>
+            </div>
+
+            <!-- Sound & Restart Buttons -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="pill-btn" id="btnSoundToggle" onclick="toggleKeyboardSound()" title="Bật/Tắt âm thanh gõ phím">
+                    <i class="fa-solid fa-volume-high" id="soundIcon"></i> Âm thanh
+                </button>
+                <button type="button" class="btn-typing-restart" onclick="restartTypingTest()">
+                    <i class="fa-solid fa-rotate-right"></i> Làm lại (Tab + Enter)
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Real-Time Dashboard (Timer, WPM, Accuracy, Errors) -->
+        <div class="typing-stats-panel">
+            <div class="stat-box">
+                <div class="stat-box-label"><i class="fa-solid fa-hourglass-start" style="color:#f59e0b;"></i> Thời gian còn lại</div>
+                <div class="stat-box-val timer" id="liveTimerVal">60s</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-box-label"><i class="fa-solid fa-gauge-high" style="color:#0ea5e9;"></i> Tốc độ gõ (WPM)</div>
+                <div class="stat-box-val wpm" id="liveWpmVal">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-box-label"><i class="fa-solid fa-bullseye" style="color:#0284c7;"></i> Độ chính xác</div>
+                <div class="stat-box-val accuracy" id="liveAccuracyVal">100%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-box-label"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> Ký tự lỗi</div>
+                <div class="stat-box-val errors" id="liveErrorsVal">0</div>
+            </div>
+        </div>
+
+        <!-- Interactive Typing Arena Card -->
+        <div class="typing-arena-card" id="typingArenaCard" onclick="focusTypingInput()">
+            <div class="typing-doc-header">
+                <div class="typing-doc-title">
+                    <i class="fa-solid fa-file-lines" style="color: #0ea5e9;"></i>
+                    <span id="currentDocTitle">Quyết định ban hành Quy chế văn bản điện tử</span>
+                </div>
+                <span id="typingHint" style="font-size: 12.5px; color: #527a9a; font-weight: 500;">
+                    💡 Bấm vào khung và bắt đầu gõ để tính giờ tự động
+                </span>
+            </div>
+
+            <!-- Words Stream Display Box with Caret -->
+            <div class="typing-words-display" id="wordsContainer">
+                <div class="typing-caret" id="typingCaret"></div>
+                <!-- Words injected dynamically via JS -->
+            </div>
+
+            <!-- Input area for capturing Vietnamese IME text -->
+            <div style="margin-top: 18px; display: flex; align-items: center; gap: 12px;">
+                <div style="position: relative; flex: 1;">
+                    <input type="text" id="typingInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                           placeholder="Gõ từ tại đây và ấn phím Cách (Space) để chuyển từ tiếp theo..."
+                           style="width: 100%; padding: 12px 18px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 16px; font-family: 'JetBrains Mono', monospace; outline: none; box-sizing: border-box; transition: border-color 0.15s;">
+                </div>
+            </div>
+
+            <div class="typing-arena-footer">
+                <div style="font-size: 13px; color: #527a9a;">
+                    Tiến độ: <b id="progressCounter">0/0</b> từ
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <span style="font-size: 12px; color: #527a9a;">Hỗ trợ bộ gõ tiếng Việt Telex / VNI / Microsoft</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard & Recent History Grid -->
+        <div class="typing-secondary-grid">
+            <!-- Top Leaderboard -->
+            <div class="widget-card">
+                <h3 class="widget-title">
+                    <i class="fa-solid fa-trophy" style="color: #eab308;"></i> Bảng Xếp Hạng Cao Thủ Soạn Thảo (Top 10)
+                </h3>
+                <div th:if="${!#lists.isEmpty(leaderboard)}" style="overflow-x: auto;">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px;">Hạng</th>
+                                <th>Học viên</th>
+                                <th>Tốc độ</th>
+                                <th>Chính xác</th>
+                                <th>Danh hiệu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${leaderboard}">
+                                <td>
+                                    <span class="rank-badge-num"
+                                          th:classappend="${u.rank == 1} ? ' rank-badge-1' : (${u.rank == 2} ? ' rank-badge-2' : (${u.rank == 3} ? ' rank-badge-3' : ''))"
+                                          th:text="${u.rank}">1</span>
+                                </td>
+                                <td>
+                                    <b th:text="${u.userName}">Ngô Quang Hiệu</b>
+                                </td>
+                                <td>
+                                    <b style="color: #0ea5e9;" th:text="${u.wpm} + ' WPM'">75 WPM</b>
+                                </td>
+                                <td th:text="${u.accuracy} + '%'">98.5%</td>
+                                <td>
+                                    <span style="font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 6px; font-weight: 700;" th:text="${u.rankTitle}">Bậc thầy</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(leaderboard)}" style="text-align: center; padding: 24px; color: #527a9a; font-size: 13.5px;">
+                    Chưa có lượt thi đấu nào. Hãy là người đầu tiên lập kỷ lục!
+                </div>
+            </div>
+
+            <!-- Recent Personal History -->
+            <div class="widget-card">
+                <h3 class="widget-title">
+                    <i class="fa-solid fa-clock-rotate-left" style="color: #0284c7;"></i> Lịch sử kiểm tra gần đây
+                </h3>
+                <div th:if="${!#lists.isEmpty(userHistory)}">
+                    <div th:each="h : ${userHistory}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #edf6ff;">
+                        <div>
+                            <div style="font-size: 13.5px; font-weight: 700; color: #0c4a6e;" th:text="${h.documentTitle}">Tên văn bản</div>
+                            <div style="font-size: 11.5px; color: #527a9a;" th:text="${#temporals.format(h.createdAt, 'HH:mm dd/MM')}">10:30 27/09</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 15px; font-weight: 800; color: #0ea5e9;" th:text="${h.wpm} + ' WPM'">60 WPM</div>
+                            <div style="font-size: 11.5px; color: #527a9a;" th:text="${h.accuracy} + '% chính xác'">98%</div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(userHistory)}" style="text-align: center; padding: 24px; color: #527a9a; font-size: 13.5px;">
+                    Bạn chưa hoàn thành bài thử thách nào. Hãy bắt đầu ngay phía trên!
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Test Result Modal -->
+    <div class="typing-modal-overlay" id="resultModal">
+        <div class="typing-modal-card">
+            <div class="typing-modal-header">
+                <div style="font-size: 42px; margin-bottom: 8px;">🎉</div>
+                <h2 style="margin: 0 0 4px; font-size: 22px; font-weight: 800; color: #0c4a6e;">HOÀN THÀNH BÀI THỬ THÁCH!</h2>
+                <p style="margin: 0; font-size: 14px; color: #0369a1; font-weight: 600;" id="resultRankText">Bậc thầy soạn thảo (Master)</p>
+            </div>
+            <div class="typing-modal-body">
+                <div class="result-grid-summary">
+                    <div class="result-item-box">
+                        <div class="lbl">Tốc độ gõ</div>
+                        <div class="val" style="color: #0ea5e9;" id="modalWpmVal">0 WPM</div>
+                    </div>
+                    <div class="result-item-box">
+                        <div class="lbl">Độ chính xác</div>
+                        <div class="val" style="color: #0284c7;" id="modalAccuracyVal">0%</div>
+                    </div>
+                    <div class="result-item-box">
+                        <div class="lbl">Ký tự gõ / phút (CPM)</div>
+                        <div class="val" style="color: #7c3aed;" id="modalCpmVal">0 CPM</div>
+                    </div>
+                    <div class="result-item-box">
+                        <div class="lbl">Thưởng kinh nghiệm</div>
+                        <div class="val" style="color: #d97706;" id="modalXpVal">+0 XP</div>
+                    </div>
+                </div>
+
+                <div id="newRecordBanner" style="display: none; background: #fef3c7; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; text-align: center; color: #92400e; font-weight: 700; font-size: 13.5px;">
+                    ⭐ CHÚC MỪNG: BẠN ĐÃ LẬP KỶ LỤC TỐC ĐỘ GÕ PHÍM MỚI!
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-primary" onclick="closeResultModalAndRestart()" style="flex: 1; padding: 12px; font-weight: 700; border-radius: 10px; background: #e0f2fe; color: #0c4a6e; border: 1px solid #dbeafe; border: none; cursor: pointer;">
+                        <i class="fa-solid fa-rotate-right"></i> Thử thách lại
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('resultModal').style.display='none'" style="padding: 12px 20px; font-weight: 600; border-radius: 10px; border: 1px solid #cbd5e1; color: #1e4e68; background: #fff; cursor: pointer;">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Hidden Raw Sample Data Container -->
+    <div id="sampleData" style="display: none;">
+        <span th:each="s : ${samples}" 
+              th:id="'rawSample_' + ${s.id}" 
+              th:data-title="${s.title}"
+              th:data-category="${s.category}"
+              th:text="${s.content}"></span>
+    </div>
+
+    <!-- Interactive Typing Engine Script -->
+    <script>
+        // State variables
+        let testDuration = 60;
+        let timeRemaining = 60;
+        let timerInterval = null;
+        let testStarted = false;
+        let testFinished = false;
+
+        let words = [];
+        let currentWordIndex = 0;
+        let correctWordsCount = 0;
+        let errorWordsCount = 0;
+        let correctCharsCount = 0;
+        let errorCharsCount = 0;
+        let totalTypedChars = 0;
+        let soundEnabled = true;
+
+        // Web Audio Synthesizer for offline typewriter click
+        let audioCtx = null;
+        function playTypewriterClick() {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.03);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.03);
+            } catch(e) {}
+        }
+
+        function toggleKeyboardSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const btn = document.getElementById('btnSoundToggle');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                btn.classList.add('active');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                btn.classList.remove('active');
+            }
+        }
+
+        function selectDuration(seconds, btn) {
+            if (testStarted) {
+                if (!confirm('Bạn có muốn hủy bài kiểm tra hiện tại để đổi thời gian?')) return;
+                stopTypingTest();
+            }
+            testDuration = seconds;
+            timeRemaining = seconds;
+            document.querySelectorAll('#timeSelector .pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('liveTimerVal').textContent = seconds + 's';
+            restartTypingTest();
+        }
+
+        function changeSampleDoc() {
+            if (testStarted) {
+                if (!confirm('Bạn có muốn đổi bài văn bản khác không?')) return;
+                stopTypingTest();
+            }
+            restartTypingTest();
+        }
+
+        function getSelectedSampleText() {
+            const select = document.getElementById('sampleSelect');
+            const sampleId = select.value;
+            const el = document.getElementById('rawSample_' + sampleId);
+            if (el) {
+                document.getElementById('currentDocTitle').textContent = el.getAttribute('data-title');
+                return el.textContent.trim();
+            }
+            return "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM. Độc lập - Tự do - Hạnh phúc.";
+        }
+
+        function initTypingArena() {
+            const rawText = getSelectedSampleText();
+            // Split into clean words array
+            words = rawText.split(/\s+/).filter(w => w.length > 0);
+            currentWordIndex = 0;
+            correctWordsCount = 0;
+            errorWordsCount = 0;
+            correctCharsCount = 0;
+            errorCharsCount = 0;
+            totalTypedChars = 0;
+
+            const container = document.getElementById('wordsContainer');
+            // Keep caret and re-render word spans
+            container.innerHTML = '<div class="typing-caret" id="typingCaret"></div>';
+
+            words.forEach((word, wIdx) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word' + (wIdx === 0 ? ' current' : '');
+                wordSpan.id = 'word_' + wIdx;
+
+                for (let i = 0; i < word.length; i++) {
+                    const charSpan = document.createElement('span');
+                    charSpan.className = 'char';
+                    charSpan.textContent = word[i];
+                    wordSpan.appendChild(charSpan);
+                }
+                container.appendChild(wordSpan);
+            });
+
+            document.getElementById('progressCounter').textContent = '0/' + words.length;
+            document.getElementById('liveWpmVal').textContent = '0';
+            document.getElementById('liveAccuracyVal').textContent = '100%';
+            document.getElementById('liveErrorsVal').textContent = '0';
+            document.getElementById('liveTimerVal').textContent = testDuration + 's';
+
+            const input = document.getElementById('typingInput');
+            input.value = '';
+            input.disabled = false;
+            updateCaretPosition();
+        }
+
+        function updateCaretPosition() {
+            const currentWordEl = document.getElementById('word_' + currentWordIndex);
+            const caret = document.getElementById('typingCaret');
+            if (currentWordEl && caret) {
+                const inputVal = document.getElementById('typingInput').value;
+                const charIndex = inputVal.length;
+                const charEls = currentWordEl.querySelectorAll('.char');
+
+                if (charIndex < charEls.length) {
+                    const targetChar = charEls[charIndex];
+                    caret.style.left = targetChar.offsetLeft + 'px';
+                    caret.style.top = targetChar.offsetTop + 'px';
+                } else if (charEls.length > 0) {
+                    const lastChar = charEls[charEls.length - 1];
+                    caret.style.left = (lastChar.offsetLeft + lastChar.offsetWidth) + 'px';
+                    caret.style.top = lastChar.offsetTop + 'px';
+                } else {
+                    caret.style.left = currentWordEl.offsetLeft + 'px';
+                    caret.style.top = currentWordEl.offsetTop + 'px';
+                }
+
+                // Auto-scroll words container to keep active line in view
+                const container = document.getElementById('wordsContainer');
+                const wordTop = currentWordEl.offsetTop;
+                if (wordTop > 60) {
+                    container.scrollTop = wordTop - 50;
+                } else {
+                    container.scrollTop = 0;
+                }
+            }
+        }
+
+        function focusTypingInput() {
+            const input = document.getElementById('typingInput');
+            if (input && !input.disabled) {
+                input.focus();
+                document.getElementById('typingArenaCard').classList.add('active-focus');
+            }
+        }
+
+        function startTypingTest() {
+            testStarted = true;
+            testFinished = false;
+            timeRemaining = testDuration;
+            document.getElementById('typingHint').innerHTML = '🔥 Đang tính giờ! Hãy giữ vững nhịp gõ chính xác...';
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('liveTimerVal').textContent = timeRemaining + 's';
+
+                // Calculate Live WPM: (correctChars / 5) / (timeElapsedInMinutes)
+                const timeElapsedSeconds = testDuration - timeRemaining;
+                if (timeElapsedSeconds > 0) {
+                    const minutes = timeElapsedSeconds / 60;
+                    const liveWpm = Math.round((correctCharsCount / 5) / minutes);
+                    document.getElementById('liveWpmVal').textContent = Math.max(0, liveWpm);
+
+                    const accuracy = totalTypedChars > 0 ? ((correctCharsCount / totalTypedChars) * 100).toFixed(1) : 100;
+                    document.getElementById('liveAccuracyVal').textContent = accuracy + '%';
+                }
+
+                if (timeRemaining <= 0) {
+                    finishTypingTest();
+                }
+            }, 1000);
+        }
+
+        function stopTypingTest() {
+            testStarted = false;
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function restartTypingTest() {
+            stopTypingTest();
+            testFinished = false;
+            document.getElementById('typingHint').innerHTML = '💡 Bấm vào khung và bắt đầu gõ để tính giờ tự động';
+            initTypingArena();
+            focusTypingInput();
+        }
+
+        // Handle typing input event
+        document.getElementById('typingInput').addEventListener('input', function(e) {
+            if (testFinished) return;
+
+            if (!testStarted) {
+                startTypingTest();
+            }
+
+            playTypewriterClick();
+
+            const currentWord = words[currentWordIndex];
+            const currentWordEl = document.getElementById('word_' + currentWordIndex);
+            if (!currentWord || !currentWordEl) return;
+
+            let typed = this.value;
+
+            // If user pressed Space at the end of word (or Space was typed)
+            if (typed.endsWith(' ') || (e.data === ' ' && typed.trim().length > 0)) {
+                const submittedWord = typed.trim();
+                completeWord(submittedWord, currentWord, currentWordEl);
+                this.value = '';
+                return;
+            }
+
+            // Real-time character highlighting for current word
+            totalTypedChars++;
+            const charEls = currentWordEl.querySelectorAll('.char');
+
+            for (let i = 0; i < currentWord.length; i++) {
+                if (i < typed.length) {
+                    if (typed[i] === currentWord[i]) {
+                        charEls[i].className = 'char correct';
+                    } else {
+                        charEls[i].className = 'char incorrect';
+                    }
+                } else {
+                    charEls[i].className = 'char';
+                }
+            }
+
+            updateCaretPosition();
+        });
+
+        function completeWord(submitted, target, wordEl) {
+            wordEl.classList.remove('current');
+
+            if (submitted === target) {
+                correctWordsCount++;
+                correctCharsCount += target.length + 1; // +1 for space
+                wordEl.classList.add('word-correct');
+                const charEls = wordEl.querySelectorAll('.char');
+                charEls.forEach(c => c.className = 'char correct');
+            } else {
+                errorWordsCount++;
+                errorCharsCount += target.length;
+                document.getElementById('liveErrorsVal').textContent = errorWordsCount;
+                wordEl.classList.add('word-incorrect');
+                const charEls = wordEl.querySelectorAll('.char');
+                charEls.forEach(c => {
+                    if (!c.classList.contains('correct')) c.className = 'char incorrect';
+                });
+            }
+
+            currentWordIndex++;
+            document.getElementById('progressCounter').textContent = currentWordIndex + '/' + words.length;
+
+            if (currentWordIndex >= words.length) {
+                finishTypingTest();
+                return;
+            }
+
+            const nextWordEl = document.getElementById('word_' + currentWordIndex);
+            if (nextWordEl) {
+                nextWordEl.classList.add('current');
+            }
+            updateCaretPosition();
+        }
+
+        function finishTypingTest() {
+            stopTypingTest();
+            testFinished = true;
+
+            const input = document.getElementById('typingInput');
+            input.disabled = true;
+
+            const timeSpent = testDuration - timeRemaining;
+            const minutes = (timeSpent > 0 ? timeSpent : testDuration) / 60;
+            const finalWpm = Math.max(0, Math.round((correctCharsCount / 5) / minutes));
+            const finalCpm = Math.max(0, Math.round(correctCharsCount / minutes));
+            const totalKeys = correctCharsCount + errorCharsCount;
+            const finalAccuracy = totalKeys > 0 ? Number(((correctCharsCount / totalKeys) * 100).toFixed(1)) : 100;
+
+            const select = document.getElementById('sampleSelect');
+            const opt = select.options[select.selectedIndex];
+            const category = opt ? opt.getAttribute('data-category') : 'HÀNH CHÍNH';
+            const title = opt ? opt.getAttribute('data-title') : 'Soạn thảo văn bản';
+
+            // Show immediate results in modal
+            document.getElementById('modalWpmVal').textContent = finalWpm + ' WPM';
+            document.getElementById('modalAccuracyVal').textContent = finalAccuracy + '%';
+            document.getElementById('modalCpmVal').textContent = finalCpm + ' CPM';
+            document.getElementById('resultModal').style.display = 'grid';
+
+            // Submit results to server
+            fetch('/practice/typing/api/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    wpm: finalWpm,
+                    rawWpm: finalWpm,
+                    accuracy: finalAccuracy,
+                    cpm: finalCpm,
+                    correctChars: correctCharsCount,
+                    errorChars: errorCharsCount,
+                    totalChars: totalKeys,
+                    timeSpentSeconds: timeSpent,
+                    documentCategory: category,
+                    documentTitle: title
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('resultRankText').textContent = data.rankTitle;
+                    document.getElementById('modalXpVal').textContent = '+' + data.xpEarned + ' XP';
+                    if (data.isNewRecord) {
+                        document.getElementById('newRecordBanner').style.display = 'block';
+                    }
+                }
+            })
+            .catch(err => console.log('Error submitting typing score:', err));
+        }
+
+        function closeResultModalAndRestart() {
+            document.getElementById('resultModal').style.display = 'none';
+            document.getElementById('newRecordBanner').style.display = 'none';
+            restartTypingTest();
+        }
+
+        // Global hotkey: Tab + Enter restarts test
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                restartTypingTest();
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', function() {
+            initTypingArena();
+            focusTypingInput();
+        });
+    </script>
+</body>
+</html>

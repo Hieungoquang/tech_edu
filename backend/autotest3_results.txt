@@ -1,0 +1,25 @@
+Fetched register page: length=5731
+Found csrf name=_csrf token=nOojQL1m-z3OZLCCfoyhCwYDFpxm2XkY9fBiKOvpEvRCmwWKqNsVIt8Ey1jjB4a1TKGVPTZiO_1W7xw1k5VWHdvQc5Uho2Ds
+Register status: 200
+ERROR: A positional parameter cannot be found that accepts argument '<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ðang ký | AI Study Tutor</title>
+    <meta name="description" content="T?o tài kho?n h?c và luy?n thi K? nang s? d?ng Công ngh? thông tin ?ng d?ng AI Tr? gi?ng.">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="auth-page">
+    
+
+    <section class="auth-main">
+        <div class="auth-card">
+            <header class="auth-card-header">
+                <h2>T?o tài kho?n m?i</h2>
+                <p>Ðã có tài kho?n? <a href="/auth/login">Ðang nh?p</a></p>
+            </header>
+
+            <div class="auth-alert auth-alert-error" role="alert">L?i h? th?ng: PreparedStatementCallback; SQL [INSERT INTO users (email'.
+ERROR: Unable to connect to the remote server

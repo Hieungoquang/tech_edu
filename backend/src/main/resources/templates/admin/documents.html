@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Tài liệu (Google Drive Style) | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== GOOGLE DRIVE STYLE LAYOUT ===== */
+        .gdrive-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .gdrive-breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2b5b7c;
+            background: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid #dbeafe;
+        }
+
+        .gdrive-breadcrumbs a {
+            color: #0284c7;
+            text-decoration: none;
+        }
+
+        .gdrive-breadcrumbs a:hover {
+            text-decoration: underline;
+        }
+
+        .gdrive-view-toggle {
+            display: flex;
+            align-items: center;
+            background: #edf6ff;
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+        }
+
+        .gdrive-view-btn {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #527a9a;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .gdrive-view-btn.active {
+            background: #fff;
+            color: #0284c7;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* ===== GOOGLE DRIVE DROPDOWN BUTTON (TẢI LÊN) ===== */
+        .gdrive-dropdown-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .gdrive-upload-btn {
+            font-weight: 700 !important;
+            padding: 10px 20px !important;
+            background: #38bdf8 !important;
+            border-color: #38bdf8 !important;
+            border-radius: 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .gdrive-upload-btn:hover {
+            background: #0ea5e9 !important;
+            border-color: #0ea5e9 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .gdrive-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 220px;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            z-index: 9999;
+            padding: 6px;
+        }
+
+        .gdrive-menu.show {
+            display: block;
+            animation: fadeInMenu 0.15s ease-out;
+        }
+
+        @keyframes fadeInMenu {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gdrive-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #0c4a6e;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+            cursor: pointer;
+        }
+
+        .gdrive-menu-item:hover {
+            background: #edf6ff;
+            color: #0284c7;
+        }
+
+        .gdrive-menu-item i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+
+        .gdrive-menu-divider {
+            height: 1px;
+            background: #dbeafe;
+            margin: 4px 0;
+        }
+
+        /* Grid View Layout */
+        .gdrive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .gdrive-card {
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            overflow: visible;
+            transition: all 0.25s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .gdrive-card.menu-active {
+            z-index: 1000 !important;
+        }
+
+        .gdrive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border-color: #527a9a;
+        }
+
+        /* Drag & Drop Card Effects */
+        .gdrive-card[draggable="true"], tr[draggable="true"] {
+            cursor: grab;
+        }
+
+        .gdrive-card.drag-over-folder, tr.drag-over-folder {
+            border: 2.5px dashed #0284c7 !important;
+            background: #eff6ff !important;
+            transform: scale(1.03);
+            box-shadow: 0 0 0 4px rgba(2,132,199,0.15) !important;
+        }
+
+        .gdrive-card-preview {
+            height: 120px;
+            background: #f0f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #edf6ff;
+            position: relative;
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 13px 13px 0 0;
+            overflow: hidden;
+        }
+
+        .gdrive-card-preview i.main-icon {
+            font-size: 3.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .gdrive-card:hover .gdrive-card-preview i.main-icon {
+            transform: scale(1.1);
+        }
+
+        /* Color variations for file icons */
+        .icon-folder { color: #f59e0b; }
+        .icon-word { color: #2b579a; }
+        .icon-pdf { color: #f40f02; }
+        .icon-excel { color: #217346; }
+        .icon-ppt { color: #d24726; }
+        .icon-image { color: #8b5cf6; }
+        .icon-zip { color: #d97706; }
+        .icon-default { color: #527a9a; }
+
+        .gdrive-card-body {
+            padding: 14px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gdrive-card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink, #0c4a6e);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .gdrive-card-title:hover {
+            color: #0284c7;
+        }
+
+        .gdrive-card-filename {
+            font-size: 0.75rem;
+            color: #527a9a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gdrive-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #527a9a;
+            margin-top: auto;
+            padding-top: 6px;
+            border-top: 1px solid #edf6ff;
+        }
+
+        .gdrive-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            background: #f0f7ff;
+            border-top: 1px solid #edf6ff;
+            justify-content: flex-end;
+        }
+
+        .gdrive-card-actions .btn-action {
+            width: 34px;
+            height: 34px;
+            font-size: 0.9rem;
+        }
+
+        /* ===== DRAG & DROP ZONE IN MODAL ===== */
+        .modal-dropzone {
+            border: 2.5px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: #f0f7ff;
+            position: relative;
+        }
+        .modal-dropzone:hover, .modal-dropzone.dragover {
+            border-color: #0284c7;
+            background: #eff6ff;
+        }
+        .modal-dropzone input[type="file"] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+        }
+
+        .upload-progress { display: none; margin-top: 12px; }
+        .upload-progress.active { display: block; }
+        .upload-bar-bg { background: #dbeafe; border-radius: 999px; height: 8px; overflow: hidden; }
+        .upload-bar-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); height: 100%; width: 0%; transition: width 0.3s ease; }
+
+        /* ===== 3-DOTS CONTEXT MENU FOR CARDS & LIST ROWS ===== */
+        .item-actions-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .btn-3dots {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #527a9a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-3dots:hover, .btn-3dots.active {
+            background: #edf6ff;
+            color: #0284c7;
+        }
+
+        .item-context-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            right: 0;
+            min-width: 195px;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            z-index: 9999;
+            padding: 6px;
+            text-align: left;
+        }
+
+        .item-context-menu.show {
+            display: block;
+            animation: fadeInMenu 0.15s ease-out;
+        }
+
+        .context-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            color: #1e4e68;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            transition: background 0.15s ease;
+            box-sizing: border-box;
+        }
+
+        .context-menu-item:hover {
+            background: #edf6ff;
+            color: #0284c7;
+        }
+
+        .context-menu-item.danger {
+            color: #ef4444;
+        }
+
+        .context-menu-item.danger:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .context-menu-item i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Hidden Form to Upload Folder -->
+            <form id="folderUploadForm" method="post" th:action="@{/admin/documents/upload-folder}" enctype="multipart/form-data" style="display:none;">
+                <input type="hidden" name="folderId" id="folderUploadParentId" th:value="${folderId}">
+                <input type="file" id="folderFileInput" name="files" webkitdirectory directory multiple onchange="submitFolderUpload()">
+            </form>
+
+            <!-- Hidden Form to Move File (Drag & Drop) -->
+            <form id="moveForm" method="post" th:action="@{/admin/documents/move}" style="display:none;">
+                <input type="hidden" name="docId" id="moveDocId">
+                <input type="hidden" name="targetFolderId" id="moveTargetFolderId">
+            </form>
+
+            <!-- Page Title Header -->
+            <div class="page-title-wrap" style="margin-bottom:20px;">
+                <div>
+                    <h1>
+                        <i class="fa-solid fa-folder-open" style="color:#0284c7; margin-right:8px;"></i>Quản lý Tài liệu
+                    </h1>
+                    <p>Tài liệu riêng tư của từng người dùng. Bấm vào thư mục để xem cửa sổ nội dung bên trong.</p>
+                </div>
+                <!-- GOOGLE DRIVE "TẢI LÊN" DROPDOWN BUTTON -->
+                <div class="gdrive-dropdown-wrap">
+                    <button type="button" class="btn btn-sm btn-primary gdrive-upload-btn" onclick="toggleUploadMenu(event)">
+                        <i class="fa-solid fa-plus" style="font-size:1.1rem;"></i>
+                        <span>Tải lên</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:0.75rem; margin-left:2px;"></i>
+                    </button>
+                    <div class="gdrive-menu" id="gdriveUploadMenu">
+                        <div class="gdrive-menu-item" onclick="openModal('createFolderModal'); hideUploadMenu();">
+                            <i class="fa-solid fa-folder-plus" style="color:#0284c7;"></i>
+                            <span>Thư mục mới</span>
+                        </div>
+                        <div class="gdrive-menu-divider"></div>
+                        <div class="gdrive-menu-item" onclick="openModal('uploadDocModal'); hideUploadMenu();">
+                            <i class="fa-solid fa-file-circle-plus" style="color:#38bdf8;"></i>
+                            <span>Tải tài liệu lên</span>
+                        </div>
+                        <div class="gdrive-menu-item" onclick="triggerFolderUpload(); hideUploadMenu();">
+                            <i class="fa-solid fa-folder-open" style="color:#d97706;"></i>
+                            <span>Tải thư mục lên</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toolbar & Controls (Breadcrumbs + View Switcher) -->
+            <div class="gdrive-toolbar">
+                <!-- Breadcrumbs Path -->
+                <div class="gdrive-breadcrumbs">
+                    <a th:href="@{/admin/documents}"><i class="fa-solid fa-house" style="margin-right:4px;"></i> Gốc</a>
+                    <span th:each="b : ${breadcrumbs}">
+                        <i class="fa-solid fa-chevron-right" style="font-size:0.75rem; color: #527a9a; margin:0 4px;"></i>
+                        <a th:href="@{'/admin/documents?folderId=' + ${b.id}}" th:text="${b.title}">Folder</a>
+                    </span>
+                </div>
+
+                <!-- View Switcher (Grid vs List) -->
+                <div class="gdrive-view-toggle">
+                    <button type="button" class="gdrive-view-btn active" id="btnGridView" onclick="switchView('grid')">
+                        <i class="fa-solid fa-border-all"></i> Lưới
+                    </button>
+                    <button type="button" class="gdrive-view-btn" id="btnListView" onclick="switchView('list')">
+                        <i class="fa-solid fa-list-ul"></i> Danh sách
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== VIEW 1: GOOGLE DRIVE GRID VIEW (DEFAULT) ===== -->
+            <div id="gdriveGridView" class="gdrive-grid">
+                <div th:each="doc : ${documents}"
+                     class="gdrive-card"
+                     th:classappend="${doc.fileType == 'folder'} ? ' is-folder-item' : ''"
+                     draggable="true"
+                     th:data-id="${doc.id}"
+                     th:data-title="${doc.title}"
+                     th:data-is-folder="${doc.fileType == 'folder'}">
+
+                    <!-- Icon Preview Box (Click folder/file to open modal) -->
+                    <div th:if="${doc.fileType == 'folder'}" class="gdrive-card-preview btn-open-folder" th:data-id="${doc.id}" th:data-title="${doc.title}">
+                        <i class="fa-solid main-icon fa-folder icon-folder"></i>
+                        <span th:if="${doc.visibility == 'PRIVATE'}" style="position:absolute; top:8px; left:8px;" class="badge-status pending" title="Riêng tư">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <span th:if="${doc.visibility == 'PUBLIC'}" style="position:absolute; top:8px; left:8px;" class="badge-status active" title="Công khai">
+                            <i class="fa-solid fa-globe"></i>
+                        </span>
+                    </div>
+                    <div th:unless="${doc.fileType == 'folder'}" class="gdrive-card-preview btn-preview-file"
+                         th:data-id="${doc.id}"
+                         th:data-title="${doc.title}"
+                         th:data-filename="${doc.fileName}"
+                         th:data-filetype="${doc.fileType}"
+                         th:data-filesize="${doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B'}"
+                         th:data-owner="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}">
+                        <i class="fa-solid main-icon"
+                           th:classappend="${doc.fileType != null && doc.fileType.contains('pdf')} ? ' fa-file-pdf icon-pdf' : (${doc.fileType != null && (doc.fileType.contains('word') || doc.fileType.contains('document'))} ? ' fa-file-word icon-word' : (${doc.fileType != null && (doc.fileType.contains('sheet') || doc.fileType.contains('excel'))} ? ' fa-file-excel icon-excel' : (${doc.fileType != null && (doc.fileType.contains('powerpoint') || doc.fileType.contains('presentation'))} ? ' fa-file-powerpoint icon-ppt' : (${doc.fileType != null && doc.fileType.contains('image')} ? ' fa-file-image icon-image' : (${doc.fileType != null && (doc.fileType.contains('zip') || doc.fileType.contains('compressed'))} ? ' fa-file-zipper icon-zip' : ' fa-file icon-default')))))"></i>
+                        <span th:if="${doc.visibility == 'PRIVATE'}" style="position:absolute; top:8px; left:8px;" class="badge-status pending" title="Riêng tư">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <span th:if="${doc.visibility == 'PUBLIC'}" style="position:absolute; top:8px; left:8px;" class="badge-status active" title="Công khai">
+                            <i class="fa-solid fa-globe"></i>
+                        </span>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div class="gdrive-card-body">
+                        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px;">
+                            <div style="flex:1; overflow:hidden;">
+                                <div th:if="${doc.fileType == 'folder'}" class="gdrive-card-title btn-open-folder" th:data-id="${doc.id}" th:data-title="${doc.title}" th:text="${doc.title}">Tên tài liệu</div>
+                                <div th:unless="${doc.fileType == 'folder'}" class="gdrive-card-title btn-preview-file"
+                                     th:data-id="${doc.id}"
+                                     th:data-title="${doc.title}"
+                                     th:data-filename="${doc.fileName}"
+                                     th:data-filetype="${doc.fileType}"
+                                     th:data-filesize="${doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B'}"
+                                     th:data-owner="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}"
+                                     th:text="${doc.title}">Tên tài liệu</div>
+                                <div class="gdrive-card-filename" th:text="${doc.fileName}">filename.docx</div>
+                            </div>
+
+                            <!-- Menu 3 chấm Tùy chọn -->
+                            <div class="item-actions-dropdown">
+                                <button type="button" class="btn-3dots" onclick="toggleItemMenu(event, this)" title="Tùy chọn">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+                                <div class="item-context-menu">
+                                    <button th:if="${doc.fileType == 'folder'}" type="button" class="context-menu-item btn-open-folder" th:data-id="${doc.id}" th:data-title="${doc.title}">
+                                        <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Mở thư mục
+                                    </button>
+                                    <button th:if="${doc.fileType != 'folder'}" type="button" class="context-menu-item btn-preview-file"
+                                            th:data-id="${doc.id}"
+                                            th:data-title="${doc.title}"
+                                            th:data-filename="${doc.fileName}"
+                                            th:data-filetype="${doc.fileType}"
+                                            th:data-filesize="${doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B'}"
+                                            th:data-owner="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}">
+                                        <i class="fa-solid fa-eye" style="color:#0284c7;"></i> Xem trước
+                                    </button>
+                                    <a th:if="${doc.fileType != 'folder'}" th:href="@{'/admin/documents/download/' + ${doc.id}}" class="context-menu-item" download>
+                                        <i class="fa-solid fa-download" style="color:#38bdf8;"></i> Tải xuống
+                                    </a>
+                                    <button type="button" class="context-menu-item btn-edit-doc"
+                                            th:data-id="${doc.id}"
+                                            th:data-title="${doc.title}"
+                                            th:data-desc="${doc.description != null ? doc.description : ''}"
+                                            th:data-vis="${doc.visibility}">
+                                        <i class="fa-solid fa-pen-to-square" style="color:#0ea5e9;"></i> Sửa thông tin
+                                    </button>
+                                    <button type="button" class="context-menu-item btn-share-doc"
+                                            th:data-id="${doc.id}"
+                                            th:data-title="${doc.title}">
+                                        <i class="fa-solid fa-share-nodes" style="color:#7c3aed;"></i> Chia sẻ
+                                    </button>
+                                    <form method="post" th:action="@{/admin/documents/toggle-visibility}" style="display:block; margin:0;">
+                                        <input type="hidden" name="documentId" th:value="${doc.id}">
+                                        <button type="submit" class="context-menu-item">
+                                            <i class="fa-solid" th:classappend="${doc.visibility == 'PUBLIC'} ? ' fa-lock' : ' fa-globe'" th:style="${doc.visibility == 'PUBLIC'} ? 'color:#ef4444;' : 'color:#38bdf8;'"></i>
+                                            <span th:text="${doc.visibility == 'PUBLIC'} ? 'Chuyển Riêng tư' : 'Chuyển Công khai'">Trạng thái</span>
+                                        </button>
+                                    </form>
+                                    <div style="height:1px; background:#dbeafe; margin:4px 0;"></div>
+                                    <button type="button" class="context-menu-item danger btn-delete-doc"
+                                            th:data-id="${doc.id}"
+                                            th:data-title="${doc.title}">
+                                        <i class="fa-solid fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gdrive-card-meta" style="margin-top:10px;">
+                            <span>
+                                <i class="fa-solid fa-user" style="color:#0ea5e9; font-size:0.75rem;"></i>
+                                <b th:text="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}">Owner</b>
+                            </span>
+                            <span th:text="${doc.fileType == 'folder' ? 'Thư mục' : (doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B')}">0 KB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty state for grid -->
+                <div th:if="${documents == null || documents.isEmpty()}" style="grid-column: 1 / -1; text-align:center; padding:60px 20px; background:#fff; border-radius:14px; border:1px solid #dbeafe;">
+                    <i class="fa-solid fa-folder-open" style="font-size:3rem; color: #527a9a; margin-bottom:12px;"></i>
+                    <h3 style="font-size:1.1rem; color:#2b5b7c; margin-bottom:4px;">Thư mục trống</h3>
+                    <p style="color: #527a9a; font-size:0.88rem; margin-bottom:16px;">Bấm nút "Tải lên" ở trên để tạo thư mục hoặc tải lên tập tin vào đây.</p>
+                </div>
+            </div>
+
+            <!-- ===== VIEW 2: LIST VIEW (TABLE) ===== -->
+            <div id="gdriveListView" class="admin-card" style="display:none;">
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tài liệu</th>
+                                <th>Chủ sở hữu</th>
+                                <th>Kích thước</th>
+                                <th>Trạng thái chia sẻ</th>
+                                <th>Ngày tạo</th>
+                                <th style="text-align:right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="doc, iter : ${documents}"
+                                th:classappend="${doc.fileType == 'folder'} ? ' is-folder-item' : ''"
+                                draggable="true"
+                                th:data-id="${doc.id}"
+                                th:data-title="${doc.title}"
+                                th:data-is-folder="${doc.fileType == 'folder'}">
+                                <td th:text="${iter.index + 1}">1</td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <i class="fa-solid"
+                                           th:classappend="${doc.fileType == 'folder'} ? ' fa-folder icon-folder' : (${doc.fileType != null && doc.fileType.contains('pdf')} ? ' fa-file-pdf icon-pdf' : (${doc.fileType != null && (doc.fileType.contains('word') || doc.fileType.contains('document'))} ? ' fa-file-word icon-word' : (${doc.fileType != null && (doc.fileType.contains('sheet') || doc.fileType.contains('excel'))} ? ' fa-file-excel icon-excel' : (${doc.fileType != null && doc.fileType.contains('image')} ? ' fa-file-image icon-image' : ' fa-file icon-default'))))"
+                                           style="font-size:1.2rem;"></i>
+                                        <div>
+                                            <a th:if="${doc.fileType == 'folder'}" href="javascript:void(0)" class="btn-open-folder" th:data-id="${doc.id}" th:data-title="${doc.title}" style="font-weight:700; color:#0c4a6e; text-decoration:none;" th:text="${doc.title}">Tên tài liệu</a>
+                                            <a th:unless="${doc.fileType == 'folder'}" href="javascript:void(0)" class="btn-preview-file"
+                                               th:data-id="${doc.id}"
+                                               th:data-title="${doc.title}"
+                                               th:data-filename="${doc.fileName}"
+                                               th:data-filetype="${doc.fileType}"
+                                               th:data-filesize="${doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B'}"
+                                               th:data-owner="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}"
+                                               style="font-weight:700; color:#0c4a6e; text-decoration:none;" th:text="${doc.title}">Tên tài liệu</a>
+                                            <div style="font-size:0.72rem; color:var(--muted);" th:text="${doc.fileName}">filename.pdf</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="color:#0ea5e9; font-weight:600;"
+                                          th:text="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}">Owner</span>
+                                </td>
+                                <td>
+                                    <span th:text="${doc.fileType == 'folder' ? 'Thư mục' : (doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B')}">0 KB</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+                                        <span th:if="${doc.visibility == 'PRIVATE'}" class="badge-status pending">
+                                            <i class="fa-solid fa-lock"></i> Riêng tư
+                                        </span>
+                                        <span th:if="${doc.visibility == 'PUBLIC'}" class="badge-status active">
+                                            <i class="fa-solid fa-globe"></i> Công khai
+                                        </span>
+                                        <span th:if="${shareCountMap[doc.id] != null && shareCountMap[doc.id] > 0}"
+                                              style="color:#7c3aed; font-weight:600; font-size:0.75rem;">
+                                            <i class="fa-solid fa-share-nodes"></i> Chia sẻ: <span th:text="${shareCountMap[doc.id]}">0</span> người
+                                        </span>
+                                        <span th:unless="${shareCountMap[doc.id] != null && shareCountMap[doc.id] > 0}"
+                                              style="color:var(--muted); font-size:0.75rem;">Chưa chia sẻ</span>
+                                    </div>
+                                </td>
+                                <td style="font-size:0.82rem; color:var(--muted);"
+                                    th:text="${doc.createdAt != null ? #temporals.format(doc.createdAt, 'dd/MM/yyyy HH:mm') : ''}">01/01/2025</td>
+                                <td style="text-align:right;">
+                                    <div class="item-actions-dropdown">
+                                        <button type="button" class="btn-3dots" onclick="toggleItemMenu(event, this)" title="Tùy chọn">
+                                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                                        </button>
+                                        <div class="item-context-menu">
+                                            <button th:if="${doc.fileType == 'folder'}" type="button" class="context-menu-item btn-open-folder" th:data-id="${doc.id}" th:data-title="${doc.title}">
+                                                <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Mở thư mục
+                                            </button>
+                                            <button th:if="${doc.fileType != 'folder'}" type="button" class="context-menu-item btn-preview-file"
+                                                    th:data-id="${doc.id}"
+                                                    th:data-title="${doc.title}"
+                                                    th:data-filename="${doc.fileName}"
+                                                    th:data-filetype="${doc.fileType}"
+                                                    th:data-filesize="${doc.fileSize != null ? (doc.fileSize >= 1048576 ? #numbers.formatDecimal(doc.fileSize / 1048576.0, 1, 1) + ' MB' : (doc.fileSize >= 1024 ? #numbers.formatDecimal(doc.fileSize / 1024.0, 1, 1) + ' KB' : doc.fileSize + ' B')) : '0 B'}"
+                                                    th:data-owner="${ownerNames[doc.ownerId] != null ? ownerNames[doc.ownerId] : 'User #' + doc.ownerId}">
+                                                <i class="fa-solid fa-eye" style="color:#0284c7;"></i> Xem trước
+                                            </button>
+                                            <a th:if="${doc.fileType != 'folder'}" th:href="@{'/admin/documents/download/' + ${doc.id}}" class="context-menu-item" download>
+                                                <i class="fa-solid fa-download" style="color:#38bdf8;"></i> Tải xuống
+                                            </a>
+                                            <button type="button" class="context-menu-item btn-edit-doc"
+                                                    th:data-id="${doc.id}"
+                                                    th:data-title="${doc.title}"
+                                                    th:data-desc="${doc.description != null ? doc.description : ''}"
+                                                    th:data-vis="${doc.visibility}">
+                                                <i class="fa-solid fa-pen-to-square" style="color:#0ea5e9;"></i> Sửa thông tin
+                                            </button>
+                                            <button type="button" class="context-menu-item btn-share-doc"
+                                                    th:data-id="${doc.id}"
+                                                    th:data-title="${doc.title}">
+                                                <i class="fa-solid fa-share-nodes" style="color:#7c3aed;"></i> Chia sẻ
+                                            </button>
+                                            <form method="post" th:action="@{/admin/documents/toggle-visibility}" style="display:block; margin:0;">
+                                                <input type="hidden" name="documentId" th:value="${doc.id}">
+                                                <button type="submit" class="context-menu-item">
+                                                    <i class="fa-solid" th:classappend="${doc.visibility == 'PUBLIC'} ? ' fa-lock' : ' fa-globe'" th:style="${doc.visibility == 'PUBLIC'} ? 'color:#ef4444;' : 'color:#38bdf8;'"></i>
+                                                    <span th:text="${doc.visibility == 'PUBLIC'} ? 'Chuyển Riêng tư' : 'Chuyển Công khai'">Trạng thái</span>
+                                                </button>
+                                            </form>
+                                            <div style="height:1px; background:#dbeafe; margin:4px 0;"></div>
+                                            <button type="button" class="context-menu-item danger btn-delete-doc"
+                                                    th:data-id="${doc.id}"
+                                                    th:data-title="${doc.title}">
+                                                <i class="fa-solid fa-trash"></i> Xóa
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- ==================== MODALS ==================== -->
+
+            <!-- Modal Cửa sổ Thư mục (FOLDER VIEW WINDOW MODAL) -->
+            <div id="folderViewModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:560px; border-radius:18px; overflow:hidden;">
+                    <div class="admin-card-header" style="padding:18px 24px; background:#fff; border-bottom:1px solid #edf6ff;">
+                        <h3 style="font-size:1.1rem; font-weight:700; color:#0c4a6e; display:flex; align-items:center; gap:10px; margin:0;">
+                            <i class="fa-solid fa-folder" style="color:#f59e0b; font-size:1.3rem;"></i>
+                            <span id="folderViewModalTitle">Tài liệu</span>
+                        </h3>
+                        <button type="button" class="btn-action" onclick="closeModal('folderViewModal')" style="border-radius:8px; background:#edf6ff; border:none; width:30px; height:30px;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="admin-card-body" id="folderViewModalBody" style="max-height:420px; overflow-y:auto; padding:20px; background:#fff;">
+                        <!-- Content loaded dynamically via AJAX -->
+                    </div>
+                    <div style="padding:16px 24px; background:#fff; border-top:1px solid #edf6ff; display:flex; justify-content:space-between; align-items:center;">
+                        <button type="button" class="btn btn-sm btn-primary" id="btnUploadIntoFolder" onclick="openUploadForFolderCurrent()" style="background:#38bdf8; border-color:#38bdf8; font-weight:700; padding:9px 18px; border-radius:10px;">
+                            <i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i> Tải tài liệu vào thư mục này
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('folderViewModal')" style="padding:8px 20px; border-radius:10px; font-weight:600; color:#38bdf8; border-color:#38bdf8;">Đóng</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Cửa sổ Xem trước Tài liệu (FILE PREVIEW MODAL) -->
+            <div id="filePreviewModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:920px; width:92vw; border-radius:18px; overflow:hidden;">
+                    <div class="admin-card-header" style="padding:16px 24px; background:#fff; border-bottom:1px solid #edf6ff; display:flex; align-items:center; justify-content:space-between;">
+                        <h3 style="font-size:1.1rem; font-weight:700; color:#0c4a6e; display:flex; align-items:center; gap:12px; margin:0;">
+                            <i id="filePreviewIcon" class="fa-solid fa-file" style="font-size:1.5rem; color:#0284c7;"></i>
+                            <div>
+                                <span id="filePreviewModalTitle" style="display:block; line-height:1.2;">Xem trước tài liệu</span>
+                                <div id="filePreviewModalSubTitle" style="font-size:0.78rem; color:#527a9a; font-weight:normal; margin-top:3px;"></div>
+                            </div>
+                        </h3>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <a id="filePreviewDownloadBtn" href="#" class="btn btn-sm btn-primary" download style="background:#38bdf8; border-color:#38bdf8; font-weight:600; padding:7px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:#fff;">
+                                <i class="fa-solid fa-download"></i> <span>Tải xuống</span>
+                            </a>
+                            <button type="button" class="btn-action" onclick="closeModal('filePreviewModal')" style="border-radius:8px; background:#edf6ff; border:none; width:32px; height:32px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                    <div class="admin-card-body" id="filePreviewModalBody" style="min-height:500px; max-height:78vh; overflow-y:auto; padding:0; background:#0c4a6e; display:flex; align-items:center; justify-content:center;">
+                        <!-- Content rendered dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 1: Tạo Thư mục mới -->
+            <div id="createFolderModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:450px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-folder-plus" style="color:#0284c7; margin-right:6px;"></i> Tạo Thư mục mới</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('createFolderModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/documents/create-folder}">
+                        <input type="hidden" name="folderId" th:value="${folderId}">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên thư mục *</label>
+                                <input type="text" name="folderName" placeholder="VD: Tài liệu Học tập 2026" required autofocus
+                                       style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:0.95rem;">
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('createFolderModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#0284c7; border-color:#0284c7;">
+                                <i class="fa-solid fa-check"></i> Tạo mới
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal 2: Upload Tài liệu (Kéo thả & Chọn file) -->
+            <div id="uploadDocModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:550px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-file-circle-plus" style="color:#38bdf8; margin-right:6px;"></i> Tải tài liệu lên</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('uploadDocModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="uploadModalForm" method="post" th:action="@{/admin/documents/upload}" enctype="multipart/form-data">
+                        <input type="hidden" name="title" id="mAutoTitle" value="">
+                        <input type="hidden" name="visibility" value="PRIVATE">
+                        <input type="hidden" name="description" value="">
+                        <input type="hidden" name="folderId" id="uploadFormFolderId" th:value="${folderId}">
+
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <!-- Vùng Kéo thả trong Modal -->
+                            <div class="modal-dropzone" id="modalDropzone">
+                                <input type="file" name="file" id="modalFileInput" required>
+                                <i class="fa-solid fa-cloud-arrow-up" style="font-size:2.5rem; color:#38bdf8; margin-bottom:8px; display:block;"></i>
+                                <div style="font-weight:700; font-size:1rem; color:#0c4a6e;">Kéo & thả file vào đây</div>
+                                <div style="font-size:0.8rem; color:#527a9a; margin-top:2px;">hoặc <b style="color:#38bdf8;">nhấn để chọn file</b> từ máy tính</div>
+                            </div>
+
+                            <!-- Preview file chọn -->
+                            <div id="modalFilePreview" style="font-size:0.85rem; font-weight:600; color:#0ea5e9; display:none; align-items:center; gap:8px; background:#f0f7ff; padding:10px 14px; border-radius:8px;">
+                                <i class="fa-solid fa-file"></i> <span id="modalFileName"></span>
+                            </div>
+
+                            <div class="upload-progress" id="modalUploadProgress">
+                                <div class="upload-bar-bg"><div class="upload-bar-fill" id="modalUploadBar"></div></div>
+                                <div style="font-size:0.8rem; color:#0ea5e9; font-weight:600; margin-top:4px;" id="modalUploadStatus">Đang upload...</div>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('uploadDocModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#38bdf8; border-color:#38bdf8;">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Tải lên ngay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal 3: Sửa Tài liệu -->
+            <div id="editDocModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:550px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-pen-to-square" style="color:#0ea5e9; margin-right:6px;"></i> Sửa thông tin Tài liệu</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('editDocModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/documents/update}">
+                        <input type="hidden" name="documentId" id="editDocId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tiêu đề *</label>
+                                <input type="text" name="title" id="editDocTitle" required
+                                       style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mô tả</label>
+                                <textarea name="description" id="editDocDescription" rows="2"
+                                          style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; resize:vertical;"></textarea>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Quyền truy cập</label>
+                                <select name="visibility" id="editDocVisibility"
+                                        style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600;">
+                                    <option value="PRIVATE">🔒 Riêng tư</option>
+                                    <option value="PUBLIC">🌐 Công khai</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('editDocModal')">Đóng</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal 4: Chia sẻ Tài liệu -->
+            <div id="shareDocModal" class="admin-modal">
+                <div class="admin-modal-dialog" style="max-width:500px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-share-nodes" style="color:#7c3aed; margin-right:6px;"></i> Chia sẻ Tài liệu</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('shareDocModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/documents/share}">
+                        <input type="hidden" name="documentId" id="shareDocId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <p style="font-size:0.9rem; margin:0;">
+                                Chia sẻ tài liệu <b id="shareDocTitle" style="color:#0284c7;"></b> cho người dùng:
+                            </p>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Chọn người dùng *</label>
+                                <select name="targetUserId" required
+                                        style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+                                    <option value="">-- Chọn người dùng --</option>
+                                    <option th:each="u : ${users}" th:value="${u.id}"
+                                            th:text="${(u.fullName != null ? u.fullName : u.userName) + ' (' + u.email + ')'}">User</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Quyền</label>
+                                <select name="permission"
+                                        style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600;">
+                                    <option value="VIEW" selected>👁️ Chỉ xem (VIEW)</option>
+                                    <option value="EDIT">✏️ Xem & Sửa (EDIT)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('shareDocModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#7c3aed; border-color:#7c3aed;">
+                                <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal 5: Xác nhận Xóa -->
+            <div id="deleteDocModal" class="admin-modal">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; margin-right:6px;"></i> Xác nhận xóa tài liệu</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('deleteDocModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/documents/delete}">
+                        <input type="hidden" name="documentId" id="deleteDocId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <p style="font-size:0.95rem; color:var(--ink); margin:0;">
+                                Bạn có chắc chắn muốn xóa tài liệu <b id="deleteDocTitle" style="color:#ef4444;"></b> không?
+                                File vật lý và tất cả quyền chia sẻ sẽ bị xóa vĩnh viễn!
+                            </p>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('deleteDocModal')">Hủy bỏ</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#dc2626; border-color:#dc2626;">Xóa vĩnh viễn</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                var currentOpenedFolderId = null;
+
+                // ========== HTML5 Drag & Drop Delegation ==========
+                document.addEventListener('dragstart', function(e) {
+                    var card = e.target.closest('[draggable="true"]');
+                    if (card) {
+                        var id = card.getAttribute('data-id');
+                        if (id) e.dataTransfer.setData("text/plain", id);
+                    }
+                });
+
+                document.addEventListener('dragover', function(e) {
+                    var folderElem = e.target.closest('.is-folder-item');
+                    if (folderElem) {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = "move";
+                        folderElem.classList.add("drag-over-folder");
+                    }
+                });
+
+                document.addEventListener('dragleave', function(e) {
+                    var folderElem = e.target.closest('.is-folder-item');
+                    if (folderElem) {
+                        folderElem.classList.remove("drag-over-folder");
+                    }
+                });
+
+                document.addEventListener('drop', function(e) {
+                    var folderElem = e.target.closest('.is-folder-item');
+                    if (folderElem) {
+                        e.preventDefault();
+                        folderElem.classList.remove("drag-over-folder");
+                        var targetFolderId = folderElem.getAttribute('data-id');
+                        var docId = e.dataTransfer.getData("text/plain");
+                        if (docId && targetFolderId && docId !== targetFolderId) {
+                            document.getElementById('moveDocId').value = docId;
+                            document.getElementById('moveTargetFolderId').value = targetFolderId;
+                            document.getElementById('moveForm').submit();
+                        }
+                    }
+                });
+
+                // ========== FOLDER CONTENT WINDOW MODAL (EXACT DESIGN FROM IMAGE) ==========
+                function viewFolderWindow(folderId, folderTitle) {
+                    currentOpenedFolderId = folderId;
+                    var modalTitle = document.getElementById('folderViewModalTitle');
+                    var modalBody = document.getElementById('folderViewModalBody');
+
+                    if (modalTitle) modalTitle.textContent = folderTitle || 'Thư mục';
+                    if (modalBody) modalBody.innerHTML = '<div style="text-align:center; padding:40px;"><i class="fa-solid fa-spinner fa-spin" style="font-size:2.2rem; color:#0284c7;"></i><div style="margin-top:10px; color:#527a9a; font-weight:600;">Đang tải nội dung thư mục...</div></div>';
+
+                    openModal('folderViewModal');
+
+                    fetch('/admin/documents/folder-contents/' + folderId)
+                        .then(function(res) { return res.json(); })
+                        .then(function(data) {
+                            var contents = data.contents || [];
+                            if (contents.length === 0) {
+                                modalBody.innerHTML =
+                                    '<div style="text-align:center; padding:40px 20px; background:#f0f7ff; border-radius:14px; border:1.5px dashed #cbd5e1;">' +
+                                        '<i class="fa-solid fa-folder-open" style="font-size:3.5rem; color: #527a9a; margin-bottom:12px; display:block;"></i>' +
+                                        '<div style="font-weight:700; font-size:1.05rem; color:#0c4a6e; margin-bottom:6px;">Thư mục này hiện chưa có tài liệu nào</div>' +
+                                        '<div style="font-size:0.85rem; color:#527a9a; margin-bottom:18px;">Bạn có thể tải tài liệu mới trực tiếp vào đây.</div>' +
+                                        '<button type="button" class="btn btn-sm btn-primary" onclick="openUploadForFolder(' + folderId + ')" style="background:#38bdf8; border-color:#38bdf8; padding:8px 18px; font-weight:600; border-radius:8px;">' +
+                                            '<i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i> Tải tài liệu vào thư mục này' +
+                                        '</button>' +
+                                    '</div>';
+                            } else {
+                                var html = '<div style="display:flex; flex-direction:column; gap:10px;">';
+                                contents.forEach(function(item) {
+                                    var isFolder = item.fileType === 'folder';
+                                    var fType = (item.fileType || '').toLowerCase();
+                                    var fName = (item.fileName || '').toLowerCase();
+
+                                    var iconClass = 'fa-file icon-default';
+                                    if (isFolder) {
+                                        iconClass = 'fa-folder icon-folder';
+                                    } else if (fType.includes('pdf') || fName.endsWith('.pdf')) {
+                                        iconClass = 'fa-file-pdf icon-pdf';
+                                    } else if (fType.includes('word') || fType.includes('document') || fName.endsWith('.doc') || fName.endsWith('.docx')) {
+                                        iconClass = 'fa-file-word icon-word';
+                                    } else if (fType.includes('sheet') || fType.includes('excel') || fName.endsWith('.xls') || fName.endsWith('.xlsx')) {
+                                        iconClass = 'fa-file-excel icon-excel';
+                                    } else if (fType.includes('powerpoint') || fType.includes('presentation') || fName.endsWith('.ppt') || fName.endsWith('.pptx')) {
+                                        iconClass = 'fa-file-powerpoint icon-ppt';
+                                    } else if (fType.includes('image') || fName.endsWith('.png') || fName.endsWith('.jpg') || fName.endsWith('.jpeg') || fName.endsWith('.gif')) {
+                                        iconClass = 'fa-file-image icon-image';
+                                    } else if (fType.includes('zip') || fType.includes('compressed') || fName.endsWith('.zip') || fName.endsWith('.rar')) {
+                                        iconClass = 'fa-file-zipper icon-zip';
+                                    }
+
+                                    html += '<div style="display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #dbeafe; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">' +
+                                        '<div style="display:flex; align-items:center; gap:14px;">' +
+                                            '<i class="fa-solid ' + iconClass + '" style="font-size:2.2rem;"></i>' +
+                                            '<div>' +
+                                                (isFolder ?
+                                                    '<div style="font-weight:700; color:#0c4a6e; font-size:0.95rem; cursor:pointer;" onclick="viewFolderWindow(' + item.id + ', \'' + escapeJsStr(item.title) + '\')">' + item.title + '</div>' :
+                                                    '<div style="font-weight:700; color:#0c4a6e; font-size:0.95rem; cursor:pointer;" class="btn-preview-file" data-id="' + item.id + '" data-title="' + escapeJsStr(item.title) + '" data-filename="' + escapeJsStr(item.fileName) + '" data-filetype="' + escapeJsStr(item.fileType) + '" data-filesize="' + escapeJsStr(item.formattedSize) + '" data-owner="' + escapeJsStr(item.ownerName) + '">' + item.title + '</div>') +
+                                                '<div style="font-size:0.8rem; color:#527a9a; margin-top:2px;">' + (item.fileName || '') + ' • ' + (item.formattedSize || '') + '</div>' +
+                                            '</div>' +
+                                        '</div>' +
+                                        '<div style="display:flex; gap:8px;">' +
+                                            (!isFolder ?
+                                                '<button type="button" class="btn-action btn-preview-file" title="Xem trước" style="width:38px; height:38px; background:#edf6ff; border:1px solid #dbeafe; color:#0284c7; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;" data-id="' + item.id + '" data-title="' + escapeJsStr(item.title) + '" data-filename="' + escapeJsStr(item.fileName) + '" data-filetype="' + escapeJsStr(item.fileType) + '" data-filesize="' + escapeJsStr(item.formattedSize) + '" data-owner="' + escapeJsStr(item.ownerName) + '"><i class="fa-solid fa-eye"></i></button>' +
+                                                '<a href="/admin/documents/download/' + item.id + '" class="btn-action" title="Tải xuống" download style="width:38px; height:38px; background:#edf6ff; border:1px solid #dbeafe; color:#2b5b7c; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;"><i class="fa-solid fa-download"></i></a>' : '') +
+                                        '</div>' +
+                                    '</div>';
+                                });
+                                html += '</div>';
+                                modalBody.innerHTML = html;
+                            }
+                        })
+                        .catch(function(err) {
+                            modalBody.innerHTML = '<div style="color:#ef4444; text-align:center; padding:20px;">Lỗi khi tải nội dung thư mục: ' + err.message + '</div>';
+                        });
+                }
+
+                // ========== FILE PREVIEW MODAL LOGIC ==========
+                function openFilePreview(id, title, fileName, fileType, fileSize, ownerName) {
+                    var modalTitle = document.getElementById('filePreviewModalTitle');
+                    var modalSubTitle = document.getElementById('filePreviewModalSubTitle');
+                    var modalIcon = document.getElementById('filePreviewIcon');
+                    var downloadBtn = document.getElementById('filePreviewDownloadBtn');
+                    var modalBody = document.getElementById('filePreviewModalBody');
+
+                    var downloadUrl = '/admin/documents/download/' + id;
+                    var previewUrl = '/admin/documents/preview/' + id;
+
+                    if (modalTitle) modalTitle.textContent = title || fileName || 'Xem trước tài liệu';
+                    if (modalSubTitle) modalSubTitle.textContent = (fileName || '') + (fileSize ? ' • ' + fileSize : '') + (ownerName ? ' • ' + ownerName : '');
+                    if (downloadBtn) downloadBtn.href = downloadUrl;
+
+                    var fType = (fileType || '').toLowerCase();
+                    var fName = (fileName || '').toLowerCase();
+
+                    var iconClass = 'fa-file icon-default';
+                    if (fType.includes('pdf') || fName.endsWith('.pdf')) {
+                        iconClass = 'fa-file-pdf icon-pdf';
+                    } else if (fType.includes('word') || fType.includes('document') || fName.endsWith('.doc') || fName.endsWith('.docx')) {
+                        iconClass = 'fa-file-word icon-word';
+                    } else if (fType.includes('sheet') || fType.includes('excel') || fName.endsWith('.xls') || fName.endsWith('.xlsx')) {
+                        iconClass = 'fa-file-excel icon-excel';
+                    } else if (fType.includes('powerpoint') || fType.includes('presentation') || fName.endsWith('.ppt') || fName.endsWith('.pptx')) {
+                        iconClass = 'fa-file-powerpoint icon-ppt';
+                    } else if (fType.includes('image') || fName.endsWith('.png') || fName.endsWith('.jpg') || fName.endsWith('.jpeg') || fName.endsWith('.gif') || fName.endsWith('.webp')) {
+                        iconClass = 'fa-file-image icon-image';
+                    } else if (fType.includes('zip') || fType.includes('compressed') || fName.endsWith('.zip') || fName.endsWith('.rar')) {
+                        iconClass = 'fa-file-zipper icon-zip';
+                    }
+                    if (modalIcon) modalIcon.className = 'fa-solid ' + iconClass;
+
+                    openModal('filePreviewModal');
+
+                    if (fType.includes('pdf') || fName.endsWith('.pdf')) {
+                        modalBody.innerHTML = '<iframe src="' + previewUrl + '" style="width:100%; height:76vh; border:none; background:#fff;"></iframe>';
+                    } else if (fType.includes('image') || fName.endsWith('.png') || fName.endsWith('.jpg') || fName.endsWith('.jpeg') || fName.endsWith('.gif') || fName.endsWith('.webp') || fName.endsWith('.svg')) {
+                        modalBody.innerHTML = '<div style="padding:20px; text-align:center; width:100%; height:100%; display:flex; justify-content:center; align-items:center;"><img src="' + previewUrl + '" style="max-width:100%; max-height:74vh; object-fit:contain; border-radius:8px; box-shadow:0 8px 30px rgba(0,0,0,0.5);"></div>';
+                    } else if (fType.includes('audio') || fName.endsWith('.mp3') || fName.endsWith('.wav') || fName.endsWith('.ogg')) {
+                        modalBody.innerHTML = '<div style="padding:60px 20px; text-align:center; background:#0c4a6e; width:100%;"><i class="fa-solid fa-music" style="font-size:4.5rem; color:#38bdf8; margin-bottom:24px; display:block;"></i><audio controls src="' + previewUrl + '" style="width:90%; max-width:550px;"></audio></div>';
+                    } else if (fType.includes('video') || fName.endsWith('.mp4') || fName.endsWith('.webm') || fName.endsWith('.ogv')) {
+                        modalBody.innerHTML = '<video controls src="' + previewUrl + '" style="max-width:100%; max-height:76vh; outline:none;"></video>';
+                    } else if (fType.includes('text') || fName.endsWith('.txt') || fName.endsWith('.log') || fName.endsWith('.json') || fName.endsWith('.csv') || fName.endsWith('.md')) {
+                        modalBody.innerHTML = '<iframe src="' + previewUrl + '" style="width:100%; height:76vh; border:none; background:#ffffff;"></iframe>';
+                    } else {
+                        modalBody.innerHTML =
+                            '<div style="text-align:center; padding:60px 24px; background:#ffffff; width:100%; min-height:480px; display:flex; flex-direction:column; align-items:center; justify-content:center;">' +
+                                '<i class="fa-solid ' + iconClass + '" style="font-size:5rem; margin-bottom:20px;"></i>' +
+                                '<h3 style="font-size:1.25rem; font-weight:700; color:#0c4a6e; margin-bottom:8px;">' + (title || fileName) + '</h3>' +
+                                '<p style="color:#527a9a; font-size:0.92rem; max-width:520px; margin-bottom:24px; line-height:1.5;">Tập tin <b>' + (fileName || '') + '</b> thuộc định dạng không hỗ trợ xem trực tiếp trên trình duyệt. Bạn có thể tải tập tin về máy để mở.</p>' +
+                                '<a href="' + downloadUrl + '" class="btn btn-primary" download style="background:#38bdf8; border-color:#38bdf8; padding:12px 28px; font-weight:700; border-radius:10px; font-size:1rem; text-decoration:none; display:inline-flex; align-items:center; gap:8px;">' +
+                                    '<i class="fa-solid fa-download"></i> Tải xuống tập tin ngay (' + (fileSize || '0 B') + ')' +
+                                '</a>' +
+                            '</div>';
+                    }
+                }
+
+                function escapeJsStr(str) {
+                    return (str || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
+                }
+
+                function openUploadForFolder(folderId) {
+                    closeModal('folderViewModal');
+                    var inputFolderId = document.getElementById('uploadFormFolderId');
+                    if (inputFolderId) inputFolderId.value = folderId;
+                    openModal('uploadDocModal');
+                }
+
+                function openUploadForFolderCurrent() {
+                    if (currentOpenedFolderId) {
+                        openUploadForFolder(currentOpenedFolderId);
+                    } else {
+                        openModal('uploadDocModal');
+                    }
+                }
+
+                // ========== 3-DOTS CONTEXT MENU LOGIC ==========
+                function toggleItemMenu(e, btn) {
+                    e.stopPropagation();
+                    var menu = btn.nextElementSibling;
+                    var card = btn.closest('.gdrive-card');
+
+                    document.querySelectorAll('.item-context-menu.show').forEach(function(m) {
+                        if (m !== menu) {
+                            m.classList.remove('show');
+                            var pCard = m.closest('.gdrive-card');
+                            if (pCard) pCard.classList.remove('menu-active');
+                        }
+                    });
+
+                    if (menu) {
+                        var isShow = menu.classList.toggle('show');
+                        if (card) {
+                            if (isShow) card.classList.add('menu-active');
+                            else card.classList.remove('menu-active');
+                        }
+                    }
+                }
+
+                // ========== Dropdown Menu Tải lên ==========
+                function toggleUploadMenu(e) {
+                    e.stopPropagation();
+                    var menu = document.getElementById('gdriveUploadMenu');
+                    menu.classList.toggle('show');
+                }
+                function hideUploadMenu() {
+                    var menu = document.getElementById('gdriveUploadMenu');
+                    if (menu) menu.classList.remove('show');
+                }
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.gdrive-dropdown-wrap')) {
+                        hideUploadMenu();
+                    }
+                    if (!e.target.closest('.item-actions-dropdown')) {
+                        document.querySelectorAll('.item-context-menu.show').forEach(function(m) {
+                            m.classList.remove('show');
+                            var pCard = m.closest('.gdrive-card');
+                            if (pCard) pCard.classList.remove('menu-active');
+                        });
+                    }
+                });
+
+                function triggerFolderUpload() {
+                    document.getElementById('folderFileInput').click();
+                }
+                function submitFolderUpload() {
+                    var input = document.getElementById('folderFileInput');
+                    if (input.files.length > 0) {
+                        document.getElementById('folderUploadForm').submit();
+                    }
+                }
+
+                // ========== Switch Grid / List View ==========
+                function switchView(mode) {
+                    var gridView = document.getElementById('gdriveGridView');
+                    var listView = document.getElementById('gdriveListView');
+                    var btnGrid = document.getElementById('btnGridView');
+                    var btnList = document.getElementById('btnListView');
+
+                    if (mode === 'grid') {
+                        gridView.style.display = 'grid';
+                        listView.style.display = 'none';
+                        btnGrid.classList.add('active');
+                        btnList.classList.remove('active');
+                        localStorage.setItem('docViewMode', 'grid');
+                    } else {
+                        gridView.style.display = 'none';
+                        listView.style.display = 'block';
+                        btnList.classList.add('active');
+                        btnGrid.classList.remove('active');
+                        localStorage.setItem('docViewMode', 'list');
+                    }
+                }
+
+                var savedMode = localStorage.getItem('docViewMode');
+                if (savedMode === 'list') { switchView('list'); }
+
+                // ========== Modal helpers ==========
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.add('open'); el.style.display = 'grid'; }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.remove('open'); el.style.display = 'none'; }
+                }
+
+                function openEditDocModal(id, title, description, visibility) {
+                    document.getElementById('editDocId').value = id;
+                    document.getElementById('editDocTitle').value = title;
+                    document.getElementById('editDocDescription').value = description || '';
+                    document.getElementById('editDocVisibility').value = visibility || 'PRIVATE';
+                    openModal('editDocModal');
+                }
+
+                function openShareModal(id, title) {
+                    document.getElementById('shareDocId').value = id;
+                    document.getElementById('shareDocTitle').innerText = title || '';
+                    openModal('shareDocModal');
+                }
+
+                function confirmDeleteDoc(id, title) {
+                    document.getElementById('deleteDocId').value = id;
+                    document.getElementById('deleteDocTitle').innerText = title || '';
+                    openModal('deleteDocModal');
+                }
+
+                // ========== Safe Event Delegation for Buttons ==========
+                document.addEventListener('click', function(e) {
+                    var previewBtn = e.target.closest('.btn-preview-file');
+                    if (previewBtn) {
+                        e.preventDefault();
+                        var id = previewBtn.getAttribute('data-id');
+                        var title = previewBtn.getAttribute('data-title');
+                        var fileName = previewBtn.getAttribute('data-filename');
+                        var fileType = previewBtn.getAttribute('data-filetype');
+                        var fileSize = previewBtn.getAttribute('data-filesize');
+                        var owner = previewBtn.getAttribute('data-owner');
+                        openFilePreview(id, title, fileName, fileType, fileSize, owner);
+                        return;
+                    }
+
+                    var openFolderBtn = e.target.closest('.btn-open-folder');
+                    if (openFolderBtn) {
+                        e.preventDefault();
+                        var id = openFolderBtn.getAttribute('data-id');
+                        var title = openFolderBtn.getAttribute('data-title');
+                        viewFolderWindow(id, title);
+                        return;
+                    }
+
+                    var btnEdit = e.target.closest('.btn-edit-doc');
+                    if (btnEdit) {
+                        e.preventDefault();
+                        var id = btnEdit.getAttribute('data-id');
+                        var title = btnEdit.getAttribute('data-title');
+                        var desc = btnEdit.getAttribute('data-desc');
+                        var vis = btnEdit.getAttribute('data-vis');
+                        openEditDocModal(id, title, desc, vis);
+                        return;
+                    }
+
+                    var btnShare = e.target.closest('.btn-share-doc');
+                    if (btnShare) {
+                        e.preventDefault();
+                        var id = btnShare.getAttribute('data-id');
+                        var title = btnShare.getAttribute('data-title');
+                        openShareModal(id, title);
+                        return;
+                    }
+
+                    var btnDelete = e.target.closest('.btn-delete-doc');
+                    if (btnDelete) {
+                        e.preventDefault();
+                        var id = btnDelete.getAttribute('data-id');
+                        var title = btnDelete.getAttribute('data-title');
+                        confirmDeleteDoc(id, title);
+                        return;
+                    }
+                });
+
+                // ========== Modal File Input Handling ==========
+                var modalFileInput = document.getElementById('modalFileInput');
+                var mAutoTitle = document.getElementById('mAutoTitle');
+                var modalFilePreview = document.getElementById('modalFilePreview');
+                var modalFileName = document.getElementById('modalFileName');
+                var modalDropzone = document.getElementById('modalDropzone');
+                var uploadModalForm = document.getElementById('uploadModalForm');
+                var modalUploadProgress = document.getElementById('modalUploadProgress');
+                var modalUploadBar = document.getElementById('modalUploadBar');
+
+                modalFileInput.addEventListener('change', function() {
+                    if (modalFileInput.files.length > 0) {
+                        var file = modalFileInput.files[0];
+                        mAutoTitle.value = file.name.replace(/\.[^.]+$/, '');
+                        modalFileName.textContent = file.name;
+                        modalFilePreview.style.display = 'flex';
+                    }
+                });
+
+                ['dragenter', 'dragover'].forEach(function(evt) {
+                    modalDropzone.addEventListener(evt, function(e) { e.preventDefault(); modalDropzone.classList.add('dragover'); });
+                });
+                ['dragleave', 'drop'].forEach(function(evt) {
+                    modalDropzone.addEventListener(evt, function(e) { e.preventDefault(); modalDropzone.classList.remove('dragover'); });
+                });
+
+                modalDropzone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    if (e.dataTransfer.files.length > 0) {
+                        modalFileInput.files = e.dataTransfer.files;
+                        var file = e.dataTransfer.files[0];
+                        mAutoTitle.value = file.name.replace(/\.[^.]+$/, '');
+                        modalFileName.textContent = file.name;
+                        modalFilePreview.style.display = 'flex';
+                    }
+                });
+
+                uploadModalForm.addEventListener('submit', function(e) {
+                    if (modalFileInput.files.length > 0) {
+                        modalUploadProgress.classList.add('active');
+                        var progress = 0;
+                        var interval = setInterval(function() {
+                            progress += Math.random() * 20 + 5;
+                            if (progress > 90) progress = 90;
+                            modalUploadBar.style.width = progress + '%';
+                        }, 150);
+                    }
+                });
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

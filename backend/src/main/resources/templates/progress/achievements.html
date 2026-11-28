@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | TechEdu'">Huy hiệu & Bảng xếp hạng | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --ach-green: #38bdf8;
+            --ach-green-dark: #0284c7;
+            --ach-green-soft: #f0f9ff;
+            --ach-slate: #0c4a6e;
+        }
+
+        body {
+            background: #f0f7ff;
+        }
+
+        .ach-page-main {
+            padding-top: 24px;
+            padding-bottom: 64px;
+            flex: 1 0 auto;
+            width: 100%;
+        }
+
+        /* ================= HERO BANNER CARD ================= */
+        .ach-banner {
+            background: #f0f7ff;
+            border-radius: 22px;
+            padding: 32px 36px;
+            color: #0c4a6e;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 14px 36px -10px rgba(56, 189, 248, 0.2);
+            margin-bottom: 28px;
+            border: 1px solid #dbeafe;
+        }
+
+        .ach-banner::before {
+            content: '';
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            right: -100px;
+            top: -140px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .ach-banner::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            left: 35%;
+            bottom: -150px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .ach-hero-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 32px;
+            align-items: stretch;
+        }
+
+        .ach-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #dbeafe;
+            color: #0284c7;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .ach-hero-title {
+            font-size: clamp(24px, 2.6vw, 32px);
+            font-weight: 900;
+            margin: 0 0 8px;
+            letter-spacing: -0.02em;
+            color: #0c4a6e;
+            line-height: 1.2;
+        }
+
+        .ach-hero-sub {
+            font-size: 14.5px;
+            color: #0369a1;
+            margin: 0 0 22px;
+            max-width: 620px;
+            line-height: 1.55;
+        }
+
+        .ach-stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .ach-stat-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
+            padding: 14px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .ach-stat-card:hover {
+            transform: translateY(-2px);
+            background: #ffffff;
+        }
+
+        .ach-stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            background: #e0f2fe;
+        }
+
+        .ach-stat-info {
+            min-width: 0;
+        }
+
+        .ach-stat-val {
+            font-size: 20px;
+            font-weight: 900;
+            color: #0c4a6e;
+            line-height: 1.15;
+        }
+
+        .ach-stat-label {
+            font-size: 11.5px;
+            color: #0369a1;
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+        }
+
+        /* Right Hero Card: Level & Progress */
+        .ach-level-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .ach-level-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ach-level-badge-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ach-level-orb {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: #f0f7ff;
+            border: 1px solid #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: #0c4a6e;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .ach-level-caption {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #0369a1;
+        }
+
+        .ach-level-number {
+            font-size: 26px;
+            font-weight: 900;
+            color: #0c4a6e;
+            line-height: 1.1;
+        }
+
+        .ach-next-level {
+            text-align: right;
+            background: #f0f7ff;
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1px solid #dbeafe;
+        }
+
+        .ach-next-level span {
+            display: block;
+            font-size: 10.5px;
+            color: #0369a1;
+        }
+
+        .ach-next-level strong {
+            font-size: 15px;
+            color: #0284c7;
+            font-weight: 800;
+        }
+
+        .ach-progress-track {
+            height: 10px;
+            background: #e0f2fe;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .ach-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+            border-radius: 999px;
+            transition: width 0.6s ease;
+        }
+
+        .ach-progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #0369a1;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .ach-level-footer {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #bae6fd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .ach-streak-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: #0c4a6e;
+        }
+
+        .ach-streak-pill strong {
+            color: #ea580c;
+            font-weight: 800;
+        }
+
+        .ach-cert-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.85);
+            color: #0c4a6e;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid #dbeafe;
+            transition: all 0.18s ease;
+        }
+
+        .ach-cert-btn:hover {
+            background: #bae6fd;
+            border-color: #38bdf8;
+            color: #082f49;
+        }
+
+        /* ================= TOOLBAR / VIEW MODE SWITCHER ================= */
+        .ach-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            background: #ffffff;
+            padding: 10px 14px;
+            border-radius: 16px;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+
+        .ach-view-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .ach-view-tab {
+            padding: 9px 16px;
+            border-radius: 11px;
+            border: none;
+            background: transparent;
+            color: #2b5b7c;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ach-view-tab:hover {
+            background: #edf6ff;
+            color: #0c4a6e;
+        }
+
+        .ach-view-tab.active {
+            background: #f0f7ff;
+            color: #0c4a6e;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .ach-view-tab .tab-count {
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(12, 74, 110, 0.08);
+            color: inherit;
+            font-weight: 800;
+        }
+
+        .ach-view-tab.active .tab-count {
+            background: #ffffff;
+            color: #0284c7;
+        }
+
+        .ach-unlock-summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #2b5b7c;
+            font-weight: 600;
+            padding-right: 6px;
+        }
+
+        .ach-mini-bar {
+            width: 110px;
+            height: 8px;
+            background: #dbeafe;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .ach-mini-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+            border-radius: 999px;
+        }
+
+        /* ================= MAIN DASHBOARD GRID ================= */
+        .ach-dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .ach-dashboard-grid.single-col {
+            grid-template-columns: 1fr;
+        }
+
+        .ach-panel {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .ach-panel + .ach-panel {
+            margin-top: 24px;
+        }
+
+        .ach-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .ach-panel-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ach-panel-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .ach-panel-title {
+            font-size: 17.5px;
+            font-weight: 800;
+            color: #0c4a6e;
+            margin: 0;
+        }
+
+        .ach-panel-sub {
+            font-size: 12.5px;
+            color: #527a9a;
+            margin: 2px 0 0;
+        }
+
+        /* ================= BADGE FILTERS & GRID ================= */
+        .ach-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #edf6ff;
+            flex-wrap: wrap;
+        }
+
+        .ach-cat-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .ach-pill {
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid #dbeafe;
+            background: #f0f7ff;
+            color: #2b5b7c;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ach-pill:hover {
+            border-color: var(--ach-green);
+            color: var(--ach-green-dark);
+            background: #f0f7ff;
+        }
+
+        .ach-pill.active {
+            background: #f0f7ff;
+            color: #0c4a6e;
+            border-color: #0284c7;
+        }
+
+        .ach-status-select {
+            display: inline-flex;
+            background: #edf6ff;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 2px;
+        }
+
+        .ach-status-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #527a9a;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .ach-status-btn.active {
+            background: #ffffff;
+            color: #0c4a6e;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 14px;
+        }
+
+        .badge-card {
+            background: #ffffff;
+            border: 1.5px solid #dbeafe;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.12);
+            border-color: #527a9a;
+        }
+
+        .badge-card.earned {
+            border-color: #0284c7;
+            background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%);
+        }
+
+        .badge-card.earned:hover {
+            border-color: #0284c7;
+        }
+
+        .badge-card.locked {
+            background: #f0f7ff;
+            border-style: dashed;
+            border-color: #527a9a;
+        }
+
+        .badge-card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+        }
+
+        .badge-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .badge-card:hover .badge-icon-box {
+            transform: scale(1.06);
+        }
+
+        .badge-card.locked .badge-icon-box {
+            filter: grayscale(1);
+            opacity: 0.55;
+            background: #edf6ff;
+        }
+
+        .badge-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .badge-cat-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #527a9a;
+            margin-bottom: 3px;
+        }
+
+        .badge-name {
+            font-weight: 800;
+            font-size: 14.5px;
+            color: #0c4a6e;
+            margin: 0 0 4px;
+            line-height: 1.3;
+        }
+
+        .badge-card.locked .badge-name {
+            color: #2b5b7c;
+        }
+
+        .badge-desc {
+            font-size: 12.5px;
+            color: #527a9a;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .badge-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(226, 232, 240, 0.7);
+        }
+
+        .badge-xp {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f0f7ff;
+            color: #0ea5e9;
+            border: 1px solid #dbeafe;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .badge-card.locked .badge-xp {
+            background: #edf6ff;
+            color: #527a9a;
+            border-color: #dbeafe;
+        }
+
+        .badge-status-earned {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0ea5e9;
+        }
+
+        .badge-status-locked {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #527a9a;
+        }
+
+        /* ================= LEADERBOARD PODIUM & LIST ================= */
+        .lb-podium {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 20px;
+            padding: 16px 12px 14px;
+            background: linear-gradient(180deg, #f5faff 0%, #edf6ff 100%);
+            border-radius: 16px;
+            border: 1px solid #dbeafe;
+        }
+
+        .lb-podium-item {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 14px 10px 12px;
+            text-align: center;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .lb-podium-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .lb-podium-item.rank-1 {
+            border: 2px solid #fbbf24;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 65%);
+            padding-top: 18px;
+            padding-bottom: 16px;
+            box-shadow: 0 10px 22px -8px rgba(234, 179, 8, 0.35);
+        }
+
+        .lb-podium-item.rank-2 {
+            border-color: #527a9a;
+        }
+
+        .lb-podium-item.rank-3 {
+            border-color: #fed7aa;
+        }
+
+        .podium-medal {
+            font-size: 22px;
+            line-height: 1;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .podium-avatar-wrap {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+        }
+
+        .lb-podium-item.rank-1 .podium-avatar-wrap {
+            width: 56px;
+            height: 56px;
+        }
+
+        .podium-avatar,
+        .podium-avatar-ph {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #dbeafe;
+        }
+
+        .lb-podium-item.rank-1 .podium-avatar,
+        .lb-podium-item.rank-1 .podium-avatar-ph {
+            border-color: #f59e0b;
+        }
+
+        .podium-avatar-ph {
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            
+            font-weight: 800;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .podium-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0c4a6e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .podium-xp {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: #0ea5e9;
+        }
+
+        .podium-meta {
+            font-size: 11px;
+            color: #527a9a;
+            margin-top: 2px;
+        }
+
+        /* Leaderboard List */
+        .lb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 13px;
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            transition: all 0.15s ease;
+        }
+
+        .lb-row:hover {
+            background: #ffffff;
+            border-color: #527a9a;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .lb-row.lb-row-me {
+            background: #f0f7ff;
+            border: 1.5px solid #7dd3fc;
+        }
+
+        .lb-row-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .lb-rank-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #2b5b7c;
+            background: #dbeafe;
+            flex-shrink: 0;
+        }
+
+        .lb-rank-badge.top-1 { background: #fef3c7; color: #b45309; font-size: 16px; }
+        .lb-rank-badge.top-2 { background: #dbeafe; color: #1e4e68; font-size: 16px; }
+        .lb-rank-badge.top-3 { background: #ffedd5; color: #9a3412; font-size: 16px; }
+
+        .lb-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            flex-shrink: 0;
+        }
+
+        .lb-avatar-ph {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .lb-user-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .lb-user-name {
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #0c4a6e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lb-me-tag {
+            font-size: 10.5px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #0ea5e9;
+            
+            font-weight: 800;
+        }
+
+        .lb-user-sub {
+            font-size: 11.5px;
+            color: #527a9a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .lb-xp-col {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .lb-xp-val {
+            font-size: 14.5px;
+            font-weight: 900;
+            color: #0c4a6e;
+        }
+
+        .lb-xp-unit {
+            font-size: 11px;
+            color: #0ea5e9;
+            font-weight: 800;
+        }
+
+        /* ================= XP HISTORY LOG ================= */
+        .xp-log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .xp-log-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: #f0f7ff;
+            border: 1px solid #edf6ff;
+            transition: background 0.15s ease;
+        }
+
+        .xp-log-item:hover {
+            background: #edf6ff;
+        }
+
+        .xp-log-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .xp-log-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #f0f7ff;
+            color: #0ea5e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .xp-log-desc {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0c4a6e;
+            line-height: 1.35;
+        }
+
+        .xp-log-time {
+            font-size: 11px;
+            color: #527a9a;
+            margin-top: 2px;
+        }
+
+        .xp-log-amount {
+            background: #f0f7ff;
+            color: #0ea5e9;
+            border: 1px solid #dbeafe;
+            font-weight: 800;
+            font-size: 12.5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .ach-empty-state {
+            text-align: center;
+            padding: 36px 20px;
+            color: #527a9a;
+        }
+
+        .ach-empty-state i {
+            font-size: 36px;
+            color: #527a9a;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 1080px) {
+            .ach-hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .ach-dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .ach-banner {
+                padding: 22px 18px;
+                border-radius: 18px;
+            }
+            .ach-stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .lb-podium {
+                grid-template-columns: 1fr;
+            }
+            .ach-unlock-summary {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: navbar('achievements')}"></div>
+
+    <main class="ach-page-main">
+        <div class="container">
+
+            <!-- ================= HERO BANNER ================= -->
+            <section class="ach-banner">
+                <div class="ach-hero-grid">
+                    <!-- Left: Title & 4 KPI Cards -->
+                    <div>
+                        <div class="ach-kicker">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Gamification &amp; Leaderboard
+                        </div>
+                        <h1 class="ach-hero-title">🏅 Huy Hiệu &amp; Bảng Xếp Hạng</h1>
+                        <p class="ach-hero-sub">
+                            Chinh phục các cột mốc học tập, mở khóa bộ sưu tập huy hiệu danh giá và đua top XP cùng cộng đồng học viên TechEdu.
+                        </p>
+
+                        <div class="ach-stats-row">
+                            <div class="ach-stat-card">
+                                <div class="ach-stat-icon">⚡</div>
+                                <div class="ach-stat-info">
+                                    <div class="ach-stat-val" th:text="${totalXp}">0</div>
+                                    <div class="ach-stat-label">Tổng XP</div>
+                                </div>
+                            </div>
+                            <div class="ach-stat-card">
+                                <div class="ach-stat-icon">🏅</div>
+                                <div class="ach-stat-info">
+                                    <div class="ach-stat-val">
+                                        <span th:text="${earnedCount}">0</span><span style="font-size:14px;color: #527a9a;font-weight:700;" th:text="'/' + ${totalBadges}">/17</span>
+                                    </div>
+                                    <div class="ach-stat-label">Huy hiệu</div>
+                                </div>
+                            </div>
+                            <div class="ach-stat-card">
+                                <div class="ach-stat-icon">🔥</div>
+                                <div class="ach-stat-info">
+                                    <div class="ach-stat-val" th:text="${streak}">0</div>
+                                    <div class="ach-stat-label">Ngày streak</div>
+                                </div>
+                            </div>
+                            <div class="ach-stat-card">
+                                <div class="ach-stat-icon">🏆</div>
+                                <div class="ach-stat-info">
+                                    <div class="ach-stat-val" th:text="${myRank > 0 ? '#' + myRank : '—'}">—</div>
+                                    <div class="ach-stat-label">Hạng hiện tại</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Level & Streak Card -->
+                    <div class="ach-level-card">
+                        <div>
+                            <div class="ach-level-top">
+                                <div class="ach-level-badge-group">
+                                    <div class="ach-level-orb" th:text="${level}">1</div>
+                                    <div>
+                                        <div class="ach-level-caption">Cấp độ hiện tại</div>
+                                        <div class="ach-level-number" th:text="'Level ' + ${level}">Level 1</div>
+                                    </div>
+                                </div>
+                                <div class="ach-next-level">
+                                    <span>Cấp tiếp theo</span>
+                                    <strong th:text="'Lv. ' + (${level} + 1)">Lv. 2</strong>
+                                </div>
+                            </div>
+
+                            <div class="ach-progress-track">
+                                <div class="ach-progress-fill" th:style="'width:' + (${levelProgress} * 100 / 200) + '%'"></div>
+                            </div>
+                            <div class="ach-progress-meta">
+                                <span><i class="fa-solid fa-bolt" style="color:#fbbf24;"></i> <span th:text="${levelProgress} + ' / 200 XP'">0 / 200 XP</span></span>
+                                <span th:text="'Còn ' + (200 - ${levelProgress}) + ' XP để lên cấp'">Còn 200 XP để lên cấp</span>
+                            </div>
+                        </div>
+
+                        <div class="ach-level-footer">
+                            <div class="ach-streak-pill">
+                                <span>🔥 Chuỗi học tập: <strong th:text="${streak} + ' ngày'">0 ngày</strong></span>
+                                <span th:if="${streak >= 7}" style="color:#0284c7; font-weight:700;">• Phong độ đỉnh cao!</span>
+                                <span th:if="${streak > 0 and streak < 7}" style="color:#0369a1; font-weight:700;">• Tiếp tục duy trì nhé!</span>
+                                <span th:if="${streak == 0}" style="color:#527a9a; font-weight:600;">• Học ngay hôm nay!</span>
+                            </div>
+                            <a th:href="@{/certificates}" class="ach-cert-btn">
+                                <i class="fa-solid fa-award"></i> Chứng chỉ số
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW SWITCHER TOOLBAR ================= -->
+            <div class="ach-toolbar">
+                <div class="ach-view-tabs">
+                    <button type="button" class="ach-view-tab active" onclick="switchAchView('overview', this)">
+                        <i class="fa-solid fa-table-columns"></i> Tổng quan
+                    </button>
+                    <button type="button" class="ach-view-tab" onclick="switchAchView('badges', this)">
+                        <i class="fa-solid fa-medal"></i> Bộ sưu tập Huy hiệu
+                        <span class="tab-count" th:text="${earnedCount} + '/' + ${totalBadges}">0/17</span>
+                    </button>
+                    <button type="button" class="ach-view-tab" onclick="switchAchView('leaderboard', this)">
+                        <i class="fa-solid fa-ranking-star"></i> Bảng xếp hạng
+                        <span class="tab-count" th:text="${leaderboard != null ? #lists.size(leaderboard) : 0}">0</span>
+                    </button>
+                    <button type="button" class="ach-view-tab" onclick="switchAchView('xplog', this)">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử nhận XP
+                    </button>
+                </div>
+
+                <div class="ach-unlock-summary">
+                    <span>Tiến độ mở khóa: <strong style="color:#0c4a6e;" th:text="${earnedCount} + '/' + ${totalBadges}">0/17</strong></span>
+                    <div class="ach-mini-bar">
+                        <div class="ach-mini-bar-fill"
+                             th:style="'width:' + (${totalBadges > 0 ? (earnedCount * 100 / totalBadges) : 0}) + '%'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= MAIN CONTENT DASHBOARD ================= -->
+            <div class="ach-dashboard-grid" id="achDashboardGrid">
+
+                <!-- LEFT COLUMN: BADGE COLLECTION -->
+                <div id="section-badges">
+                    <div class="ach-panel">
+                        <div class="ach-panel-header">
+                            <div class="ach-panel-title-wrap">
+                                <div class="ach-panel-icon" style="background:#f0f7ff; color:#0ea5e9;">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <div>
+                                    <h2 class="ach-panel-title">Bộ sưu tập Huy hiệu</h2>
+                                    <p class="ach-panel-sub">Hoàn thành nhiệm vụ để mở khóa huy hiệu và nhận thưởng XP</p>
+                                </div>
+                            </div>
+
+                            <!-- Status Filter (All / Earned / Locked) -->
+                            <div class="ach-status-select">
+                                <button type="button" class="ach-status-btn active" onclick="filterBadgeStatus('all', this)">Tất cả</button>
+                                <button type="button" class="ach-status-btn" onclick="filterBadgeStatus('earned', this)">Đã mở</button>
+                                <button type="button" class="ach-status-btn" onclick="filterBadgeStatus('locked', this)">Chưa mở</button>
+                            </div>
+                        </div>
+
+                        <!-- Category Pills -->
+                        <div class="ach-filter-bar">
+                            <div class="ach-cat-pills" id="badgeCategoryPills">
+                                <button type="button" class="ach-pill active" onclick="filterBadges('all', this)">Tất cả</button>
+                                <button type="button" class="ach-pill" onclick="filterBadges('Học tập', this)">📖 Học tập</button>
+                                <button type="button" class="ach-pill" onclick="filterBadges('Thi thử', this)">⚔️ Thi thử</button>
+                                <button type="button" class="ach-pill" onclick="filterBadges('Streak', this)">🔥 Streak</button>
+                                <button type="button" class="ach-pill" onclick="filterBadges('Cộng đồng', this)">💬 Cộng đồng</button>
+                                <button type="button" class="ach-pill" onclick="filterBadges('Khám phá', this)">🧭 Khám phá</button>
+                            </div>
+                        </div>
+
+                        <!-- Badge Cards Grid -->
+                        <div class="badge-grid" id="badgeGrid">
+                            <div th:each="badge : ${badgeCatalog}"
+                                 th:class="'badge-card ' + (${badge.earned} ? 'earned' : 'locked')"
+                                 th:data-category="${badge.category}"
+                                 th:data-status="${badge.earned ? 'earned' : 'locked'}">
+
+                                <div class="badge-card-top">
+                                    <div class="badge-icon-box"
+                                         th:style="${badge.earned and badge.color != null} ? 'border-color:' + ${badge.color} + '40; background:' + ${badge.color} + '12;' : ''">
+                                        <span th:text="${badge.icon}">🎯</span>
+                                    </div>
+                                    <div class="badge-body">
+                                        <span class="badge-cat-tag" th:text="${badge.category}">Học tập</span>
+                                        <h3 class="badge-name" th:text="${badge.name}">Tên huy hiệu</h3>
+                                        <p class="badge-desc" th:text="${badge.description}">Mô tả huy hiệu</p>
+                                    </div>
+                                </div>
+
+                                <div class="badge-card-footer">
+                                    <span class="badge-xp">
+                                        <i class="fa-solid fa-bolt"></i>
+                                        <span th:text="'+' + ${badge.xpReward} + ' XP'">+20 XP</span>
+                                    </span>
+
+                                    <span th:if="${badge.earned}" class="badge-status-earned">
+                                        <i class="fa-solid fa-circle-check"></i> Đã mở khóa
+                                    </span>
+                                    <span th:unless="${badge.earned}" class="badge-status-locked">
+                                        <i class="fa-solid fa-lock"></i> Chưa mở
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="badgeEmptyFilter" class="ach-empty-state" style="display:none;">
+                            <i class="fa-solid fa-filter-circle-xmark"></i>
+                            Không có huy hiệu nào khớp với bộ lọc hiện tại.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: LEADERBOARD & XP LOG -->
+                <div id="section-right-col">
+
+                    <!-- PANEL 1: LEADERBOARD -->
+                    <div class="ach-panel" id="section-leaderboard">
+                        <div class="ach-panel-header">
+                            <div class="ach-panel-title-wrap">
+                                <div class="ach-panel-icon" style="background:#fef3c7; color:#d97706;">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </div>
+                                <div>
+                                    <h2 class="ach-panel-title">Bảng xếp hạng Học viên</h2>
+                                    <p class="ach-panel-sub">Top học viên tích lũy nhiều XP nhất hệ thống</p>
+                                </div>
+                            </div>
+                            <span th:if="${myRank > 0}"
+                                  style="background:#f0f7ff; color:#0ea5e9; border:1px solid #dbeafe; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px;"
+                                  th:text="'Hạng của bạn: #' + ${myRank}">Hạng của bạn: #1</span>
+                        </div>
+
+                        <!-- Empty Leaderboard -->
+                        <div th:if="${leaderboard == null or #lists.isEmpty(leaderboard)}" class="ach-empty-state">
+                            <i class="fa-regular fa-face-smile"></i>
+                            Chưa có dữ liệu xếp hạng. Hãy bắt đầu học và tích lũy XP ngay hôm nay!
+                        </div>
+
+                        <div th:if="${leaderboard != null and !#lists.isEmpty(leaderboard)}">
+
+                            <!-- TOP 3 PODIUM (When at least 3 users exist) -->
+                            <div class="lb-podium" th:if="${#lists.size(leaderboard) >= 3}">
+                                <!-- Rank 2 -->
+                                <div class="lb-podium-item rank-2" th:with="p2=${leaderboard[1]}">
+                                    <span class="podium-medal">🥈</span>
+                                    <div class="podium-avatar-wrap">
+                                        <img th:if="${p2.avatar != null and !#strings.isEmpty(p2.avatar)}" th:src="${p2.avatar}" class="podium-avatar" alt="">
+                                        <div th:unless="${p2.avatar != null and !#strings.isEmpty(p2.avatar)}" class="podium-avatar-ph"
+                                             th:text="${#strings.substring(p2.fullName, 0, 1).toUpperCase()}">U</div>
+                                    </div>
+                                    <div class="podium-name" th:text="${p2.fullName}">Hạng 2</div>
+                                    <div class="podium-xp" th:text="${p2.totalXp} + ' XP'">0 XP</div>
+                                    <div class="podium-meta" th:text="'Lv.' + ${p2.level} + ' • ' + ${p2.badgeCount} + ' 🏅'">Lv.1</div>
+                                </div>
+
+                                <!-- Rank 1 -->
+                                <div class="lb-podium-item rank-1" th:with="p1=${leaderboard[0]}">
+                                    <span class="podium-medal">👑</span>
+                                    <div class="podium-avatar-wrap">
+                                        <img th:if="${p1.avatar != null and !#strings.isEmpty(p1.avatar)}" th:src="${p1.avatar}" class="podium-avatar" alt="">
+                                        <div th:unless="${p1.avatar != null and !#strings.isEmpty(p1.avatar)}" class="podium-avatar-ph"
+                                             th:text="${#strings.substring(p1.fullName, 0, 1).toUpperCase()}">U</div>
+                                    </div>
+                                    <div class="podium-name" th:text="${p1.fullName}">Hạng 1</div>
+                                    <div class="podium-xp" th:text="${p1.totalXp} + ' XP'">0 XP</div>
+                                    <div class="podium-meta" th:text="'Lv.' + ${p1.level} + ' • ' + ${p1.badgeCount} + ' 🏅'">Lv.1</div>
+                                </div>
+
+                                <!-- Rank 3 -->
+                                <div class="lb-podium-item rank-3" th:with="p3=${leaderboard[2]}">
+                                    <span class="podium-medal">🥉</span>
+                                    <div class="podium-avatar-wrap">
+                                        <img th:if="${p3.avatar != null and !#strings.isEmpty(p3.avatar)}" th:src="${p3.avatar}" class="podium-avatar" alt="">
+                                        <div th:unless="${p3.avatar != null and !#strings.isEmpty(p3.avatar)}" class="podium-avatar-ph"
+                                             th:text="${#strings.substring(p3.fullName, 0, 1).toUpperCase()}">U</div>
+                                    </div>
+                                    <div class="podium-name" th:text="${p3.fullName}">Hạng 3</div>
+                                    <div class="podium-xp" th:text="${p3.totalXp} + ' XP'">0 XP</div>
+                                    <div class="podium-meta" th:text="'Lv.' + ${p3.level} + ' • ' + ${p3.badgeCount} + ' 🏅'">Lv.1</div>
+                                </div>
+                            </div>
+
+                            <!-- Ranked List -->
+                            <div class="lb-list">
+                                <div th:each="entry : ${leaderboard}"
+                                     th:class="'lb-row' + (${entry.userId == session.userId} ? ' lb-row-me' : '')">
+                                    <div class="lb-row-left">
+                                        <div class="lb-rank-badge"
+                                             th:classappend="${entry.rank == 1} ? ' top-1' : (${entry.rank == 2} ? ' top-2' : (${entry.rank == 3} ? ' top-3' : ''))">
+                                            <span th:if="${entry.rank == 1}">🥇</span>
+                                            <span th:if="${entry.rank == 2}">🥈</span>
+                                            <span th:if="${entry.rank == 3}">🥉</span>
+                                            <span th:if="${entry.rank > 3}" th:text="${entry.rank}">4</span>
+                                        </div>
+
+                                        <img th:if="${entry.avatar != null and !#strings.isEmpty(entry.avatar)}"
+                                             th:src="${entry.avatar}" class="lb-avatar" alt="">
+                                        <div th:unless="${entry.avatar != null and !#strings.isEmpty(entry.avatar)}"
+                                             class="lb-avatar-ph"
+                                             th:text="${#strings.substring(entry.fullName, 0, 1).toUpperCase()}">U</div>
+
+                                        <div class="lb-user-info">
+                                            <div class="lb-user-name">
+                                                <span th:text="${entry.fullName}">Học viên</span>
+                                                <span th:if="${entry.userId == session.userId}" class="lb-me-tag">Bạn</span>
+                                            </div>
+                                            <div class="lb-user-sub">
+                                                <span style="color:#0ea5e9; font-weight:700;" th:text="'Lv.' + ${entry.level}">Lv.1</span>
+                                                <span>•</span>
+                                                <span><strong th:text="${entry.badgeCount}">0</strong> huy hiệu 🏅</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="lb-xp-col">
+                                        <div class="lb-xp-val" th:text="${entry.totalXp}">0</div>
+                                        <div class="lb-xp-unit">XP</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 2: XP HISTORY -->
+                    <div class="ach-panel" id="section-xplog">
+                        <div class="ach-panel-header">
+                            <div class="ach-panel-title-wrap">
+                                <div class="ach-panel-icon" style="background:#e0f2fe; color:#0284c7;">
+                                    <i class="fa-solid fa-bolt"></i>
+                                </div>
+                                <div>
+                                    <h2 class="ach-panel-title">Hoạt động nhận XP gần đây</h2>
+                                    <p class="ach-panel-sub">Lịch sử tích lũy điểm kinh nghiệm của bạn</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${xpHistory == null or #lists.isEmpty(xpHistory)}" class="ach-empty-state">
+                            <i class="fa-regular fa-clock"></i>
+                            Chưa có lịch sử nhận XP. Hãy hoàn thành bài học hoặc làm đề luyện tập để tích lũy XP!
+                        </div>
+
+                        <div class="xp-log-list" th:if="${xpHistory != null and !#lists.isEmpty(xpHistory)}">
+                            <div th:each="xp : ${xpHistory}" class="xp-log-item">
+                                <div class="xp-log-left">
+                                    <div class="xp-log-dot">
+                                        <i class="fa-solid fa-bolt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="xp-log-desc" th:text="${xp.actionDescription}">Hoàn thành bài học</div>
+                                        <div class="xp-log-time" th:text="${#temporals.format(xp.createdAt, 'HH:mm - dd/MM/yyyy')}">12:00 - 01/01/2026</div>
+                                    </div>
+                                </div>
+                                <div class="xp-log-amount" th:text="'+' + ${xp.xpAmount} + ' XP'">+25 XP</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        var currentCategoryFilter = 'all';
+        var currentStatusFilter = 'all';
+
+        function switchAchView(view, btn) {
+            var grid = document.getElementById('achDashboardGrid');
+            var secBadges = document.getElementById('section-badges');
+            var secRightCol = document.getElementById('section-right-col');
+            var secLeaderboard = document.getElementById('section-leaderboard');
+            var secXplog = document.getElementById('section-xplog');
+
+            // Update active button
+            var tabs = document.querySelectorAll('.ach-view-tabs .ach-view-tab');
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+
+            if (view === 'overview') {
+                grid.classList.remove('single-col');
+                secBadges.style.display = '';
+                secRightCol.style.display = '';
+                secLeaderboard.style.display = '';
+                secXplog.style.display = '';
+            } else if (view === 'badges') {
+                grid.classList.add('single-col');
+                secBadges.style.display = '';
+                secRightCol.style.display = 'none';
+            } else if (view === 'leaderboard') {
+                grid.classList.add('single-col');
+                secBadges.style.display = 'none';
+                secRightCol.style.display = '';
+                secLeaderboard.style.display = '';
+                secXplog.style.display = 'none';
+            } else if (view === 'xplog') {
+                grid.classList.add('single-col');
+                secBadges.style.display = 'none';
+                secRightCol.style.display = '';
+                secLeaderboard.style.display = 'none';
+                secXplog.style.display = '';
+            }
+        }
+
+        function applyBadgeFilters() {
+            var cards = document.querySelectorAll('#badgeGrid .badge-card');
+            var visibleCount = 0;
+
+            cards.forEach(function(card) {
+                var matchCat = (currentCategoryFilter === 'all' || card.dataset.category === currentCategoryFilter);
+                var matchStatus = (currentStatusFilter === 'all' || card.dataset.status === currentStatusFilter);
+
+                if (matchCat && matchStatus) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            var emptyState = document.getElementById('badgeEmptyFilter');
+            if (emptyState) {
+                emptyState.style.display = (visibleCount === 0 && cards.length > 0) ? '' : 'none';
+            }
+        }
+
+        function filterBadges(category, btn) {
+            currentCategoryFilter = category;
+            var pills = document.querySelectorAll('#badgeCategoryPills .ach-pill');
+            pills.forEach(function(p) { p.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+            applyBadgeFilters();
+        }
+
+        function filterBadgeStatus(status, btn) {
+            currentStatusFilter = status;
+            var btns = btn.parentElement.querySelectorAll('.ach-status-btn');
+            btns.forEach(function(b) { b.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+            applyBadgeFilters();
+        }
+    </script>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

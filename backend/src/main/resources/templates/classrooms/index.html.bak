@@ -1,0 +1,3469 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Lớp học trực tuyến | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+                .classroom-hero-banner {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #bae6fd;
+            border-radius: 20px;
+            padding: clamp(22px, 3.5vw, 32px);
+            color: #0c4a6e;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 4px 16px rgba(12, 74, 110, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .classroom-hero-banner::after {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 70%);
+            pointer-events: none;
+        }
+        .classroom-hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .classroom-stat-pill {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid #dbeafe;
+            color: #0c4a6e;
+            border-radius: 14px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(12, 74, 110, 0.04);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .classroom-stat-pill:hover {
+            transform: translateY(-2px);
+            background: #ffffff;
+            border-color: #0ea5e9;
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.15);
+        }
+        .classroom-stat-pill.active-filter {
+            background: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25), 0 4px 12px rgba(2, 132, 199, 0.15);
+        }
+        .classroom-stat-pill b {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        /* Quick Filter Tabs */
+        .classroom-quick-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            width: 100%;
+        }
+        .cls-quick-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1.5px solid #dbeafe;
+            background: #f8fafc;
+            color: #2b5b7c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .cls-quick-tab:hover {
+            background: #f0f9ff;
+            color: #0284c7;
+            border-color: #7dd3fc;
+        }
+        .cls-quick-tab.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+        }
+        .cls-quick-tab .tab-badge {
+            background: rgba(0, 0, 0, 0.08);
+            color: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            line-height: 1.4;
+        }
+        .cls-quick-tab.active .tab-badge {
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        /* Modern Smart Guide Banner */
+        .classroom-guide-banner {
+            background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+            border: 1.5px solid #bae6fd;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(12, 74, 110, 0.04);
+            transition: all 0.3s ease;
+        }
+        .classroom-guide-header {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #e0f2fe;
+            border-bottom: 1px solid #bae6fd;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .classroom-guide-header:hover {
+            background: #d6eefd;
+        }
+        .guide-icon-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #0284c7;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .guide-toggle-btn {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0369a1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .classroom-guide-content {
+            padding: 16px 20px;
+            transition: all 0.3s ease;
+        }
+        .classroom-guide-content.is-collapsed {
+            display: none;
+        }
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+        .guide-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+        }
+        .guide-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .guide-item b {
+            font-size: 13px;
+            color: #0c4a6e;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .guide-item p {
+            margin: 0;
+            font-size: 12px;
+            color: #527a9a;
+            line-height: 1.5;
+        }
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulseRed 1.6s infinite;
+            flex-shrink: 0;
+        }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .classroom-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .classroom-filters {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+        .classroom-search-wrap {
+            position: relative;
+            flex: 1 1 240px;
+            min-width: 200px;
+        }
+        .classroom-search-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #527a9a;
+            font-size: 14px;
+        }
+        .classroom-search-wrap input {
+            width: 100%;
+            height: 42px;
+            padding: 10px 14px 10px 38px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            outline: none;
+            box-sizing: border-box;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+        .classroom-search-wrap input:focus {
+            background: #fff;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+        .classroom-select {
+            height: 42px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            background: #fff;
+            color: #0c4a6e;
+            outline: none;
+            cursor: pointer;
+            box-sizing: border-box;
+            max-width: 200px;
+            min-width: 135px;
+            transition: all 0.2s;
+        }
+        .classroom-select:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+        }
+        .classroom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+            gap: 24px;
+        }
+        .classroom-card {
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            height: 100%;
+            position: relative;
+        }
+        .classroom-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+            border-color: #38bdf8;
+        }
+        .classroom-card.is-live {
+            border-color: #f87171;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.08);
+        }
+
+        /* Classroom Card Visual Banner */
+        .classroom-card-banner {
+            position: relative;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%);
+            transition: filter 0.25s ease;
+        }
+        .classroom-card-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.25) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .classroom-card-banner.bg-word {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        }
+        .classroom-card-banner.bg-excel {
+            background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+        }
+        .classroom-card-banner.bg-powerpoint {
+            background: linear-gradient(135deg, #7c2d12 0%, #ea580c 100%);
+        }
+        .classroom-card-banner.bg-cntt {
+            background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+        }
+        .classroom-cover-icon-box {
+            position: relative;
+            z-index: 1;
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .classroom-card:hover .classroom-cover-icon-box {
+            transform: scale(1.1) translateY(-2px);
+        }
+        .classroom-cover-icon-box img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+        }
+        .classroom-card-pill-platform {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .classroom-card-pill-platform.meet {
+            color: #0284c7;
+        }
+        .classroom-card-pill-platform.teams {
+            color: #4338ca;
+        }
+        .classroom-card-pill-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .classroom-card-pill-status.live {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .classroom-card-pill-status.upcoming {
+            background: #fffbeb;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+        .classroom-card-pill-status.ended {
+            background: #f8fafc;
+            color: #527a9a;
+            border: 1px solid #e2e8f0;
+        }
+        .classroom-cover-schedule-strip {
+            position: absolute;
+            bottom: 8px;
+            left: 12px;
+            right: 12px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .classroom-cover-schedule-strip i {
+            color: #38bdf8;
+        }
+        .classroom-card-body {
+            padding: 18px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .classroom-subject-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #f0f7ff;
+            color: #0284c7;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #dbeafe;
+            max-width: 230px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .classroom-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0c4a6e;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 46px;
+            word-break: break-word;
+        }
+        .classroom-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: #527a9a;
+            line-height: 1.55;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-height: 42px;
+            max-height: 42px;
+            word-break: break-word;
+        }
+        .classroom-feature-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 2px 0;
+        }
+        .cls-feat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .cls-feat-pill:hover {
+            transform: translateY(-1px);
+        }
+        .cls-feat-pill.mat { color: #0284c7; background: #f0f7ff; border: 1px solid #dbeafe; }
+        .cls-feat-pill.asm { color: #d97706; background: #fffbeb; border: 1px solid #fde68a; }
+        .cls-feat-pill.rec { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; }
+        .cls-feat-pill.qna { color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; }
+        .classroom-info-list {
+            display: grid;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px dashed #dbeafe;
+            font-size: 13px;
+            color: #2b5b7c;
+        }
+        .classroom-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-word;
+        }
+        .classroom-info-item i {
+            width: 16px;
+            text-align: center;
+            color: #0ea5e9;
+            flex-shrink: 0;
+        }
+        .classroom-actions {
+            padding: 14px 20px;
+            background: #f0f7ff;
+            border-top: 1px solid #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: auto;
+        }
+        .classroom-action-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-join-meet {
+            flex: 1;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+        }
+        .btn-join-meet:hover {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+            transform: translateY(-1px);
+        }
+        .btn-join-teams {
+            flex: 1;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+        }
+        .btn-join-teams:hover {
+            background: linear-gradient(135deg, #4338ca, #4f46e5);
+            transform: translateY(-1px);
+        }
+        .btn-enroll-to-join {
+            flex: 1;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+        }
+        .btn-enroll-to-join:hover {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+        .btn-copy-link {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #2b5b7c;
+            display: inline-grid;
+            place-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-copy-link:hover {
+            border-color: #0ea5e9;
+            color: #0ea5e9;
+            background: #f0f7ff;
+        }
+        .classroom-companion-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+            border: 1.5px dashed #bae6fd;
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+.staff-card-footer {
+            padding: 10px 20px;
+            background: #edf6ff;
+            border-top: 1px solid #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+        }
+        /* Modal Form Responsive */
+        .cls-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(5px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .cls-modal-overlay.open {
+            display: flex;
+        }
+        .cls-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 580px;
+            max-height: 92vh;
+            border-radius: 18px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #dbeafe;
+        }
+        .cls-modal-header {
+            padding: 18px 22px;
+            background: #f0f7ff;
+            border-bottom: 1px solid #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .cls-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cls-modal-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .cls-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 560px) {
+            .cls-form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .cls-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e4e68;
+            margin-bottom: 6px;
+        }
+        .cls-field input,
+        .cls-field select,
+        .cls-field textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #0c4a6e;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .cls-field input:focus,
+        .cls-field select:focus,
+        .cls-field textarea:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+        .platform-radio-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 440px) {
+            .platform-radio-group {
+                grid-template-columns: 1fr;
+            }
+        }
+        .platform-radio-card {
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0c4a6e;
+            transition: all 0.2s;
+        }
+        .platform-radio-card:has(input:checked) {
+            border-color: #0ea5e9;
+            background: #f0f7ff;
+            color: #0369a1;
+        }
+        /* Join Classroom Modal Styles */
+        .join-desc-box {
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-left: 4px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #1e4e68;
+            font-size: 13.5px;
+            line-height: 1.5;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+        .join-desc-box.teams {
+            border-left-color: #4f46e5;
+        }
+        .join-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 520px) {
+            .join-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .join-meta-item {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #2b5b7c;
+        }
+        .join-meta-item i {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #f0f7ff;
+            color: #0ea5e9;
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .join-meta-item.teams i {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+        .join-password-box {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: 10px;
+            padding: 10px 14px;
+            transition: all 0.2s;
+        }
+        .join-password-box.no-password {
+            background: #f0f7ff;
+            border-color: #dbeafe;
+        }
+        .join-password-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .join-password-input-wrap input {
+            width: 100%;
+            padding: 9px 38px 9px 34px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #0c4a6e;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .join-password-input-wrap input:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+        }
+        .join-password-input-wrap input.is-error {
+            border-color: #ef4444;
+            background: #fef2f2;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+        }
+        .join-password-error {
+            display: none;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #dc2626;
+            align-items: center;
+            gap: 6px;
+        }
+        .join-password-error.show {
+            display: flex;
+        }
+        /* Modal Footer & Buttons */
+        .join-modal-footer {
+            padding: 12px 20px;
+            background: #f0f7ff;
+            border-top: 1px solid #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .join-modal-footer-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .join-modal-footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .btn-cal-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e4e68;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-cal-action:hover {
+            background: #edf6ff;
+            border-color: #527a9a;
+            color: #0c4a6e;
+        }
+        .btn-modal-close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #2b5b7c;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-modal-close:hover {
+            background: #edf6ff;
+            color: #0c4a6e;
+            border-color: #527a9a;
+        }
+        .btn-join-now {
+            height: 38px;
+            min-height: 38px;
+            padding: 0 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-join-now:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.96);
+        }
+        .btn-join-now.teams {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+        }
+        @media (max-width: 520px) {
+            .join-modal-footer {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+            .join-modal-footer-actions {
+                width: 100%;
+            }
+            .join-modal-footer-actions .btn-modal-close {
+                flex: 1;
+            }
+            .join-modal-footer-actions .btn-join-now {
+                flex: 2;
+            }
+            .join-modal-footer-tools {
+                width: 100%;
+                justify-content: center;
+            }
+            .join-modal-footer-tools .btn-cal-action {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    
+        /* Hero Header */
+        .classroom-hero-header {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #bae6fd;
+            border-radius: 18px;
+            padding: 22px 28px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 4px 16px rgba(12, 74, 110, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-header-info {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0284c7;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .hero-header-title {
+            margin: 0 0 4px;
+            font-size: clamp(22px, 2.2vw, 26px);
+            font-weight: 800;
+            color: #0c4a6e;
+            line-height: 1.25;
+        }
+        .hero-header-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: #527a9a;
+            line-height: 1.5;
+            max-width: 620px;
+        }
+        .hero-header-counters {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-counter-chip {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid #dbeafe;
+            border-radius: 12px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 6px rgba(12, 74, 110, 0.03);
+        }
+        .hero-counter-chip:hover {
+            transform: translateY(-2px);
+            background: #fff;
+            border-color: #0ea5e9;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+        }
+        .hero-counter-chip.active-filter {
+            background: #fff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+        }
+        .counter-chip-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .counter-chip-content span {
+            display: block;
+            font-size: 11px;
+            color: #527a9a;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .counter-chip-content b {
+            display: block;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0c4a6e;
+            line-height: 1.1;
+        }
+
+        /* Unified Control Card */
+        .classroom-control-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .control-card-tier1 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf6ff;
+        }
+        .control-status-tabs {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .control-view-switcher {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            box-sizing: border-box;
+            height: 38px;
+        }
+        .view-btn {
+            height: 100%;
+            border-radius: 8px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: #527a9a;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 12.5px;
+            padding: 0 12px;
+            transition: all 0.2s;
+        }
+        .view-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+        }
+        .control-card-tier2 {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .classroom-search-box {
+            position: relative;
+            flex: 1 1 240px;
+            min-width: 220px;
+        }
+        .classroom-search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #527a9a;
+            font-size: 13.5px;
+        }
+        .classroom-search-box input {
+            width: 100%;
+            height: 40px;
+            padding: 8px 14px 8px 36px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            outline: none;
+            box-sizing: border-box;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+        .classroom-search-box input:focus {
+            background: #fff;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+        .control-dropdowns-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex: 1 1 auto;
+        }
+        .control-select {
+            height: 40px;
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            background: #fff;
+            color: #0c4a6e;
+            outline: none;
+            cursor: pointer;
+            box-sizing: border-box;
+            min-width: 140px;
+            transition: all 0.2s;
+        }
+        .control-select:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+        }
+        .control-staff-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* 2-Column Workspace Layout */
+        .classroom-layout-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 350px;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 1080px) {
+            .classroom-layout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .classroom-main-content {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .classroom-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .classroom-side-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .side-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf6ff;
+        }
+        .side-card-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .side-card-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0c4a6e;
+            line-height: 1.3;
+        }
+        .side-card-sub {
+            margin: 2px 0 0;
+            font-size: 11.5px;
+            color: #527a9a;
+        }
+        .side-rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .side-rules-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12.5px;
+            color: #1e4e68;
+            line-height: 1.45;
+        }
+        .side-rules-list li i {
+            margin-top: 3px;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .side-rules-list li b {
+            display: block;
+            color: #0c4a6e;
+            font-size: 12.5px;
+            margin-bottom: 1px;
+        }
+        .side-rules-list li span {
+            color: #527a9a;
+            font-size: 12px;
+        }
+        .side-card-footer {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #dbeafe;
+        }
+</style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+        <main class="section" style="padding-top: 20px; padding-bottom: 48px;">
+        <div class="container">
+            <!-- Thông báo khi chưa đăng nhập -->
+            <div th:if="${session.userId == null}" style="background:#f0f7ff; border:1.5px solid #dbeafe; border-left:4px solid #0ea5e9; padding:14px 18px; border-radius:12px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:38px; height:38px; border-radius:50%; background:#f0f7ff; color:#0ea5e9; display:grid; place-items:center; font-size:16px; flex-shrink:0;">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:700; color:#0c4a6e; font-size:14px;">Bạn chưa đăng nhập tài khoản học viên</div>
+                        <div style="font-size:13px; color:#527a9a;">Vui lòng đăng nhập để tham gia các lớp học trực tuyến Google Meet &amp; Microsoft Teams, nhận tài liệu học và xem lại buổi học.</div>
+                    </div>
+                </div>
+                <div>
+                    <a href="javascript:void(0)" onclick="openAuthModal('login')" class="btn btn-sm btn-primary" style="white-space:nowrap; font-weight:700; padding:8px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập ngay
+                    </a>
+                </div>
+            </div>
+
+            <!-- Compact & Modern Hero Header -->
+            <div class="classroom-hero-header">
+                <div class="hero-header-info">
+                    <div class="hero-live-pill">
+                        <span class="live-dot" style="width:7px; height:7px;"></span> Live Interactive Classroom
+                    </div>
+                    <h1 class="hero-header-title">Lớp học trực tuyến</h1>
+                    <p class="hero-header-desc">
+                        Không gian học tập tương tác 2 chiều cùng giảng viên qua Google Meet &amp; Microsoft Teams, nhận tài liệu chuẩn kỹ năng CNTT.
+                    </p>
+                </div>
+                <div class="hero-header-counters">
+                    <div class="hero-counter-chip active-filter" id="statPillTotal" onclick="quickFilterStatus('')" title="Bấm để xem tất cả lớp học">
+                        <div class="counter-chip-icon" style="background:#e0f2fe; color:#0284c7;">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <div class="counter-chip-content">
+                            <span>Tổng số lớp</span>
+                            <b th:text="${classrooms != null ? classrooms.size() : 0}">0</b>
+                        </div>
+                    </div>
+                    <div class="hero-counter-chip" id="statPillLive" onclick="quickFilterStatus('LIVE')" title="Bấm để chỉ lọc các lớp Đang Live">
+                        <div class="counter-chip-icon" style="background:#fef2f2; color:#dc2626;">
+                            <span class="live-dot" style="width:8px; height:8px;"></span>
+                        </div>
+                        <div class="counter-chip-content">
+                            <span>Đang Live</span>
+                            <b style="color:#dc2626;" th:text="${liveCount ?: 0}">0</b>
+                        </div>
+                    </div>
+                    <div class="hero-counter-chip" id="statPillUpcoming" onclick="quickFilterStatus('UPCOMING')" title="Bấm để lọc các lớp Sắp diễn ra">
+                        <div class="counter-chip-icon" style="background:#fffbeb; color:#d97706;">
+                            <i class="fa-regular fa-clock"></i>
+                        </div>
+                        <div class="counter-chip-content">
+                            <span>Sắp diễn ra</span>
+                            <b style="color:#d97706;" th:text="${upcomingCount ?: 0}">0</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Filter Control Card (2 Tiers) -->
+            <div class="classroom-control-card">
+                <!-- Tier 1: Quick Status Tabs & View Switcher -->
+                <div class="control-card-tier1">
+                    <div class="control-status-tabs">
+                        <button type="button" class="cls-quick-tab active" id="tabStatusAll" onclick="quickFilterStatus('')">
+                            <i class="fa-solid fa-border-all"></i> Tất cả
+                        </button>
+                        <button th:if="${isLoggedIn}" type="button" class="cls-quick-tab" id="btnTabMyClasses" onclick="toggleMyClassesTab(this)">
+                            <i class="fa-solid fa-user-check" style="color:#0ea5e9;"></i> Lớp của tôi
+                        </button>
+                        <button type="button" class="cls-quick-tab" id="tabStatusLive" onclick="quickFilterStatus('LIVE')">
+                            <span class="live-dot" style="width:7px; height:7px;"></span> Đang Live <span class="tab-badge" th:text="${liveCount ?: 0}">0</span>
+                        </button>
+                        <button type="button" class="cls-quick-tab" id="tabStatusUpcoming" onclick="quickFilterStatus('UPCOMING')">
+                            <i class="fa-regular fa-clock" style="color:#d97706;"></i> Sắp diễn ra <span class="tab-badge" th:text="${upcomingCount ?: 0}">0</span>
+                        </button>
+                        <button type="button" class="cls-quick-tab" id="tabStatusEnded" onclick="quickFilterStatus('ENDED')">
+                            <i class="fa-solid fa-circle-check" style="color:#527a9a;"></i> Đã kết thúc
+                        </button>
+                    </div>
+
+                    <div class="control-view-switcher">
+                        <button type="button" id="btnViewGrid" class="view-btn active" onclick="switchClassroomView('grid')" title="Xem dạng lưới thẻ lớp học">
+                            <i class="fa-solid fa-table-cells"></i> <span>Lưới</span>
+                        </button>
+                        <button type="button" id="btnViewTimetable" class="view-btn" onclick="switchClassroomView('timetable')" title="Xem dạng thời khóa biểu & danh sách">
+                            <i class="fa-solid fa-calendar-days"></i> <span>Thời khóa biểu</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tier 2: Search Input & Dropdown Filters -->
+                <div class="control-card-tier2">
+                    <div class="classroom-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="classroomSearchInput" placeholder="Tìm tên lớp học, giảng viên, môn học..." oninput="filterClassrooms()">
+                    </div>
+
+                    <div class="control-dropdowns-group">
+                        <select class="control-select" id="classroomStatusFilter" onchange="filterClassrooms()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="LIVE">Đang diễn ra</option>
+                            <option value="UPCOMING">Sắp diễn ra</option>
+                            <option value="ENDED">Đã kết thúc</option>
+                        </select>
+
+                        <select class="control-select" id="classroomPlatformFilter" onchange="filterClassrooms()">
+                            <option value="">Tất cả nền tảng</option>
+                            <option value="GOOGLE_MEET">Google Meet</option>
+                            <option value="MS_TEAMS">Microsoft Teams</option>
+                        </select>
+
+                        <select class="control-select" id="classroomCourseFilter" onchange="filterClassrooms()">
+                            <option value="">Tất cả khóa học</option>
+                            <option th:each="crs : ${courses}" th:value="${crs.id}" th:text="${crs.title}"></option>
+                        </select>
+
+                        <select class="control-select" id="classroomSubjectFilter" onchange="filterClassrooms()">
+                            <option value="">Tất cả môn học / chuyên đề</option>
+                            <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                                <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"></option>
+                            </optgroup>
+                            <optgroup th:if="${tags != null and !tags.isEmpty()}" label="Chuyên đề &amp; Thẻ nhãn">
+                                <option th:each="tag : ${tags}" th:value="${tag.name}" th:text="${tag.name}"></option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Admin / Instructor Actions -->
+                    <div th:if="${session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR'}"
+                         class="control-staff-actions">
+                        <a th:href="${(session.userRole == 'ADMIN' or userRole == 'ADMIN') ? '/admin/classrooms' : '/instructor/classrooms'}"
+                           class="btn btn-sm btn-outline" style="height:40px; border-radius:10px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-sliders"></i> Quản lý
+                        </a>
+                        <a th:href="${(session.userRole == 'ADMIN' or userRole == 'ADMIN') ? '/admin/classrooms/create' : '/instructor/classrooms/create'}"
+                           class="btn btn-sm btn-primary" style="height:40px; border-radius:10px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-plus"></i> Thêm lớp
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TWO-COLUMN WORKSPACE LAYOUT -->
+            <div class="classroom-layout-container">
+                <!-- CỘT CHÍNH: LỚP HỌC TRỰC TUYẾN (MAIN COLUMN) -->
+                <div class="classroom-main-content">
+                    <!-- Classrooms Grid -->
+                    <div class="classroom-grid" id="classroomGridContainer">
+                        <!-- Empty state -->
+                <div th:if="${classrooms == null or #lists.isEmpty(classrooms)}"
+                     style="grid-column: 1 / -1; padding: 56px 20px; text-align:center; background:#fff; border-radius:16px; border:1px dashed #cbd5e1;">
+                    <div style="font-size:42px; margin-bottom:12px; color: #527a9a;"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <h3 style="margin:0 0 8px; font-size:20px; color:#0c4a6e;">Chưa có lớp học trực tuyến nào</h3>
+                    <p style="margin:0 auto 20px; max-width:480px; color:#527a9a; font-size:14.5px;">
+                        Các lớp học qua Google Meet và Microsoft Teams sẽ hiển thị tại đây khi Giảng viên hoặc Quản trị viên tạo phòng học.
+                    </p>
+                    <div th:if="${session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR'}"
+                         style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                        <a th:href="${(session.userRole == 'ADMIN' or userRole == 'ADMIN') ? '/admin/classrooms/create' : '/instructor/classrooms/create'}"
+                           class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Mở lớp học trực tuyến đầu tiên
+                        </a>
+                        <button type="button" class="btn btn-outline" onclick="openClassroomModal('createClassroomModal')">
+                            <i class="fa-solid fa-plus"></i> Tạo nhanh tại đây
+                        </button>
+                    </div>
+                </div>
+
+                        <!-- Classroom Cards -->
+                <article class="classroom-card"
+                         th:each="cls : ${classrooms}"
+                         th:classappend="${cls.status == 'LIVE'} ? ' is-live'"
+                         th:data-id="${cls.id}"
+                         th:data-title="${#strings.toLowerCase(cls.title ?: '')}"
+                         th:data-desc="${#strings.toLowerCase(cls.description ?: '')}"
+                         th:data-instructor="${cls.instructorName ?: ''}"
+                         th:data-platform="${cls.platform ?: 'GOOGLE_MEET'}"
+                         th:data-status="${cls.status ?: 'LIVE'}"
+                         th:data-subject="${cls.subject ?: ''}"
+                         th:data-course-id="${cls.courseId ?: ''}"
+                         th:data-course-title="${cls.courseTitle ?: ''}"
+                         th:data-has-course="${cls.courseId != null ? 'true' : 'false'}"
+                         th:data-is-enrolled="${enrolledCourseIds != null and cls.courseId != null and enrolledCourseIds.contains(cls.courseId) ? 'true' : 'false'}"
+                         th:data-url="${cls.meetingUrl}"
+                         th:data-code="${cls.meetingCode ?: ''}"
+                         th:data-schedule="${cls.scheduleText ?: 'Đang diễn ra trực tuyến'}"
+                         th:data-max="${cls.maxParticipants ?: 100}"
+                         th:data-start-time="${cls.startTime}"
+                         th:data-is-locked="${cls.isLocked}"
+                         th:data-rating="${cls.rating ?: 5.0}"
+                         th:data-rating-count="${cls.ratingCount ?: 0}"
+                         th:data-attendee-count="${cls.attendeeCount ?: 0}"
+                         th:data-is-mine="${((session.userRole == 'INSTRUCTOR' or session.userRole == 'ADMIN' or userRole == 'INSTRUCTOR' or userRole == 'ADMIN') and ((cls.createdByUserId != null and cls.createdByUserId == (session.userId ?: userId)) or (session.userFullName != null and cls.instructorName == session.userFullName) or (session.userName != null and cls.instructorName == session.userName))) or (enrolledCourseIds != null and cls.courseId != null and enrolledCourseIds.contains(cls.courseId)) ? 'true' : 'false'}"
+                         th:data-materials-url="${cls.materialsUrl ?: ''}"
+                         th:data-recording-url="${cls.recordingUrl ?: ''}"
+                         th:data-gcal="${cls.googleCalendarLink}">
+
+                    <!-- Card Cover Banner with Real Office SVG Icons -->
+                    <div class="classroom-card-banner"
+                         th:with="subjLower=${#strings.toLowerCase(cls.subject ?: '')}, courseLower=${#strings.toLowerCase(cls.courseTitle ?: '')}, titleLower=${#strings.toLowerCase(cls.title ?: '')}, isWord=${subjLower.contains('word') or courseLower.contains('word') or titleLower.contains('word')}, isExcel=${!subjLower.contains('word') and !courseLower.contains('word') and !titleLower.contains('word') and (subjLower.contains('excel') or courseLower.contains('excel') or titleLower.contains('excel'))}, isPowerPoint=${!subjLower.contains('word') and !courseLower.contains('word') and !titleLower.contains('word') and !subjLower.contains('excel') and !courseLower.contains('excel') and !titleLower.contains('excel') and (subjLower.contains('powerpoint') or subjLower.contains('ppt') or subjLower.contains('pp') or courseLower.contains('powerpoint') or titleLower.contains('powerpoint'))}"
+                         th:classappend="${isWord ? ' bg-word' : (isExcel ? ' bg-excel' : (isPowerPoint ? ' bg-powerpoint' : ' bg-cntt'))}">
+
+                        <!-- Platform Badge (Top-Left) -->
+                        <span th:if="${cls.platform == 'MS_TEAMS'}" class="classroom-card-pill-platform teams">
+                            <i class="fa-solid fa-users-rectangle"></i> MS Teams
+                        </span>
+                        <span th:unless="${cls.platform == 'MS_TEAMS'}" class="classroom-card-pill-platform meet">
+                            <i class="fa-solid fa-video"></i> Google Meet
+                        </span>
+
+                        <!-- Status Badge (Top-Right) -->
+                        <div style="position:absolute; top:12px; right:12px; z-index:2; display:flex; align-items:center; gap:6px;">
+                            <span th:if="${cls.status == 'LIVE'}" class="classroom-card-pill-status live">
+                                <span class="live-dot"></span> ĐANG LIVE
+                            </span>
+                            <span th:if="${cls.status == 'UPCOMING' and cls.startTime != null}"
+                                  class="cls-countdown-badge classroom-card-pill-status upcoming"
+                                  th:data-start="${cls.startTime}">
+                                <i class="fa-regular fa-hourglass-half"></i> <span class="countdown-text">Đếm ngược...</span>
+                            </span>
+                            <span th:if="${cls.status == 'UPCOMING' and cls.startTime == null}" class="classroom-card-pill-status upcoming">
+                                <i class="fa-regular fa-clock"></i> SẮP DIỄN RA
+                            </span>
+                            <span th:if="${cls.status == 'ENDED'}" class="classroom-card-pill-status ended">
+                                <i class="fa-solid fa-circle-check"></i> ĐÃ KẾT THÚC
+                            </span>
+                        </div>
+
+                        <!-- Center Real Office SVG Icon Box -->
+                        <div class="classroom-cover-icon-box">
+                            <img th:if="${isWord}" th:src="@{/images/courses/word-icon.svg}" alt="Microsoft Word" />
+                            <img th:if="${isExcel}" th:src="@{/images/courses/excel-icon.svg}" alt="Microsoft Excel" />
+                            <img th:if="${isPowerPoint}" th:src="@{/images/courses/powerpoint-icon.svg}" alt="Microsoft PowerPoint" />
+                            <img th:if="${!isWord and !isExcel and !isPowerPoint}" th:src="@{/images/courses/cntt-icon.svg}" alt="Tin học CNTT" />
+                        </div>
+
+                        <!-- Schedule Overlay Strip at Banner Bottom -->
+                        <div class="classroom-cover-schedule-strip">
+                            <span><i class="fa-regular fa-calendar-check"></i> <span th:text="${cls.scheduleText ?: 'Lịch học trực tuyến'}">19:00 - 21:00</span></span>
+                            <span><i class="fa-solid fa-users"></i> <span th:text="${(cls.attendeeCount ?: 0) + '/' + (cls.maxParticipants ?: 100) + ' HV'}">0/100 HV</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="classroom-card-body">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <span th:if="${cls.courseTitle != null and !#strings.isEmpty(cls.courseTitle)}"
+                                      class="classroom-subject-tag"
+                                      style="background:#e0f2fe; color:#0369a1; border:1px solid #dbeafe;">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                    <span th:text="${cls.courseTitle}">Khóa học</span>
+                                </span>
+                                <span th:if="${cls.courseTitle == null or #strings.isEmpty(cls.courseTitle)}" class="classroom-subject-tag">
+                                    <i class="fa-solid fa-layer-group" style="color:#0ea5e9;"></i>
+                                    <span th:text="${cls.subject ?: 'CNTT'}">Excel</span>
+                                </span>
+                            </div>
+                            <div style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:700; color:#f59e0b;">
+                                <i class="fa-solid fa-star"></i>
+                                <span th:text="${cls.rating ?: 5.0}">5.0</span>
+                                <span style="color: #527a9a; font-weight:500;" th:text="'(' + ${cls.ratingCount ?: 0} + ')'">(0)</span>
+                            </div>
+                        </div>
+
+                        <h3 class="classroom-title">
+                            <a th:href="@{'/classrooms/' + ${cls.id}}" style="color:inherit; text-decoration:none; display:block; transition:color 0.2s;" onmouseover="this.style.color='#0ea5e9'" onmouseout="this.style.color='inherit'" th:text="${cls.title}">
+                                Tên lớp học trực tuyến
+                            </a>
+                        </h3>
+                        <p class="classroom-desc" style="cursor:pointer;" th:onclick="'window.location.href=\'/classrooms/' + ${cls.id} + '\''" th:text="${(cls.description != null and !#strings.isEmpty(#strings.trim(cls.description))) ? cls.description : 'Không có dữ liệu'}">
+                            Mô tả lớp học
+                        </p>
+
+                        <!-- Quick Feature Pills leading to Classroom Detail Page -->
+                        <div class="classroom-feature-pills">
+                            <a th:href="@{'/classrooms/' + ${cls.id} + '#section-materials'}" class="cls-feat-pill mat">
+                                <i class="fa-solid fa-folder-open"></i> Tài liệu
+                            </a>
+                            <a th:href="@{'/classrooms/' + ${cls.id} + '#section-assignments'}" class="cls-feat-pill asm">
+                                <i class="fa-solid fa-laptop-code"></i> Bài tập
+                            </a>
+                            <a th:href="@{'/classrooms/' + ${cls.id} + '#section-recording'}" class="cls-feat-pill rec">
+                                <i class="fa-solid fa-microphone-lines"></i> Ghi âm
+                            </a>
+                            <a th:href="@{'/classrooms/' + ${cls.id} + '#section-qna'}" class="cls-feat-pill qna">
+                                <i class="fa-solid fa-comments"></i> Hỏi đáp (<span th:text="${cls.questionCount ?: 0}">0</span>)
+                            </a>
+                        </div>
+
+                        <div class="classroom-info-list">
+                            <div class="classroom-info-item">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                                <span>Giảng viên: <b style="color:#0c4a6e;" th:text="${cls.instructorName}">ThS. Ngô Quang Hiếu</b></span>
+                            </div>
+                            <div class="classroom-info-item">
+                                <i class="fa-regular fa-calendar-check"></i>
+                                <span th:text="${cls.scheduleText ?: 'Đang diễn ra trực tuyến'}">19:00 - 21:00</span>
+                            </div>
+                            <div class="classroom-info-item">
+                                <i class="fa-solid fa-users"></i>
+                                <span>Học viên tham gia: <b style="color:#0ea5e9;" th:text="${cls.attendeeCount ?: 0}">0</b> / <span th:text="${cls.maxParticipants ?: 100}">100</span> HV</span>
+                            </div>
+                            <div class="classroom-info-item" th:if="${cls.meetingCode != null and !#strings.isEmpty(#strings.trim(cls.meetingCode))}">
+                                <i class="fa-solid fa-lock" style="color:#d97706;"></i>
+                                <span style="color:#b45309; font-weight:600;">Yêu cầu mật khẩu khi tham gia</span>
+                            </div>
+                            <!-- Tài liệu & Video xem lại nếu có -->
+                            <div th:if="${(cls.materialsUrl != null and !#strings.isEmpty(cls.materialsUrl)) or (cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl))}"
+                                 style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:4px;">
+                                <th:block th:if="${session.userId != null}">
+                                    <a th:if="${cls.materialsUrl != null and !#strings.isEmpty(cls.materialsUrl)}"
+                                       th:href="${cls.materialsUrl}" target="_blank" rel="noopener noreferrer"
+                                       style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0284c7; text-decoration:none; background:#f0f7ff; padding:3px 9px; border-radius:6px; border:1px solid #dbeafe;">
+                                        <i class="fa-solid fa-folder-open"></i> Tài liệu buổi học
+                                    </a>
+                                    <a th:if="${cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl)}"
+                                       th:href="${cls.recordingUrl}" target="_blank" rel="noopener noreferrer"
+                                       style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#dc2626; text-decoration:none; background:#fef2f2; padding:3px 9px; border-radius:6px; border:1px solid #fecaca;">
+                                        <i class="fa-solid fa-circle-play"></i> Xem lại buổi học
+                                    </a>
+                                </th:block>
+                                <th:block th:unless="${session.userId != null}">
+                                    <span th:if="${cls.materialsUrl != null and !#strings.isEmpty(cls.materialsUrl)}"
+                                          style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color: #527a9a; background:#edf6ff; padding:3px 9px; border-radius:6px; border:1px solid #dbeafe; cursor:not-allowed !important;"
+                                          title="Đăng nhập để xem tài liệu">
+                                        <i class="fa-solid fa-lock"></i> Tài liệu buổi học
+                                    </span>
+                                    <span th:if="${cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl)}"
+                                          style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color: #527a9a; background:#edf6ff; padding:3px 9px; border-radius:6px; border:1px solid #dbeafe; cursor:not-allowed !important;"
+                                          title="Đăng nhập để xem lại buổi học">
+                                        <i class="fa-solid fa-lock"></i> Xem lại buổi học
+                                    </span>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Join Action Row -->
+                    <div class="classroom-actions">
+                        <a th:href="@{'/classrooms/' + ${cls.id}}"
+                           style="min-height:42px; padding:10px 14px; border-radius:10px; border:1.5px solid #cbd5e1; background:#fff; color:#0c4a6e; font-size:13.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; white-space:nowrap; transition:all 0.2s;"
+                           onmouseover="this.style.borderColor='#0ea5e9'; this.style.color='#0ea5e9'; this.style.background='#f0f9ff';"
+                           onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#0c4a6e'; this.style.background='#fff';"
+                           title="Xem mô tả chi tiết, tài liệu, bài tập, bản ghi âm và bình luận hỏi đáp">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Chi tiết</span>
+                        </a>
+                        <th:block th:if="${session.userId != null}">
+                            <!-- LỚP CHƯA KẾT THÚC -->
+                            <th:block th:if="${cls.status != 'ENDED'}">
+                                <!-- Đã đăng ký khóa học HOẶC lớp mở không gắn khóa HOẶC là Staff -> Nút VÀO LỚP -->
+                                <button th:if="${cls.courseId == null or (session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR') or (enrolledCourseIds != null and enrolledCourseIds.contains(cls.courseId))}"
+                                        type="button"
+                                        style="border:none; cursor:pointer;"
+                                        th:class="${cls.platform == 'MS_TEAMS' ? 'btn-join-teams' : 'btn-join-meet'}"
+                                        th:data-id="${cls.id}"
+                                        th:data-title="${cls.title}"
+                                        th:data-description="${cls.description ?: 'Tham gia lớp học trực tuyến cùng giảng viên để trao đổi, hỏi đáp và thực hành trực tiếp.'}"
+                                        th:data-subject="${cls.subject ?: 'CNTT'}"
+                                        th:data-platform="${cls.platform ?: 'GOOGLE_MEET'}"
+                                        th:data-url="${cls.meetingUrl}"
+                                        th:data-code="${cls.meetingCode ?: ''}"
+                                        th:data-instructor="${cls.instructorName}"
+                                        th:data-schedule="${cls.scheduleText ?: 'Đang diễn ra trực tuyến'}"
+                                        th:data-status="${cls.status ?: 'LIVE'}"
+                                        th:data-max="${cls.maxParticipants ?: 100}"
+                                        th:data-course-id="${cls.courseId ?: ''}"
+                                        th:data-course-title="${cls.courseTitle ?: ''}"
+                                        th:data-is-enrolled="true"
+                                        th:data-materials-url="${cls.materialsUrl ?: ''}"
+                                        th:data-recording-url="${cls.recordingUrl ?: ''}"
+                                        th:data-gcal="${cls.googleCalendarLink}"
+                                        onclick="openJoinClassroomModal(this)">
+                                    <i th:class="${cls.platform == 'MS_TEAMS' ? 'fa-solid fa-arrow-up-right-from-square' : 'fa-solid fa-video'}"></i>
+                                    <span th:text="${cls.platform == 'MS_TEAMS' ? 'Vào lớp' : 'Vào lớp'}">Vào lớp ngay</span>
+                                </button>
+
+                                <!-- Chưa đăng ký khóa học -> Nút ĐĂNG KÝ KHÓA HỌC ĐỂ VÀO LỚP -->
+                                <a th:unless="${cls.courseId == null or (session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR') or (enrolledCourseIds != null and enrolledCourseIds.contains(cls.courseId))}"
+                                   th:href="@{'/courses/' + ${cls.courseId}}"
+                                   class="btn-enroll-to-join"
+                                   title="Đăng ký khóa học để có quyền tham gia buổi học trực tuyến này">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                    <span>Đăng ký khóa học để vào lớp</span>
+                                </a>
+                            </th:block>
+
+                            <!-- LỚP ĐÃ KẾT THÚC -->
+                            <th:block th:if="${cls.status == 'ENDED'}">
+                                <!-- Có video và đã đăng ký / staff -> Xem lại -->
+                                <a th:if="${cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl) and (cls.courseId == null or (session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR') or (enrolledCourseIds != null and enrolledCourseIds.contains(cls.courseId)))}"
+                                   th:href="${cls.recordingUrl}" target="_blank" rel="noopener noreferrer"
+                                   class="btn-join-meet"
+                                   style="background:linear-gradient(135deg, #dc2626, #ef4444); text-decoration:none; box-shadow:0 4px 12px rgba(239, 68, 68, 0.28);">
+                                    <i class="fa-solid fa-circle-play"></i> Xem lại buổi học
+                                </a>
+                                <!-- Có video nhưng chưa đăng ký khóa -> Yêu cầu đăng ký -->
+                                <a th:if="${cls.recordingUrl != null and !#strings.isEmpty(cls.recordingUrl) and !(cls.courseId == null or (session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR') or (enrolledCourseIds != null and enrolledCourseIds.contains(cls.courseId)))}"
+                                   th:href="@{'/courses/' + ${cls.courseId}}"
+                                   class="btn-enroll-to-join"
+                                   title="Đăng ký khóa học để xem lại buổi học">
+                                    <i class="fa-solid fa-lock"></i> Đăng ký khóa học để xem lại
+                                </a>
+                                <!-- Không có video -->
+                                <button th:if="${cls.recordingUrl == null or #strings.isEmpty(cls.recordingUrl)}"
+                                        type="button"
+                                        disabled
+                                        style="flex:1; width:100%; min-height:42px; border-radius:10px; border:1px solid #cbd5e1; background:#dbeafe; color:#527a9a; font-weight:700; cursor:not-allowed;">
+                                    Buổi học đã kết thúc
+                                </button>
+                            </th:block>
+                        </th:block>
+
+                        <!-- Khi CHƯA đăng nhập: Nút bị vô hiệu hóa hoàn toàn, không thể nhấp -->
+                        <th:block th:unless="${session.userId != null}">
+                            <button type="button"
+                                    disabled
+                                    style="flex:1; width:100%; min-height:42px; border-radius:10px; border:1.5px solid #cbd5e1; background:#edf6ff; color: #527a9a; font-weight:700; cursor:not-allowed !important; display:inline-flex; align-items:center; justify-content:center; gap:8px;"
+                                    title="Vui lòng đăng nhập để vào lớp học">
+                                <i class="fa-solid fa-lock" style="color: #527a9a;"></i>
+                                <span>Đăng nhập để vào lớp</span>
+                            </button>
+                        </th:block>
+                    </div>
+
+                    <!-- Admin / Instructor Quick Controls -->
+                    <div class="staff-card-footer"
+                         th:if="${session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR'}">
+                        <div style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:#527a9a;">
+                            <span th:if="${cls.status == 'LIVE'}" style="color:#dc2626; font-weight:700;">Đang diễn ra</span>
+                            <span th:if="${cls.status == 'UPCOMING'}" style="color:#d97706; font-weight:700;">Sắp diễn ra</span>
+                            <span th:if="${cls.status == 'ENDED'}" style="color:#527a9a; font-weight:700;">Đã kết thúc</span>
+                        </div>
+
+                        <div style="display:flex; gap:6px;">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline"
+                                    style="padding:4px 10px; font-size:12px; min-height:30px;"
+                                    th:data-id="${cls.id}"
+                                    th:data-title="${cls.title}"
+                                    th:data-description="${cls.description}"
+                                    th:data-subject="${cls.subject}"
+                                    th:data-platform="${cls.platform}"
+                                    th:data-url="${cls.meetingUrl}"
+                                    th:data-code="${cls.meetingCode}"
+                                    th:data-instructor="${cls.instructorName}"
+                                    th:data-schedule="${cls.scheduleText}"
+                                    th:data-status="${cls.status}"
+                                    th:data-max="${cls.maxParticipants}"
+                                    th:data-course-id="${cls.courseId ?: ''}"
+                                    th:data-course-title="${cls.courseTitle ?: ''}"
+                                    th:data-materials-url="${cls.materialsUrl ?: ''}"
+                                    th:data-recording-url="${cls.recordingUrl ?: ''}"
+                                    onclick="openEditClassroomModal(this)">
+                                <i class="fa-solid fa-pen"></i> Sửa
+                            </button>
+
+                            <form th:action="@{/classrooms/delete}" method="post" style="display:inline; margin:0;"
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa lớp học trực tuyến này?');">
+                                <input type="hidden" name="classroomId" th:value="${cls.id}">
+                                <input type="hidden" name="redirect" value="/classrooms">
+                                <button type="submit"
+                                        style="padding:4px 10px; font-size:12px; min-height:30px; border-radius:6px; border:1px solid #fca5a5; background:#fee2e2; color:#dc2626; font-weight:600; cursor:pointer;">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+
+                        <div id="noMatchClassroomAlert" style="display:none; grid-column: 1 / -1; padding: 48px 20px; text-align:center; background:#fff; border:1px dashed #cbd5e1; border-radius:16px;">
+                    <div style="font-size:38px; margin-bottom:10px; color: #527a9a;"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <h3 style="margin:0 0 6px; font-size:18px; color:#0c4a6e;">Không tìm thấy lớp học phù hợp</h3>
+                    <p style="margin:0; font-size:14px; color:#527a9a;">Vui lòng thử từ khóa hoặc bộ lọc nền tảng / trạng thái khác.</p>
+                </div>
+            </div>
+                    </div>
+
+                    <!-- CHẾ ĐỘ XEM THỜI KHÓA BIỂU (TIMETABLE VIEW) -->
+                    <!-- CHẾ ĐỘ XEM THỜI KHÓA BIỂU (TIMETABLE VIEW) -->
+            <div id="classroomTimetableContainer" style="display:none; background:#fff; border-radius:18px; border:1px solid #dbeafe; padding:24px; box-shadow:0 4px 16px rgba(15,23,42,0.04);">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; border-bottom:1px solid #edf6ff; padding-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <h3 style="margin:0; font-size:1.15rem; color:#0c4a6e; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-calendar-days" style="color:#0ea5e9;"></i> Thời khóa biểu &amp; Danh sách học tập
+                        </h3>
+                        <p style="margin:3px 0 0; font-size:13px; color:#527a9a;">Lịch học trực tuyến theo tiến trình các khóa học bạn đã đăng ký</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm" onclick="filterTimetableStatus('')" id="ttFilterAll" style="border-radius:20px; padding:4px 12px; font-size:12px; background:#0ea5e9; color:#fff; border:1px solid #0ea5e9; cursor:pointer;">Tất cả</button>
+                        <button type="button" class="btn btn-sm" onclick="filterTimetableStatus('LIVE')" id="ttFilterLive" style="border-radius:20px; padding:4px 12px; font-size:12px; background:#fff; color:#dc2626; border:1px solid #fca5a5; cursor:pointer;"><span class="live-dot" style="width:7px; height:7px;"></span> LIVE</button>
+                        <button type="button" class="btn btn-sm" onclick="filterTimetableStatus('UPCOMING')" id="ttFilterUpcoming" style="border-radius:20px; padding:4px 12px; font-size:12px; background:#fff; color:#d97706; border:1px solid #fde68a; cursor:pointer;"><i class="fa-regular fa-clock"></i> Sắp diễn ra</button>
+                        <button type="button" class="btn btn-sm" onclick="filterTimetableStatus('ENDED')" id="ttFilterEnded" style="border-radius:20px; padding:4px 12px; font-size:12px; background:#fff; color:#527a9a; border:1px solid #cbd5e1; cursor:pointer;"><i class="fa-solid fa-circle-check"></i> Đã kết thúc</button>
+                    </div>
+                </div>
+                <div id="timetableTimelineList" style="display:flex; flex-direction:column; gap:16px;">
+                    <!-- Sẽ render động qua renderTimetableView() -->
+                </div>
+            </div>
+                </div>
+
+                <!-- CỘT PHỤ: SIDEBAR TIỆN ÍCH & LƯU Ý (SIDEBAR) -->
+                <aside class="classroom-sidebar">
+                    <!-- Widget 1: Quy định & Lưu ý khi vào lớp -->
+                    <div class="classroom-side-card">
+                        <div class="side-card-header">
+                            <div class="side-card-icon" style="background:#e0f2fe; color:#0284c7;">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <h3 class="side-card-title">Quy định &amp; Lưu ý khi vào lớp</h3>
+                                <p class="side-card-sub">Cần nắm rõ trước khi tham gia</p>
+                            </div>
+                        </div>
+                        <div class="side-card-body">
+                            <ul class="side-rules-list">
+                                <li>
+                                    <i class="fa-solid fa-headset" style="color:#0ea5e9;"></i>
+                                    <div>
+                                        <b>Thiết bị &amp; Mạng</b>
+                                        <span>Vào phòng sớm 5 phút kiểm tra mic, tai nghe và camera ổn định.</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-file-arrow-down" style="color:#059669;"></i>
+                                    <div>
+                                        <b>Tài liệu bài học</b>
+                                        <span>Tải sẵn file mẫu Office thực hành trong tab "Tài liệu" của buổi học.</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-comments" style="color:#d97706;"></i>
+                                    <div>
+                                        <b>Tương tác 2 chiều</b>
+                                        <span>Bật mic hoặc gửi câu hỏi tại mục Hỏi đáp để được giảng viên giải đáp.</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-circle-play" style="color:#dc2626;"></i>
+                                    <div>
+                                        <b>Xem lại video bài giảng</b>
+                                        <span>Các buổi học kết thúc đều có video ghi hình lưu trữ để ôn tập lại trọn đời.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="side-card-footer">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="switchClassroomView('timetable')" style="width:100%; justify-content:center; gap:6px; border-radius:10px; font-weight:700;">
+                                <i class="fa-solid fa-calendar-days" style="color:#0ea5e9;"></i> Xem thời khóa biểu của tôi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Widget 2: Kiểm tra thiết bị & Hỗ trợ kỹ thuật -->
+                    <div class="classroom-side-card">
+                        <div class="side-card-header">
+                            <div class="side-card-icon" style="background:#ecfdf5; color:#059669;">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <div>
+                                <h3 class="side-card-title">Kiểm tra &amp; Hỗ trợ kỹ thuật</h3>
+                                <p class="side-card-sub">Chuẩn bị trước khi vào buổi học</p>
+                            </div>
+                        </div>
+                        <div class="side-card-body" style="display:flex; flex-direction:column; gap:10px;">
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <i class="fa-solid fa-volume-high" style="color:#0ea5e9; font-size:16px;"></i>
+                                    <div>
+                                        <div style="font-size:12.5px; font-weight:700; color:#0c4a6e;">Kiểm tra Loa &amp; Mic</div>
+                                        <div style="font-size:11.5px; color:#527a9a;">Phát âm thanh kiểm tra thiết bị</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-xs btn-outline" onclick="testAudio()" style="font-size:11.5px; padding:5px 12px; border-radius:6px; font-weight:700;">Thử loa</button>
+                            </div>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <i class="fa-brands fa-google" style="color:#ea4335; font-size:16px;"></i>
+                                    <div>
+                                        <div style="font-size:12.5px; font-weight:700; color:#0c4a6e;">Hướng dẫn Google Meet</div>
+                                        <div style="font-size:11.5px; color:#527a9a;">Khắc phục lỗi mic và webcam</div>
+                                    </div>
+                                </div>
+                                <a href="https://support.google.com/meet/answer/7317473" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline" style="font-size:11.5px; padding:5px 12px; border-radius:6px; font-weight:700; text-decoration:none;">Xem</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Widget 3: Trợ giảng AI TechEdu -->
+                    <div class="classroom-side-card" style="background:linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-color:#bae6fd;">
+                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                            <div style="width:38px; height:38px; border-radius:10px; background:#0284c7; color:#fff; display:grid; place-items:center; font-size:18px;">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div>
+                                <h4 style="margin:0; font-size:14px; font-weight:800; color:#0c4a6e;">Trợ giảng AI TechEdu</h4>
+                                <span style="font-size:12px; color:#0369a1; font-weight:600;">Giải đáp thực hành 24/7</span>
+                            </div>
+                        </div>
+                        <p style="margin:0 0 12px; font-size:12.5px; color:#527a9a; line-height:1.5;">
+                            Thắc mắc về thao tác MOS Word, hàm Excel hoặc bài tập thực hành? Trợ giảng AI luôn sẵn sàng hỗ trợ giải đáp tức thì.
+                        </p>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="if(window.openAiChatModal) openAiChatModal(); else alert('Trợ giảng AI sẵn sàng hỗ trợ bạn!');" style="width:100%; justify-content:center; gap:6px; border-radius:10px; font-weight:700;">
+                            <i class="fa-solid fa-comments"></i> Hỏi Trợ giảng AI
+                        </button>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Sleek Highlights Strip (Chân trang) -->
+            <section style="margin-top: 36px; padding: 22px 24px; background: #ffffff; border: 1px solid #dbeafe; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.03);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: #e0f2fe; color: #0284c7; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 3px; font-size: 14px; font-weight: 700; color: #0c4a6e;">Tương tác Live 2 chiều</h4>
+                            <p style="margin: 0; font-size: 12.5px; color: #527a9a; line-height: 1.5;">Phòng học Google Meet &amp; Teams ổn định, chia sẻ màn hình trực tiếp cùng giảng viên.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: #ecfdf5; color: #059669; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 3px; font-size: 14px; font-weight: 700; color: #0c4a6e;">Tài liệu &amp; Thực hành</h4>
+                            <p style="margin: 0; font-size: 12.5px; color: #527a9a; line-height: 1.5;">Tải đề bài và file mẫu Word, Excel, PowerPoint chuẩn thực tế để làm song song bài giảng.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: #fef2f2; color: #dc2626; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-circle-play"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 3px; font-size: 14px; font-weight: 700; color: #0c4a6e;">Bản ghi ôn tập trọn đời</h4>
+                            <p style="margin: 0; font-size: 12.5px; color: #527a9a; line-height: 1.5;">Lưu trữ video và audio sau mỗi buổi học, chủ động ôn tập bất kỳ lúc nào.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL 1: THÊM LỚP HỌC TRỰC TUYẾN (TỰ ĐỘNG SINH GOOGLE MEET QUA GOOGLE CALENDAR API) -->
+    <div id="createClassroomModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('createClassroomModal')">
+        <div class="cls-modal-card" style="max-width:580px;">
+            <div class="cls-modal-header">
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#0c4a6e;"><i class="fa-solid fa-video" style="color:#0ea5e9;"></i> Thêm Lớp học Trực tuyến</h3>
+                    <div style="font-size:0.78rem; color:#0ea5e9; font-weight:600; margin-top:2px;">Tích hợp Google Calendar API — Tự động sinh phòng Google Meet</div>
+                </div>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('createClassroomModal')" style="border:none; background:#dbeafe; width:32px; height:32px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{/classrooms/create}" method="post">
+                <input type="hidden" name="redirect" value="/classrooms">
+                <input type="hidden" name="platform" value="GOOGLE_MEET">
+                <input type="hidden" name="meetingUrl" id="modalCreateMeetingUrl" value="AUTO">
+
+                <div class="cls-modal-body" style="padding:18px 22px; display:flex; flex-direction:column; gap:14px;">
+                    <!-- Auto Meet Banner Box -->
+                    <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:34px; height:34px; border-radius:8px; background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; display:grid; place-items:center; font-size:1.1rem; flex-shrink:0;">
+                                <i class="fa-solid fa-video"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:0.75rem; font-weight:700; color:#0284c7; text-transform:uppercase;">Phòng Google Meet</div>
+                                <div style="font-size:0.85rem; font-weight:700; color:#0c4a6e;" id="modalDisplayMeetUrl">Tự động sinh mã phòng Meet khi lưu</div>
+                            </div>
+                        </div>
+                        <span style="font-size:0.72rem; font-weight:700; color:#0ea5e9; background:#e0f2fe; padding:3px 8px; border-radius:12px;">Google Calendar API</span>
+                    </div>
+
+                    <!-- 1. Tên lớp học -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            1. Tên lớp học / Chủ đề buổi học <span style="color:#ef4444;">*</span>
+                        </label>
+                        <input type="text" name="title" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; box-sizing:border-box;">
+                    </div>
+
+                    <!-- 2. Giảng viên phụ trách -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            2. Giảng viên phụ trách <span style="color:#ef4444;">*</span>
+                        </label>
+                        <select name="instructorName" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff; box-sizing:border-box;">
+                            <option th:each="ins : ${instructors}"
+                                    th:with="insDisplayName=${ins.fullName != null and !#strings.isEmpty(ins.fullName) ? ins.fullName : ins.userName}"
+                                    th:value="${insDisplayName}"
+                                    th:selected="${insDisplayName == session.userFullName}"
+                                    th:text="${insDisplayName + ('ADMIN'.equalsIgnoreCase(ins.role) ? ' (Quản trị viên)' : ' (Giảng viên)')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- 2.1 Khóa học liên kết -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            <i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> Thuộc khóa học (Tùy chọn)
+                        </label>
+                        <select name="courseId" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; background:#fff; box-sizing:border-box;">
+                            <option value="">-- Không thuộc khóa học nào (Lớp học tự do) --</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Thời gian học -->
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.84rem; font-weight:700; color:#0c4a6e; margin-bottom:4px; display:block;">
+                            3. Thời gian bắt đầu &amp; kết thúc <span style="color:#ef4444;">*</span>
+                        </label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <input type="datetime-local" name="startTime" id="modalStartTime" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                            <input type="datetime-local" name="endTime" id="modalEndTime" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- 4. Tùy chọn (Môn học & Mật khẩu) -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">Môn học</label>
+                            <select name="subject" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; background:#fff; box-sizing:border-box;">
+                                <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                                    <option th:each="cat, stat : ${categories}" th:value="${cat.name}" th:text="${cat.name}" th:selected="${stat.first}"></option>
+                                </optgroup>
+                                <option th:if="${categories == null or categories.isEmpty()}" value="Công nghệ thông tin">Công nghệ thông tin</option>
+                            </select>
+                        </div>
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">Mật khẩu lớp (Tùy chọn)</label>
+                            <input type="text" name="meetingCode" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- 4.1 Tài liệu & Recording -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">
+                                <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Link Tài liệu (Slide / Drive)
+                            </label>
+                            <input type="url" name="materialsUrl" placeholder="https://drive.google.com/..." style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                        <div class="cls-field" style="margin:0;">
+                            <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">
+                                <i class="fa-solid fa-circle-play" style="color:#dc2626;"></i> Link Video xem lại (Recording)
+                            </label>
+                            <input type="url" name="recordingUrl" placeholder="https://youtube.com/... hoặc Drive" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <div class="cls-field" style="margin:0;">
+                        <label style="font-size:0.82rem; font-weight:600; color:#2b5b7c; margin-bottom:4px; display:block;">Mô tả ngắn</label>
+                        <textarea name="description" rows="2" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem; font-family:inherit; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('createClassroomModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background:#0ea5e9; border:none; font-weight:700;">
+                        <i class="fa-solid fa-video"></i> Tạo Lớp &amp; Kích Hoạt Meet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CHỈNH SỬA LỚP HỌC TRỰC TUYẾN -->
+    <div id="editClassroomModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('editClassroomModal')">
+        <div class="cls-modal-card">
+            <div class="cls-modal-header">
+                <h3><i class="fa-solid fa-pen-to-square" style="color:#0ea5e9;"></i> Cập nhật Lớp học Trực tuyến</h3>
+                <button type="button" class="btn-action" onclick="closeClassroomModal('editClassroomModal')" style="border:none; background:#dbeafe; width:32px; height:32px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form th:action="@{/classrooms/update}" method="post">
+                <input type="hidden" name="classroomId" id="editClassroomId">
+                <input type="hidden" name="redirect" value="/classrooms">
+                <div class="cls-modal-body">
+                    <div class="cls-field">
+                        <label>Nền tảng học trực tuyến</label>
+                        <select name="platform" id="editClassroomPlatform">
+                            <option value="GOOGLE_MEET">Google Meet</option>
+                            <option value="MS_TEAMS">Microsoft Teams</option>
+                        </select>
+                    </div>
+
+                    <div class="cls-field">
+                        <label>Tên lớp học <span style="color:#ef4444;">*</span></label>
+                        <input type="text" name="title" id="editClassroomTitle" required>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label>Đường dẫn phòng học (Meet / Teams) <span style="color:#ef4444;">*</span></label>
+                            <input type="text" name="meetingUrl" id="editClassroomUrl" required>
+                        </div>
+                        <div class="cls-field">
+                            <label>Mật khẩu lớp học (Tuỳ chọn)</label>
+                            <input type="text" name="meetingCode" id="editClassroomCode" placeholder="Để trống nếu không cần mật khẩu">
+                        </div>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label>Môn học / Chuyên đề</label>
+                            <select name="subject" id="editClassroomSubject">
+                                <optgroup th:if="${categories != null and !categories.isEmpty()}" label="Danh mục môn học">
+                                    <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"></option>
+                                </optgroup>
+                                <optgroup th:if="${tags != null and !tags.isEmpty()}" label="Chuyên đề &amp; Thẻ nhãn (Tags)">
+                                    <option th:each="tag : ${tags}" th:value="${tag.name}" th:text="${tag.name}"></option>
+                                </optgroup>
+                                <option th:if="${(categories == null or categories.isEmpty()) and (tags == null or tags.isEmpty())}" value="CNTT Cơ bản">CNTT Cơ bản</option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label>Trạng thái</label>
+                            <select name="status" id="editClassroomStatus">
+                                <option value="LIVE">Đang diễn ra</option>
+                                <option value="UPCOMING">Sắp diễn ra</option>
+                                <option value="ENDED">Đã kết thúc</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label>Giảng viên phụ trách <span style="color:#ef4444;">*</span></label>
+                            <select name="instructorName" id="editClassroomInstructor" required>
+                                <option th:each="ins : ${instructors}"
+                                        th:with="insDisplayName=${ins.fullName != null and !#strings.isEmpty(ins.fullName) ? ins.fullName : ins.userName}"
+                                        th:value="${insDisplayName}"
+                                        th:text="${insDisplayName + ('ADMIN'.equalsIgnoreCase(ins.role) ? ' (Quản trị viên)' : ' (Giảng viên)')}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="cls-field">
+                            <label><i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> Thuộc khóa học (Tùy chọn)</label>
+                            <select name="courseId" id="editClassroomCourseId">
+                                <option value="">-- Không thuộc khóa học nào (Lớp học tự do) --</option>
+                                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cls-form-row">
+                        <div class="cls-field">
+                            <label><i class="fa-solid fa-folder-open" style="color:#0284c7;"></i> Link Tài liệu buổi học (Slide / Drive)</label>
+                            <input type="url" name="materialsUrl" id="editClassroomMaterialsUrl" placeholder="https://drive.google.com/...">
+                        </div>
+                        <div class="cls-field">
+                            <label><i class="fa-solid fa-circle-play" style="color:#dc2626;"></i> Link Video xem lại (Recording)</label>
+                            <input type="url" name="recordingUrl" id="editClassroomRecordingUrl" placeholder="https://youtube.com/... hoặc Drive">
+                        </div>
+                    </div>
+
+                    <div class="cls-field">
+                        <label>Khung giờ / Lịch học</label>
+                        <input type="text" name="scheduleText" id="editClassroomSchedule">
+                    </div>
+
+                    <div class="cls-field">
+                        <label>Mô tả nội dung buổi học</label>
+                        <textarea name="description" id="editClassroomDesc" rows="3"></textarea>
+                    </div>
+                </div>
+                <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid #dbeafe; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="closeClassroomModal('editClassroomModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: HỘP THOẠI PHÒNG CHỜ (WAITING ROOM), HỎI ĐÁP & ĐÁNH GIÁ -->
+    <div id="joinClassroomModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('joinClassroomModal')">
+        <div class="cls-modal-card" style="max-width:580px;">
+            <div class="cls-modal-header" id="joinModalHeader" style="background:linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(2, 132, 199, 0.06) 100%);">
+                <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span id="joinModalPlatformBadge" class="platform-badge meet">
+                            <i class="fa-solid fa-video"></i> Google Meet
+                        </span>
+                        <span id="joinModalStatusBadge" class="status-badge live">
+                            <span class="live-dot"></span> Đang diễn ra
+                        </span>
+                        <span id="joinModalSubjectTag" class="classroom-subject-tag" style="background:#fff; border:1px solid #dbeafe;">
+                            <i class="fa-solid fa-layer-group" style="color:#0ea5e9;"></i>
+                            <span>CNTT</span>
+                        </span>
+                    </div>
+                    <h3 id="joinModalTitle" style="font-size:18px; line-height:1.35; margin:2px 0 0; color:#0c4a6e; word-break:break-word;">
+                        Tên lớp học trực tuyến
+                    </h3>
+                </div>
+                <button type="button" onclick="closeClassroomModal('joinClassroomModal')"
+                        style="border:none; background:#fff; border:1px solid #cbd5e1; width:32px; height:32px; border-radius:50%; cursor:pointer; flex-shrink:0; font-weight:700; color:#2b5b7c;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Tab Switcher Navigation -->
+            <div style="display:flex; border-bottom:1px solid #dbeafe; background:#f0f7ff; padding:0 14px;">
+                <button type="button" id="tabBtnWaitingRoom" onclick="switchModalTab('waitingRoom')" style="padding:12px 14px; border:none; background:transparent; font-size:13.5px; font-weight:700; color:#0ea5e9; border-bottom:2px solid #0ea5e9; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-door-open"></i> Vào lớp &amp; Phòng chờ
+                </button>
+                <button type="button" id="tabBtnQA" onclick="switchModalTab('qa')" style="padding:12px 14px; border:none; background:transparent; font-size:13.5px; font-weight:600; color:#527a9a; border-bottom:2px solid transparent; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-comments"></i> Hỏi - Đáp <span id="tabQABadge" style="font-size:11px; background:#dbeafe; padding:1px 6px; border-radius:10px; color:#1e4e68;">0</span>
+                </button>
+                <button type="button" id="tabBtnFeedback" onclick="switchModalTab('feedback')" style="padding:12px 14px; border:none; background:transparent; font-size:13.5px; font-weight:600; color:#527a9a; border-bottom:2px solid transparent; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-star" style="color:#f59e0b;"></i> Đánh giá
+                </button>
+            </div>
+
+            <!-- TAB 1: PHÒNG CHỜ & THAM GIA -->
+            <div id="tabContentWaitingRoom" class="cls-modal-body" style="gap:16px;">
+                <!-- Real-time Countdown Banner -->
+                <div id="joinModalCountdownBox" style="display:none; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border:1px solid #fde68a; border-radius:12px; padding:12px 16px; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:36px; height:36px; border-radius:50%; background:#f59e0b; color:#fff; display:grid; place-items:center; font-size:16px; flex-shrink:0;">
+                            <i class="fa-regular fa-clock"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:11.5px; font-weight:700; color:#92400e; text-transform:uppercase;">Thời gian bắt đầu</div>
+                            <div id="joinModalCountdownText" style="font-size:14px; font-weight:800; color:#b45309;">Đang tính toán...</div>
+                        </div>
+                    </div>
+                    <span style="font-size:11px; background:#fff; padding:3px 8px; border-radius:12px; border:1px solid #fde68a; font-weight:700; color:#b45309;">Đếm ngược</span>
+                </div>
+
+                <!-- Mô tả lớp học -->
+                <div>
+                    <div style="font-size:12.5px; font-weight:700; color:#2b5b7c; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-circle-info" style="color:#0ea5e9;" id="joinModalDescIcon"></i>
+                        <span>Mô tả nội dung lớp học</span>
+                    </div>
+                    <div id="joinModalDescBox" class="join-desc-box">
+                        Tham gia lớp học trực tuyến cùng giảng viên để trao đổi và thực hành trực tiếp.
+                    </div>
+                </div>
+
+                <!-- Thông tin lớp học -->
+                <div class="join-meta-grid">
+                    <div class="join-meta-item" id="joinMetaInstructorBox">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <div>
+                            <div style="font-size:11.5px; color:#527a9a;">Giảng viên phụ trách</div>
+                            <b id="joinModalInstructor" style="color:#0c4a6e; font-size:13.5px;">Giảng viên</b>
+                        </div>
+                    </div>
+                    <div class="join-meta-item" id="joinMetaScheduleBox">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <div>
+                            <div style="font-size:11.5px; color:#527a9a;">Lịch học / Khung giờ</div>
+                            <b id="joinModalSchedule" style="color:#0c4a6e; font-size:13.5px;">19:00 - 21:00</b>
+                        </div>
+                    </div>
+                    <div class="join-meta-item" id="joinMetaSecurityBox">
+                        <i class="fa-solid fa-shield-halved" id="joinModalSecurityIcon"></i>
+                        <div>
+                            <div style="font-size:11.5px; color:#527a9a;">Chế độ truy cập</div>
+                            <b id="joinModalSecurityText" style="color:#0c4a6e; font-size:13.5px;">Mở tự do</b>
+                        </div>
+                    </div>
+                    <div class="join-meta-item" id="joinMetaCourseBox" style="display:none;">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <div>
+                            <div style="font-size:11.5px; color:#527a9a;">Khóa học</div>
+                            <b id="joinModalCourse" style="color:#0c4a6e; font-size:13.5px;">Khóa học</b>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tài liệu & Video Recording đính kèm -->
+                <div id="joinModalResourceBox" style="display:none; padding:10px 14px; background:#f0f7ff; border:1px solid #dbeafe; border-radius:12px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <div style="font-size:12.5px; font-weight:700; color:#0369a1; display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-paperclip"></i> Tư liệu lớp học:
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <a id="joinModalMaterialsLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; font-size:12px; font-weight:700; color:#0284c7; background:#fff; padding:4px 10px; border-radius:6px; border:1px solid #dbeafe; text-decoration:none;">
+                            <i class="fa-solid fa-folder-open"></i> Xem Tài liệu
+                        </a>
+                        <a id="joinModalRecordingLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; font-size:12px; font-weight:700; color:#dc2626; background:#fff; padding:4px 10px; border-radius:6px; border:1px solid #fecaca; text-decoration:none;">
+                            <i class="fa-solid fa-circle-play"></i> Video xem lại
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Khu vực nhập mật khẩu (chỉ hiển thị khi lớp có đặt mật khẩu) -->
+                <div id="joinPasswordSection" class="join-password-box" style="display:none;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                        <label for="joinPasswordInput" id="joinPasswordLabel" style="font-size:13px; font-weight:700; color:#92400e; display:flex; align-items:center; gap:6px; margin:0;">
+                            <span id="joinPasswordLabelText"><i class="fa-solid fa-key" style="margin-right:4px; color:#d97706;"></i> Mật khẩu lớp học <span style="color:#ef4444;">*</span></span>
+                        </label>
+                        <span id="joinPasswordBadgeText" style="font-size:11px; font-weight:700; color:#b45309; background:#fef3c7; padding:2px 8px; border-radius:8px;">Bắt buộc</span>
+                    </div>
+                    <div class="join-password-input-wrap">
+                        <i class="fa-solid fa-lock" id="joinPasswordLockIcon" style="position:absolute; left:12px; color: #527a9a; font-size:13px; pointer-events:none;"></i>
+                        <input type="password" id="joinPasswordInput"
+                               autocomplete="off"
+                               placeholder="Nhập mật khẩu để tham gia lớp học..."
+                               oninput="clearJoinPasswordError()"
+                               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); submitJoinClassroom(); }">
+                        <button type="button" onclick="toggleJoinPasswordVisibility()"
+                                title="Hiện/ẩn mật khẩu"
+                                style="position:absolute; right:8px; border:none; background:transparent; color:#527a9a; cursor:pointer; padding:4px 6px; font-size:13px;">
+                            <i class="fa-regular fa-eye" id="joinPasswordEyeIcon"></i>
+                        </button>
+                    </div>
+                    <div id="joinPasswordHint" style="display:none;"></div>
+                    <div id="joinPasswordError" class="join-password-error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="joinPasswordErrorText">Mật khẩu không chính xác. Vui lòng kiểm tra lại!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: HỎI - ĐÁP TRƯỚC BUỔI HỌC (PRE-SESSION Q&A) -->
+            <div id="tabContentQA" class="cls-modal-body" style="display:none; gap:14px; max-height:55vh; overflow-y:auto;">
+                <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:10px 14px; font-size:13px; color:#2b5b7c;">
+                    <i class="fa-solid fa-circle-info" style="color:#0ea5e9;"></i>
+                    Học viên có thể đặt câu hỏi hoặc gửi chủ đề muốn giảng viên giải đáp trước buổi học.
+                </div>
+                <div id="modalQuestionsList" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="text-align:center; padding:20px; color: #527a9a;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải câu hỏi...</div>
+                </div>
+                <!-- Form đặt câu hỏi -->
+                <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-top:8px;">
+                    <label style="font-size:13px; font-weight:700; color:#0c4a6e; display:block; margin-bottom:6px;">
+                        Đặt câu hỏi mới cho Giảng viên:
+                    </label>
+                    <textarea id="inputNewQuestion" rows="2" placeholder="Nhập câu hỏi của bạn tại đây..." style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; box-sizing:border-box; outline:none;"></textarea>
+                    <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="submitNewQuestion()" style="border-radius:8px;">
+                            <i class="fa-solid fa-paper-plane"></i> Gửi câu hỏi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ĐÁNH GIÁ BUỔI HỌC (POST-CLASS FEEDBACK) -->
+            <div id="tabContentFeedback" class="cls-modal-body" style="display:none; gap:16px;">
+                <div style="text-align:center; padding:10px 0;">
+                    <div style="font-size:15px; font-weight:700; color:#0c4a6e; margin-bottom:4px;">Bạn cảm thấy chất lượng buổi học thế nào?</div>
+                    <div style="font-size:13px; color:#527a9a;">Đóng góp ý kiến để giảng viên và TechEdu hoàn thiện hơn</div>
+                    <!-- 5 Stars Picker -->
+                    <div id="feedbackStarRating" style="display:flex; justify-content:center; gap:8px; margin:14px 0; font-size:28px; color: #527a9a; cursor:pointer;">
+                        <i class="fa-solid fa-star" data-val="1" onclick="setFeedbackStar(1)"></i>
+                        <i class="fa-solid fa-star" data-val="2" onclick="setFeedbackStar(2)"></i>
+                        <i class="fa-solid fa-star" data-val="3" onclick="setFeedbackStar(3)"></i>
+                        <i class="fa-solid fa-star" data-val="4" onclick="setFeedbackStar(4)"></i>
+                        <i class="fa-solid fa-star" data-val="5" onclick="setFeedbackStar(5)"></i>
+                    </div>
+                    <div id="feedbackStarLabel" style="font-size:13.5px; font-weight:700; color:#0ea5e9;">5 sao - Rất hài lòng</div>
+                </div>
+                <div class="cls-field" style="margin:0;">
+                    <label style="font-weight:700; color:#0c4a6e;">Nhận xét / Đóng góp ý kiến (Tùy chọn):</label>
+                    <textarea id="feedbackComment" rows="3" placeholder="Chia sẻ về chất lượng âm thanh, hình ảnh, bài giảng..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13.5px; box-sizing:border-box; outline:none;"></textarea>
+                </div>
+                <div id="feedbackSuccessAlert" style="display:none; background:#f0f7ff; border:1px solid #dbeafe; border-radius:8px; padding:10px; color:#0369a1; font-size:13px; font-weight:600; text-align:center;">
+                    <i class="fa-solid fa-check"></i> Đã gửi đánh giá thành công! Cảm ơn bạn.
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="button" class="btn btn-primary" onclick="submitClassroomFeedback()" style="border-radius:10px;">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi đánh giá ngay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="join-modal-footer">
+                <div class="join-modal-footer-tools">
+                    <a id="joinModalGCalBtn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="btn-cal-action"
+                       title="Thêm vào Google Calendar">
+                        <i class="fa-brands fa-google" style="color:#ea4335;"></i>
+                        <span>Google Calendar</span>
+                    </a>
+                    <a id="joinModalIcsBtn" href="#"
+                       class="btn-cal-action"
+                       title="Tải file .ics cho Outlook / Apple Calendar">
+                        <i class="fa-regular fa-calendar-check" style="color:#0ea5e9;"></i>
+                        <span>File .ics</span>
+                    </a>
+                </div>
+                <div class="join-modal-footer-actions">
+                    <button type="button" class="btn-modal-close" onclick="closeClassroomModal('joinClassroomModal')">Đóng</button>
+                    <button type="button" id="joinModalSubmitBtn" class="btn-join-now" onclick="submitJoinClassroom()">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Tham gia ngay</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: YÊU CẦU ĐĂNG NHẬP ĐỂ THAM GIA LỚP HỌC -->
+    <div id="loginRequiredModal" class="cls-modal-overlay" onclick="if(event.target === this) closeClassroomModal('loginRequiredModal')">
+        <div class="cls-modal-card" style="max-width:480px; text-align:center; padding:0; overflow:hidden; border-radius:18px;">
+            <div style="background:linear-gradient(135deg, #f0f9ff 0%, #f0f9ff 100%); padding:28px 24px 20px; border-bottom:1px solid #e0f2fe;">
+                <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%; background:#e0f2fe; color:#0ea5e9; display:grid; place-items:center; font-size:26px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 style="margin:0 0 6px 0; font-size:1.25rem; font-weight:800; color:#0369a1;">
+                    Yêu Cầu Tài Khoản Học Viên
+                </h3>
+                <p style="margin:0; font-size:0.88rem; color:#0284c7; line-height:1.5;">
+                    Lớp học trực tuyến chỉ dành riêng cho học viên đã đăng ký tài khoản trên hệ thống TechEdu.
+                </p>
+            </div>
+
+            <div style="padding:20px 24px;">
+                <div style="background:#f0f7ff; border:1px solid #dbeafe; border-radius:12px; padding:12px 16px; margin-bottom:20px; text-align:left; font-size:0.84rem; color:#2b5b7c;">
+                    <div style="font-weight:700; color:#0c4a6e; margin-bottom:6px;">Quyền lợi khi tham gia lớp học:</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><i class="fa-solid fa-circle-check" style="color:#0ea5e9; font-size:12px;"></i> Tương tác hỏi đáp trực tiếp với Giảng viên</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><i class="fa-solid fa-circle-check" style="color:#0ea5e9; font-size:12px;"></i> Tự động đồng bộ tài liệu &amp; đề thi ôn luyện</div>
+                    <div style="display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-circle-check" style="color:#0ea5e9; font-size:12px;"></i> Nhận chứng nhận hoàn thành sau khóa học</div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <a th:href="@{/auth/login(redirect='/classrooms')}" class="btn btn-primary" style="padding:11px 18px; border-radius:10px; font-weight:700; font-size:0.95rem; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe; border:none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                        <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập ngay
+                    </a>
+                    <a th:href="@{/auth/register(redirect='/classrooms')}" class="btn btn-outline" style="padding:10px 18px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; border:1.5px solid #cbd5e1; color:#1e4e68; background:#fff;">
+                        <i class="fa-solid fa-user-plus"></i> Đăng ký tài khoản mới
+                    </a>
+                    <button type="button" onclick="closeClassroomModal('loginRequiredModal')" style="border:none; background:transparent; color:#527a9a; font-size:0.85rem; font-weight:600; cursor:pointer; padding:6px; margin-top:2px;">
+                        Để sau
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const IS_USER_LOGGED_IN = /*[[${isLoggedIn}]]*/ false;
+        const IS_STAFF = /*[[${session.userRole == 'ADMIN' or session.userRole == 'INSTRUCTOR' or userRole == 'ADMIN' or userRole == 'INSTRUCTOR'}]]*/ false;
+        /*]]>*/
+
+        let currentClassroomId = null;
+        let currentJoinClassroomData = {
+            id: null,
+            url: '',
+            code: '',
+            startTime: null,
+            hasPassword: false
+        };
+        let currentFeedbackRating = 5;
+
+        function openClassroomModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeClassroomModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('open');
+        }
+
+        function switchModalTab(tab) {
+            const tabs = ['waitingRoom', 'qa', 'feedback'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('tabBtn' + (t === 'waitingRoom' ? 'WaitingRoom' : (t === 'qa' ? 'QA' : 'Feedback')));
+                const content = document.getElementById('tabContent' + (t === 'waitingRoom' ? 'WaitingRoom' : (t === 'qa' ? 'QA' : 'Feedback')));
+                if (t === tab) {
+                    if (btn) {
+                        btn.style.fontWeight = '700';
+                        btn.style.color = '#0ea5e9';
+                        btn.style.borderBottomColor = '#0ea5e9';
+                    }
+                    if (content) content.style.display = 'flex';
+                } else {
+                    if (btn) {
+                        btn.style.fontWeight = '600';
+                        btn.style.color = '#527a9a';
+                        btn.style.borderBottomColor = 'transparent';
+                    }
+                    if (content) content.style.display = 'none';
+                }
+            });
+
+            if (tab === 'qa' && currentClassroomId) {
+                loadQuestions(currentClassroomId);
+            }
+        }
+
+        function openJoinClassroomModal(btn) {
+            if (!IS_USER_LOGGED_IN) {
+                return false;
+            }
+
+            const id = btn.getAttribute('data-id');
+            currentClassroomId = id;
+            const title = btn.getAttribute('data-title') || 'Lớp học trực tuyến';
+            const desc = (btn.getAttribute('data-description') || '').trim() || 'Tham gia lớp học trực tuyến cùng giảng viên để trao đổi, hỏi đáp và thực hành trực tiếp.';
+            const subject = btn.getAttribute('data-subject') || 'CNTT';
+            const platform = btn.getAttribute('data-platform') || 'GOOGLE_MEET';
+            const url = (btn.getAttribute('data-url') || '').trim();
+            const code = (btn.getAttribute('data-code') || '').trim();
+            const instructor = btn.getAttribute('data-instructor') || 'Giảng viên';
+            const schedule = btn.getAttribute('data-schedule') || 'Đang diễn ra trực tuyến';
+            const status = btn.getAttribute('data-status') || 'LIVE';
+            const maxP = btn.getAttribute('data-max') || '100';
+            const startTimeStr = btn.getAttribute('data-start-time');
+
+            const isTeams = platform === 'MS_TEAMS';
+            const hasPassword = code.length > 0;
+
+            currentJoinClassroomData = {
+                id: id,
+                url: url,
+                code: code,
+                startTime: startTimeStr ? new Date(startTimeStr) : null,
+                hasPassword: hasPassword
+            };
+
+            const courseId = btn.getAttribute('data-course-id') || '';
+            const courseTitle = btn.getAttribute('data-course-title') || '';
+            const isEnrolled = btn.getAttribute('data-is-enrolled') === 'true';
+            const hasCourse = !!courseId;
+
+            if (hasCourse && !isEnrolled && !IS_STAFF) {
+                alert('⚠️ Buổi học trực tuyến này thuộc khóa học "' + (courseTitle || 'này') + '".\nVui lòng đăng ký khóa học để có quyền tham gia phòng học!');
+                window.location.href = `/courses/${courseId}`;
+                return false;
+            }
+
+            document.getElementById('joinModalTitle').textContent = title;
+            document.getElementById('joinModalDescBox').textContent = desc;
+            document.getElementById('joinModalInstructor').textContent = instructor;
+            document.getElementById('joinModalSchedule').textContent = schedule;
+            document.getElementById('joinModalSubjectTag').innerHTML =
+                '<i class="fa-solid fa-layer-group" style="color:' + (isTeams ? '#4f46e5' : '#0ea5e9') + ';"></i> <span>' +
+                subject.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+
+            // Google Calendar & ICS links
+            const gcal = btn.getAttribute('data-gcal') || '#';
+            const gcalBtn = document.getElementById('joinModalGCalBtn');
+            if (gcalBtn) {
+                if (gcal && gcal !== '#') {
+                    gcalBtn.href = gcal;
+                    gcalBtn.style.display = 'inline-flex';
+                } else {
+                    gcalBtn.style.display = 'none';
+                }
+            }
+            const icsBtn = document.getElementById('joinModalIcsBtn');
+            if (icsBtn && id) {
+                icsBtn.href = `/classrooms/${id}/calendar.ics`;
+            }
+
+            // Khóa học liên kết
+            const cBox = document.getElementById('joinMetaCourseBox');
+            const cText = document.getElementById('joinModalCourse');
+            const sBox = document.getElementById('joinMetaSecurityBox');
+            if (cBox && cText) {
+                if (courseTitle) {
+                    cText.textContent = courseTitle;
+                    cBox.style.display = 'flex';
+                    if (sBox) sBox.style.gridColumn = '';
+                } else {
+                    cBox.style.display = 'none';
+                    if (sBox) sBox.style.gridColumn = '1 / -1';
+                }
+            }
+
+            // Tài liệu & Video xem lại
+            const matUrl = (btn.getAttribute('data-materials-url') || '').trim();
+            const recUrl = (btn.getAttribute('data-recording-url') || '').trim();
+            const resBox = document.getElementById('joinModalResourceBox');
+            const matLink = document.getElementById('joinModalMaterialsLink');
+            const recLink = document.getElementById('joinModalRecordingLink');
+            if (resBox && matLink && recLink) {
+                if (matUrl || recUrl) {
+                    resBox.style.display = 'flex';
+                    if (matUrl) {
+                        matLink.href = matUrl;
+                        matLink.style.display = 'inline-flex';
+                    } else {
+                        matLink.style.display = 'none';
+                    }
+                    if (recUrl) {
+                        recLink.href = recUrl;
+                        recLink.style.display = 'inline-flex';
+                    } else {
+                        recLink.style.display = 'none';
+                    }
+                } else {
+                    resBox.style.display = 'none';
+                }
+            }
+
+            const header = document.getElementById('joinModalHeader');
+            const pBadge = document.getElementById('joinModalPlatformBadge');
+            const descBox = document.getElementById('joinModalDescBox');
+            const descIcon = document.getElementById('joinModalDescIcon');
+            const submitBtn = document.getElementById('joinModalSubmitBtn');
+            const metaBoxes = [
+                document.getElementById('joinMetaInstructorBox'),
+                document.getElementById('joinMetaScheduleBox'),
+                document.getElementById('joinMetaSecurityBox')
+            ];
+
+            if (isTeams) {
+                header.style.background = 'linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.06) 100%)';
+                pBadge.className = 'platform-badge teams';
+                pBadge.innerHTML = '<i class="fa-solid fa-users-rectangle"></i> Microsoft Teams';
+                descBox.classList.add('teams');
+                descIcon.style.color = '#4f46e5';
+                submitBtn.classList.add('teams');
+                metaBoxes.forEach(b => b && b.classList.add('teams'));
+            } else {
+                header.style.background = 'linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(2, 132, 199, 0.06) 100%)';
+                pBadge.className = 'platform-badge meet';
+                pBadge.innerHTML = '<i class="fa-solid fa-video"></i> Google Meet';
+                descBox.classList.remove('teams');
+                descIcon.style.color = '#0ea5e9';
+                submitBtn.classList.remove('teams');
+                metaBoxes.forEach(b => b && b.classList.remove('teams'));
+            }
+
+            const sBadge = document.getElementById('joinModalStatusBadge');
+            if (status === 'LIVE') {
+                sBadge.className = 'status-badge live';
+                sBadge.innerHTML = '<span class="live-dot"></span> Đang diễn ra';
+            } else if (status === 'UPCOMING') {
+                sBadge.className = 'status-badge upcoming';
+                sBadge.innerHTML = '<i class="fa-regular fa-clock"></i> Sắp diễn ra';
+            } else {
+                sBadge.className = 'status-badge ended';
+                sBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Đã kết thúc';
+            }
+
+            const pwdSection = document.getElementById('joinPasswordSection');
+            const pwdInput = document.getElementById('joinPasswordInput');
+            const pwdLabel = document.getElementById('joinPasswordLabel');
+            const pwdLabelText = document.getElementById('joinPasswordLabelText');
+            const pwdBadgeText = document.getElementById('joinPasswordBadgeText');
+            const pwdLockIcon = document.getElementById('joinPasswordLockIcon');
+            const pwdHint = document.getElementById('joinPasswordHint');
+            const eyeIcon = document.getElementById('joinPasswordEyeIcon');
+            const secText = document.getElementById('joinModalSecurityText');
+            const secIcon = document.getElementById('joinModalSecurityIcon');
+
+            clearJoinPasswordError();
+            if (pwdInput) {
+                pwdInput.value = '';
+                pwdInput.type = 'password';
+            }
+            if (eyeIcon) {
+                eyeIcon.className = 'fa-regular fa-eye';
+            }
+
+            if (hasPassword) {
+                if (pwdSection) pwdSection.style.display = 'block';
+                if (pwdLabel) pwdLabel.style.color = '#92400e';
+                if (pwdLabelText) pwdLabelText.innerHTML = '<i class="fa-solid fa-key" style="margin-right:6px; color:#d97706;"></i> Mật khẩu lớp học <span style="color:#ef4444;">*</span>';
+                if (pwdBadgeText) {
+                    pwdBadgeText.textContent = 'Bắt buộc';
+                    pwdBadgeText.style.color = '#b45309';
+                    pwdBadgeText.style.background = '#fef3c7';
+                }
+                if (pwdLockIcon) pwdLockIcon.className = 'fa-solid fa-lock';
+                if (pwdInput) pwdInput.placeholder = 'Nhập mật khẩu để tham gia lớp học...';
+                secText.textContent = 'Có mật khẩu bảo vệ';
+                secText.style.color = '#b45309';
+                secIcon.className = 'fa-solid fa-lock';
+            } else {
+                if (pwdSection) pwdSection.style.display = 'none';
+                secText.textContent = 'Mở tự do (Không mật khẩu)';
+                secText.style.color = '#0284c7';
+                secIcon.className = 'fa-solid fa-lock-open';
+            }
+
+            // Cập nhật số lượng câu hỏi lên Badge
+            fetch(`/api/classrooms/${id}/questions`)
+                .then(r => r.json())
+                .then(list => {
+                    const badge = document.getElementById('tabQABadge');
+                    if (badge) badge.textContent = list ? list.length : 0;
+                }).catch(() => {});
+
+            // Khởi động countdown cho modal
+            updateModalCountdown();
+
+            // Mở tab mặc định: waitingRoom
+            switchModalTab('waitingRoom');
+            openClassroomModal('joinClassroomModal');
+            if (hasPassword && pwdInput) {
+                setTimeout(function () {
+                    pwdInput.focus();
+                }, 100);
+            }
+        }
+
+        function clearJoinPasswordError() {
+            const pwdInput = document.getElementById('joinPasswordInput');
+            const errBox = document.getElementById('joinPasswordError');
+            if (pwdInput) pwdInput.classList.remove('is-error');
+            if (errBox) errBox.classList.remove('show');
+        }
+
+        function showJoinPasswordError(msg) {
+            const pwdInput = document.getElementById('joinPasswordInput');
+            const errBox = document.getElementById('joinPasswordError');
+            const errText = document.getElementById('joinPasswordErrorText');
+            if (errText) errText.textContent = msg;
+            if (pwdInput) pwdInput.classList.add('is-error');
+            if (errBox) errBox.classList.add('show');
+        }
+
+        function toggleJoinPasswordVisibility() {
+            const pwdInput = document.getElementById('joinPasswordInput');
+            const eyeIcon = document.getElementById('joinPasswordEyeIcon');
+            if (!pwdInput) return;
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                if (eyeIcon) eyeIcon.className = 'fa-regular fa-eye-slash';
+            } else {
+                pwdInput.type = 'password';
+                if (eyeIcon) eyeIcon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        function submitJoinClassroom() {
+            if (!currentJoinClassroomData.url || !currentJoinClassroomData.id) return;
+
+            let codeParam = '';
+            if (currentJoinClassroomData.hasPassword) {
+                const pwdInput = document.getElementById('joinPasswordInput');
+                const entered = (pwdInput ? pwdInput.value : '').trim();
+                if (!entered) {
+                    showJoinPasswordError('Vui lòng nhập mật khẩu lớp học để tham gia!');
+                    if (pwdInput) pwdInput.focus();
+                    return;
+                }
+                if (entered !== currentJoinClassroomData.code) {
+                    showJoinPasswordError('Mật khẩu lớp học không chính xác! Vui lòng kiểm tra lại.');
+                    if (pwdInput) {
+                        pwdInput.focus();
+                        pwdInput.select();
+                    }
+                    return;
+                }
+                codeParam = '?code=' + encodeURIComponent(entered);
+            }
+
+            closeClassroomModal('joinClassroomModal');
+            // Chuyển hướng qua endpoint xác thực & điểm danh bảo mật
+            window.open(`/classrooms/${currentJoinClassroomData.id}/join${codeParam}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // ==================== PRE-SESSION Q&A SCRIPTS ====================
+        async function loadQuestions(classroomId) {
+            const listEl = document.getElementById('modalQuestionsList');
+            if (!listEl) return;
+            try {
+                const res = await fetch(`/api/classrooms/${classroomId}/questions`);
+                const questions = await res.json();
+                const badge = document.getElementById('tabQABadge');
+                if (badge) badge.textContent = questions ? questions.length : 0;
+
+                if (!questions || questions.length === 0) {
+                    listEl.innerHTML = '<div style="text-align:center; padding:18px; color: #527a9a; font-size:13px;">Chưa có câu hỏi nào. Hãy là người đầu tiên đặt câu hỏi!</div>';
+                    return;
+                }
+                listEl.innerHTML = '';
+                questions.forEach(q => {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background:#f0f7ff; border:1px solid #dbeafe; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:6px;';
+                    const qTime = q.createdAt ? q.createdAt.replace('T', ' ').substring(0, 16) : '';
+                    let replyHtml = '';
+                    if (q.reply) {
+                        const rTime = q.repliedAt ? q.repliedAt.replace('T', ' ').substring(0, 16) : '';
+                        replyHtml = `
+                            <div style="background:#f0f7ff; border-left:3px solid #0ea5e9; border-radius:6px; padding:8px 10px; margin-top:4px; font-size:13px;">
+                                <div style="font-weight:700; color:#0369a1; font-size:12px; display:flex; align-items:center; gap:5px;">
+                                    <i class="fa-solid fa-reply" style="transform:scaleX(-1);"></i> ${q.repliedBy || 'Giảng viên'}:
+                                    <span style="font-weight:400; color:#527a9a; font-size:11px;">(${rTime})</span>
+                                </div>
+                                <div style="color:#0c4a6e; margin-top:2px;">${q.reply}</div>
+                            </div>
+                        `;
+                    } else if (IS_STAFF) {
+                        replyHtml = `
+                            <div style="margin-top:6px; display:flex; gap:6px;">
+                                <input type="text" id="replyInput_${q.id}" placeholder="Nhập câu trả lời của giảng viên..." style="flex:1; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="submitReplyQuestion(${q.id})" style="border-radius:6px; font-size:12px;">Trả lời</button>
+                            </div>
+                        `;
+                    }
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <b style="font-size:13px; color:#0c4a6e;"><i class="fa-regular fa-circle-user" style="color:#0ea5e9;"></i> ${q.userFullName || q.userName || 'Học viên'}</b>
+                            <span style="font-size:11.5px; color: #527a9a;">${qTime}</span>
+                        </div>
+                        <div style="font-size:13.5px; color:#1e4e68;">${q.content}</div>
+                        ${replyHtml}
+                    `;
+                    listEl.appendChild(card);
+                });
+            } catch (e) {
+                listEl.innerHTML = '<div style="color:#ef4444; text-align:center; padding:10px;">Lỗi tải câu hỏi.</div>';
+            }
+        }
+
+        async function submitNewQuestion() {
+            const input = document.getElementById('inputNewQuestion');
+            const content = (input ? input.value : '').trim();
+            if (!content || !currentClassroomId) return;
+            try {
+                const res = await fetch(`/api/classrooms/${currentClassroomId}/questions`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: content})
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    input.value = '';
+                    loadQuestions(currentClassroomId);
+                } else {
+                    alert(data ? data.message : 'Lỗi gửi câu hỏi.');
+                }
+            } catch (e) {
+                alert('Lỗi gửi câu hỏi.');
+            }
+        }
+
+        async function submitReplyQuestion(qId) {
+            const input = document.getElementById('replyInput_' + qId);
+            const reply = (input ? input.value : '').trim();
+            if (!reply || !currentClassroomId) return;
+            try {
+                const res = await fetch(`/api/classrooms/${currentClassroomId}/questions/${qId}/reply`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({reply: reply})
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    loadQuestions(currentClassroomId);
+                } else {
+                    alert(data ? data.message : 'Lỗi gửi phản hồi.');
+                }
+            } catch (e) {
+                alert('Lỗi gửi phản hồi.');
+            }
+        }
+
+        // ==================== POST-CLASS FEEDBACK SCRIPTS ====================
+        function setFeedbackStar(rating) {
+            currentFeedbackRating = rating;
+            const stars = document.querySelectorAll('#feedbackStarRating i');
+            const labels = [
+                '1 sao - Chưa hài lòng',
+                '2 sao - Tạm được',
+                '3 sao - Bình thường',
+                '4 sao - Tốt & Hài lòng',
+                '5 sao - Rất tuyệt vời'
+            ];
+            stars.forEach((s, idx) => {
+                if (idx < rating) {
+                    s.style.color = '#f59e0b';
+                } else {
+                    s.style.color = '#cbd5e1';
+                }
+            });
+            const labelEl = document.getElementById('feedbackStarLabel');
+            if (labelEl) labelEl.textContent = labels[rating - 1];
+        }
+
+        async function submitClassroomFeedback() {
+            if (!currentClassroomId) return;
+            const comment = (document.getElementById('feedbackComment') ? document.getElementById('feedbackComment').value : '').trim();
+            try {
+                const res = await fetch(`/api/classrooms/${currentClassroomId}/feedback`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({rating: currentFeedbackRating, comment: comment})
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    const alertEl = document.getElementById('feedbackSuccessAlert');
+                    if (alertEl) {
+                        alertEl.style.display = 'block';
+                        setTimeout(() => { alertEl.style.display = 'none'; }, 3000);
+                    }
+                } else {
+                    alert(data ? data.message : 'Lỗi gửi đánh giá.');
+                }
+            } catch (e) {
+                alert('Lỗi gửi đánh giá.');
+            }
+        }
+
+        // ==================== REAL-TIME COUNTDOWN TIMER ====================
+        function formatCountdownDiff(ms) {
+            if (ms <= 0) return 'Đang diễn ra!';
+            const totalSec = Math.floor(ms / 1000);
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            if (days > 0) return `${days} ngày ${hours} giờ`;
+            if (hours > 0) return `${hours} giờ ${mins} phút`;
+            return `${mins} phút ${secs} giây`;
+        }
+
+        function updateModalCountdown() {
+            const box = document.getElementById('joinModalCountdownBox');
+            const txt = document.getElementById('joinModalCountdownText');
+            if (!box || !txt) return;
+            if (!currentJoinClassroomData.startTime) {
+                box.style.display = 'none';
+                return;
+            }
+            const diff = currentJoinClassroomData.startTime.getTime() - Date.now();
+            if (diff > 0) {
+                box.style.display = 'flex';
+                txt.textContent = `Bắt đầu sau: ${formatCountdownDiff(diff)}`;
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        setInterval(() => {
+            // Update modal countdown
+            updateModalCountdown();
+            // Update all card countdown pills
+            document.querySelectorAll('.cls-countdown-badge').forEach(pill => {
+                const startStr = pill.getAttribute('data-start');
+                if (startStr) {
+                    const start = new Date(startStr);
+                    const diff = start.getTime() - Date.now();
+                    const txt = pill.querySelector('.countdown-text');
+                    if (txt) {
+                        if (diff > 0) {
+                            txt.textContent = formatCountdownDiff(diff);
+                        } else {
+                            pill.style.display = 'none';
+                        }
+                    }
+                }
+            });
+        }, 1000);
+
+
+        let currentTimetableStatus = '';
+        function filterTimetableStatus(status) {
+            currentTimetableStatus = status;
+            const buttons = [
+                { id: 'ttFilterAll', match: !status },
+                { id: 'ttFilterLive', match: status === 'LIVE' },
+                { id: 'ttFilterUpcoming', match: status === 'UPCOMING' },
+                { id: 'ttFilterEnded', match: status === 'ENDED' }
+            ];
+            buttons.forEach(b => {
+                const el = document.getElementById(b.id);
+                if (el) {
+                    if (b.match) {
+                        el.style.background = '#0ea5e9';
+                        el.style.color = '#fff';
+                        el.style.borderColor = '#0ea5e9';
+                    } else {
+                        el.style.background = '#fff';
+                        el.style.color = '#527a9a';
+                        el.style.borderColor = '#cbd5e1';
+                    }
+                }
+            });
+            renderTimetableView();
+        }
+
+        function quickFilterStatus(status) {
+            const sel = document.getElementById('classroomStatusFilter');
+            if (sel) {
+                sel.value = status;
+            }
+
+            // Sync quick tabs
+            const tabMap = {
+                '': 'tabStatusAll',
+                'LIVE': 'tabStatusLive',
+                'UPCOMING': 'tabStatusUpcoming',
+                'ENDED': 'tabStatusEnded'
+            };
+            ['tabStatusAll', 'tabStatusLive', 'tabStatusUpcoming', 'tabStatusEnded'].forEach(id => {
+                const t = document.getElementById(id);
+                if (t) {
+                    if (tabMap[status] === id) {
+                        t.classList.add('active');
+                    } else {
+                        t.classList.remove('active');
+                    }
+                }
+            });
+
+            // Sync stat pills
+            document.querySelectorAll('.classroom-stat-pill').forEach(p => p.classList.remove('active-filter'));
+            if (status === '') {
+                const p = document.getElementById('statPillTotal');
+                if (p) p.classList.add('active-filter');
+            } else if (status === 'LIVE') {
+                const p = document.getElementById('statPillLive');
+                if (p) p.classList.add('active-filter');
+            } else if (status === 'UPCOMING') {
+                const p = document.getElementById('statPillUpcoming');
+                if (p) p.classList.add('active-filter');
+            }
+
+            filterClassrooms();
+            filterTimetableStatus(status);
+        }
+
+        function toggleMyClassesTab(btn) {
+            toggleMyClassesIndex();
+            if (btn) {
+                if (isMyClassesOnlyIndex) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            }
+        }
+
+        function toggleGuideBanner() {
+            const content = document.getElementById('classroomGuideContent');
+            const txt = document.getElementById('guideToggleText');
+            if (!content) return;
+            const isHidden = content.classList.toggle('is-collapsed');
+            if (txt) {
+                txt.innerHTML = isHidden 
+                    ? 'Xem hướng dẫn <i class="fa-solid fa-chevron-down"></i>' 
+                    : 'Thu gọn <i class="fa-solid fa-chevron-up"></i>';
+            }
+            try {
+                localStorage.setItem('techedu_classroom_guide_collapsed', isHidden ? '1' : '0');
+            } catch(e) {}
+        }
+
+        // Restore guide collapsed state
+        (function() {
+            try {
+                if (localStorage.getItem('techedu_classroom_guide_collapsed') === '1') {
+                    const content = document.getElementById('classroomGuideContent');
+                    const txt = document.getElementById('guideToggleText');
+                    if (content) content.classList.add('is-collapsed');
+                    if (txt) txt.innerHTML = 'Xem hướng dẫn <i class="fa-solid fa-chevron-down"></i>';
+                }
+            } catch(e) {}
+        })();
+
+        // ==================== TIMETABLE VIEW SWITCHER ====================
+        function switchClassroomView(mode) {
+            const grid = document.getElementById('classroomGridContainer');
+            const timetable = document.getElementById('classroomTimetableContainer');
+            const btnGrid = document.getElementById('btnViewGrid');
+            const btnTimetable = document.getElementById('btnViewTimetable');
+            if (!grid || !timetable) return;
+
+            if (mode === 'timetable') {
+                grid.style.display = 'none';
+                timetable.style.display = 'block';
+                btnGrid.style.background = 'transparent';
+                btnGrid.style.color = '#2b5b7c';
+                btnTimetable.style.background = '#0ea5e9';
+                btnTimetable.style.color = '#fff';
+                renderTimetableView();
+            } else {
+                grid.style.display = 'grid';
+                timetable.style.display = 'none';
+                btnGrid.style.background = '#0ea5e9';
+                btnGrid.style.color = '#fff';
+                btnTimetable.style.background = 'transparent';
+                btnTimetable.style.color = '#2b5b7c';
+            }
+        }
+
+        function isClassroomReminded(cardId) {
+            if (!cardId) return false;
+            if (localStorage.getItem('cls_remind_any_' + cardId) === '1') return true;
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('cls_remind_') && k.endsWith('_' + cardId) && localStorage.getItem(k) === '1') {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function removeReminderFromTimetable(cardId) {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('cls_remind_') && k.endsWith('_' + cardId)) {
+                    localStorage.setItem(k, '0');
+                }
+            }
+            localStorage.setItem('cls_remind_any_' + cardId, '0');
+            renderTimetableView();
+        }
+
+        function renderTimetableView() {
+            const container = document.getElementById('timetableTimelineList');
+            if (!container) return;
+
+            const cards = Array.from(document.querySelectorAll('.classroom-card'));
+            // Hiển thị các lớp của khóa học đã đăng ký HOẶC các lớp đã bấm "Nhắc tôi"
+            let enrolledCards = cards.filter(card => {
+                const cardId = card.getAttribute('data-id');
+                if (isClassroomReminded(cardId)) {
+                    return true;
+                }
+                if (!IS_USER_LOGGED_IN) {
+                    return false;
+                }
+                if (IS_STAFF) {
+                    return true;
+                }
+                const isEnrolled = card.getAttribute('data-is-enrolled') === 'true';
+                return isEnrolled;
+            });
+
+            if (currentTimetableStatus) {
+                enrolledCards = enrolledCards.filter(card => (card.getAttribute('data-status') || '') === currentTimetableStatus);
+            }
+
+            if (!IS_USER_LOGGED_IN && enrolledCards.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:44px 20px; background:#f0f7ff; border:1.5px dashed #cbd5e1; border-radius:16px;">
+                        <div style="width:56px; height:56px; border-radius:50%; background:#edf6ff; color:#527a9a; display:grid; place-items:center; font-size:24px; margin:0 auto 14px;">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+                        <h4 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#0c4a6e;">Vui lòng đăng nhập</h4>
+                        <p style="margin:0 0 16px; font-size:13.5px; color:#527a9a;">Đăng nhập hoặc bấm "Nhắc tôi" ở trang chi tiết lớp học để lưu vào Thời khóa biểu trên hệ thống.</p>
+                        <a href="/auth/login?redirect=/classrooms" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:8px; font-weight:700; font-size:13px; text-decoration:none;">
+                            <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập ngay
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            if (enrolledCards.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:48px 20px; background:#f0f7ff; border:1.5px dashed #cbd5e1; border-radius:16px;">
+                        <div style="width:60px; height:60px; border-radius:50%; background:#f0f7ff; color:#0ea5e9; display:grid; place-items:center; font-size:26px; margin:0 auto 16px;">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <h4 style="margin:0 0 8px; font-size:17px; font-weight:700; color:#0c4a6e;">Thời khóa biểu học tập của bạn đang trống</h4>
+                        <p style="margin:0 0 18px; font-size:14px; color:#527a9a; max-width:480px; margin-inline:auto; line-height:1.6;">
+                            Thời khóa biểu này chỉ hiển thị các buổi học trực tuyến thuộc những khóa học mà bạn đã đăng ký. Bạn chưa có buổi học nào trong khóa học đã đăng ký.
+                        </p>
+                        <a href="/courses" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:10px; font-weight:700; text-decoration:none;">
+                            <i class="fa-solid fa-graduation-cap"></i> Khám phá và đăng ký khóa học ngay
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            enrolledCards.forEach(card => {
+                const cardId = card.getAttribute('data-id');
+                const reminded = isClassroomReminded(cardId);
+                const title = card.querySelector('.classroom-title') ? card.querySelector('.classroom-title').textContent.trim() : 'Lớp học';
+                const instructor = (card.getAttribute('data-instructor') || '').toLowerCase();
+                const platform = card.getAttribute('data-platform') || 'GOOGLE_MEET';
+                const status = card.getAttribute('data-status') || 'LIVE';
+                const schedule = card.getAttribute('data-schedule') || (card.querySelector('.classroom-info-item:nth-child(2) span') ? card.querySelector('.classroom-info-item:nth-child(2) span').textContent : '');
+                const subject = card.getAttribute('data-subject') || 'CNTT';
+                const courseTitle = card.getAttribute('data-course-title') || '';
+                const rating = card.getAttribute('data-rating') || '5.0';
+
+                const isTeams = platform === 'MS_TEAMS';
+                const isLive = status === 'LIVE';
+
+                const row = document.createElement('div');
+                row.style.cssText = `
+                    background: ${isLive ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.04) 0%, rgba(254, 242, 242, 0.5) 100%)' : '#fff'};
+                    border: 1.5px solid ${isLive ? '#fca5a5' : (reminded ? '#fde68a' : '#dbeafe')};
+                    border-left: 5px solid ${isLive ? '#dc2626' : (status === 'UPCOMING' ? '#d97706' : '#0ea5e9')};
+                    border-radius: 14px;
+                    padding: 16px 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 16px;
+                    flex-wrap: wrap;
+                    transition: transform 0.2s, box-shadow 0.2s;
+                `;
+                row.innerHTML = `
+                    <div style="flex:1; min-width:240px; display:flex; flex-direction:column; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="font-size:12px; font-weight:700; color:${isTeams ? '#4338ca' : '#0284c7'}; background:${isTeams ? '#eef2ff' : '#f0f9ff'}; padding:3px 8px; border-radius:6px;">
+                                <i class="${isTeams ? 'fa-solid fa-users-rectangle' : 'fa-solid fa-video'}"></i> ${isTeams ? 'MS Teams' : 'Google Meet'}
+                            </span>
+                            <span style="font-size:12px; font-weight:700; color:${isLive ? '#dc2626' : (status === 'UPCOMING' ? '#d97706' : '#527a9a')}; background:${isLive ? '#fef2f2' : (status === 'UPCOMING' ? '#fffbeb' : '#edf6ff')}; padding:3px 8px; border-radius:6px;">
+                                ${isLive ? 'Đang diễn ra' : (status === 'UPCOMING' ? 'Sắp diễn ra' : 'Đã kết thúc')}
+                            </span>
+                            ${reminded ? `<span style="font-size:11.5px; font-weight:700; color:#b45309; background:#fef3c7; border:1px solid #fde68a; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;"><i class="fa-solid fa-bell"></i> Đã bật nhắc tôi</span>` : ''}
+                            ${courseTitle ? `<span style="font-size:11.5px; color:#0284c7; background:#e0f2fe; padding:2px 7px; border-radius:4px; font-weight:600;"><i class="fa-solid fa-graduation-cap"></i> ${courseTitle}</span>` : `<span style="font-size:12px; color:#2b5b7c; font-weight:600;"><i class="fa-solid fa-layer-group"></i> ${subject}</span>`}
+                        </div>
+                        <h4 style="margin:0; font-size:16px; color:#0c4a6e; font-weight:700;">
+                            <a href="/classrooms/${cardId}" style="color:inherit; text-decoration:none;">${title}</a>
+                        </h4>
+                        <div style="font-size:13px; color:#527a9a; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                            <span><i class="fa-solid fa-chalkboard-user" style="color:#0ea5e9;"></i> ${instructor}</span>
+                            <span><i class="fa-regular fa-calendar-check" style="color:#0ea5e9;"></i> ${schedule}</span>
+                            <span style="color:#f59e0b; font-weight:700;"><i class="fa-solid fa-star"></i> ${rating}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        ${reminded ? `
+                        <button type="button" onclick="removeReminderFromTimetable('${cardId}')" class="btn btn-sm btn-outline" style="border-radius:10px; font-weight:700; height:38px; border-color:#fde68a; background:#fffbeb; color:#b45309; display:inline-flex; align-items:center; gap:5px;" title="Bỏ nhắc lịch buổi học này">
+                            <i class="fa-regular fa-bell-slash"></i> Bỏ nhắc
+                        </button>
+                        ` : ''}
+                        <a href="/classrooms/${cardId}" class="btn btn-sm btn-outline" style="border-radius:10px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
+                            <i class="fa-solid fa-circle-info"></i> Chi tiết
+                        </a>
+                        ${(() => {
+                            if (!IS_USER_LOGGED_IN) {
+                                return `
+                                    <button type="button" class="btn btn-sm" disabled style="border-radius:10px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px; background:#edf6ff; color:#527a9a; border:1px solid #cbd5e1; cursor:not-allowed !important;" title="Vui lòng đăng nhập để vào lớp">
+                                        <i class="fa-solid fa-lock"></i> Đăng nhập để vào lớp
+                                    </button>
+                                `;
+                            }
+                            if (isLive) {
+                                return `
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="triggerJoinFromTimetable('${cardId}')" style="border-radius:10px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #0284c7, #0ea5e9); color:#fff; border:none; box-shadow:0 3px 10px rgba(2,132,199,0.3); cursor:pointer;">
+                                        <i class="fa-solid fa-video"></i> Vào lớp ngay
+                                    </button>
+                                `;
+                            }
+                            if (status === 'UPCOMING') {
+                                return `
+                                    <button type="button" class="btn btn-sm" onclick="triggerJoinFromTimetable('${cardId}')" style="border-radius:10px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px; background:#fffbeb; color:#d97706; border:1.5px solid #fde68a; cursor:pointer;" title="Buổi học sắp bắt đầu">
+                                        <i class="fa-regular fa-clock"></i> Sắp diễn ra
+                                    </button>
+                                `;
+                            }
+                            // status === 'ENDED'
+                            const recUrl = card.getAttribute('data-recording-url') || '';
+                            if (recUrl) {
+                                return `
+                                    <a href="${recUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="border-radius:10px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #dc2626, #ef4444); color:#fff; text-decoration:none; box-shadow:0 3px 10px rgba(220,38,38,0.25);" title="Xem lại video bản ghi buổi học">
+                                        <i class="fa-solid fa-circle-play"></i> Xem lại buổi học
+                                    </a>
+                                `;
+                            } else {
+                                return `
+                                    <button type="button" class="btn btn-sm" disabled style="border-radius:10px; font-weight:700; height:38px; display:inline-flex; align-items:center; gap:6px; background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1; cursor:not-allowed;" title="Buổi học đã kết thúc">
+                                        <i class="fa-solid fa-circle-check"></i> Đã kết thúc
+                                    </button>
+                                `;
+                            }
+                        })()}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Tự động mở tab Thời khóa biểu nếu truy cập qua /classrooms?view=timetable
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('view') === 'timetable' || window.location.hash === '#timetable') {
+                setTimeout(() => switchClassroomView('timetable'), 50);
+            }
+        })();
+
+        function triggerJoinFromTimetable(cardId) {
+            if (!IS_USER_LOGGED_IN) return;
+            const card = document.querySelector(`.classroom-card[data-id="${cardId}"]`);
+            if (card) {
+                const btn = card.querySelector('.classroom-actions button[data-id]');
+                if (btn) {
+                    openJoinClassroomModal(btn);
+                } else {
+                    openJoinClassroomModal(card);
+                }
+            }
+        }
+
+        function updateUrlPlaceholder(platform, inputId) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            if (platform === 'MS_TEAMS') {
+                input.placeholder = 'https://teams.microsoft.com/l/meetup-join/...';
+            } else {
+                input.placeholder = 'https://meet.google.com/abc-defg-hij';
+            }
+        }
+
+        function openEditClassroomModal(btn) {
+            document.getElementById('editClassroomId').value = btn.getAttribute('data-id') || '';
+            document.getElementById('editClassroomTitle').value = btn.getAttribute('data-title') || '';
+            document.getElementById('editClassroomDesc').value = btn.getAttribute('data-description') || '';
+            const subj = btn.getAttribute('data-subject') || 'CNTT Cơ bản';
+            const subjSel = document.getElementById('editClassroomSubject');
+            if (subjSel) {
+                let exists = Array.from(subjSel.options).some(o => o.value === subj);
+                if (!exists && subj) {
+                    const opt = document.createElement('option');
+                    opt.value = subj;
+                    opt.textContent = subj;
+                    subjSel.appendChild(opt);
+                }
+                subjSel.value = subj;
+            }
+            document.getElementById('editClassroomPlatform').value = btn.getAttribute('data-platform') || 'GOOGLE_MEET';
+            document.getElementById('editClassroomUrl').value = btn.getAttribute('data-url') || '';
+            document.getElementById('editClassroomCode').value = btn.getAttribute('data-code') || '';
+            document.getElementById('editClassroomInstructor').value = btn.getAttribute('data-instructor') || '';
+            document.getElementById('editClassroomSchedule').value = btn.getAttribute('data-schedule') || '';
+            document.getElementById('editClassroomStatus').value = btn.getAttribute('data-status') || 'LIVE';
+            document.getElementById('editClassroomCourseId').value = btn.getAttribute('data-course-id') || '';
+            document.getElementById('editClassroomMaterialsUrl').value = btn.getAttribute('data-materials-url') || '';
+            document.getElementById('editClassroomRecordingUrl').value = btn.getAttribute('data-recording-url') || '';
+            openClassroomModal('editClassroomModal');
+        }
+
+        let isMyClassesOnlyIndex = false;
+        function toggleMyClassesIndex() {
+            isMyClassesOnlyIndex = !isMyClassesOnlyIndex;
+            const btn = document.getElementById('btnToggleMyClassesIndex');
+            const txt = document.getElementById('toggleMyClassesIndexText');
+            if (btn && txt) {
+                if (isMyClassesOnlyIndex) {
+                    btn.classList.remove('btn-outline');
+                    btn.classList.add('btn-primary');
+                    btn.style.background = '#0ea5e9';
+                    btn.style.color = '#fff';
+                    txt.textContent = 'Đang lọc: Lớp của tôi';
+                } else {
+                    btn.classList.add('btn-outline');
+                    btn.classList.remove('btn-primary');
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    txt.textContent = 'Lớp của tôi';
+                }
+            }
+            filterClassrooms();
+        }
+
+        function copyMeetingUrl(btn) {
+            if (!IS_USER_LOGGED_IN) {
+                return false;
+            }
+            const code = (btn.getAttribute('data-code') || '').trim();
+            if (code.length > 0) {
+                openJoinClassroomModal(btn);
+                return;
+            }
+            const url = btn.getAttribute('data-url');
+            if (!url) return;
+            navigator.clipboard.writeText(url).then(function () {
+                const oldHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check" style="color:#0ea5e9;"></i>';
+                setTimeout(function () {
+                    btn.innerHTML = oldHtml;
+                }, 1500);
+            });
+        }
+
+        function filterClassrooms() {
+            const q = (document.getElementById('classroomSearchInput').value || '').toLowerCase().trim();
+            const status = document.getElementById('classroomStatusFilter').value;
+            const platform = document.getElementById('classroomPlatformFilter').value;
+            const courseId = (document.getElementById('classroomCourseFilter') ? document.getElementById('classroomCourseFilter').value : '').trim();
+            const subject = (document.getElementById('classroomSubjectFilter').value || '').toLowerCase().trim();
+
+            const cards = document.querySelectorAll('.classroom-card');
+            let visibleCount = 0;
+
+            cards.forEach(function (card) {
+                const title = card.getAttribute('data-title') || '';
+                const desc = card.getAttribute('data-desc') || '';
+                const instructor = card.getAttribute('data-instructor') || '';
+                const cStatus = card.getAttribute('data-status') || '';
+                const cPlatform = card.getAttribute('data-platform') || '';
+                const cSubject = (card.getAttribute('data-subject') || '').toLowerCase().trim();
+                const cCourseId = card.getAttribute('data-course-id') || '';
+                const isMine = card.getAttribute('data-is-mine') === 'true';
+
+                const matchQ = !q || title.includes(q) || desc.includes(q) || instructor.includes(q) || cSubject.includes(q);
+                const matchStatus = !status || cStatus === status;
+                const matchPlatform = !platform || cPlatform === platform;
+                const matchCourse = !courseId || cCourseId === courseId;
+                const matchSubject = !subject || cSubject === subject || cSubject.includes(subject) || subject.includes(cSubject);
+                const matchMyOnly = !isMyClassesOnlyIndex || isMine;
+
+                if (matchQ && matchStatus && matchPlatform && matchCourse && matchSubject && matchMyOnly) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const noMatch = document.getElementById('noMatchClassroomAlert');
+            if (noMatch && cards.length > 0) {
+                noMatch.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        }
+    
+        function testAudio() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 523.25; // C5 tone
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+                if (window.showToast) {
+                    showToast('Âm thanh thử nghiệm phát thành công! Loa của bạn hoạt động tốt.', 'success');
+                } else {
+                    alert('Âm thanh thử nghiệm phát thành công! Loa của bạn hoạt động tốt.');
+                }
+            } catch (e) {
+                alert('Không thể phát âm thanh thử nghiệm trên trình duyệt này.');
+            }
+        }
+</script>
+</body>
+</html>

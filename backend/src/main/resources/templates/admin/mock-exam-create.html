@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Tạo Đề Thi Mới | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .creator-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        @media (max-width: 992px) {
+            .creator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .flow-step-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+        .upload-dropzone {
+            border: 2px dashed #38bdf8;
+            background: #f0f7ff;
+            border-radius: 14px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .upload-dropzone:hover {
+            border-color: #0284c7;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+        .side-action-card {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content" style="padding: 24px;">
+            <!-- Header bar -->
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+                <div>
+                    <h2 style="margin:0;"><i class="fa-solid fa-file-circle-plus" style="color:#0ea5e9; margin-right:8px;"></i> Tạo Đề Thi Thử Mới</h2>
+                    <p style="color:#527a9a; font-size:14px; margin:4px 0 0;">
+                        Quy trình chuẩn hóa: Nhập từ file Excel mẫu, hệ thống sẽ mở màn hình <b>Xem trước (Preview)</b> để kiểm tra trước khi xuất bản.
+                    </p>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <a th:href="@{/admin/mock-exams/template/download}" class="btn btn-outline" style="background:#f0f7ff; border-color: #0284c7; color:#0369a1; font-weight:700; border-radius:8px; padding:9px 16px; display:inline-flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-file-excel"></i> Tải file mẫu .xlsx
+                    </a>
+                    <a th:href="@{/admin/mock-exams}" class="btn btn-outline" style="border-radius:8px; padding:9px 16px;">
+                        <i class="fa-solid fa-arrow-left"></i> Danh sách đề thi
+                    </a>
+                </div>
+            </div>
+
+            <div class="creator-grid">
+                
+                <!-- PRIMARY METHOD: EXCEL IMPORT WITH PREVIEW -->
+                <div class="flow-step-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                        <h3 style="margin:0; font-size:18px; color:#0c4a6e; display:flex; align-items:center;">
+                            <span class="step-badge"><i class="fa-solid fa-file-excel"></i></span>
+                            Tạo Đề Thi từ File Excel (Khuyên Dùng)
+                        </h3>
+                        <span class="badge" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; font-size:11.5px; padding:4px 8px; border-radius:6px; font-weight:700;">Nhanh &amp; Chuẩn xác</span>
+                    </div>
+
+                    <p style="font-size:13.5px; color:#527a9a; margin-top:0; margin-bottom:20px; line-height:1.5;">
+                        Tải file mẫu Excel, điền câu hỏi cùng 4 đáp án A-B-C-D và đáp án đúng. Sau khi tải lên, bạn sẽ xem trước danh sách câu hỏi trước khi lưu chính thức.
+                    </p>
+
+                    <form method="post" th:action="@{/admin/mock-exams/create-with-preview}" enctype="multipart/form-data" id="excelCreateForm">
+                        
+                        <!-- Exam basic info -->
+                        <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:20px;">
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    Tiêu đề đề thi <span style="color:#ef4444;">*</span>
+                                </label>
+                                <input type="text" name="title" required placeholder="VD: Đề thi thử Tin học Văn phòng Chuẩn - Đề số 01"
+                                       style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px;">
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                        Danh mục / Phân môn
+                                    </label>
+                                    <select name="category" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600; font-size:14px;">
+                                        <option value="Microsoft Word">Microsoft Word</option>
+                                        <option value="Microsoft Excel">Microsoft Excel</option>
+                                        <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                                        <option value="CNTT Cơ bản">CNTT Cơ bản</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                        Thời gian làm bài (Phút)
+                                    </label>
+                                    <input type="number" name="durationMinutes" value="60" min="5" max="300" required
+                                           style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                        Điểm chuẩn đạt (%)
+                                    </label>
+                                    <input type="number" name="passMark" value="70" min="1" max="100" required
+                                           style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; font-weight:700;">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                        Loại đề thi
+                                    </label>
+                                    <select name="type" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px;">
+                                        <option value="Đề thi thử">Đề thi thử</option>
+                                        <option value="Đề ôn tập">Đề ôn tập</option>
+                                        <option value="Đánh giá năng lực">Đánh giá năng lực</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; color:#0c4a6e; margin-bottom:6px;">
+                                    Mô tả đề thi (Tùy chọn)
+                                </label>
+                                <textarea name="description" rows="2" placeholder="Ghi chú thêm về phạm vi kiến thức hoặc hướng dẫn làm bài..."
+                                          style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:13.5px;"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Dropzone for Excel File -->
+                        <div class="upload-dropzone" onclick="document.getElementById('excelFileInput').click()">
+                            <div style="width:60px; height:60px; background:#fff; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; font-size:26px; color:#0ea5e9; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <h4 style="margin:0 0 6px; font-size:16px; color:#0c4a6e;">Chọn tệp Excel câu hỏi hoặc kéo thả vào đây</h4>
+                            <p style="margin:0; font-size:13px; color:#527a9a;">Hỗ trợ định dạng <b>.xlsx</b>, <b>.xls</b> (hoặc .csv, .docx, .txt)</p>
+                            <div id="fileSelectedInfo" style="margin-top:10px; font-weight:700; color:#0ea5e9; font-size:14px;"></div>
+                            
+                            <input type="file" name="file" id="excelFileInput" required accept=".xlsx,.xls,.csv,.docx,.txt" style="display:none;" onchange="showSelectedFile(this)">
+                        </div>
+
+                        <div style="margin-top:20px;">
+                            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:15px; font-weight:700; background:#0ea5e9; border-color:#0ea5e9; border-radius:8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                                <i class="fa-solid fa-eye" style="margin-right:8px;"></i> TẢI LÊN &amp; XEM TRƯỚC (PREVIEW) CÂU HỎI ➔
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- SIDE COLUMN: OTHER METHODS & GUIDANCE -->
+                <div>
+                    <!-- Instructions card -->
+                    <div class="side-action-card" style="background:#f0f7ff;">
+                        <h4 style="margin:0 0 12px; font-size:15px; color:#0c4a6e; display:flex; align-items:center;">
+                            <i class="fa-solid fa-circle-info" style="color:#0284c7; margin-right:8px;"></i> Hướng dẫn nhập Excel nhanh
+                        </h4>
+                        <ol style="margin:0; padding-left:20px; font-size:13.5px; color:#2b5b7c; line-height:1.6;">
+                            <li>Tải file mẫu Excel chuẩn: <b><a th:href="@{/admin/mock-exams/template/download}" style="color:#0ea5e9; text-decoration:underline;">Tải mẫu .xlsx</a></b></li>
+                            <li>Mỗi dòng tương ứng 1 câu hỏi gồm: Nội dung, Đáp án A, B, C, D, Đáp án đúng (A/B/C/D), Giải thích.</li>
+                            <li>Tải file lên hệ thống để xem trước bảng phân tích câu hỏi.</li>
+                            <li>Nhấn <b>Xác nhận Lưu</b> để đề thi lập tức hiển thị cho học viên làm bài.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Random Matrix Generation Card -->
+                    <div class="side-action-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h4 style="margin:0; font-size:15px; color:#0c4a6e; display:flex; align-items:center;">
+                                <i class="fa-solid fa-dice" style="color:#38bdf8; margin-right:8px;"></i> Tạo từ Ma trận Ngẫu nhiên
+                            </h4>
+                            <span class="badge" style="background:#e0f2fe; color:#0369a1; font-size:11px; padding:3px 6px; border-radius:4px; font-weight:700;">Từ Ngân hàng</span>
+                        </div>
+                        <p style="font-size:13px; color:#527a9a; margin-top:0; margin-bottom:14px;">
+                            Tự động rút trích ngẫu nhiên N câu hỏi từ Ngân hàng câu hỏi (<b th:text="${totalQuestionsBank ?: 0}">0</b> câu có sẵn).
+                        </p>
+                        <form method="post" th:action="@{/admin/mock-exams/create-random-matrix}">
+                            <div style="display:flex; flex-direction:column; gap:12px;">
+                                <div>
+                                    <label style="font-size:12.5px; font-weight:700; color:#1e4e68;">Tên đề ngẫu nhiên</label>
+                                    <input type="text" name="title" required placeholder="VD: Đề thi ngẫu nhiên Word 30 câu" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <label style="font-size:12.5px; font-weight:700; color:#1e4e68;">Phân môn</label>
+                                        <select name="category" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px;">
+                                            <option value="Microsoft Word">Microsoft Word</option>
+                                            <option value="Microsoft Excel">Microsoft Excel</option>
+                                            <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                                            <option value="CNTT Cơ bản">CNTT Cơ bản</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="font-size:12.5px; font-weight:700; color:#1e4e68;">Số câu hỏi</label>
+                                        <input type="number" name="questionCount" value="20" min="5" max="100" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; font-weight:700;">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-outline" style="border-radius:6px; padding:9px; justify-content:center; font-weight:700; color:#0f766e; border-color:#0f766e; margin-top:4px;">
+                                    <i class="fa-solid fa-wand-magic-sparkles" style="margin-right:6px;"></i> Tạo đề ngẫu nhiên ngay
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function showSelectedFile(input) {
+            if (input.files && input.files[0]) {
+                const f = input.files[0];
+                document.getElementById('fileSelectedInfo').innerHTML = 
+                    `<i class="fa-solid fa-file-excel"></i> Đã chọn: <b>${f.name}</b> (${(f.size/1024).toFixed(1)} KB)`;
+            }
+        }
+    </script>
+</body>
+</html>

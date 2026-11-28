@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title th:text="${pageTitle}">
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <div th:replace="~{fragments/header :: navbar(${active})}">
+  </div>
+  <main class="section" style="padding-top: 24px;">
+   <div class="container">
+    <div class="analytics">
+     <div class="card">
+      <h2>
+       Gửi thông tin
+      </h2>
+      <div th:if="${success}" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; padding:10px 14px; border-radius:8px; margin-bottom:14px; font-size:13.5px; font-weight:600;" th:text="${success}"></div>
+      <div th:if="${error}" style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:10px 14px; border-radius:8px; margin-bottom:14px; font-size:13.5px; font-weight:600;" th:text="${error}"></div>
+      <form th:action="@{/contact/submit}" method="post">
+       <div class="form-grid">
+        <input class="input" name="name" placeholder="Họ và tên" required/>
+        <input class="input" name="email" type="email" placeholder="Email" required/>
+       </div>
+       <textarea class="textarea" name="message" placeholder="Nội dung cần hỗ trợ..." style="margin-top:14px" rows="5" required></textarea>
+       <button class="btn btn-primary" type="submit" style="margin-top:14px">
+        Gửi liên hệ
+       </button>
+      </form>
+      <p style="color:#527a9a; margin-top:14px;">
+       Email kỹ thuật: support@itcertifyhub.vn
+      </p>
+     </div>
+     <div class="map-placeholder">
+      📍 Bản đồ giả lập khu vực hỗ trợ
+     </div>
+    </div>
+   </div>
+  </main>
+  <div th:replace="~{fragments/footer :: footer}">
+  </div>
+  <script th:src="@{/js/app.js}">
+  </script>
+ </body>
+</html>
+

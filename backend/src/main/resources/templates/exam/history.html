@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Lịch Sử Thi Thử | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .history-card {
+            background: #ffffff;
+            border: 1px solid var(--line, #dbeafe);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .history-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+            border-color: #527a9a;
+        }
+        .badge-result-passed {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge-result-failed {
+            background: #fef2f2;
+            color: #991b1b;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-box-card {
+            background: #ffffff;
+            border: 1px solid var(--line, #dbeafe);
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .stat-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <!-- Main Content Area -->
+    <main class="section" style="padding-top: 24px;">
+        <div class="container">
+            <div style="margin-bottom: 20px;">
+                <a th:href="@{/practice}" class="btn btn-outline" style="background:#ffffff; color:var(--ink); border-radius:10px; font-size:13.5px; padding:8px 14px; display:inline-flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại Luyện tập &amp; Thi thử
+                </a>
+            </div>
+
+            <!-- EMPTY STATE PLACEHOLDER: NẾU HỌC VIÊN CHƯA THI THỬ LẦN NÀO -->
+            <div th:if="${history == null or #lists.isEmpty(history)}" class="empty-placeholder" style="padding: 72px 20px; text-align: center; background: #ffffff; border-radius: 16px; border: 1px dashed var(--line, #dbeafe); box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
+                <div class="empty-icon" style="font-size: 64px; margin-bottom: 16px;">📜</div>
+                <h3 style="font-size: 24px; font-weight: 800; color: var(--ink, #0c4a6e); margin: 0 0 10px;">Trống - Chưa có lịch sử thi thử</h3>
+                <p style="font-size: 15px; color: var(--muted, #527a9a); max-width: 520px; margin: 0 auto 24px; line-height: 1.6;">
+                    Bạn chưa tham gia bài thi thử hoặc bài luyện tập trắc nghiệm nào trên hệ thống TechEdu.<br>
+                    Hãy chọn một bộ đề thi thử chuẩn MOS / CNTT để thử sức ngay hôm nay!
+                </p>
+                <div>
+                    <a th:href="@{/practice}" class="btn btn-primary" style="padding: 12px 28px; font-weight: 700; font-size: 15px;">
+                        <i class="fa-solid fa-play" style="margin-right: 6px;"></i> Vào thi ngay ➔
+                    </a>
+                </div>
+            </div>
+
+            <!-- HAS HISTORY DATA LIST -->
+            <div th:if="${history != null and !#lists.isEmpty(history)}">
+                <!-- Overview Stats Grid -->
+                <div class="stats-summary-grid">
+                    <div class="stat-box-card">
+                        <div class="stat-icon-wrap" style="background:#eff6ff; color:#2563eb;">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <div>
+                            <small style="font-size:12px; color:var(--muted); font-weight:600; display:block;">Tổng lượt làm bài</small>
+                            <b style="font-size:20px; font-weight:800; color:var(--ink);" th:text="${#lists.size(history)}">0</b>
+                        </div>
+                    </div>
+
+                    <div class="stat-box-card">
+                        <div class="stat-icon-wrap" style="background:#f0f7ff; color:#38bdf8;">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <small style="font-size:12px; color:var(--muted); font-weight:600; display:block;">Bài thi ĐẠT (Pass)</small>
+                            <b style="font-size:20px; font-weight:800; color:#0ea5e9;" th:text="${#lists.size(history.?[isPassed == true])}">0</b>
+                        </div>
+                    </div>
+
+                    <div class="stat-box-card">
+                        <div class="stat-icon-wrap" style="background:#fef3c7; color:#d97706;">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                            <small style="font-size:12px; color:var(--muted); font-weight:600; display:block;">Tỷ lệ ĐẠT</small>
+                            <b style="font-size:20px; font-weight:800; color:#d97706;" th:text="|${#numbers.formatDecimal(#lists.size(history.?[isPassed == true]) * 100.0 / #lists.size(history), 1, 0)}%|">0%</b>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Cards List -->
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--ink); margin: 0 0 16px;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> Lịch sử lượt thi đã hoàn thành (<span th:text="${#lists.size(history)}">0</span>)
+                </h3>
+
+                <div class="history-card" th:each="item : ${history}">
+                    <div style="flex: 1; min-width: 280px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span th:if="${item.isPassed}" class="badge-result-passed">
+                                <i class="fa-solid fa-circle-check"></i> ĐẠT (PASS)
+                            </span>
+                            <span th:unless="${item.isPassed}" class="badge-result-failed">
+                                <i class="fa-solid fa-circle-xmark"></i> KHÔNG ĐẠT
+                            </span>
+                            <span style="font-size: 13px; color: var(--muted);" th:if="${item.completedAt != null}">
+                                <i class="fa-regular fa-clock"></i> <span th:text="${#temporals.format(item.completedAt, 'dd/MM/yyyy HH:mm')}">12/09/2026 15:30</span>
+                            </span>
+                        </div>
+
+                        <h4 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 700; color: var(--ink);" th:text="${item.examTitle ?: 'Bài kiểm tra trắc nghiệm'}">Tiêu đề bài thi</h4>
+
+                        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: #2b5b7c;">
+                            <span>Số câu đúng: <strong style="color:#0ea5e9;" th:text="|${item.correctAnswers}/${item.totalQuestions}|">0/0</strong> câu</span>
+                            <span>Điểm đạt được: <strong style="font-size:15px; color:var(--primary);" th:text="|${item.score}%|">0%</strong></span>
+                            <span>Yêu cầu Đạt: <strong th:text="|${item.passMark ?: 70}%|">70%</strong></span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <a th:href="@{|/mock-exam/result/${item.id}|}" class="btn btn-outline" style="white-space: nowrap; font-weight: 600;">
+                            Xem chi tiết đáp án ➔
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,1848 @@
+<div th:fragment="ai_chat_widget" xmlns:th="http://www.thymeleaf.org">
+    <!-- ==========================================
+         TechEdu AI Companion & RAG Tutor
+         Mascot & Next-Gen Floating Assistant
+         ========================================== -->
+
+    <!-- Floating Mascot / Launcher Button -->
+    <div id="ai-chat-btn" class="te-mascot-fab state-idle" title="Trò chuyện cùng TechEdu AI Tutor">
+        <!-- Floating Speech Bubble / Proactive Prompt (Hidden by default for minimalism) -->
+        <div class="te-mascot-bubble" id="te-mascot-bubble" style="display: none;" onclick="toggleAiChat()">
+            <span class="te-bubble-wave">👋</span>
+            <span id="te-mascot-bubble-text">Cần trợ giúp bài học bấm vào mình nhé!</span>
+            <button type="button" class="te-bubble-close" onclick="event.stopPropagation(); dismissMascotBubble();" title="Đóng">&times;</button>
+        </div>
+
+        <!-- Mascot Avatar Button -->
+        <button type="button" class="te-mascot-trigger" onclick="toggleAiChat()" aria-label="Mở TechEdu AI Tutor">
+            <div class="te-mascot-glow"></div>
+            
+            <!-- Floating Thought Dots (Active when Thinking) -->
+            <div class="te-thought-bubbles">
+                <span class="te-thought-dot d1"></span>
+                <span class="te-thought-dot d2"></span>
+                <span class="te-thought-dot d3"></span>
+            </div>
+
+            <!-- Celebration Sparkles (Active on Success) -->
+            <div class="te-sparkles-wrap">
+                <span class="te-sparkle s1">✨</span>
+                <span class="te-sparkle s2">⭐</span>
+                <span class="te-sparkle s3">✨</span>
+            </div>
+
+            <div class="te-mascot-body" id="te-mascot-visual">
+                <img class="te-mascot-svg" th:src="@{/images/ai-clippy.png}" src="/images/ai-clippy.png" alt="TechEdu AI" style="width: 50px; height: 50px; object-fit: contain; display: block; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18));">
+                <!-- Online Pulse Dot -->
+                <span class="te-online-badge" title="RAG Trực tuyến"></span>
+            </div>
+            <div class="te-mascot-pill" style="display: none;">
+                <span class="te-pill-title" id="te-mascot-state-title">TechEdu AI</span>
+                <span class="te-pill-sub" id="te-mascot-state-sub">Trợ giảng 24/7</span>
+            </div>
+        </button>
+    </div>
+
+    <!-- Redesigned Floating Chat Window -->
+    <div id="ai-chat-window" class="te-chat-window" style="display: none;" role="dialog" aria-modal="true" aria-label="Khung trò chuyện TechEdu AI Tutor">
+        <!-- Window Header -->
+        <div class="te-chat-header">
+            <div class="te-hdr-left">
+                <div class="te-hdr-avatar" id="te-hdr-avatar-state">
+                    <img th:src="@{/images/ai-clippy.png}" src="/images/ai-clippy.png" alt="TechEdu AI" class="te-hdr-avatar-svg" style="width: 34px; height: 34px; object-fit: contain;">
+                    <span class="te-hdr-dot"></span>
+                </div>
+                <div class="te-hdr-info">
+                    <h3 class="te-hdr-name">TechEdu AI</h3>
+                    <div class="te-hdr-status">
+                        <span class="te-status-indicator"></span>
+                        <span id="ai-status-text">Sẵn sàng hỗ trợ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Window Controls -->
+            <div class="te-hdr-actions">
+                <button type="button" class="te-action-btn" id="ai-btn-expand" onclick="toggleAiExpand()" title="Phóng to / Thu nhỏ">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center" id="ai-expand-icon"></i>
+                </button>
+                <button type="button" class="te-action-btn" onclick="resetAiChat()" title="Làm mới hội thoại">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" class="te-action-btn te-close-btn" onclick="toggleAiChat()" title="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Context Bar (Active Lesson / Topic) -->
+        <div id="ai-context-bar" class="te-context-strip" style="display: none;">
+            <i class="fa-solid fa-book-open" style="color: #0284c7; font-size: 11px;"></i>
+            <span id="ai-context-text" class="te-context-name">Bài học</span>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div id="ai-messages-list" class="te-chat-body">
+            <!-- Welcome Mascot Message -->
+            <div class="te-msg-row te-msg-bot">
+                <div class="te-msg-avatar">
+                    <img src="/images/ai-clippy.png" alt="TechEdu AI" style="width: 24px; height: 24px; object-fit: contain;">
+                </div>
+                <div class="te-msg-bubble">
+                    <div class="te-bubble-text">
+                        👋 Chào bạn! Mình là <strong>TechEdu AI</strong>. Bạn cần giải đáp bài học, công thức hay sửa lỗi bài tập nào?
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Smart Prompts (Interactive Chips) -->
+        <div class="te-chips-bar" id="ai-quick-chips">
+            <button type="button" class="te-chip" onclick="sendQuickPrompt('Tóm tắt kiến thức trọng tâm của bài này?')">
+                ✨ Tóm tắt bài
+            </button>
+            <button type="button" class="te-chip" onclick="sendQuickPrompt('Các mẹo quan trọng khi làm bài thi là gì?')">
+                🎯 Mẹo làm bài
+            </button>
+            <button type="button" class="te-chip" onclick="sendQuickPrompt('Cho mình một bài tập thực hành ngắn?')">
+                💻 Bài tập mẫu
+            </button>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="te-chat-footer">
+            <form id="ai-chat-form" onsubmit="handleAiSubmit(event)">
+                <div class="te-input-box">
+                    <textarea id="ai-input-text" rows="1" placeholder="Nhập câu hỏi..." autocomplete="off" onkeydown="handleAiKeyDown(event)"></textarea>
+                    
+                    <div class="te-input-tools">
+                        <button type="button" class="te-tool-btn" id="ai-mic-btn" onclick="toggleVoiceInput()" title="Nhập bằng giọng nói">
+                            <i class="fa-solid fa-microphone" id="ai-mic-icon"></i>
+                        </button>
+                        <button type="submit" id="ai-send-btn" class="te-send-btn" title="Gửi (Enter)">
+                            <i class="fa-solid fa-paper-plane" id="ai-send-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TechEdu AI Mascot State-Driven Styling
+         ========================================== -->
+    <style>
+        /* CSS Variables */
+        :root {
+            --te-ai-primary: #0284c7;
+            --te-ai-primary-hover: #0369a1;
+            --te-ai-secondary: #0ea5e9;
+            --te-ai-accent: #38bdf8;
+            --te-ai-bg: #f8fafc;
+            --te-ai-card: #ffffff;
+            --te-ai-text: #0f172a;
+            --te-ai-muted: #64748b;
+            --te-ai-border: #e2e8f0;
+            --te-ai-radius: 22px;
+            --te-ai-shadow: 0 20px 45px -10px rgba(2, 132, 199, 0.28), 0 10px 20px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        /* 1. Floating Mascot & Launcher */
+        .te-mascot-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            pointer-events: auto;
+        }
+
+        /* Proactive Speech Bubble */
+        .te-mascot-bubble {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 9px 14px 9px 12px;
+            border-radius: 16px;
+            border-bottom-right-radius: 4px;
+            border: 1.5px solid #bae6fd;
+            box-shadow: 0 12px 28px -4px rgba(2, 132, 199, 0.2), 0 4px 10px rgba(15, 23, 42, 0.05);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            max-width: 290px;
+            position: relative;
+            animation: teBubbleBounce 3s infinite ease-in-out;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .te-mascot-bubble:hover {
+            transform: translateY(-3px) scale(1.02);
+            border-color: #38bdf8;
+            box-shadow: 0 16px 32px -4px rgba(2, 132, 199, 0.28);
+        }
+
+        .te-bubble-wave {
+            font-size: 16px;
+            display: inline-block;
+            animation: teWave 2s infinite ease-in-out;
+        }
+
+        .te-bubble-close {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 16px;
+            line-height: 1;
+            padding: 0 2px;
+            margin-left: 4px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: color 0.15s;
+        }
+
+        .te-bubble-close:hover {
+            color: #ef4444;
+        }
+
+        /* Mascot Trigger Button */
+        .te-mascot-trigger {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            width: 64px;
+            height: 64px;
+            background: #ffffff;
+            border: 2px solid #e0f2fe;
+            padding: 6px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--te-ai-shadow);
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .te-mascot-trigger:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: #7dd3fc;
+            box-shadow: 0 24px 50px -10px rgba(2, 132, 199, 0.35), 0 12px 25px rgba(15, 23, 42, 0.1);
+        }
+
+        .te-mascot-glow {
+            position: absolute;
+            inset: -4px;
+            background: linear-gradient(135deg, #38bdf8, #0284c7, #6366f1);
+            border-radius: 999px;
+            filter: blur(10px);
+            opacity: 0.3;
+            z-index: -1;
+            animation: tePulseGlow 3s infinite ease-in-out;
+        }
+
+        .te-mascot-body {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .te-mascot-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 6px rgba(2, 132, 199, 0.25));
+        }
+
+        /* =======================================================
+           MASCOT EMOTION STATES & SVG SWITCHES (STEP 1 CORE)
+           ======================================================= */
+        
+        /* Default: Show idle eyes/mouth, hide others */
+        .te-eyes-thinking,
+        .te-eyes-success,
+        .te-eyes-talking,
+        .te-mouth-thinking,
+        .te-mouth-success,
+        .te-mouth-talking {
+            display: none;
+        }
+
+        .te-eyes-idle,
+        .te-mouth-idle {
+            display: block;
+        }
+
+        .te-thought-bubbles {
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            display: none;
+            gap: 4px;
+            align-items: flex-end;
+            z-index: 10;
+        }
+
+        .te-thought-dot {
+            background: #0284c7;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px rgba(2, 132, 199, 0.4);
+        }
+        .te-thought-dot.d1 { width: 4px; height: 4px; animation: teBounce 1.2s infinite ease-in-out 0s; }
+        .te-thought-dot.d2 { width: 6px; height: 6px; animation: teBounce 1.2s infinite ease-in-out 0.2s; }
+        .te-thought-dot.d3 { width: 8px; height: 8px; animation: teBounce 1.2s infinite ease-in-out 0.4s; }
+
+        .te-sparkles-wrap {
+            position: absolute;
+            inset: -12px;
+            display: none;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .te-sparkle {
+            position: absolute;
+            font-size: 14px;
+            animation: teSparkleFly 1.5s infinite ease-out;
+        }
+        .te-sparkle.s1 { top: -2px; left: 4px; animation-delay: 0s; }
+        .te-sparkle.s2 { top: -8px; right: 8px; animation-delay: 0.3s; }
+        .te-sparkle.s3 { bottom: 6px; left: -6px; animation-delay: 0.6s; }
+
+        /* ---------- STATE 1: IDLE (Thảnh thơi) ---------- */
+        .te-mascot-fab.state-idle .te-mascot-svg {
+            animation: teFloat 3.5s infinite ease-in-out;
+        }
+        .te-mascot-fab.state-idle .te-mascot-eye {
+            transform-origin: center;
+            animation: teBlink 4.2s infinite;
+        }
+
+        /* ---------- STATE 2: THINKING (Đang suy nghĩ / RAG Search) ---------- */
+        .te-mascot-fab.state-thinking .te-eyes-idle,
+        .te-mascot-fab.state-thinking .te-mouth-idle {
+            display: none;
+        }
+        .te-mascot-fab.state-thinking .te-eyes-thinking,
+        .te-mascot-fab.state-thinking .te-mouth-thinking {
+            display: block;
+        }
+        .te-mascot-fab.state-thinking .te-thought-bubbles {
+            display: flex;
+        }
+        .te-mascot-fab.state-thinking .te-mascot-body {
+            transform: rotate(-7deg) translateY(-2px);
+        }
+        .te-mascot-fab.state-thinking .te-antenna-bulb {
+            fill: #f59e0b;
+            animation: teRadarBeacon 0.8s infinite alternate;
+        }
+        .te-mascot-fab.state-thinking .te-mascot-glow {
+            background: linear-gradient(135deg, #f59e0b, #0ea5e9);
+            opacity: 0.45;
+        }
+
+        /* ---------- STATE 3: SUCCESS (Vui sướng / Hoàn thành) ---------- */
+        .te-mascot-fab.state-success .te-eyes-idle,
+        .te-mascot-fab.state-success .te-mouth-idle {
+            display: none;
+        }
+        .te-mascot-fab.state-success .te-eyes-success,
+        .te-mascot-fab.state-success .te-mouth-success {
+            display: block;
+        }
+        .te-mascot-fab.state-success .te-sparkles-wrap {
+            display: block;
+        }
+        .te-mascot-fab.state-success .te-mascot-svg {
+            animation: teJoyJump 0.6s infinite alternate ease-in-out;
+        }
+        .te-mascot-fab.state-success .te-mascot-trigger {
+            border-color: #38bdf8;
+            box-shadow: 0 16px 36px rgba(14, 165, 233, 0.4);
+        }
+
+        /* ---------- STATE 4: TALKING (Đang nói / Đưa ra lời khuyên) ---------- */
+        .te-mascot-fab.state-talking .te-eyes-idle,
+        .te-mascot-fab.state-talking .te-mouth-idle {
+            display: none;
+        }
+        .te-mascot-fab.state-talking .te-eyes-talking,
+        .te-mascot-fab.state-talking .te-mouth-talking {
+            display: block;
+        }
+        .te-mascot-fab.state-talking .te-mouth-talking {
+            animation: teTalkMouth 0.4s infinite alternate ease-in-out;
+        }
+        .te-mascot-fab.state-talking .te-mascot-body {
+            animation: teTalkWiggle 1.8s infinite ease-in-out;
+        }
+        .te-mascot-fab.state-talking .te-mascot-bubble {
+            border-color: #0284c7;
+            box-shadow: 0 16px 36px -4px rgba(2, 132, 199, 0.35);
+        }
+
+        /* Interactive Emotion Bar in Header */
+        .te-emotion-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            padding: 2px 6px;
+            margin-right: 4px;
+        }
+
+        .te-emo-btn {
+            background: transparent;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 2px 3px;
+            border-radius: 50%;
+            transition: transform 0.15s, background 0.15s;
+            line-height: 1;
+        }
+
+        .te-emo-btn:hover {
+            transform: scale(1.3);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Proactive Behavioral Scenarios Bar (Demo Mode for Thesis Defense) */
+        .te-scenario-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 11.5px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .te-scenario-badge {
+            font-weight: 700;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10.5px;
+            letter-spacing: 0.3px;
+        }
+
+        .te-scenario-btns {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .te-scen-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            line-height: 1.3;
+        }
+
+        .te-scen-btn:hover {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+            transform: translateY(-1px);
+        }
+
+        .te-scen-btn.scen-err {
+            border-color: #fecdd3;
+            color: #be123c;
+        }
+
+        .te-scen-btn.scen-err:hover {
+            background: #ffe4e6;
+            border-color: #f43f5e;
+            color: #9f1239;
+        }
+
+        .te-scen-btn.scen-success {
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .te-scen-btn.scen-success:hover {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        /* Error Alert Pulse for Speech Bubble */
+        .te-mascot-bubble.te-bubble-alert {
+            border-color: #f87171 !important;
+            background: #fff5f5 !important;
+            color: #991b1b !important;
+            animation: teBubbleAlertPulse 1.6s infinite ease-in-out !important;
+        }
+
+        @keyframes teBubbleAlertPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(239, 68, 68, 0.25); }
+            50% { transform: scale(1.04); box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45); }
+        }
+
+        .te-online-badge {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #34d399;
+        }
+
+        .te-mascot-pill {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            line-height: 1.2;
+        }
+
+        .te-pill-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #0c4a6e;
+            letter-spacing: -0.2px;
+            transition: color 0.2s;
+        }
+
+        .te-pill-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: #0284c7;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            transition: color 0.2s;
+        }
+
+        /* 2. Minimalist Chat Window */
+        .te-chat-window {
+            position: fixed;
+            bottom: 88px;
+            right: 24px;
+            width: 360px;
+            max-width: calc(100vw - 32px);
+            height: 490px;
+            max-height: calc(100vh - 110px);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.22);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 99999;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            animation: teSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: width 0.25s ease, height 0.25s ease;
+        }
+
+        .te-chat-window.ai-expanded {
+            width: 640px;
+            height: 660px;
+            max-height: calc(100vh - 80px);
+        }
+
+        /* Clean Compact Header */
+        .te-chat-header {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+            position: relative;
+        }
+
+        .te-hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .te-hdr-avatar {
+            position: relative;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .te-hdr-avatar-svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .te-hdr-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 9px;
+            height: 9px;
+            background: #10b981;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+        }
+
+        .te-hdr-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .te-hdr-name {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+        }
+
+        .te-hdr-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: #e0f2fe;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .te-status-indicator {
+            width: 6px;
+            height: 6px;
+            background: #34d399;
+            border-radius: 50%;
+        }
+
+        .te-hdr-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .te-action-btn {
+            background: rgba(255, 255, 255, 0.14);
+            border: none;
+            color: #ffffff;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.15s ease;
+        }
+
+        .te-action-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .te-close-btn:hover {
+            background: #ef4444;
+        }
+
+        /* 3. Dynamic Context Strip */
+        .te-context-strip {
+            background: #f0f9ff;
+            border-bottom: 1px solid #e0f2fe;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .te-context-name {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #0369a1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 4. Chat Messages Stream */
+        .te-chat-body {
+            flex: 1;
+            padding: 14px 12px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        .te-chat-body::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .te-chat-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .te-chat-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 99px;
+        }
+
+        .te-msg-row {
+            display: flex;
+            gap: 8px;
+            max-width: 90%;
+            animation: teFadeIn 0.2s ease-out;
+        }
+
+        .te-msg-bot {
+            align-self: flex-start;
+        }
+
+        .te-msg-user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .te-msg-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e0f2fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .te-msg-bubble {
+            border-radius: 14px;
+            padding: 10px 13px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            word-break: break-word;
+            position: relative;
+        }
+
+        .te-msg-bot .te-msg-bubble {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-top-left-radius: 4px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .te-msg-user .te-msg-bubble {
+            background: #0284c7;
+            color: #ffffff;
+            border-top-right-radius: 4px;
+            font-weight: 500;
+        }
+
+        /* 5. Citations Accordion Card */
+        .ai-citations-container {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .ai-citations-header {
+            font-size: 11px;
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ai-source-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #0284c7;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-bottom: 5px;
+            font-size: 11.5px;
+            color: #1e293b;
+        }
+
+        .ai-source-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #0c4a6e;
+            margin-bottom: 2px;
+        }
+
+        .ai-source-score {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .ai-source-snippet {
+            color: #64748b;
+            font-size: 11px;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* Code Blocks & Formatting */
+        .te-msg-bubble pre {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            position: relative;
+            margin: 8px 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .te-msg-bubble code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .te-msg-bubble :not(pre) > code {
+            background: #f1f5f9;
+            color: #0284c7;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .ai-copy-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #cbd5e1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            cursor: pointer;
+        }
+
+        .ai-copy-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        /* 6. Quick Prompt Chips */
+        .te-chips-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 8px 12px;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+            scrollbar-width: none;
+        }
+
+        .te-chips-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .te-chip {
+            white-space: nowrap;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .te-chip:hover {
+            background: #f0f9ff;
+            color: #0284c7;
+            border-color: #bae6fd;
+        }
+
+        /* 7. Minimalist Chat Input */
+        .te-chat-footer {
+            padding: 10px 12px;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .te-input-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 4px 6px 4px 14px;
+            transition: all 0.15s ease;
+        }
+
+        .te-input-box:focus-within {
+            background: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+        }
+
+        #ai-input-text {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            overflow-y: hidden;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #0f172a;
+            max-height: 80px;
+            line-height: 1.4;
+            padding: 4px 0;
+        }
+
+        .te-input-tools {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .te-tool-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .te-tool-btn:hover {
+            background: #f1f5f9;
+            color: #0284c7;
+        }
+
+        .te-tool-btn.listening {
+            color: #ef4444;
+            background: #fee2e2;
+            animation: tePulseGlow 1s infinite;
+        }
+
+        .te-send-btn {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+            transition: background 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .te-send-btn:hover {
+            background: #0369a1;
+        }
+
+        .te-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Typing Dots */
+        .te-typing-box {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 8px;
+        }
+
+        .te-typing-dot {
+            width: 7px;
+            height: 7px;
+            background: #0284c7;
+            border-radius: 50%;
+            animation: teBounce 1.4s infinite ease-in-out;
+        }
+
+        .te-typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .te-typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Keyframes Animations */
+        @keyframes teFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(1.5deg); }
+        }
+
+        @keyframes teBlink {
+            0%, 48%, 52%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.1); }
+        }
+
+        @keyframes teBubbleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes teWave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(14deg); }
+            75% { transform: rotate(-14deg); }
+        }
+
+        @keyframes tePulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.65; transform: scale(1.05); }
+        }
+
+        @keyframes teSlideUp {
+            from { opacity: 0; transform: translateY(24px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes teFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes teBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @keyframes teRadarBeacon {
+            from { r: 3.2px; fill: #f59e0b; }
+            to { r: 5px; fill: #ef4444; filter: drop-shadow(0 0 5px #ef4444); }
+        }
+
+        @keyframes teJoyJump {
+            from { transform: translateY(0) rotate(0); }
+            to { transform: translateY(-6px) rotate(4deg); }
+        }
+
+        @keyframes teTalkMouth {
+            from { ry: 1.2px; }
+            to { ry: 3px; }
+        }
+
+        @keyframes teTalkWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        @keyframes teSparkleFly {
+            0% { opacity: 0; transform: scale(0.5) translateY(0); }
+            50% { opacity: 1; transform: scale(1.2) translateY(-6px); }
+            100% { opacity: 0; transform: scale(0.8) translateY(-14px); }
+        }
+
+        @media (max-width: 640px) {
+            .te-mascot-fab {
+                bottom: 16px;
+                right: 16px;
+            }
+            .te-chat-window {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                bottom: 78px;
+                height: 520px;
+            }
+            .te-chat-window.ai-expanded {
+                width: auto;
+                height: 600px;
+            }
+            .te-emotion-bar {
+                display: none;
+            }
+        }
+    </style>
+
+    <!-- ==========================================
+         Client Script (Step 1 Mascot State Manager Included)
+         ========================================== -->
+    <script>
+        (function() {
+            let isExpanded = false;
+            let isGenerating = false;
+            let speechRecognizer = null;
+            let stateTimeout = null;
+            window.lastProactiveTip = null;
+            window.proactiveTipShownInChat = false;
+
+            // ==========================================
+            // STEP 1: MASCOT EMOTION STATE CONTROLLER
+            // ==========================================
+            window.setMascotState = function(state, durationMs) {
+                const fab = document.getElementById('ai-chat-btn');
+                const avatar = document.getElementById('te-hdr-avatar-state');
+                const title = document.getElementById('te-mascot-state-title');
+                const sub = document.getElementById('te-mascot-state-sub');
+
+                if (!fab) return;
+
+                // Clear previous timeout if any
+                if (stateTimeout) {
+                    clearTimeout(stateTimeout);
+                    stateTimeout = null;
+                }
+
+                // Remove existing states
+                fab.classList.remove('state-idle', 'state-thinking', 'state-success', 'state-talking');
+                const validStates = ['idle', 'thinking', 'success', 'talking'];
+                const targetState = validStates.includes(state) ? state : 'idle';
+                fab.classList.add('state-' + targetState);
+
+                // Update text hints
+                if (title && sub) {
+                    if (targetState === 'thinking') {
+                        title.innerText = 'TechEdu AI';
+                        sub.innerText = 'Đang suy nghĩ...';
+                        sub.style.color = '#f59e0b';
+                    } else if (targetState === 'success') {
+                        title.innerText = 'TechEdu AI';
+                        sub.innerText = 'Đã giải đáp! 🎉';
+                        sub.style.color = '#10b981';
+                    } else if (targetState === 'talking') {
+                        title.innerText = 'TechEdu AI';
+                        sub.innerText = 'Lắng nghe bạn';
+                        sub.style.color = '#0284c7';
+                    } else {
+                        title.innerText = 'TechEdu AI';
+                        sub.innerText = 'Trợ giảng 24/7';
+                        sub.style.color = '#0284c7';
+                    }
+                }
+
+                // If duration specified, automatically revert back to idle
+                if (durationMs && durationMs > 0 && targetState !== 'idle') {
+                    stateTimeout = setTimeout(() => {
+                        window.setMascotState('idle');
+                    }, durationMs);
+                }
+            };
+
+            window.dismissMascotBubble = function() {
+                const bubble = document.getElementById('te-mascot-bubble');
+                if (bubble) bubble.style.display = 'none';
+            };
+
+            // ==========================================
+            // STEP 2: PROACTIVE TIPS & CONTEXT SENSING
+            // ==========================================
+            function detectCurrentPageType() {
+                const path = (window.location.pathname || '').toLowerCase();
+                if (path.includes('/practice') || path.includes('/bai-tap') || path.includes('/solve')) return 'PRACTICE';
+                if (path.includes('/mock-exam') || path.includes('/exams') || path.includes('/quiz') || path.includes('/thi-thu')) return 'EXAM';
+                if (path.includes('/courses/lesson') || path.includes('/lesson')) return 'LESSON';
+                if (path.includes('/classroom') || path.includes('/lop-hoc')) return 'CLASSROOM';
+                return 'HOME';
+            }
+
+            window.fetchProactiveTip = async function(lessonId, courseId, contextTitle, pageType) {
+                const payload = {
+                    lessonId: lessonId || window.CURRENT_LESSON_ID || null,
+                    courseId: courseId || window.CURRENT_COURSE_ID || null,
+                    contextTitle: contextTitle || window.CURRENT_LESSON_TITLE || document.title,
+                    pageType: pageType || detectCurrentPageType()
+                };
+
+                try {
+                    const res = await fetch('/api/ai/proactive-tip', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        window.lastProactiveTip = data;
+                    }
+                } catch (e) {
+                    console.warn('Proactive tip fetch error:', e);
+                }
+            };
+
+            window.showProactiveTipInChat = function() {
+                // Disabled automatic duplicate greeting card for minimalist chat UI
+            };
+
+            window.toggleAiChat = function() {
+                const win = document.getElementById('ai-chat-window');
+                if (!win) return;
+                if (win.style.display === 'none' || win.style.display === '') {
+                    win.style.display = 'flex';
+                    window.dismissMascotBubble();
+                    window.setMascotState('talking', 3000);
+                    syncContextUI();
+                    checkAiStatus();
+                    window.showErrorAssistantCard();
+                    const input = document.getElementById('ai-input-text');
+                    if (input) input.focus();
+                } else {
+                    win.style.display = 'none';
+                    window.setMascotState('idle');
+                }
+            };
+
+            // ==========================================
+            // STEP 3: CLIENT BEHAVIOR SENSING & AUTO-TRIGGERS
+            // ==========================================
+            window.lastErrorData = null;
+
+            // Trigger A: Khi học viên làm bài tập/thực hành bị sai hoặc gặp lỗi
+            window.triggerMascotErrorHelp = function(errorMsg, detail) {
+                const bubbleText = document.getElementById('te-mascot-bubble-text');
+                const bubble = document.getElementById('te-mascot-bubble');
+                
+                if (bubbleText) {
+                    const shortMsg = errorMsg && errorMsg.length > 55 ? errorMsg.substring(0, 52) + '...' : (errorMsg || 'Phát hiện sự cố bài tập');
+                    bubbleText.innerText = '⚠️ ' + shortMsg + '! Bấm vào mình để nghe hướng dẫn sửa nhé!';
+                }
+                if (bubble) {
+                    bubble.style.display = 'inline-flex';
+                    bubble.classList.add('te-bubble-alert');
+                }
+
+                // Chuyển cảm xúc Mascot: Suy nghĩ (2s) -> Nói chuyện & cảnh báo (6s)
+                window.setMascotState('thinking', 2000);
+                setTimeout(() => {
+                    window.setMascotState('talking', 6000);
+                }, 2000);
+
+                window.lastErrorData = { errorMsg: errorMsg || 'Lỗi bài tập thực hành', detail: detail || '' };
+            };
+
+            // Trigger B: Khi học viên làm đúng / hoàn thành xuất sắc bài tập
+            window.triggerMascotSuccess = function(congratsText) {
+                const bubbleText = document.getElementById('te-mascot-bubble-text');
+                const bubble = document.getElementById('te-mascot-bubble');
+
+                if (bubbleText) {
+                    bubbleText.innerText = congratsText || '🎉 Xuất sắc! Bạn đã vượt qua bài tập này! Tiếp tục phát huy nhé!';
+                }
+                if (bubble) {
+                    bubble.style.display = 'inline-flex';
+                    bubble.classList.remove('te-bubble-alert');
+                }
+
+                // Cảm xúc Mascot ăn mừng (Joy Jump + Sparkles)
+                window.setMascotState('success', 6000);
+            };
+
+            // Trigger C: Khi người học dừng đọc quá lâu (Inactivity / Stuck Detector)
+            window.triggerMascotIdleHint = function() {
+                const bubbleText = document.getElementById('te-mascot-bubble-text');
+                const bubble = document.getElementById('te-mascot-bubble');
+
+                if (bubbleText) {
+                    bubbleText.innerText = '💡 Bạn đang dừng ở phần này khá lâu. Có cần mình giải thích lại công thức hoặc tóm tắt ý chính không?';
+                }
+                if (bubble) {
+                    bubble.style.display = 'inline-flex';
+                    bubble.classList.remove('te-bubble-alert');
+                }
+
+                window.setMascotState('thinking', 2000);
+                setTimeout(() => {
+                    window.setMascotState('talking', 5000);
+                }, 2000);
+            };
+
+            // Trigger D: Khi người học cuộn đến một phân đoạn quan trọng (Section Observer)
+            window.triggerMascotReadingObservation = function(sectionTitle) {
+                const bubbleText = document.getElementById('te-mascot-bubble-text');
+                const bubble = document.getElementById('te-mascot-bubble');
+
+                if (bubbleText) {
+                    bubbleText.innerText = `📝 Bạn đã xem đến "${sectionTitle}". Hãy đọc kỹ yêu cầu trước khi nộp bài nhé!`;
+                }
+                if (bubble) {
+                    bubble.style.display = 'inline-flex';
+                    bubble.classList.remove('te-bubble-alert');
+                }
+
+                window.setMascotState('talking', 4000);
+            };
+
+            // Hiển thị thẻ Trợ lý sửa lỗi bên trong hội thoại
+            window.showErrorAssistantCard = function() {
+                if (!window.lastErrorData) return;
+                const err = window.lastErrorData;
+                window.lastErrorData = null; // Chỉ hiển thị một lần
+
+                const list = document.getElementById('ai-messages-list');
+                if (!list) return;
+
+                const card = document.createElement('div');
+                card.className = 'te-msg-row te-msg-bot te-error-card-msg';
+                card.innerHTML = `
+                    <div class="te-msg-avatar">
+                        <img src="/images/ai-clippy.png" alt="TechEdu AI" style="width: 24px; height: 24px; object-fit: contain;">
+                    </div>
+                    <div class="te-msg-bubble" style="border-left: 4px solid #ef4444; background: #fff1f2;">
+                        <div class="te-bubble-header">
+                            <span class="te-author-badge" style="background: #fee2e2; color: #b91c1c;">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Chẩn đoán lỗi thực hành • TechEdu Mascot
+                            </span>
+                        </div>
+                        <div class="te-bubble-text" style="color: #881337;">
+                            <p style="margin: 0 0 6px;"><strong>Mình nhận thấy bạn vừa gặp sự cố trong quá trình làm bài:</strong></p>
+                            <div style="background: #ffffff; padding: 8px 12px; border-radius: 8px; border: 1px solid #fecdd3; font-family: monospace; font-size: 12.5px; color: #dc2626; margin-bottom: 8px;">
+                                ${escapeHtml(err.errorMsg)}
+                            </div>
+                            ${err.detail ? `<div style="font-size: 12px; color: #64748b; margin-bottom: 8px;"><b>Chi tiết:</b> ${escapeHtml(err.detail)}</div>` : ''}
+                            <p style="margin: 0 0 10px; font-size: 13px;">Bạn có muốn mình giải thích nguyên nhân tại sao sai và hướng dẫn cách sửa từng bước không?</p>
+                            <button type="button" class="te-chip te-ai-fix-err-btn" style="background: #0284c7; color: #ffffff; border: none; font-weight: 700; padding: 7px 14px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Phân tích &amp; Hướng dẫn sửa lỗi ngay
+                            </button>
+                        </div>
+                    </div>
+                `;
+                const fixBtn = card.querySelector('.te-ai-fix-err-btn');
+                if (fixBtn) {
+                    fixBtn.addEventListener('click', function() {
+                        window.requestAiFixCurrentError(err.errorMsg || '', err.detail || '');
+                    });
+                }
+                list.appendChild(card);
+                list.scrollTop = list.scrollHeight;
+            };
+
+            window.requestAiFixCurrentError = function(errorMsg, detail) {
+                const prompt = `Em làm bài tập gặp sự cố: "${errorMsg}". ${detail ? 'Chi tiết kiểm tra: ' + detail + '.' : ''} Nhờ TechEdu AI phân tích nguyên nhân tại sao lại sai và chỉ dẫn cách sửa từng bước cho chuẩn xác giúp em!`;
+                const input = document.getElementById('ai-input-text');
+                if (input) {
+                    input.value = prompt;
+                    window.handleAiSubmit(new Event('submit'));
+                }
+            };
+
+            // ==========================================
+            // DEMO SCENARIO SIMULATORS (FOR THESIS DEFENSE)
+            // ==========================================
+            window.demoSimulateIdle = function() {
+                window.dismissMascotBubble();
+                setTimeout(() => {
+                    window.triggerMascotIdleHint();
+                }, 300);
+            };
+
+            window.demoSimulateError = function() {
+                window.triggerMascotErrorHelp(
+                    'Lỗi công thức Excel #N/A: Hàm VLOOKUP không tìm thấy giá trị tra cứu',
+                    'Cột E: Bảng tra cứu chưa được cố định bằng phím F4 ($A$2:$C$10)'
+                );
+            };
+
+            window.demoSimulateSuccess = function() {
+                window.triggerMascotSuccess('🎉 Chúc mừng! Bạn đạt 100% điểm bài tập thực hành!');
+            };
+
+            // Inactivity Tracker
+            let lastUserActivityTime = Date.now();
+            let idleHintTriggered = false;
+
+            function resetActivityTimer() {
+                lastUserActivityTime = Date.now();
+            }
+
+            ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'].forEach(evt => {
+                window.addEventListener(evt, resetActivityTimer, { passive: true });
+            });
+
+            setInterval(() => {
+                const now = Date.now();
+                const idleSec = Math.floor((now - lastUserActivityTime) / 1000);
+                const pageType = detectCurrentPageType();
+
+                if (!idleHintTriggered && idleSec >= 40 && (pageType === 'LESSON' || pageType === 'PRACTICE')) {
+                    idleHintTriggered = true;
+                    window.triggerMascotIdleHint();
+                }
+            }, 8000);
+
+            // IntersectionObserver for exercise section
+            function initSectionObserver() {
+                const exerciseEl = document.getElementById('exerciseSection') ||
+                                   document.querySelector('.w3-exercise-container') ||
+                                   document.getElementById('modalLessonQuizForm');
+                if (!exerciseEl) return;
+
+                let observedOnce = false;
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting && !observedOnce) {
+                            observedOnce = true;
+                            window.triggerMascotReadingObservation("Bài tập thực hành & Củng cố");
+                        }
+                    });
+                }, { threshold: 0.25 });
+
+                observer.observe(exerciseEl);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initSectionObserver);
+            } else {
+                initSectionObserver();
+            }
+
+            window.toggleAiExpand = function() {
+                const win = document.getElementById('ai-chat-window');
+                const icon = document.getElementById('ai-expand-icon');
+                if (!win) return;
+                isExpanded = !isExpanded;
+                if (isExpanded) {
+                    win.classList.add('ai-expanded');
+                    if (icon) icon.className = 'fa-solid fa-down-left-and-up-right-to-center';
+                } else {
+                    win.classList.remove('ai-expanded');
+                    if (icon) icon.className = 'fa-solid fa-up-right-and-down-left-from-center';
+                }
+            };
+
+            window.syncContextUI = function() {
+                const bar = document.getElementById('ai-context-bar');
+                const text = document.getElementById('ai-context-text');
+
+                const lessonTitle = window.CURRENT_LESSON_TITLE || null;
+                const lessonId = window.CURRENT_LESSON_ID || null;
+                const classroomTitle = window.CURRENT_CLASSROOM_TITLE || null;
+
+                if (lessonTitle || lessonId) {
+                    if (bar && text) {
+                        bar.style.display = 'flex';
+                        text.innerText = lessonTitle || ('Bài học #' + lessonId);
+                    }
+                } else if (classroomTitle) {
+                    if (bar && text) {
+                        bar.style.display = 'flex';
+                        text.innerText = classroomTitle;
+                    }
+                } else {
+                    if (bar) bar.style.display = 'none';
+                }
+            };
+
+            window.checkAiStatus = async function() {
+                try {
+                    const res = await fetch('/api/ai/status');
+                    await res.json();
+                    const statusText = document.getElementById('ai-status-text');
+                    if (statusText) statusText.innerText = 'Trực tuyến';
+                } catch (err) {
+                    const statusText = document.getElementById('ai-status-text');
+                    if (statusText) statusText.innerText = 'Ngoại tuyến';
+                }
+            };
+
+            window.resetAiChat = function() {
+                const list = document.getElementById('ai-messages-list');
+                if (!list) return;
+                window.setMascotState('idle');
+                list.innerHTML = `
+                    <div class="te-msg-row te-msg-bot">
+                        <div class="te-msg-avatar">
+                            <img src="/images/ai-clippy.png" alt="TechEdu AI" style="width: 24px; height: 24px; object-fit: contain;">
+                        </div>
+                        <div class="te-msg-bubble">
+                            <div class="te-bubble-text">
+                                ✨ Đã làm mới cuộc trò chuyện. Bạn cần mình hỗ trợ gì tiếp theo?
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            window.sendQuickPrompt = function(text) {
+                const input = document.getElementById('ai-input-text');
+                if (!input) return;
+                input.value = text;
+                handleAiSubmit(new Event('submit'));
+            };
+
+            window.handleAiKeyDown = function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleAiSubmit(new Event('submit'));
+                }
+            };
+
+            window.openAiChatWithPrompt = function(promptText) {
+                const win = document.getElementById('ai-chat-window');
+                if (!win) return;
+                if (win.style.display === 'none' || win.style.display === '') {
+                    window.toggleAiChat();
+                }
+                const input = document.getElementById('ai-input-text');
+                if (input) {
+                    input.value = promptText;
+                    window.handleAiSubmit(new Event('submit'));
+                }
+            };
+
+            window.explainQuestionWithAi = async function(questionContent, selectedAnswer, correctAnswer, topic) {
+                const win = document.getElementById('ai-chat-window');
+                if (win && (win.style.display === 'none' || win.style.display === '')) {
+                    window.toggleAiChat();
+                }
+                const list = document.getElementById('ai-messages-list');
+                const userPrompt = `Nhờ AI giải thích câu hỏi: "${questionContent}" (Em chọn: ${selectedAnswer}, Đáp án đúng: ${correctAnswer})`;
+                appendUserMessage(userPrompt);
+                showTypingIndicator();
+                window.setMascotState('thinking');
+
+                try {
+                    const res = await fetch('/api/ai/explain-error', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            questionContent: questionContent,
+                            selectedAnswer: selectedAnswer,
+                            correctAnswer: correctAnswer,
+                            subjectOrTopic: topic || 'Tin học & CNTT'
+                        })
+                    });
+                    const data = await res.json();
+                    hideTypingIndicator();
+                    if (data.success && data.explanation) {
+                        appendBotMessage(data.explanation, []);
+                        window.setMascotState('success', 4000);
+                    } else {
+                        appendBotMessage("Không thể giải thích câu hỏi này lúc này.", []);
+                        window.setMascotState('idle');
+                    }
+                } catch (err) {
+                    hideTypingIndicator();
+                    window.setMascotState('idle');
+                    appendBotMessage("❌ Không thể kết nối tới máy chủ AI.", []);
+                }
+            };
+
+            // Voice Dictation (Web Speech API)
+            window.toggleVoiceInput = function() {
+                const micBtn = document.getElementById('ai-mic-btn');
+                const micIcon = document.getElementById('ai-mic-icon');
+                const input = document.getElementById('ai-input-text');
+
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    alert('Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói. Hãy thử trên Google Chrome hoặc Microsoft Edge nhé!');
+                    return;
+                }
+
+                if (speechRecognizer) {
+                    speechRecognizer.stop();
+                    speechRecognizer = null;
+                    if (micBtn) micBtn.classList.remove('listening');
+                    if (micIcon) micIcon.className = 'fa-solid fa-microphone';
+                    window.setMascotState('idle');
+                    return;
+                }
+
+                speechRecognizer = new SpeechRecognition();
+                speechRecognizer.lang = 'vi-VN';
+                speechRecognizer.continuous = false;
+                speechRecognizer.interimResults = false;
+
+                if (micBtn) micBtn.classList.add('listening');
+                if (micIcon) micIcon.className = 'fa-solid fa-microphone-lines';
+                window.setMascotState('talking');
+
+                speechRecognizer.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    if (input) {
+                        input.value = (input.value ? input.value + ' ' : '') + transcript;
+                        input.focus();
+                    }
+                };
+
+                speechRecognizer.onerror = function() {
+                    if (micBtn) micBtn.classList.remove('listening');
+                    if (micIcon) micIcon.className = 'fa-solid fa-microphone';
+                    speechRecognizer = null;
+                    window.setMascotState('idle');
+                };
+
+                speechRecognizer.onend = function() {
+                    if (micBtn) micBtn.classList.remove('listening');
+                    if (micIcon) micIcon.className = 'fa-solid fa-microphone';
+                    speechRecognizer = null;
+                    window.setMascotState('idle');
+                };
+
+                speechRecognizer.start();
+            };
+
+            window.handleAiSubmit = async function(e) {
+                if (e) e.preventDefault();
+                if (isGenerating) return;
+
+                const input = document.getElementById('ai-input-text');
+                if (!input) return;
+                const question = input.value.trim();
+                if (!question) return;
+
+                input.value = '';
+                input.style.height = 'auto';
+                appendUserMessage(question);
+
+                const courseId = window.CURRENT_COURSE_ID || null;
+                const lessonId = window.CURRENT_LESSON_ID || null;
+
+                isGenerating = true;
+                setSendBtnState(true);
+                showTypingIndicator();
+                window.setMascotState('thinking');
+
+                try {
+                    const response = await fetch('/api/ai/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question, courseId, lessonId })
+                    });
+
+                    const data = await response.json();
+                    hideTypingIndicator();
+                    setSendBtnState(false);
+                    isGenerating = false;
+
+                    if (data.success) {
+                        appendBotMessage(data.answer, data.sources);
+                        window.setMascotState('success', 4500);
+                    } else {
+                        appendBotMessage(data.errorMessage || 'Không thể lấy phản hồi từ AI.', []);
+                        window.setMascotState('idle');
+                    }
+                } catch (err) {
+                    hideTypingIndicator();
+                    setSendBtnState(false);
+                    isGenerating = false;
+                    window.setMascotState('idle');
+                    appendBotMessage('❌ Không thể kết nối tới máy chủ AI. Vui lòng kiểm tra lại mạng hoặc server backend.', []);
+                }
+            };
+
+            function setSendBtnState(loading) {
+                const btn = document.getElementById('ai-send-btn');
+                const icon = document.getElementById('ai-send-icon');
+                if (!btn || !icon) return;
+                btn.disabled = loading;
+                if (loading) {
+                    icon.className = 'fa-solid fa-spinner fa-spin';
+                } else {
+                    icon.className = 'fa-solid fa-paper-plane';
+                }
+            }
+
+            function appendUserMessage(text) {
+                const list = document.getElementById('ai-messages-list');
+                if (!list) return;
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'te-msg-row te-msg-user';
+                msgDiv.innerHTML = `<div class="te-msg-bubble">${escapeHtml(text)}</div>`;
+                list.appendChild(msgDiv);
+                list.scrollTop = list.scrollHeight;
+            }
+
+            function appendBotMessage(markdownText, sources) {
+                const list = document.getElementById('ai-messages-list');
+                if (!list) return;
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'te-msg-row te-msg-bot';
+
+                let citationsHtml = '';
+                if (sources && sources.length > 0) {
+                    citationsHtml = `
+                        <div class="ai-citations-container">
+                            <div class="ai-citations-header">
+                                <i class="fa-solid fa-book-bookmark"></i> Nguồn giáo trình:
+                            </div>
+                    `;
+                    sources.forEach(s => {
+                        citationsHtml += `
+                            <div class="ai-source-card">
+                                <div class="ai-source-meta">
+                                    <span>📄 ${escapeHtml(s.sourceTitle)} (Tr. ${s.pageNumber || 1})</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    citationsHtml += `</div>`;
+                }
+
+                const renderedBody = renderMarkdown(markdownText);
+
+                msgDiv.innerHTML = `
+                    <div class="te-msg-avatar">
+                        <img src="/images/ai-clippy.png" alt="TechEdu AI" style="width: 24px; height: 24px; object-fit: contain;">
+                    </div>
+                    <div class="te-msg-bubble">
+                        <div class="te-bubble-text">${renderedBody}</div>
+                        ${citationsHtml}
+                    </div>
+                `;
+                list.appendChild(msgDiv);
+                list.scrollTop = list.scrollHeight;
+            }
+
+            function showTypingIndicator() {
+                const list = document.getElementById('ai-messages-list');
+                if (!list) return;
+                const typing = document.createElement('div');
+                typing.id = 'ai-typing-active';
+                typing.className = 'te-msg-row te-msg-bot';
+                typing.innerHTML = `
+                    <div class="te-msg-avatar">
+                        <img src="/images/ai-clippy.png" alt="TechEdu AI" style="width: 24px; height: 24px; object-fit: contain;">
+                    </div>
+                    <div class="te-msg-bubble">
+                        <div class="te-typing-box">
+                            <span class="te-typing-dot"></span>
+                            <span class="te-typing-dot"></span>
+                            <span class="te-typing-dot"></span>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(typing);
+                list.scrollTop = list.scrollHeight;
+            }
+
+            function hideTypingIndicator() {
+                const el = document.getElementById('ai-typing-active');
+                if (el) el.remove();
+            }
+
+            function renderMarkdown(text) {
+                if (!text) return '';
+                let raw = escapeHtml(text);
+
+                // Code blocks ```code```
+                raw = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, function(match, lang, code) {
+                    const id = 'code-' + Math.random().toString(36).substring(2, 9);
+                    return `
+                        <div style="position:relative; margin: 10px 0;">
+                            <pre id="${id}"><code>${code.trim()}</code></pre>
+                            <button type="button" class="ai-copy-btn" onclick="copyCodeSnippet('${id}')">
+                                <i class="fa-regular fa-copy"></i> Sao chép
+                            </button>
+                        </div>
+                    `;
+                });
+
+                // Inline code `var`
+                raw = raw.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+                // Bold **text**
+                raw = raw.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+                // Italic *text*
+                raw = raw.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+                // Headings
+                raw = raw.replace(/^### (.*$)/gim, '<h4 style="margin: 8px 0 4px; font-size: 13.5px; font-weight: 700; color: #0c4a6e;">$1</h4>');
+                raw = raw.replace(/^## (.*$)/gim, '<h3 style="margin: 10px 0 6px; font-size: 14.5px; font-weight: 800; color: #0c4a6e;">$1</h3>');
+
+                // Unordered lists
+                raw = raw.replace(/^\s*[-*]\s+(.*)$/gim, '<li>$1</li>');
+                raw = raw.replace(/(<li>[\s\S]*?<\/li>)/gim, '<ul style="margin: 6px 0; padding-left: 20px;">$1</ul>');
+
+                // Line breaks
+                raw = raw.replace(/\n/g, '<br/>');
+
+                return raw;
+            }
+
+            window.copyCodeSnippet = function(elementId) {
+                const el = document.getElementById(elementId);
+                if (!el) return;
+                const text = el.innerText;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Đã sao chép đoạn mã vào clipboard!');
+                }).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    alert('Đã sao chép đoạn mã!');
+                });
+            };
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                return text
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+        })();
+    </script>
+</div>

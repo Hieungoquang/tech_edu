@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Diễn đàn thảo luận</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding-top: 24px;">
+        <div class="container">
+            <!-- Toolbar with Filters -->
+            <div class="toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+                <div class="search" style="flex:1; min-width:240px;">
+                    <input placeholder="Tìm câu hỏi, thắc mắc..." style="width:100%; padding:10px 16px; border:1px solid var(--line); border-radius:20px;">
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openModal('createPostModal')" style="display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-plus"></i> Đăng câu hỏi thảo luận
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="category-pills" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px;">
+                <a th:href="@{/community}" 
+                   class="pill-item" 
+                   th:style="${selectedCategory == null or selectedCategory == 'Tất cả'} ? 'background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; border:1px solid var(--primary); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:600;' : 'background:#fff; color:var(--ink); border:1px solid var(--line); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:500;'">
+                    Tất cả
+                </a>
+                <a th:href="@{/community(category='💡 Mẹo & Thủ thuật')}" 
+                   class="pill-item" 
+                   th:style="${selectedCategory == '💡 Mẹo & Thủ thuật'} ? 'background:#d97706; color:#fff; border:1px solid #d97706; padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:600;' : 'background:#fff; color:var(--ink); border:1px solid var(--line); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:500;'">
+                    💡 Mẹo & Thủ thuật
+                </a>
+                <a th:href="@{/community(category='Excel')}" 
+                   class="pill-item" 
+                   th:style="${selectedCategory == 'Excel' or selectedCategory == 'Microsoft Excel'} ? 'background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; border:1px solid var(--primary); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:600;' : 'background:#fff; color:var(--ink); border:1px solid var(--line); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:500;'">
+                    Microsoft Excel
+                </a>
+                <a th:href="@{/community(category='Word')}" 
+                   class="pill-item" 
+                   th:style="${selectedCategory == 'Word' or selectedCategory == 'Microsoft Word'} ? 'background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; border:1px solid var(--primary); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:600;' : 'background:#fff; color:var(--ink); border:1px solid var(--line); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:500;'">
+                    Microsoft Word
+                </a>
+                <a th:href="@{/community(category='PowerPoint')}" 
+                   class="pill-item" 
+                   th:style="${selectedCategory == 'PowerPoint' or selectedCategory == 'Microsoft PowerPoint'} ? 'background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; border:1px solid var(--primary); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:600;' : 'background:#fff; color:var(--ink); border:1px solid var(--line); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:500;'">
+                    Microsoft PowerPoint
+                </a>
+                <a th:href="@{/community(category='CNTT')}" 
+                   class="pill-item" 
+                   th:style="${selectedCategory == 'CNTT' or selectedCategory == 'CNTT & Khác'} ? 'background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe; border:1px solid var(--primary); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:600;' : 'background:#fff; color:var(--ink); border:1px solid var(--line); padding:6px 14px; border-radius:20px; text-decoration:none; font-size:13px; font-weight:500;'">
+                    CNTT & Khác
+                </a>
+            </div>
+
+            <!-- Discussions List -->
+            <div class="post-list" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="empty-placeholder" th:if="${discussions == null or #lists.isEmpty(discussions)}" style="padding:56px 20px; text-align:center;">
+                    <div class="empty-icon">💬</div>
+                    <h3>Chưa có bài thảo luận nào</h3>
+                    <p>Hãy là người đầu tiên đặt câu hỏi hoặc thảo luận trên diễn đàn!</p>
+                </div>
+
+                <a th:each="item : ${discussions}" th:href="@{/community/post/{id}(id=${item.id})}" class="post-row" style="background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; display:flex; gap:16px; align-items:center; text-decoration:none; color:inherit; box-shadow:var(--shadow-sm); transition:all 0.2s ease;">
+                    <div class="vote" style="text-align:center; background:#f0f7ff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; flex-shrink:0;">
+                        <b style="font-size:16px; color:var(--primary);" th:text="${item.voteCount ?: 0}">0</b>
+                        <br>
+                        <small style="font-size:10px; color:var(--muted);">bình chọn</small>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                            <span th:if="${item.isPinned}" style="font-size:11px; background:#fef3c7; color:#d97706; padding:2px 8px; border-radius:4px; font-weight:700;">📌 Ghim</span>
+                            <span class="tag" th:style="${item.category == '💡 Mẹo & Thủ thuật'} ? 'background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:700;' : 'background:#f0f7ff; color:#0284c7; border:1px solid #dbeafe; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;'" th:text="${item.category ?: 'Excel'}">Excel</span>
+                            <span style="font-size:13px; font-weight:600; color:var(--ink);" th:text="${item.authorName ?: 'Học viên'}">Tên học viên</span>
+                            <span th:if="${item.authorRole == 'ADMIN'}" style="font-size:11px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 8px; border-radius:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+                                <i class="fa-solid fa-crown" style="color:#f59e0b;"></i> Quản trị viên
+                            </span>
+                            <span style="font-size:12px; color:var(--muted);" th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm') : ''}">01/01/2026</span>
+                        </div>
+                        <h3 style="margin:0; font-size:16.5px; font-weight:700; color:var(--ink); line-height:1.45;" th:text="${item.title}">Tiêu đề câu hỏi</h3>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+                        <span style="font-size:13px; font-weight:600; color:var(--muted); display:inline-flex; align-items:center; gap:4px;">
+                            <i class="fa-regular fa-comment"></i> <span th:text="${item.commentCount ?: 0}">0</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right" style="font-size:12px; color: #527a9a;"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Đăng Thảo Luận Mới -->
+    <div id="createPostModal" class="admin-modal" onclick="if(event.target === this) closeModal('createPostModal')">
+        <div class="admin-modal-dialog">
+            <div class="admin-card-header">
+                <h3><i class="fa-solid fa-comments" style="color:var(--primary);"></i> Đăng bài thảo luận / Đặt câu hỏi</h3>
+                <button type="button" class="btn-action" onclick="closeModal('createPostModal')" title="Đóng">✕</button>
+            </div>
+            <form method="post" th:action="@{/community/create}">
+                <div class="admin-card-body" style="display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <label style="font-weight:600;">Tiêu đề câu hỏi / Thảo luận <span style="color:#ef4444;">*</span></label>
+                        <input type="text" name="title" required placeholder="VD: Làm sao để phân biệt VLOOKUP và HLOOKUP trong Excel?">
+                    </div>
+                    <div>
+                        <label style="font-weight:600;">Chuyên mục</label>
+                        <select name="category" style="width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:#fff;">
+                            <option value="💡 Mẹo & Thủ thuật">💡 Mẹo & Thủ thuật</option>
+                            <option value="Microsoft Excel" selected>Microsoft Excel</option>
+                            <option value="Microsoft Word">Microsoft Word</option>
+                            <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                            <option value="CNTT & Khác">CNTT & Khác</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label style="font-weight:600; margin:0;">Nội dung chi tiết thắc mắc <span style="color:#ef4444;">*</span></label>
+                            <span style="font-size:11.5px; color:var(--muted);">Hỗ trợ định dạng HTML (<b>, <i>, <code>, <br>...)</span>
+                        </div>
+                        <div class="formatting-toolbar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; background:#edf6ff; padding:6px 10px; border-radius:6px; border:1px solid var(--line);">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<b>', '</b>')" title="In đậm (Bold)" style="font-weight:800; padding:2px 8px; font-size:12px; background:#fff; min-width:28px;"><b>B</b></button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<i>', '</i>')" title="In nghiêng (Italic)" style="font-style:italic; padding:2px 8px; font-size:12px; background:#fff; min-width:28px;"><i>I</i></button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<h3>', '</h3>')" title="Tiêu đề H3" style="padding:2px 8px; font-size:12px; background:#fff; font-weight:700;">H3</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<ul>\n  <li>', '</li>\n</ul>')" title="Danh sách" style="padding:2px 8px; font-size:12px; background:#fff;"><i class="fa-solid fa-list-ul"></i> Danh sách</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<code>', '</code>')" title="Mã Code" style="padding:2px 8px; font-size:12px; background:#fff; font-family:monospace;">&lt;/&gt; Code</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<mark>', '</mark>')" title="Tô sáng" style="padding:2px 8px; font-size:12px; background:#fff; background:#fef08a;">Highlight</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="insertFormat('userPostContent', '<br>', '')" title="Xuống dòng" style="padding:2px 8px; font-size:12px; background:#fff;">&lt;br&gt;</button>
+                        </div>
+                        <textarea id="userPostContent" name="content" rows="6" required placeholder="Mô tả chi tiết câu hỏi, lỗi thao tác hoặc thắc mắc của bạn..."></textarea>
+                    </div>
+                </div>
+                <div style="padding:16px 24px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('createPostModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi thảo luận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        function openModal(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        function closeModal(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }
+        function insertFormat(textareaId, tagOpen, tagClose) {
+            var textarea = document.getElementById(textareaId);
+            if (!textarea) return;
+            var start = textarea.selectionStart;
+            var end = textarea.selectionEnd;
+            var text = textarea.value;
+            var selected = text.substring(start, end) || 'nội dung';
+            var replacement = tagOpen + selected + (tagClose || '');
+            textarea.value = text.substring(0, start) + replacement + text.substring(end);
+            textarea.focus();
+            textarea.selectionStart = start + tagOpen.length;
+            textarea.selectionEnd = start + tagOpen.length + selected.length;
+        }
+    </script>
+</body>
+</html>
+

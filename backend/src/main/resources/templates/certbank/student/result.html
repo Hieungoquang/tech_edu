@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Kết quả thi mô phỏng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+    <main class="section" style="padding-top: 32px; min-height:80vh;">
+        <div class="container" style="max-width:960px;">
+            <div style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+                <a th:href="@{/practice(tab='mockExams')}" style="color:#0ea5e9; text-decoration:none; font-weight:600;">
+                    &larr; Quay lại danh sách đề thi thử &amp; luyện tập
+                </a>
+                <a th:href="@{/certbank/simulation/exam/{id}/start(id=${exam.id})}" class="btn btn-sm btn-primary" style="background:#0ea5e9; border:none; border-radius:8px; padding:7px 16px; font-weight:700; text-decoration:none;">
+                    <i class="fa-solid fa-rotate-right"></i> Thi lại đề này
+                </a>
+            </div>
+
+            <!-- Result Hero Banner -->
+            <div style="background:#fff; border-radius:16px; border:1px solid #dbeafe; padding:32px; text-align:center; margin-bottom:24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:50%; margin-bottom:16px;"
+                     th:style="${attempt.passed ? 'background:#f0f7ff; color:#0ea5e9;' : 'background:#fef2f2; color:#dc2626;'}">
+                    <i th:class="${attempt.passed ? 'fa-solid fa-trophy' : 'fa-solid fa-triangle-exclamation'}" style="font-size:32px;"></i>
+                </div>
+
+                <h1 style="font-size:26px; font-weight:800; margin:0 0 8px 0;" th:text="${exam.title}">Tên đề thi</h1>
+                <div style="font-size:14px; color:#527a9a; margin-bottom:20px;">
+                    Thí sinh: <b th:text="${attempt.studentName}">Học viên</b> · Hoàn thành trong: <b th:text="${attempt.durationText}">45 phút</b>
+                </div>
+
+                <!-- Big Result Badge -->
+                <div style="display:inline-block; padding:10px 24px; border-radius:30px; font-weight:800; font-size:18px; margin-bottom:24px;"
+                     th:style="${attempt.passed ? 'background:#f0f7ff; color:#0ea5e9; border:2px solid #bae6fd;' : 'background:#fef2f2; color:#dc2626; border:2px solid #fecaca;'}">
+                    <span th:if="${attempt.passed}">KẾT QUẢ: ĐẠT YÊU CẦU CHỨNG CHỈ</span>
+                    <span th:if="${!attempt.passed}">KẾT QUẢ: CHƯA ĐẠT (CẦN TỐI THIỂU <span th:text="${attempt.passScore}">700</span> ĐIỂM)</span>
+                </div>
+
+                <!-- Các cột điểm số -->
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px; max-width:680px; margin:0 auto; text-align:left;">
+                    <div th:if="${attempt.mcqMaxScore != null and attempt.mcqMaxScore > 0}" style="background:#eff6ff; padding:16px; border-radius:12px; border:1px solid #bfdbfe;">
+                        <div style="font-size:12px; color:#1e40af; font-weight:700;">LÝ THUYẾT</div>
+                        <div style="font-size:22px; font-weight:800; color:#1d4ed8; margin:4px 0;" th:text="${attempt.mcqScore} + ' / ' + ${attempt.mcqMaxScore}">340 / 400</div>
+                        <div style="font-size:12px; color:#527a9a;">Đúng <b th:text="${attempt.correctCount}">17</b> / <span th:text="${attempt.questionCount}">20</span> câu</div>
+                    </div>
+                    <div th:if="${attempt.practicalMaxScore != null and attempt.practicalMaxScore > 0}" style="background:#faf5ff; padding:16px; border-radius:12px; border:1px solid #e9d5ff;">
+                        <div style="font-size:12px; color:#6b21a8; font-weight:700;">THỰC HÀNH</div>
+                        <div style="font-size:22px; font-weight:800; color:#7e22ce; margin:4px 0;" th:text="${attempt.practicalScore} + ' / ' + ${attempt.practicalMaxScore}">520 / 600</div>
+                        <div style="font-size:12px; color:#527a9a;">Chấm theo bộ tiêu chí Office</div>
+                    </div>
+                    <div style="background:#f0f7ff; padding:16px; border-radius:12px; border:1px solid #dbeafe;">
+                        <div style="font-size:12px; color:#0369a1; font-weight:700;">TỔNG HỢP ĐIỂM</div>
+                        <div style="font-size:22px; font-weight:800; color:#0ea5e9; margin:4px 0;" th:text="${attempt.totalScore} + ' / ' + ${attempt.maxScore}">860 / 1000</div>
+                        <div style="font-size:12px; color:#527a9a;">Điểm chuẩn: <b th:text="${attempt.passScore}">700</b> đ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chi tiết Chấm phần Thực hành -->
+            <div th:if="${!#lists.isEmpty(submissions)}" style="background:#fff; border-radius:16px; border:1px solid #dbeafe; padding:24px; margin-bottom:24px;">
+                <h3 style="margin-top:0; margin-bottom:16px; color:#0c4a6e;"><i class="fa-solid fa-file-word" style="color:#7c3aed;"></i> Chi tiết chấm tự động phần Thực hành Office</h3>
+                <div th:each="sub : ${submissions}" style="border:1px solid #dbeafe; border-radius:12px; padding:16px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div>
+                            <h4 style="margin:0; font-size:16px;" th:text="${sub.task.title}">Tên bài</h4>
+                            <div style="font-size:12px; color:#527a9a; margin-top:2px;">
+                                File nộp: <b th:text="${sub.originalFileName != null ? sub.originalFileName : 'Chưa nộp file'}">file.docx</b>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:18px; font-weight:800; color:#7c3aed;" th:text="${sub.scaledScore} + ' / ' + ${sub.examScore} + ' điểm'">520 / 600 đ</div>
+                            <div style="font-size:11px; color:#527a9a;" th:text="${sub.gradingSummary}">Tóm tắt</div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng các tiêu chí đạt/chưa đạt -->
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+                        <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                            <tr>
+                                <th style="padding:8px 12px;">Tiêu chí chấm</th>
+                                <th style="padding:8px 12px; width:140px;">Yêu cầu</th>
+                                <th style="padding:8px 12px; width:160px;">Thực tế phát hiện</th>
+                                <th style="padding:8px 12px; width:100px;">Kết quả</th>
+                                <th style="padding:8px 12px; width:80px;">Điểm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${sub.results}" style="border-bottom:1px solid #edf6ff;">
+                                <td style="padding:8px 12px; font-weight:600;" th:text="${r.criteriaName}">Khổ giấy A4</td>
+                                <td style="padding:8px 12px; color:#527a9a;" th:text="${r.expectedValue}">A4</td>
+                                <td style="padding:8px 12px;" th:text="${r.actualValue}">A4</td>
+                                <td style="padding:8px 12px;">
+                                    <span th:if="${r.passed}" style="color:#0ea5e9; font-weight:700;"><i class="fa-solid fa-check"></i> Đạt</span>
+                                    <span th:if="${!r.passed}" style="color:#dc2626; font-weight:700;"><i class="fa-solid fa-xmark"></i> Chưa đạt</span>
+                                </td>
+                                <td style="padding:8px 12px; font-weight:700;" th:text="${r.scoreEarned} + ' đ'">10 đ</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Chi tiết Câu trả lời Trắc nghiệm -->
+            <div th:if="${!#lists.isEmpty(answers)}" style="background:#fff; border-radius:16px; border:1px solid #dbeafe; padding:24px;">
+                <h3 style="margin-top:0; margin-bottom:16px; color:#0c4a6e;"><i class="fa-solid fa-list-check" style="color:#2563eb;"></i> Xem lại câu trả lời phần Trắc nghiệm</h3>
+                <div th:each="ans : ${answers}" style="border:1px solid #dbeafe; border-radius:12px; padding:16px; margin-bottom:14px;"
+                     th:style="${ans.isCorrect ? 'border-left:4px solid #38bdf8; margin-bottom:14px; padding:16px;' : 'border-left:4px solid #ef4444; margin-bottom:14px; padding:16px;'}">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <span style="font-weight:700; font-size:13px;" th:text="'Câu hỏi ' + ${ans.orderIndex}">Câu 1</span>
+                        <span th:if="${ans.isCorrect}" style="color:#0ea5e9; font-weight:700; font-size:12px;"><i class="fa-solid fa-check"></i> Đúng (+<span th:text="${ans.scoreEarned}">20</span> đ)</span>
+                        <span th:if="${!ans.isCorrect}" style="color:#dc2626; font-weight:700; font-size:12px;"><i class="fa-solid fa-xmark"></i> Sai (0 đ)</span>
+                    </div>
+                    <div style="font-weight:600; font-size:14px; color:#0c4a6e; margin-bottom:12px;" th:text="${ans.question.content}">Nội dung</div>
+
+                    <!-- Danh sách đáp án -->
+                    <div style="font-size:13px;">
+                        <div th:each="opt : ${ans.displayOptions}" style="padding:6px 10px; border-radius:6px; margin-bottom:4px;"
+                             th:style="${opt.isCorrect ? 'background:#f0f7ff; color:#0369a1; font-weight:600;' : (ans.isSelected(opt.id) ? 'background:#fef2f2; color:#991b1b;' : 'color:#2b5b7c;')}">
+                            <span th:text="${opt.letter} + ')'">A)</span> <span th:text="${opt.content}">Phương án</span>
+                            <span th:if="${opt.isCorrect}" style="font-size:11px; margin-left:8px; color:#0ea5e9;">(Đáp án đúng)</span>
+                            <span th:if="${ans.isSelected(opt.id) and !opt.isCorrect}" style="font-size:11px; margin-left:8px; color:#dc2626;">(Bạn đã chọn)</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${ans.question.explanation != null and !ans.question.explanation.isBlank()}" style="margin-top:10px; padding:10px; background:#f0f7ff; border-radius:6px; font-size:12px; color:#2b5b7c;">
+                        <b>Giải thích:</b> <span th:text="${ans.question.explanation}">Giải thích...</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

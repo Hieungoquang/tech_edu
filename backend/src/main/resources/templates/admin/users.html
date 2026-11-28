@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Người dùng | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Quản lý & Phân quyền Người dùng (User Management)</h1>
+                    <p>Thêm mới, chỉ định vai trò (Admin, Giảng viên, Học viên), khóa tài khoản (Ban) hoặc hỗ trợ reset mật khẩu.</p>
+                </div>
+                <button type="button" onclick="openModal('addUserModal')" class="btn btn-primary">
+                    <i class="fa-solid fa-user-plus"></i> Thêm người dùng mới
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <input type="text" id="userSearchInput" onkeyup="filterUsers()" placeholder="Tìm theo Tên, Username, Email..." style="width:280px;">
+                <select id="userRoleFilter" onchange="filterUsers()">
+                    <option value="">Tất cả vai trò</option>
+                    <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                    <option value="INSTRUCTOR">Giảng viên (INSTRUCTOR)</option>
+                    <option value="STUDENT">Học viên (STUDENT)</option>
+                </select>
+                <select id="userStatusFilter" onchange="filterUsers()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="ACTIVE">Đang hoạt động (Active)</option>
+                    <option value="BANNED">Đã bị khóa (Banned)</option>
+                </select>
+            </div>
+
+            <!-- User Table -->
+            <div class="admin-card">
+                <div class="data-table-wrap">
+                    <table class="data-table" id="userTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Người dùng</th>
+                                <th>Email</th>
+                                <th>Vai trò (Role)</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${users}" class="user-row"
+                                th:data-role="${u.role != null ? u.role.toUpperCase() : 'STUDENT'}"
+                                th:data-status="${u.isActive != false ? 'ACTIVE' : 'BANNED'}">
+                                <td th:text="${u.id}">1</td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <div class="avatar-sm"
+                                             th:style="${u.role == 'ADMIN'} ? 'background:linear-gradient(135deg, #0ea5e9, #0284c7);' : (${u.role == 'INSTRUCTOR'} ? 'background:#f0f7ff; color:#0c4a6e; border:1px solid #dbeafe;' : 'background:#527a9a;')"
+                                             th:text="${u.fullName != null && !#strings.isEmpty(u.fullName) ? #strings.substring(u.fullName,0,1) : (#strings.substring(u.userName,0,1))}">U</div>
+                                        <div>
+                                            <b th:text="${u.fullName != null && !#strings.isEmpty(u.fullName) ? u.fullName : u.userName}">Họ tên</b>
+                                            <div style="font-size:0.75rem; color:var(--muted);" th:text="'@' + ${u.userName}">@username</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${u.email}">email@example.com</td>
+                                <td>
+                                    <span th:if="${u.role == 'ADMIN'}" class="badge-status role-admin"><i class="fa-solid fa-crown"></i> ADMIN</span>
+                                    <span th:if="${u.role == 'INSTRUCTOR'}" class="badge-status role-instructor"><i class="fa-solid fa-chalkboard-user"></i> INSTRUCTOR</span>
+                                    <span th:if="${u.role != 'ADMIN' && u.role != 'INSTRUCTOR'}" class="badge-status role-student"><i class="fa-solid fa-user"></i> STUDENT</span>
+                                </td>
+                                <td>
+                                    <span th:if="${u.isActive != false}" class="badge-status active"><i class="fa-solid fa-check"></i> Hoạt động</span>
+                                    <span th:if="${u.isActive == false}" class="badge-status banned"><i class="fa-solid fa-lock"></i> Đã khóa</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex; gap:6px;">
+                                        <!-- Button Edit User Info -->
+                                        <button type="button" class="btn-action edit" title="Sửa thông tin tài khoản"
+                                                th:data-id="${u.id}"
+                                                th:data-fullname="${u.fullName}"
+                                                th:data-username="${u.userName}"
+                                                th:data-email="${u.email}"
+                                                th:data-role="${u.role}"
+                                                th:data-isactive="${u.isActive}"
+                                                onclick="openEditUserModal(this)">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+
+                                        <!-- Form Toggle Status (Ban / Unban) -->
+                                        <form method="post" th:action="@{/admin/users/toggle-status}" style="display:inline;">
+                                            <input type="hidden" name="userId" th:value="${u.id}">
+                                            <button type="submit" class="btn-action" th:classappend="${u.isActive != false} ? ' danger' : ' success'"
+                                                    th:title="${u.isActive != false} ? 'Khóa tài khoản' : 'Mở khóa tài khoản'">
+                                                <i class="fa-solid" th:classappend="${u.isActive != false} ? ' fa-lock' : ' fa-lock-open'"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Button Edit Role -->
+                                        <button type="button" class="btn-action" title="Đổi vai trò"
+                                                th:data-id="${u.id}"
+                                                th:data-username="${u.userName}"
+                                                th:data-role="${u.role}"
+                                                onclick="openRoleModal(this)">
+                                            <i class="fa-solid fa-user-gear"></i>
+                                        </button>
+
+                                        <!-- Button Delete User -->
+                                        <button type="button" class="btn-action danger" title="Xóa tài khoản vĩnh viễn"
+                                                th:data-id="${u.id}"
+                                                th:data-username="${u.userName}"
+                                                onclick="confirmDeleteUser(this)">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${users == null || users.isEmpty()}">
+                                <td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Chưa có dữ liệu người dùng trong hệ thống.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Thêm Người Dùng & Cấp Tài Khoản -->
+            <div id="addUserModal" class="admin-modal" onclick="if(event.target === this) closeModal('addUserModal')">
+                <div class="admin-modal-dialog" style="max-width: 600px; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: none;">
+                    <!-- Modal Header -->
+                    <div class="admin-card-header" style="padding: 20px 24px; border-bottom: 1px solid #edf6ff; display: flex; align-items: center; justify-content: space-between; background: #fff;">
+                        <h3 style="font-size: 1.25rem; font-weight: 700; color: #0c4a6e; display: flex; align-items: center; gap: 10px; margin: 0;">
+                            <i class="fa-solid fa-user-plus" style="color: #0ea5e9; font-size: 1.4rem;"></i>
+                            Cấp mới tài khoản & Phân quyền
+                        </h3>
+                        <button type="button" class="btn-action" onclick="closeModal('addUserModal')" title="Đóng" style="border: none; background: #f0f7ff; color: #0ea5e9; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; transition: all 0.2s;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Modal Form -->
+                    <form method="post" th:action="@{/admin/users/create}">
+                        <input type="hidden" name="redirect" value="/admin/users">
+                        <div class="admin-card-body" style="padding: 24px; display: flex; flex-direction: column; gap: 18px; background: #fff;">
+                            
+                            <!-- Full Name -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Tên người dùng *</label>
+                                <input type="text" name="fullName" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <!-- Username -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Tên đăng nhập (Username) *</label>
+                                    <input type="text" name="username" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                </div>
+                                <!-- Email -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Địa chỉ Email liên hệ *</label>
+                                    <input type="email" name="email" required style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <!-- Role -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Chỉ định Vai trò *</label>
+                                    <select name="role" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-weight: 600; color: #0c4a6e; outline: none; background: #fff; cursor: pointer; transition: all 0.2s;">
+                                        <option value="STUDENT" selected>Học viên</option>
+                                        <option value="INSTRUCTOR">Giảng viên</option>
+                                        <option value="ADMIN">Quản trị viên</option>
+                                    </select>
+                                </div>
+                                <!-- Password -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 6px;">Mật khẩu khởi tạo *</label>
+                                    <div style="position: relative;">
+                                        <input type="password" name="password" id="modalPasswordInput" value="12345678" required style="width: 100%; padding: 11px 40px 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none; transition: all 0.2s; font-family: inherit;">
+                                        <button type="button" onclick="toggleModalPasswordVisibility()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #527a9a; cursor: pointer; font-size: 1rem; padding: 0;">
+                                            <i class="fa-solid fa-eye" id="modalPasswordEyeIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Permissions UI Mockup -->
+                            <div>
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #2b5b7c; margin-bottom: 8px;">Quyền hạn chi tiết (Theo vai trò)</label>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f0f7ff; padding: 14px; border-radius: 10px; border: 1px solid #dbeafe;">
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" checked disabled style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9; cursor: not-allowed;">
+                                        Học tập & Làm bài tập
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" checked disabled style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9; cursor: not-allowed;">
+                                        Xem tiến độ cá nhân
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" checked disabled style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9; cursor: not-allowed;">
+                                        Tham gia thi thử
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #2b5b7c; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" disabled style="width: 15px; height: 15px; border-radius: 4px; accent-color: #0ea5e9; cursor: not-allowed;">
+                                        Quản lý hệ thống (Admin)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="padding: 16px 24px; background: #f0f7ff; border-top: 1px solid #edf6ff; display: flex; justify-content: flex-end; gap: 12px; border-radius: 0 0 16px 16px;">
+                            <button type="button" class="btn" onclick="closeModal('addUserModal')" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #2b5b7c; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s;">
+                                Hủy bỏ
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                Cấp tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Sửa Thông Tin Người Dùng -->
+            <div id="editUserModal" class="admin-modal" onclick="if(event.target === this) closeModal('editUserModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-user-pen" style="color:#0ea5e9; margin-right:6px;"></i> Chỉnh sửa thông tin tài khoản</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('editUserModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/users/update}">
+                        <input type="hidden" name="userId" id="editUserId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Họ và Tên *</label>
+                                <input type="text" name="fullName" id="editFullName" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tên đăng nhập (Username) *</label>
+                                    <input type="text" name="username" id="editUsername" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Email liên hệ *</label>
+                                    <input type="email" name="email" id="editEmail" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Vai trò (Role)</label>
+                                    <select name="role" id="editRole" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="STUDENT">Học viên (STUDENT)</option>
+                                        <option value="INSTRUCTOR">Giảng viên (INSTRUCTOR)</option>
+                                        <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Trạng thái hoạt động</label>
+                                    <select name="isActive" id="editIsActive" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                        <option value="true">Đang hoạt động (Active)</option>
+                                        <option value="false">Đã khóa (Banned)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Đặt lại Mật khẩu mới (Bỏ trống nếu không đổi)</label>
+                                <input type="password" name="password" placeholder="Nhập mật khẩu mới nếu muốn đổi..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('editUserModal')">Đóng</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Đổi Vai Trò -->
+            <div id="changeRoleModal" class="admin-modal" onclick="if(event.target === this) closeModal('changeRoleModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-user-gear" style="color:#0ea5e9; margin-right:6px;"></i> Thay đổi vai trò: <span id="targetUsername"></span></h3>
+                        <button type="button" class="btn-action" onclick="closeModal('changeRoleModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/users/change-role}">
+                        <input type="hidden" name="userId" id="targetUserId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Chọn Vai trò mới</label>
+                                <select name="role" id="selectUserRole" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); font-weight:600;">
+                                    <option value="STUDENT">Học viên (STUDENT)</option>
+                                    <option value="INSTRUCTOR">Giảng viên (INSTRUCTOR)</option>
+                                    <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('changeRoleModal')">Hủy</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Lưu vai trò</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Xác Nhận Xóa Tài Khoản -->
+            <div id="deleteUserModal" class="admin-modal" onclick="if(event.target === this) closeModal('deleteUserModal')">
+                <div class="admin-modal-dialog">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; margin-right:6px;"></i> Xác nhận xóa tài khoản</h3>
+                        <button type="button" class="btn-action" onclick="closeModal('deleteUserModal')" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form method="post" th:action="@{/admin/users/delete}">
+                        <input type="hidden" name="userId" id="deleteUserId">
+                        <div class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                            <p style="font-size:0.95rem; color:var(--ink); margin:0;">
+                                Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản <b id="deleteUsername" style="color:#ef4444;"></b> không? Hành động này không thể hoàn tác!
+                            </p>
+                        </div>
+                        <div style="padding:14px 22px; background:#f0f7ff; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('deleteUserModal')">Hủy bỏ</button>
+                            <button type="submit" class="btn btn-sm btn-primary" style="background:#dc2626; border-color:#dc2626;">Xóa vĩnh viễn</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                function openModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.add('open');
+                        el.style.display = 'grid';
+                        document.body.style.overflow = 'hidden';
+                    }
+                }
+                function closeModal(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.classList.remove('open');
+                        el.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                }
+
+                function openEditUserModal(id, fullName, username, email, role, isActive) {
+                    if (typeof id === 'object' && id !== null) {
+                        var btn = id;
+                        id = btn.getAttribute('data-id');
+                        fullName = btn.getAttribute('data-fullname');
+                        username = btn.getAttribute('data-username');
+                        email = btn.getAttribute('data-email');
+                        role = btn.getAttribute('data-role');
+                        isActive = btn.getAttribute('data-isactive') === 'true';
+                    }
+                    document.getElementById('editUserId').value = id || '';
+                    document.getElementById('editFullName').value = fullName || '';
+                    document.getElementById('editUsername').value = username || '';
+                    document.getElementById('editEmail').value = email || '';
+                    document.getElementById('editRole').value = role ? role.toUpperCase() : 'STUDENT';
+                    document.getElementById('editIsActive').value = (isActive === true || isActive === 'true') ? 'true' : 'false';
+                    openModal('editUserModal');
+                }
+
+                function openRoleModal(userId, username, role) {
+                    if (typeof userId === 'object' && userId !== null) {
+                        var btn = userId;
+                        userId = btn.getAttribute('data-id');
+                        username = btn.getAttribute('data-username');
+                        role = btn.getAttribute('data-role');
+                    }
+                    document.getElementById('targetUserId').value = userId || '';
+                    document.getElementById('targetUsername').innerText = username || '';
+                    document.getElementById('selectUserRole').value = role ? role.toUpperCase() : 'STUDENT';
+                    openModal('changeRoleModal');
+                }
+
+                function confirmDeleteUser(userId, username) {
+                    if (typeof userId === 'object' && userId !== null) {
+                        var btn = userId;
+                        userId = btn.getAttribute('data-id');
+                        username = btn.getAttribute('data-username');
+                    }
+                    document.getElementById('deleteUserId').value = userId || '';
+                    document.getElementById('deleteUsername').innerText = username || '';
+                    openModal('deleteUserModal');
+                }
+
+                // Close when pressing Escape
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.admin-modal.open').forEach(function(modal) {
+                            modal.classList.remove('open');
+                            modal.style.display = 'none';
+                        });
+                        document.body.style.overflow = '';
+                    }
+                });
+
+                function filterUsers() {
+                    var input = document.getElementById('userSearchInput').value.toLowerCase();
+                    var roleFilter = document.getElementById('userRoleFilter').value.toUpperCase();
+                    var statusFilter = document.getElementById('userStatusFilter').value.toUpperCase();
+
+                    var rows = document.querySelectorAll('#userTable tbody tr.user-row');
+                    rows.forEach(function(row) {
+                        var text = row.innerText.toLowerCase();
+                        var role = row.getAttribute('data-role');
+                        var status = row.getAttribute('data-status');
+
+                        var matchText = text.includes(input);
+                        var matchRole = !roleFilter || role === roleFilter;
+                        var matchStatus = !statusFilter || status === statusFilter;
+
+                        if (matchText && matchRole && matchStatus) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                }
+                function toggleModalPasswordVisibility() {
+                    const passInput = document.getElementById('modalPasswordInput');
+                    const eyeIcon = document.getElementById('modalPasswordEyeIcon');
+                    if (passInput && eyeIcon) {
+                        if (passInput.type === 'password') {
+                            passInput.type = 'text';
+                            eyeIcon.classList.remove('fa-eye');
+                            eyeIcon.classList.add('fa-eye-slash');
+                        } else {
+                            passInput.type = 'password';
+                            eyeIcon.classList.remove('fa-eye-slash');
+                            eyeIcon.classList.add('fa-eye');
+                        }
+                    }
+                }
+            </script>
+        </main>
+    </div>
+
+</body>
+</html>

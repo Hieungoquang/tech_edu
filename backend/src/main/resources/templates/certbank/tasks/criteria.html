@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bộ tiêu chí chấm bài thực hành | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+    <div th:replace="~{admin/layout/base :: aside}"></div>
+
+    <div class="admin-main">
+        <div th:replace="~{admin/layout/base :: header}"></div>
+
+        <main class="admin-content" style="padding: 24px;">
+            <div style="margin-bottom:16px;">
+                <a th:href="@{/certbank/practical-tasks(subjectId=${task.subject.id})}" style="color:#0ea5e9; text-decoration:none; font-weight:600;">
+                    &larr; Quay lại danh sách bài thực hành
+                </a>
+            </div>
+
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <div>
+                    <h2><i class="fa-solid fa-list-check" style="color:#0ea5e9; margin-right:8px;"></i> Tiêu chí chấm: <span th:text="${task.title}">Tên bài</span></h2>
+                    <p style="color:#527a9a; font-size:14px;">Cấu hình các tiêu chí tự động đọc và kiểm tra nội dung file nộp của học viên qua Apache POI.</p>
+                </div>
+                <button class="btn btn-primary" onclick="document.getElementById('modalAddCriterion').style.display='flex'">
+                    <i class="fa-solid fa-plus"></i> Thêm tiêu chí
+                </button>
+            </div>
+
+            <!-- Criteria Table -->
+            <div class="admin-card" style="background:#fff; border-radius:12px; border:1px solid #dbeafe; overflow:hidden;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; text-align:left;">
+                    <thead style="background:#f0f7ff; border-bottom:1px solid #dbeafe;">
+                        <tr>
+                            <th style="padding:12px 16px; width:60px;">STT</th>
+                            <th style="padding:12px 16px;">Tên tiêu chí</th>
+                            <th style="padding:12px 16px; width:180px;">Loại kiểm tra</th>
+                            <th style="padding:12px 16px;">Giá trị mong đợi</th>
+                            <th style="padding:12px 16px; width:100px;">Điểm</th>
+                            <th style="padding:12px 16px; width:80px; text-align:center;">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(criteriaList)}">
+                            <td colspan="6" style="text-align:center; padding:32px; color: #527a9a;">Chưa có tiêu chí chấm nào. Hãy bấm "+ Thêm tiêu chí" để cấu hình.</td>
+                        </tr>
+                        <tr th:each="c, iter : ${criteriaList}" style="border-bottom:1px solid #edf6ff;">
+                            <td style="padding:12px 16px;" th:text="${iter.count}">1</td>
+                            <td style="padding:12px 16px; font-weight:600; color:#0c4a6e;" th:text="${c.name}">Khổ giấy A4</td>
+                            <td style="padding:12px 16px;">
+                                <span style="font-size:12px; font-family:monospace; background:#eff6ff; color:#2563eb; padding:3px 8px; border-radius:4px; font-weight:600;" th:text="${c.criterionType}">PAGE_SIZE</span>
+                            </td>
+                            <td style="padding:12px 16px; color:#2b5b7c;" th:text="${c.expectedValue}">A4</td>
+                            <td style="padding:12px 16px; font-weight:700; color:#0ea5e9;" th:text="${c.score} + ' đ'">10 đ</td>
+                            <td style="padding:12px 16px; text-align:center;">
+                                <form th:action="@{/certbank/practical-tasks/criteria/delete/{critId}(critId=${c.id})}" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa tiêu chí này?');">
+                                    <button type="submit" style="width:32px; height:32px; border:1px solid #dbeafe; border-radius:6px; background:#fff; color:#ef4444; cursor:pointer;" title="Xóa tiêu chí"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Modal Add Criterion -->
+            <div id="modalAddCriterion" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(2px); z-index:9999; justify-content:center; align-items:center;" onclick="if(event.target.id==='modalAddCriterion') this.style.display='none';">
+                <div style="background:#fff; width:550px; border-radius:12px; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-plus-circle" style="color:#0ea5e9;"></i> Thêm tiêu chí chấm tự động</h3>
+                        <button type="button" onclick="document.getElementById('modalAddCriterion').style.display='none'" style="border:none; background:none; font-size:20px; cursor:pointer; color:#527a9a;">&times;</button>
+                    </div>
+                    <form th:action="@{/certbank/practical-tasks/{id}/criteria/add(id=${task.id})}" method="post">
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Tên tiêu chí</label>
+                            <input type="text" name="name" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;" placeholder="vd: Khổ giấy A4, Căn lề, Font chữ Arial..."/>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Loại tiêu chí chấm (Automatic POI Inspector)</label>
+                            <select name="criterionType" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">
+                                <option th:each="def : ${criterionTypes}" th:value="${def.code}" th:text="${def.label} + ' (' + ${def.code} + ')'"></option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Giá trị mong đợi (Expected Value)</label>
+                            <input type="text" name="expectedValue" style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;" placeholder="vd: A4 hoặc Arial hoặc top=2;bottom=2..."/>
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <label style="font-weight:600; font-size:13px; display:block; margin-bottom:4px;">Điểm số</label>
+                            <input type="number" name="score" value="10.0" step="0.5" required style="width:100%; padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;"/>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('modalAddCriterion').style.display='none'">Hủy</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu tiêu chí</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const m = document.getElementById('modalAddCriterion');
+                if (m) m.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

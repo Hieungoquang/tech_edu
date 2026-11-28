@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Bộ Flashcard của tôi</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <main class="section">
+        <div class="container">
+            <h1>Bộ Flashcard của tôi</h1>
+
+            <div th:if="${cardSets == null or #lists.isEmpty(cardSets)}" class="empty-placeholder" style="padding:48px 20px; text-align:center;">
+                <div class="empty-icon" style="font-size:48px; margin-bottom:12px;">🗂️</div>
+                <h3 style="font-size:20px; font-weight:700;">Hiện chưa có dữ liệu</h3>
+                <p style="color:var(--muted); max-width:520px; margin:12px auto;">Bạn chưa có bộ flashcard nào. Tạo bộ flashcard mới để bắt đầu ôn tập.</p>
+                <a th:href="@{/flashcards/create}" class="btn btn-primary">Tạo bộ flashcard</a>
+            </div>
+
+            <div th:if="${cardSets != null and !#lists.isEmpty(cardSets)}">
+                <ul class="list">
+                    <li th:each="s : ${cardSets}">
+                        <a th:href="@{/flashcards/set/{id}(id=${s.id})}" th:text="${s.title} + ' (' + ${s.cards.size()} + ')'">Bộ thẻ</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

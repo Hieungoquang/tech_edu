@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thông báo Lớp học | Giảng viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{instructor/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{instructor/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <div class="page-title-wrap">
+                <div>
+                    <h1>Gửi Thông báo Lớp học (Announcements)</h1>
+                    <p>Gửi thông báo cập nhật bài giảng, lịch livestream Q&amp;A hoặc nhắc nhở hạn nộp bài tập cho học viên.</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; font-size:0.9rem;" th:text="${success}"></div>
+            <div th:if="${error}" style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-weight:600; font-size:0.9rem;" th:text="${error}"></div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+                <!-- Form Broadcast Announcement -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-bullhorn" style="color:var(--primary); margin-right:6px;"></i> Tạo thông báo mới</h3>
+                    </div>
+                    <form th:action="@{/instructor/announcements/send}" method="post" class="admin-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Khóa học nhận thông báo *</label>
+                            <select name="courseId" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                                <option value="">Tất cả học viên đã đăng ký khóa học</option>
+                                <option th:each="c : ${courses}" th:value="${c.id}"
+                                        th:text="${c.title} + ' (' + (${enrollCounts[c.id] != null ? enrollCounts[c.id] : 0}) + ' học viên)'">Khóa học</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Tiêu đề thông báo *</label>
+                            <input type="text" name="title" required placeholder="VD: Lịch Livestream giải đáp thắc mắc cuối tuần này" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);">
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Nội dung thông báo *</label>
+                            <textarea name="content" rows="5" required placeholder="Chào các bạn học viên, vào lúc 20h00 tối thứ Bảy tuần này..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--line);"></textarea>
+                        </div>
+
+                        <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer;">
+                            <input type="checkbox" name="sendEmail" value="true"> Gửi kèm email thông báo tự động (Notification Mail)
+                        </label>
+
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Phát thông báo ngay</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- History Announcements -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Lịch sử thông báo đã gửi gần đây</h3>
+                    </div>
+                    <div class="admin-card-body" style="display:flex; flex-direction:column; gap:12px; max-height:520px; overflow-y:auto;">
+                        <div th:if="${recentAnnouncements == null or recentAnnouncements.isEmpty()}" style="text-align:center; padding:24px; color:var(--muted); font-size:0.88rem;">
+                            Chưa có thông báo nào được phát đi.
+                        </div>
+                        <div th:each="ann : ${recentAnnouncements}" style="padding:12px; border:1px solid var(--line); border-radius:8px; background:#fafbfc;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px; gap:8px;">
+                                <b style="font-size:0.88rem; color:var(--ink);" th:text="${ann.title}">Tiêu đề</b>
+                                <span style="font-size:0.75rem; color:var(--muted); white-space:nowrap;" th:text="${ann.createdAt != null ? #temporals.format(ann.createdAt, 'HH:mm dd/MM') : '--'}">--</span>
+                            </div>
+                            <p style="font-size:0.82rem; color:#527a9a; margin:0;" th:text="${ann.message}">Nội dung</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

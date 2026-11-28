@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Lịch Sử Bài Thực Hành & Chấm Tự Động | TechEdu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .history-card {
+            background: #ffffff;
+            border: 1px solid var(--line, #dbeafe);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+        }
+        .history-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border-color: #527a9a;
+        }
+        .score-pill {
+            font-size: 20px;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .score-pill.passed {
+            background: #f0f7ff;
+            color: #0ea5e9;
+            border: 1.5px solid #bae6fd;
+        }
+        .score-pill.failed {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1.5px solid #fecaca;
+        }
+        .type-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+        .type-excel { background: #e0f2fe; color: #0369a1; }
+        .type-word { background: #dbeafe; color: #1e40af; }
+        .type-powerpoint { background: #ffedd5; color: #9a3412; }
+    </style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar('practice')}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding-top: 24px;">
+        <div class="container">
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <a th:href="@{/courses}" class="btn btn-outline" style="background:#fff; color:var(--ink); border-radius:10px; font-size:13.5px; padding:8px 14px;">
+                    <i class="fa-solid fa-graduation-cap"></i> Khóa học của tôi
+                </a>
+                <a th:href="@{/practice}" class="btn btn-primary" style="border-radius:10px; font-size:13.5px; padding:8px 14px;">
+                    <i class="fa-solid fa-trophy"></i> Luyện tập &amp; Thi thử
+                </a>
+            </div>
+            <!-- Empty State -->
+            <div th:if="${results == null or #lists.isEmpty(results)}" class="empty-placeholder" style="padding: 64px 20px; text-align: center; background: #ffffff; border-radius: 16px; border: 1.5px dashed var(--line);">
+                <div style="font-size: 56px; margin-bottom: 14px;">📑</div>
+                <h3 style="font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 8px;">Bạn chưa nộp bài thực hành nào</h3>
+                <p style="font-size: 14.5px; color: var(--muted); max-width: 500px; margin: 0 auto 20px;">Hãy vào các bài học có bài tập thực hành (Word, Excel, PowerPoint) để tải đề và nộp bài thẩm định tự động nhé!</p>
+                <a th:href="@{/courses}" class="btn btn-primary">Khám phá các khóa học ➔</a>
+            </div>
+
+            <!-- List of Results -->
+            <div th:if="${results != null and !#lists.isEmpty(results)}">
+                <div class="history-card" th:each="r : ${results}">
+                    <div style="display: flex; gap: 16px; align-items: center; flex: 1; min-width: 280px;">
+                        <!-- Score Pill -->
+                        <div class="score-pill" th:classappend="${r.isPassed} ? 'passed' : 'failed'">
+                            <span th:text="${#numbers.formatDecimal(r.score, 1, 1)}">8.5</span>
+                            <small style="font-size: 12px; font-weight: 600;">/10</small>
+                        </div>
+
+                        <!-- Info -->
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                <span class="badge" th:style="${r.isPassed} ? 'background:#f0f7ff; color:#0369a1;' : 'background:#fef2f2; color:#991b1b;'" th:text="${r.isPassed} ? '✓ ĐẠT YÊU CẦU' : '✗ CHƯA ĐẠT'">ĐẠT</span>
+                                <span style="font-size: 12.5px; color: var(--muted);" th:text="${#temporals.format(r.gradedAt, 'dd/MM/yyyy HH:mm')}">25/09/2026 10:30</span>
+                            </div>
+
+                            <h3 style="margin: 0 0 6px 0; font-size: 16.5px; font-weight: 700; color: var(--ink);">
+                                <span th:if="${lessonMap.get(r.lessonId) != null}" th:text="${lessonMap.get(r.lessonId).title}">Tên bài học thực hành</span>
+                                <span th:unless="${lessonMap.get(r.lessonId) != null}">Bài thực hành Tin học văn phòng</span>
+                            </h3>
+
+                            <p style="margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.4;" th:text="${r.summary}">Nhận xét tóm tắt kết quả chấm điểm...</p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <a th:if="${lessonMap.get(r.lessonId) != null}" th:href="@{/courses/lesson(courseId=${lessonMap.get(r.lessonId).courseId}, lessonId=${r.lessonId})}" class="btn btn-outline" style="font-size: 13px;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Vào bài học
+                        </a>
+                        <a th:href="@{/practice/result/{id}(id=${r.id})}" class="btn btn-primary" style="font-size: 13px; font-weight: 700;">
+                            <i class="fa-solid fa-chart-simple"></i> Xem bảng Rubric ➔
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

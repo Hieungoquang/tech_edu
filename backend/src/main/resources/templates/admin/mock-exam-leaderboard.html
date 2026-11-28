@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Bảng Xếp Hạng Cuộc Thi | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .rank-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .rank-1 { background: #fef08a; color: #854d0e; border: 2px solid #eab308; box-shadow: 0 2px 6px rgba(234, 179, 8, 0.3); }
+        .rank-2 { background: #dbeafe; color: #2b5b7c; border: 2px solid #94a3b8; }
+        .rank-3 { background: #ffedd5; color: #9a3412; border: 2px solid #f97316; }
+        .rank-other { background: #edf6ff; color: #527a9a; }
+    </style>
+</head>
+<body class="admin-layout">
+
+    <aside th:replace="~{admin/layout/base :: aside}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/layout/base :: header}"></header>
+
+        <main class="admin-content">
+            <!-- Header Navigation Title -->
+            <div class="page-title-wrap" style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <a th:href="@{/admin/mock-exams}" class="btn btn-secondary btn-sm" style="display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại
+                    </a>
+                    <div>
+                        <h1 style="margin:0; font-size:1.4rem;">
+                            <i class="fa-solid fa-trophy" style="color:#d97706; margin-right:6px;"></i>
+                            Bảng Xếp Hạng Cuộc Thi: <span th:text="${exam.title}" style="color:#0284c7;">Tên cuộc thi</span>
+                        </h1>
+                        <p style="margin-top:4px; font-size:0.85rem; color:var(--muted);">
+                            <span class="badge-status role-instructor" th:text="${exam.category != null ? exam.category : 'Microsoft Word'}">Word</span> · 
+                            <span class="badge-status active" th:text="${exam.type}">Cuộc thi</span> · 
+                            <strong th:text="${totalParticipants} + ' học viên đã tham gia'" style="color:var(--dark);">0 học viên</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Data Table -->
+            <div class="admin-card">
+                <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3><i class="fa-solid fa-medal" style="color:#eab308; margin-right:6px;"></i> Xếp Hạng Thành Tích Học Viên</h3>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:70px; text-align:center;">Hạng</th>
+                                <th>Học viên</th>
+                                <th>Email</th>
+                                <th style="text-align:center;">Điểm số</th>
+                                <th style="text-align:center;">Số câu đúng</th>
+                                <th>Thời gian Nộp bài</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="row : ${leaderboard}">
+                                <td style="text-align:center;">
+                                    <span class="rank-badge" 
+                                          th:classappend="${row.rank == 1} ? ' rank-1' : (${row.rank == 2} ? ' rank-2' : (${row.rank == 3} ? ' rank-3' : ' rank-other'))"
+                                          th:text="${row.rank}">1</span>
+                                </td>
+                                <td>
+                                    <b th:text="${row.userName}" style="color:var(--dark);">Tên học viên</b>
+                                    <i th:if="${row.rank == 1}" class="fa-solid fa-crown" style="color:#eab308; margin-left:6px;" title="Quán quân"></i>
+                                </td>
+                                <td th:text="${row.userEmail}">email@school.edu.vn</td>
+                                <td style="text-align:center;">
+                                    <b th:text="${row.score} + ' / 100'" style="color:#0ea5e9; font-size:1rem;">100</b>
+                                </td>
+                                <td style="text-align:center;" th:text="${row.correctAnswers} + ' / ' + ${row.totalQuestions}">40/40</td>
+                                <td th:text="${row.completedAt != null ? #temporals.format(row.completedAt, 'HH:mm:ss dd/MM/yyyy') : 'N/A'}">Thời gian</td>
+                            </tr>
+                            <tr th:if="${leaderboard == null || leaderboard.isEmpty()}">
+                                <td colspan="6" style="text-align:center; color:var(--muted); padding:30px;">Chưa có học viên nào tham gia cuộc thi này.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

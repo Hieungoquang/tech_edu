@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Kết Quả Bài Thi Trắc Nghiệm</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .result-pass-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+        .badge-pass { background: #e0f2fe; color: #0369a1; border: 1px solid #dbeafe; }
+        .badge-fail { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        .review-card {
+            background: var(--bg-card, #ffffff);
+            border: 1px solid var(--line, #dbeafe);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .review-status {
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+        .review-status.correct { background: #e0f2fe; color: #0369a1; }
+        .review-status.incorrect { background: #fee2e2; color: #991b1b; }
+
+        .review-option {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+        .review-option.user-selected { border-color: #ef4444; background: #fff5f5; }
+        .review-option.is-correct-target { border-color: #38bdf8; background: #f0f7ff; font-weight: 700; color: #0369a1; }
+        .review-option.user-correct { border-color: #38bdf8; background: #f0f7ff; font-weight: 700; color: #0369a1; }
+
+        .explanation-box {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            border-radius: 6px;
+            color: #1e40af;
+            font-size: 0.9rem;
+        }
+    
+        .btn-ai-explain-exam {
+            background: #f0f7ff;
+            color: #0284c7;
+            border: 1px solid #7dd3fc;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-ai-explain-exam:hover {
+            background: #0ea5e9;
+            color: #ffffff;
+            border-color: #0ea5e9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+        }
+</style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: navbar(${active})}"></div>
+
+    <!-- Main Content -->
+    <main class="section" style="padding-top: 24px;">
+        <div class="container">
+
+            <!-- Top Result Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+                <div>
+                    <div style="margin-bottom: 8px;">
+                        <span th:class="'result-pass-badge ' + (${isPassed} ? 'badge-pass' : 'badge-fail')">
+                            <i th:class="${isPassed} ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'"></i>
+                            <span th:text="${isPassed} ? 'KẾT QUẢ: ĐẠT (PASSED)' : 'KẾT QUẢ: KHÔNG ĐẠT (FAILED)'">KẾT QUẢ: ĐẠT</span>
+                        </span>
+                    </div>
+                    <h1 style="font-size: 26px; font-weight: 800; color: var(--ink); margin: 0 0 6px;" th:text="${examTitle}">Đề thi thử số 01</h1>
+                    <p style="margin: 0; color: var(--muted); font-size: 14.5px;">Bài nộp đã được hệ thống tự động chấm điểm an toàn trên Server.</p>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a th:href="@{/mock-exam/{id}/start(id=${examId})}" class="btn btn-outline" style="background:#fff; border-radius:10px; font-size:13.5px; padding:8px 14px;">
+                        <i class="fa-solid fa-rotate-right"></i> <span>Thi lại bài này</span>
+                    </a>
+                    <a th:href="@{/mock-exam}" class="btn btn-primary" style="border-radius:10px; font-size:13.5px; padding:8px 14px;">
+                        <i class="fa-solid fa-list"></i> <span>Danh sách đề thi</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Gamification Rewards Banner -->
+            <div th:if="${totalXp != null}" style="background: #f0f7ff; border: 1px solid #dbeafe; border-radius: 14px; padding: 18px 24px; color: #0c4a6e; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 28px;">🔥</span>
+                        <div>
+                            <div style="font-size: 11px; color: #0369a1; font-weight: 700; text-transform: uppercase;">Streak học tập</div>
+                            <div style="font-size: 18px; font-weight: 800; color: #ea580c;" th:text="${streak} + ' ngày liên tiếp'">1 ngày liên tiếp</div>
+                        </div>
+                    </div>
+                    <div style="height: 32px; width: 1px; background: #7dd3fc;"></div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 28px;">⚡</span>
+                        <div>
+                            <div style="font-size: 11px; color: #0369a1; font-weight: 700; text-transform: uppercase;">Điểm thưởng bài thi</div>
+                            <div style="font-size: 18px; font-weight: 800; color: #0c4a6e;">
+                                <span th:if="${score >= 100}">+230 XP (100% Tuyệt đối!)</span>
+                                <span th:if="${isPassed and score < 100}">+80 XP (Vượt qua bài thi)</span>
+                                <span th:if="${!isPassed}">+10 XP (Cố gắng lần sau nhé!)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${newBadges != null and !#lists.isEmpty(newBadges)}" style="display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.78); border: 1px solid #dbeafe; padding: 6px 12px; border-radius: 8px;">
+                        <span style="font-size: 20px;">🏅</span>
+                        <span style="font-size: 13px; font-weight: 700; color: #0284c7;" th:text="'Mở khóa ' + ${#lists.size(newBadges)} + ' huy hiệu mới!'">Mở khóa huy hiệu mới!</span>
+                    </div>
+                </div>
+                <a th:href="@{/progress/achievements}" class="btn btn-sm" style="background: #ffffff; color: #0c4a6e; border: 1px solid #dbeafe; text-decoration: none; font-weight: 700; font-size: 13px; padding: 8px 16px; border-radius: 8px;">
+                    Xem BXH &amp; Huy hiệu ➔
+                </a>
+            </div>
+
+            <!-- Metrics Overview Bar -->
+            <div class="dashboard-grid" style="margin-bottom: 32px;">
+                <div class="metric">
+                    <div class="label">Điểm số Tỷ lệ %</div>
+                    <div class="value" style="color: var(--primary);" th:text="${score} + '%'">80%</div>
+                    <small style="color: var(--muted);" th:text="'Điểm đạt yêu cầu: ' + ${passMark} + '%'">Cần 70% để đỗ</small>
+                </div>
+                <div class="metric">
+                    <div class="label">Số câu trả lời Đúng</div>
+                    <div class="value" style="color: #0ea5e9;" th:text="${correctAnswers} + ' / ' + ${totalQuestions}">8 / 10</div>
+                    <small style="color: var(--muted);">Số câu đúng / Tổng số câu</small>
+                </div>
+                <div class="metric">
+                    <div class="label">Kết quả Đánh giá</div>
+                    <div class="value" th:style="${isPassed} ? 'color:#0369a1;' : 'color:#991b1b;'" th:text="${isPassed} ? 'ĐẠT' : 'KHÔNG ĐẠT'">ĐẠT</div>
+                    <small style="color: var(--muted);" th:text="${isPassed} ? 'Chúc mừng bạn đã vượt qua bài thi!' : 'Vui lòng ôn tập và thi lại.'">Trạng thái</small>
+                </div>
+                <div class="metric">
+                    <div class="label">Thời gian hoàn thành</div>
+                    <div class="value" style="font-size: 1.25rem;">Vừa xong</div>
+                    <small style="color: var(--muted);">Chấm điểm tự động</small>
+                </div>
+            </div>
+
+            <!-- Detailed Question Review Section -->
+            <div style="margin-top: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Chi Tiết Bài Làm & Lời Giải</h2>
+                    <a th:href="@{/mock-exam/history}" class="btn btn-outline btn-sm">Xem lịch sử thi thử ➔</a>
+                </div>
+
+                <div th:if="${reviews == null or #lists.isEmpty(reviews)}" class="empty-placeholder">
+                    <p>Không có thông tin chi tiết câu hỏi.</p>
+                </div>
+
+                <!-- Iterate Question Reviews -->
+                <div class="review-card" th:each="r : ${reviews}">
+                    <div class="review-header">
+                        <span style="font-weight: 800; color: var(--primary);" th:text="'Câu ' + ${r.index} + ' / ' + ${totalQuestions}">Câu 1</span>
+                        <span th:class="'review-status ' + (${r.isCorrect} ? 'correct' : 'incorrect')">
+                            <i th:class="${r.isCorrect} ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"></i>
+                            <span th:text="${r.isCorrect} ? 'ĐÚNG (+1đ)' : 'SAI (0đ)'">ĐÚNG</span>
+                        </span>
+                    </div>
+
+                    <h4 style="font-size: 1.05rem; margin-bottom: 16px;" th:text="${r.questionText}">Nội dung câu hỏi?</h4>
+
+                    <!-- Options Review List -->
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <!-- Option A -->
+                        <div th:if="${r.optionA != null}" th:class="'review-option ' + (${r.userChoice == 'A' and r.correctAnswer == 'A'} ? 'user-correct' : (${r.correctAnswer == 'A'} ? 'is-correct-target' : (${r.userChoice == 'A'} ? 'user-selected' : '')))">
+                            <span><strong>A.</strong> <span th:text="${r.optionA}">Lựa chọn A</span></span>
+                            <div>
+                                <span class="badge" th:if="${r.userChoice == 'A'}" style="background:#dbeafe; color:#1e4e68;">Đã chọn</span>
+                                <span class="badge" th:if="${r.correctAnswer == 'A'}" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe;">Đáp án đúng</span>
+                            </div>
+                        </div>
+
+                        <!-- Option B -->
+                        <div th:if="${r.optionB != null}" th:class="'review-option ' + (${r.userChoice == 'B' and r.correctAnswer == 'B'} ? 'user-correct' : (${r.correctAnswer == 'B'} ? 'is-correct-target' : (${r.userChoice == 'B'} ? 'user-selected' : '')))">
+                            <span><strong>B.</strong> <span th:text="${r.optionB}">Lựa chọn B</span></span>
+                            <div>
+                                <span class="badge" th:if="${r.userChoice == 'B'}" style="background:#dbeafe; color:#1e4e68;">Đã chọn</span>
+                                <span class="badge" th:if="${r.correctAnswer == 'B'}" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe;">Đáp án đúng</span>
+                            </div>
+                        </div>
+
+                        <!-- Option C -->
+                        <div th:if="${r.optionC != null}" th:class="'review-option ' + (${r.userChoice == 'C' and r.correctAnswer == 'C'} ? 'user-correct' : (${r.correctAnswer == 'C'} ? 'is-correct-target' : (${r.userChoice == 'C'} ? 'user-selected' : '')))">
+                            <span><strong>C.</strong> <span th:text="${r.optionC}">Lựa chọn C</span></span>
+                            <div>
+                                <span class="badge" th:if="${r.userChoice == 'C'}" style="background:#dbeafe; color:#1e4e68;">Đã chọn</span>
+                                <span class="badge" th:if="${r.correctAnswer == 'C'}" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe;">Đáp án đúng</span>
+                            </div>
+                        </div>
+
+                        <!-- Option D -->
+                        <div th:if="${r.optionD != null}" th:class="'review-option ' + (${r.userChoice == 'D' and r.correctAnswer == 'D'} ? 'user-correct' : (${r.correctAnswer == 'D'} ? 'is-correct-target' : (${r.userChoice == 'D'} ? 'user-selected' : '')))">
+                            <span><strong>D.</strong> <span th:text="${r.optionD}">Lựa chọn D</span></span>
+                            <div>
+                                <span class="badge" th:if="${r.userChoice == 'D'}" style="background:#dbeafe; color:#1e4e68;">Đã chọn</span>
+                                <span class="badge" th:if="${r.correctAnswer == 'D'}" style="background:#e0f2fe; color:#0c4a6e; border:1px solid #dbeafe;">Đáp án đúng</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explanation Block -->
+                    <div class="explanation-box" th:if="${r.explanation != null and !#strings.isEmpty(r.explanation)}">
+                        <i class="fa-regular fa-lightbulb" style="margin-right: 6px;"></i>
+                        <strong>Lời giải chi tiết:</strong> <span th:text="${r.explanation}">Giải thích câu trả lời...</span>
+                    </div>
+
+                    <!-- AI Mistake Analyzer Trigger -->
+                    <div style="margin-top: 10px; display: flex; justify-content: flex-end;" th:if="${!r.isCorrect}">
+                        <button type="button" class="btn-ai-explain-exam"
+                                th:onclick="'window.explainQuestionWithAi(\'Câu hỏi: ' + ${#strings.escapeJavaScript(r.questionText)} + '\', \'Đáp án em chọn: ' + ${#strings.escapeJavaScript(r.userChoice ?: 'Chưa chọn')} + '\', \'Đáp án đúng là: ' + ${#strings.escapeJavaScript(r.correctAnswer)} + '\', \'Thi trắc nghiệm CNTT\')'">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Phân tích nguyên nhân làm sai
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
