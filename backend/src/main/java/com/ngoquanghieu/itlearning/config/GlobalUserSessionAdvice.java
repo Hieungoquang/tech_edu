@@ -1,11 +1,11 @@
 package com.ngoquanghieu.itlearning.config;
 
-import com.ngoquanghieu.itlearning.entity.Category;
-import com.ngoquanghieu.itlearning.entity.Tag;
-import com.ngoquanghieu.itlearning.entity.User;
-import com.ngoquanghieu.itlearning.repository.CategoryRepository;
-import com.ngoquanghieu.itlearning.repository.TagRepository;
-import com.ngoquanghieu.itlearning.repository.UserRepository;
+import com.ngoquanghieu.itlearning.course.entity.Category;
+import com.ngoquanghieu.itlearning.course.entity.Tag;
+import com.ngoquanghieu.itlearning.auth.entity.User;
+import com.ngoquanghieu.itlearning.course.repository.CategoryRepository;
+import com.ngoquanghieu.itlearning.course.repository.TagRepository;
+import com.ngoquanghieu.itlearning.auth.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;

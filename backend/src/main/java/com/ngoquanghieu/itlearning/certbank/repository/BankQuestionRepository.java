@@ -12,6 +12,8 @@ public interface BankQuestionRepository extends JpaRepository<BankQuestion, Long
 
     List<BankQuestion> findBySubjectIdAndStatusAndDifficulty(Long subjectId, String status, String difficulty);
 
+    List<BankQuestion> findBySubjectIdAndStatusOrderByIdDesc(Long subjectId, String status);
+
     List<BankQuestion> findBySubjectIdAndTopicIdAndStatusAndDifficulty(Long subjectId, Long topicId, String status, String difficulty);
 
     long countBySubjectIdAndStatus(Long subjectId, String status);

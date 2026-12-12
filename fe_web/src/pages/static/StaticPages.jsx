@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import { useToast } from '../../context/ToastContext';
@@ -275,7 +275,7 @@ export function NotFoundPage() {
               left: 0,
               right: 0,
               height: 4,
-              background: 'linear-gradient(90deg, #38bdf8, #0ea5e9, #0284c7)',
+              background: 'linear-gradient(90deg, #fdba74, #fb923c, #fb923c)',
             }}
           />
 
@@ -284,9 +284,9 @@ export function NotFoundPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
-              background: '#f0f7ff',
-              color: '#0ea5e9',
-              border: '1px solid #dbeafe',
+              background: '#fff7ed',
+              color: '#fb923c',
+              border: '1px solid #e5e7eb',
               padding: '6px 14px',
               borderRadius: 999,
               fontSize: '0.85rem',
@@ -305,7 +305,7 @@ export function NotFoundPage() {
               fontWeight: 900,
               lineHeight: 1,
               marginBottom: 16,
-              color: '#0ea5e9',
+              color: '#fb923c',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -313,11 +313,11 @@ export function NotFoundPage() {
             }}
           >
             <span>4</span>
-            <i className="fa-solid fa-compass" style={{ fontSize: '4.5rem', color: '#38bdf8' }} />
+            <i className="fa-solid fa-compass" style={{ fontSize: '4.5rem', color: '#fdba74' }} />
             <span>4</span>
           </div>
 
-          <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0c4a6e', marginBottom: 12 }}>
+          <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#111111', marginBottom: 12 }}>
             Rất tiếc! Không tìm thấy trang này
           </h1>
           <p style={{ fontSize: '1rem', color: '#527a9a', lineHeight: 1.65, maxWidth: 520, margin: '0 auto 32px' }}>
@@ -340,7 +340,7 @@ export function NotFoundPage() {
 
           <div
             style={{
-              borderTop: '1px dashed #dbeafe',
+              borderTop: '1px dashed #e5e7eb',
               paddingTop: 24,
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
@@ -355,14 +355,14 @@ export function NotFoundPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '12px 14px',
-                background: '#f0f7ff',
+                background: '#fff7ed',
                 border: '1px solid #edf6ff',
                 borderRadius: 10,
                 textDecoration: 'none',
                 color: '#1e4e68',
               }}
             >
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '1.1rem', color: '#0ea5e9' }} />
+              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '1.1rem', color: '#fb923c' }} />
               <div>
                 <b style={{ display: 'block', fontSize: '0.85rem' }}>Khóa học</b>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: '#527a9a' }}>Thư viện bài giảng</span>
@@ -376,14 +376,14 @@ export function NotFoundPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '12px 14px',
-                background: '#f0f7ff',
+                background: '#fff7ed',
                 border: '1px solid #edf6ff',
                 borderRadius: 10,
                 textDecoration: 'none',
                 color: '#1e4e68',
               }}
             >
-              <i className="fa-solid fa-code" style={{ fontSize: '1.1rem', color: '#0ea5e9' }} />
+              <i className="fa-solid fa-code" style={{ fontSize: '1.1rem', color: '#fb923c' }} />
               <div>
                 <b style={{ display: 'block', fontSize: '0.85rem' }}>Luyện tập Code</b>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: '#527a9a' }}>Trắc nghiệm &amp; Challenge</span>
@@ -397,14 +397,14 @@ export function NotFoundPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '12px 14px',
-                background: '#f0f7ff',
+                background: '#fff7ed',
                 border: '1px solid #edf6ff',
                 borderRadius: 10,
                 textDecoration: 'none',
                 color: '#1e4e68',
               }}
             >
-              <i className="fa-solid fa-comments" style={{ fontSize: '1.1rem', color: '#0ea5e9' }} />
+              <i className="fa-solid fa-comments" style={{ fontSize: '1.1rem', color: '#fb923c' }} />
               <div>
                 <b style={{ display: 'block', fontSize: '0.85rem' }}>Cộng đồng</b>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: '#527a9a' }}>Hỏi đáp &amp; Thảo luận</span>

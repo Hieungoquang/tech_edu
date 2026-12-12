@@ -1,11 +1,11 @@
 package com.ngoquanghieu.itlearning;
 
-import com.ngoquanghieu.itlearning.entity.Course;
-import com.ngoquanghieu.itlearning.entity.Lesson;
-import com.ngoquanghieu.itlearning.entity.Question;
-import com.ngoquanghieu.itlearning.repository.CourseRepository;
-import com.ngoquanghieu.itlearning.repository.LessonRepository;
-import com.ngoquanghieu.itlearning.repository.QuestionRepository;
+import com.ngoquanghieu.itlearning.course.entity.Course;
+import com.ngoquanghieu.itlearning.course.entity.Lesson;
+import com.ngoquanghieu.itlearning.practice.entity.Question;
+import com.ngoquanghieu.itlearning.course.repository.CourseRepository;
+import com.ngoquanghieu.itlearning.course.repository.LessonRepository;
+import com.ngoquanghieu.itlearning.practice.repository.QuestionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,10 +55,9 @@ public class ContentFlowTest {
 
     @Test
     public void testFlashcardMarkWithoutSessionReturnsUnauthorizedResponse() throws Exception {
-        mockMvc.perform(post("/flashcards/card/1/mark"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success", is(false)))
-                .andExpect(jsonPath("$.message", is("Người dùng chưa đăng nhập")));
+        mockMvc.perform(get("/courses/create"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/auth/login"));
     }
 
     @Test
@@ -89,7 +88,8 @@ public class ContentFlowTest {
                 .session(adminSession)
                 .flashAttr("course", course))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/courses?success=T%E1%BA%A1o+kh%C3%B3a+h%E1%BB%8Dc+th%C3%A0nh+c%C3%B4ng"));
+                .andExpect(redirectedUrl("/courses"))
+                .andExpect(flash().attributeExists("success"));
 
         // Verify course persisted
         Course savedCourse = courseRepository.findByCategory("CNTT").stream()

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
@@ -37,10 +37,10 @@ export default function AdminMockExamLeaderboardPage() {
     <AdminLayout title={`Bảng xếp hạng${exam ? ` - ${exam.title}` : ''}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#0284c7', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#fb923c', fontWeight: 600, textDecoration: 'none' }}>
             <i className="fa-solid fa-arrow-left" /> Quay lại danh sách Đề thi
           </Link>
-          <h1 style={{ margin: '6px 0 0', fontSize: '1.45rem', color: '#0c4a6e' }}>
+          <h1 style={{ margin: '6px 0 0', fontSize: '1.45rem', color: '#111111' }}>
             <i className="fa-solid fa-trophy" style={{ color: '#f59e0b', marginRight: 8 }} />
             Bảng Xếp Hạng: {exam?.title || 'Đề thi'}
           </h1>
@@ -53,7 +53,7 @@ export default function AdminMockExamLeaderboardPage() {
         </Link>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20 }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20 }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: 36, color: '#64748b' }}>Đang tải bảng xếp hạng...</div>
         ) : (
@@ -84,13 +84,13 @@ export default function AdminMockExamLeaderboardPage() {
                         )}
                       </td>
                       <td style={{ padding: '10px 8px' }}>
-                        <div style={{ fontWeight: 700, color: '#0c4a6e' }}>{row.userName}</div>
+                        <div style={{ fontWeight: 700, color: '#111111' }}>{row.userName}</div>
                         <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{row.userEmail}</div>
                       </td>
                       <td style={{ padding: '10px 8px', textAlign: 'center' }}>
                         <b>{row.correctAnswers ?? 0}</b> / {row.totalQuestions ?? 0}
                       </td>
-                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 800, fontSize: '1rem', color: '#0284c7' }}>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 800, fontSize: '1rem', color: '#fb923c' }}>
                         {row.score ?? 0}%
                       </td>
                       <td style={{ padding: '10px 8px' }}>

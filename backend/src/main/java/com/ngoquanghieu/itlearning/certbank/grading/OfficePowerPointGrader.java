@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.List;
 
 @Component
 public class OfficePowerPointGrader {

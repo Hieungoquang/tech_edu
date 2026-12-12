@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+﻿import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -307,10 +307,10 @@ export default function TypingPage() {
 
   return (
     <MainLayout>
-      <div style={{ background: '#f0f7ff', color: '#0c4a6e', minHeight: '85vh', paddingBottom: 40 }}>
+      <div style={{ background: '#fff7ed', color: '#111111', minHeight: '85vh', paddingBottom: 40 }}>
         <main className="typing-container">
           <div style={{ marginBottom: 14 }}>
-            <Link to="/practice?tab=typing" style={{ color: '#0284c7', fontWeight: 600, fontSize: 13.5, textDecoration: 'none' }}>
+            <Link to="/practice?tab=typing" style={{ color: '#fb923c', fontWeight: 600, fontSize: 13.5, textDecoration: 'none' }}>
               <i className="fa-solid fa-arrow-left" /> Quay lại Luyện tập
             </Link>
           </div>
@@ -318,19 +318,19 @@ export default function TypingPage() {
           {/* Hero Banner */}
           <div className="typing-hero">
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.75)', color: '#0284c7', border: '1px solid #dbeafe', padding: '4px 12px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, marginBottom: 10 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.75)', color: '#fb923c', border: '1px solid #e5e7eb', padding: '4px 12px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, marginBottom: 10 }}>
                 <i className="fa-solid fa-keyboard" /> Rèn luyện kỹ năng Soạn thảo Tin học Văn phòng
               </div>
               <h1>Thử thách Gõ phím 10 ngón &amp; Soạn thảo Chuẩn Thể thức</h1>
               <p>Kiểm tra tốc độ gõ (WPM), độ chính xác và độ chuẩn hóa thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP cùng các tài liệu văn phòng thực tế.</p>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.78)', border: '1px solid #dbeafe', borderRadius: 16, padding: '14px 22px', textAlign: 'center', color: '#0c4a6e' }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: '#0369a1', letterSpacing: 0.5 }}>Kỷ lục cá nhân</div>
-              <div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.1, marginTop: 2, color: '#0c4a6e' }}>
-                <span>{personalBest?.wpm || 0}</span> <span style={{ fontSize: 15, fontWeight: 700, color: '#0284c7' }}>WPM</span>
+            <div style={{ background: 'rgba(255,255,255,0.78)', border: '1px solid #e5e7eb', borderRadius: 16, padding: '14px 22px', textAlign: 'center', color: '#111111' }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: '#f97316', letterSpacing: 0.5 }}>Kỷ lục cá nhân</div>
+              <div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.1, marginTop: 2, color: '#111111' }}>
+                <span>{personalBest?.wpm || 0}</span> <span style={{ fontSize: 15, fontWeight: 700, color: '#fb923c' }}>WPM</span>
               </div>
-              <div style={{ fontSize: 12, color: '#0369a1', fontWeight: 600, marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: '#f97316', fontWeight: 600, marginTop: 4 }}>
                 {personalBest ? `Độ chính xác: ${personalBest.accuracy}%` : 'Chưa có kỷ lục'}
               </div>
             </div>
@@ -363,7 +363,7 @@ export default function TypingPage() {
               <select
                 value={selectedSampleId}
                 onChange={(e) => handleSampleChange(e.target.value)}
-                style={{ padding: '7px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, fontWeight: 600, color: '#0c4a6e', background: '#fff', outline: 'none', cursor: 'pointer', maxWidth: 340 }}
+                style={{ padding: '7px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, fontWeight: 600, color: '#111111', background: '#fff', outline: 'none', cursor: 'pointer', maxWidth: 340 }}
               >
                 {samples.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -394,11 +394,11 @@ export default function TypingPage() {
               <div className="stat-box-val timer">{timeLeft}s</div>
             </div>
             <div className="stat-box">
-              <div className="stat-box-label"><i className="fa-solid fa-gauge-high" style={{ color: '#0ea5e9' }} /> Tốc độ gõ (WPM)</div>
+              <div className="stat-box-label"><i className="fa-solid fa-gauge-high" style={{ color: '#fb923c' }} /> Tốc độ gõ (WPM)</div>
               <div className="stat-box-val wpm">{liveWpm}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-box-label"><i className="fa-solid fa-bullseye" style={{ color: '#0284c7' }} /> Độ chính xác</div>
+              <div className="stat-box-label"><i className="fa-solid fa-bullseye" style={{ color: '#fb923c' }} /> Độ chính xác</div>
               <div className="stat-box-val accuracy">{liveAccuracy}%</div>
             </div>
             <div className="stat-box">
@@ -411,7 +411,7 @@ export default function TypingPage() {
           <div className={`typing-arena-card ${started ? 'active-focus' : ''}`} onClick={() => inputRef.current?.focus()}>
             <div className="typing-doc-header">
               <div className="typing-doc-title">
-                <i className="fa-solid fa-file-lines" style={{ color: '#0ea5e9' }} />
+                <i className="fa-solid fa-file-lines" style={{ color: '#fb923c' }} />
                 <span>{currentSample?.title || 'Đang tải văn bản...'}</span>
               </div>
               <span style={{ fontSize: 12.5, color: '#527a9a', fontWeight: 500 }}>
@@ -515,10 +515,10 @@ export default function TypingPage() {
                             </span>
                           </td>
                           <td><b>{u.userName}</b></td>
-                          <td><b style={{ color: '#0ea5e9' }}>{u.wpm} WPM</b></td>
+                          <td><b style={{ color: '#fb923c' }}>{u.wpm} WPM</b></td>
                           <td>{u.accuracy}%</td>
                           <td>
-                            <span style={{ fontSize: 11, background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: 6, fontWeight: 700 }}>
+                            <span style={{ fontSize: 11, background: '#ffedd5', color: '#f97316', padding: '2px 8px', borderRadius: 6, fontWeight: 700 }}>
                               {u.rankTitle}
                             </span>
                           </td>
@@ -536,17 +536,17 @@ export default function TypingPage() {
 
             <div className="widget-card">
               <h3 className="widget-title">
-                <i className="fa-solid fa-clock-rotate-left" style={{ color: '#0284c7' }} /> Lịch sử kiểm tra gần đây
+                <i className="fa-solid fa-clock-rotate-left" style={{ color: '#fb923c' }} /> Lịch sử kiểm tra gần đây
               </h3>
               {userHistory.length > 0 ? (
                 userHistory.map((h) => (
                   <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #edf6ff' }}>
                     <div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0c4a6e' }}>{h.documentTitle}</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#111111' }}>{h.documentTitle}</div>
                       <div style={{ fontSize: 11.5, color: '#527a9a' }}>{formatShortDate(h.createdAt)}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: 15, fontWeight: 800, color: '#0ea5e9' }}>{h.wpm} WPM</div>
+                      <div style={{ fontSize: 15, fontWeight: 800, color: '#fb923c' }}>{h.wpm} WPM</div>
                       <div style={{ fontSize: 11.5, color: '#527a9a' }}>{h.accuracy}% chính xác</div>
                     </div>
                   </div>
@@ -566,18 +566,18 @@ export default function TypingPage() {
             <div className="typing-modal-card">
               <div className="typing-modal-header">
                 <div style={{ fontSize: 42, marginBottom: 8, color: '#f59e0b' }}><i className="fa-solid fa-trophy" /></div>
-                <h2 style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800, color: '#0c4a6e' }}>HOÀN THÀNH BÀI THỬ THÁCH!</h2>
-                <p style={{ margin: 0, fontSize: 14, color: '#0369a1', fontWeight: 600 }}>{resultModal.rankTitle}</p>
+                <h2 style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800, color: '#111111' }}>HOÀN THÀNH BÀI THỬ THÁCH!</h2>
+                <p style={{ margin: 0, fontSize: 14, color: '#f97316', fontWeight: 600 }}>{resultModal.rankTitle}</p>
               </div>
               <div className="typing-modal-body">
                 <div className="result-grid-summary">
                   <div className="result-item-box">
                     <div className="lbl">Tốc độ gõ</div>
-                    <div className="val" style={{ color: '#0ea5e9' }}>{resultModal.wpm} WPM</div>
+                    <div className="val" style={{ color: '#fb923c' }}>{resultModal.wpm} WPM</div>
                   </div>
                   <div className="result-item-box">
                     <div className="lbl">Độ chính xác</div>
-                    <div className="val" style={{ color: '#0284c7' }}>{resultModal.accuracy}%</div>
+                    <div className="val" style={{ color: '#fb923c' }}>{resultModal.accuracy}%</div>
                   </div>
                   <div className="result-item-box">
                     <div className="lbl">Ký tự gõ / phút (CPM)</div>
@@ -599,7 +599,7 @@ export default function TypingPage() {
                   <button
                     type="button"
                     onClick={() => resetTest(currentSample, duration)}
-                    style={{ flex: 1, padding: 12, fontWeight: 700, borderRadius: 10, background: '#0ea5e9', color: '#fff', border: 'none', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: 12, fontWeight: 700, borderRadius: 10, background: '#fb923c', color: '#fff', border: 'none', cursor: 'pointer' }}
                   >
                     <i className="fa-solid fa-rotate-right" /> Thử thách lại
                   </button>

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -42,14 +43,33 @@ public class StudentAnswer {
     @Column(columnDefinition = "TEXT")
     private String selectedOptionIds;
 
+    /** Đáp án dạng văn bản (FILL_IN_BLANK) hoặc JSON mapping (MATCHING: {"left":"right"}). */
+    @Column(columnDefinition = "TEXT")
+    private String answerText;
+
+    /** Học viên đánh dấu câu hỏi cần xem lại. */
+    private Boolean flagged = false;
+
+    /** Snapshot phiên bản câu hỏi + đáp án đúng tại thời điểm học viên bắt đầu làm bài. */
+    @Column(columnDefinition = "TEXT")
+    private String questionSnapshotJson;
+
     private Boolean isCorrect = false;
 
     /** Điểm gốc của câu (theo ngân hàng). */
-    private Double rawScore = 0.0;
+    @Column(precision = 8, scale = 2)
+    private BigDecimal rawScore = BigDecimal.ZERO;
 
-    /** Điểm đạt được sau khi quy đổi theo thang điểm phần trắc nghiệm của đề. */
-    private Double scoreEarned = 0.0;
-    private Double maxScore = 0.0;
+    /** Điểm đạt được sau khi quy đổi theo thang điểm 10 của đề. */
+    @Column(precision = 6, scale = 2)
+    private BigDecimal scoreEarned = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal maxScore = BigDecimal.ZERO;
+
+    /** Trọng số chính xác (scale 6) để tránh sai số làm tròn trung gian khi cộng tổng. */
+    @Column(precision = 10, scale = 6)
+    private BigDecimal exactWeight;
 
     public Set<Long> getSelectedIdSet() {
         return parseIds(selectedOptionIds);
@@ -60,7 +80,8 @@ public class StudentAnswer {
     }
 
     public boolean isAnswered() {
-        return selectedOptionIds != null && !selectedOptionIds.isBlank();
+        return (selectedOptionIds != null && !selectedOptionIds.isBlank())
+                || (answerText != null && !answerText.isBlank() && !"{}".equals(answerText.trim()));
     }
 
     public boolean isSelected(Long optionId) {

@@ -1,5 +1,35 @@
-venv/
-.venv/
-__pycache__/
-*.pyc
+# Security
 .env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+
+# ReactJS
+node_modules/
+dist/
+
+# Spring Boot
+.gradle/
+target/
+build/
+
+# Python
+__pycache__/
+.venv/
+venv/
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+.vscode/
+
+# Uploaded user data
+uploads/
+
+# Logs
+*.log

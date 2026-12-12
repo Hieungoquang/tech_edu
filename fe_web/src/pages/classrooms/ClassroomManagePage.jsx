@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api from '../../api/client';
 import AdminLayout from '../../layouts/AdminLayout';
@@ -6,6 +6,7 @@ import InstructorLayout from '../../layouts/InstructorLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import CreateClassroomModal from '../../components/CreateClassroomModal';
 
 export default function ClassroomManagePage({ layout }) {
   const { isAdmin } = useAuth();
@@ -27,6 +28,9 @@ export default function ClassroomManagePage({ layout }) {
   const [subjectFilter, setSubjectFilter] = useState('');
   const [platformFilter, setPlatformFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+
+  // Create modal
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Edit modal
   const [editing, setEditing] = useState(null);
@@ -126,7 +130,7 @@ export default function ClassroomManagePage({ layout }) {
       courseId: cls.courseId || '',
       platform: cls.platform || 'GOOGLE_MEET',
       meetingUrl: cls.meetingUrl || '',
-      meetingCode: cls.meetingCode || '',
+      accessType: cls.isPrivate || cls.accessType === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC',
       instructorName: cls.instructorName || '',
       scheduleText: cls.scheduleText || '',
       status: cls.status || 'LIVE',
@@ -177,7 +181,7 @@ export default function ClassroomManagePage({ layout }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
         <div>
-          <h1 style={{ margin: '0 0 4px', fontSize: '1.45rem', fontWeight: 800, color: '#0c4a6e' }}>
+          <h1 style={{ margin: '0 0 4px', fontSize: '1.45rem', fontWeight: 800, color: '#111111' }}>
             Quản lý Lớp học Trực tuyến
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, color: '#64748b' }}>
@@ -188,19 +192,19 @@ export default function ClassroomManagePage({ layout }) {
           <Link to="/classrooms" className="btn btn-outline btn-sm">
             <i className="fa-solid fa-eye" /> Xem trang Lớp học
           </Link>
-          <Link to={createUrl} className="btn btn-primary btn-sm">
+          <button type="button" onClick={() => setShowCreateModal(true)} className="btn btn-primary btn-sm">
             <i className="fa-solid fa-plus" /> Thêm Lớp học Trực tuyến
-          </Link>
+          </button>
         </div>
       </div>
 
       {/* Stats Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
         {[
-          { label: 'Tổng số lớp học', value: stats.totalCount, icon: 'fa-solid fa-chalkboard-user', bg: '#edf6ff', color: '#0c4a6e', border: '#dbeafe' },
+          { label: 'Tổng số lớp học', value: stats.totalCount, icon: 'fa-solid fa-chalkboard-user', bg: '#edf6ff', color: '#111111', border: '#e5e7eb' },
           { label: 'Đang diễn ra (LIVE)', value: stats.liveCount, icon: 'fa-solid fa-tower-broadcast', bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-          { label: 'Phòng Google Meet', value: stats.meetCount, icon: 'fa-solid fa-video', bg: '#f0f9ff', color: '#0284c7', border: '#bae6fd' },
-          { label: 'Phòng MS Teams', value: stats.teamsCount, icon: 'fa-solid fa-users-rectangle', bg: '#eef2ff', color: '#4f46e5', border: '#c7d2fe' },
+          { label: 'Phòng Google Meet', value: stats.meetCount, icon: 'fa-solid fa-video', bg: '#fff7ed', color: '#fb923c', border: '#fed7aa' },
+          { label: 'Phòng MS Teams', value: stats.teamsCount, icon: 'fa-solid fa-users-rectangle', bg: '#ffedd5', color: '#4f46e5', border: '#fed7aa' },
         ].map((s) => (
           <div key={s.label} style={{ background: '#fff', border: `1px solid ${s.border}`, borderRadius: 14, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ width: 42, height: 42, borderRadius: 12, background: s.bg, color: s.color, display: 'grid', placeItems: 'center', fontSize: 18 }}>
@@ -215,7 +219,7 @@ export default function ClassroomManagePage({ layout }) {
       </div>
 
       {/* Filter Bar */}
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 14, marginBottom: 18, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 14, marginBottom: 18, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <input
           type="text"
           value={search}
@@ -241,7 +245,7 @@ export default function ClassroomManagePage({ layout }) {
       </div>
 
       {/* Table */}
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, overflowX: 'auto' }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, overflowX: 'auto' }}>
         {loading ? (
           <div style={{ padding: 48, textAlign: 'center', color: '#64748b' }}>Đang tải dữ liệu...</div>
         ) : filtered.length === 0 ? (
@@ -249,7 +253,7 @@ export default function ClassroomManagePage({ layout }) {
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
             <thead>
-              <tr style={{ background: '#f0f7ff', borderBottom: '1px solid #dbeafe', textAlign: 'left', color: '#0c4a6e' }}>
+              <tr style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb', textAlign: 'left', color: '#111111' }}>
                 <th style={{ padding: '12px 14px' }}>Lớp học &amp; Môn</th>
                 <th style={{ padding: '12px 14px' }}>Giảng viên</th>
                 <th style={{ padding: '12px 14px' }}>Nền tảng / Lịch</th>
@@ -262,18 +266,18 @@ export default function ClassroomManagePage({ layout }) {
               {filtered.map((cls) => (
                 <tr key={cls.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                   <td style={{ padding: '12px 14px', maxWidth: 300 }}>
-                    <Link to={`/classrooms/${cls.id}`} style={{ fontWeight: 700, color: '#0c4a6e', textDecoration: 'none', display: 'block', marginBottom: 4 }}>
+                    <Link to={`/classrooms/${cls.id}`} style={{ fontWeight: 700, color: '#111111', textDecoration: 'none', display: 'block', marginBottom: 4 }}>
                       {cls.title}
                     </Link>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 11.5 }}>
-                      <span style={{ background: '#f0f7ff', color: '#0284c7', padding: '1px 7px', borderRadius: 4, fontWeight: 600 }}>{cls.subject}</span>
+                      <span style={{ background: '#fff7ed', color: '#fb923c', padding: '1px 7px', borderRadius: 4, fontWeight: 600 }}>{cls.subject}</span>
                       {cls.meetingCode && <span style={{ background: '#f1f5f9', color: '#334155', padding: '1px 7px', borderRadius: 4 }}>Mã: {cls.meetingCode}</span>}
                       {cls.isLocked && <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '1px 7px', borderRadius: 4, fontWeight: 700 }}>Đã khóa</span>}
                     </div>
                   </td>
                   <td style={{ padding: '12px 14px', fontWeight: 600, color: '#334155' }}>{cls.instructorName}</td>
                   <td style={{ padding: '12px 14px' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: cls.platform === 'MS_TEAMS' ? '#4338ca' : '#0284c7' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: cls.platform === 'MS_TEAMS' ? '#4338ca' : '#fb923c' }}>
                       <i className={cls.platform === 'MS_TEAMS' ? 'fa-solid fa-users-rectangle' : 'fa-solid fa-video'} />
                       {cls.platform === 'MS_TEAMS' ? 'MS Teams' : 'Google Meet'}
                     </span>
@@ -299,42 +303,47 @@ export default function ClassroomManagePage({ layout }) {
                     <div style={{ fontSize: 11.5, color: '#64748b' }}>{cls.assignmentCount || 0} bài tập · {cls.materialCount || 0} tài liệu</div>
                   </td>
                   <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                    <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <Link to={`/classrooms/${cls.id}`} className="btn btn-outline btn-sm" title="Chi tiết">
-                        <i className="fa-solid fa-eye" />
-                      </Link>
-                      {cls.canModify && cls.status !== 'LIVE' && (
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => handleStartNow(cls)} title="Mở LIVE ngay" style={{ color: '#16a34a', borderColor: '#bbf7d0' }}>
-                          <i className="fa-solid fa-play" />
-                        </button>
-                      )}
-                      {cls.canModify && cls.status === 'LIVE' && (
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => handleEndNow(cls)} title="Kết thúc lớp" style={{ color: '#ea580c', borderColor: '#fed7aa' }}>
-                          <i className="fa-solid fa-stop" />
-                        </button>
-                      )}
-                      {cls.canModify && (
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleLock(cls)} title={cls.isLocked ? 'Mở khóa' : 'Khóa phòng'}>
-                          <i className={cls.isLocked ? 'fa-solid fa-unlock' : 'fa-solid fa-lock'} />
-                        </button>
-                      )}
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => { setBroadcastTarget(cls); setBroadcastMsg(''); }} title="Gửi thông báo khẩn">
-                        <i className="fa-solid fa-bullhorn" />
-                      </button>
-                      <a href={`/classrooms/${cls.id}/attendance/export`} className="btn btn-outline btn-sm" title="Xuất CSV điểm danh">
-                        <i className="fa-solid fa-file-csv" />
-                      </a>
-                      {cls.canModify && (
-                        <>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditModal(cls)} title="Chỉnh sửa">
-                            <i className="fa-solid fa-pen" />
+                    {(() => {
+                      const canEdit = Boolean(isAdmin || cls.canModify);
+                      return (
+                        <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          <Link to={`/classrooms/${cls.id}`} className="btn btn-outline btn-sm" title="Xem chi tiết">
+                            <i className="fa-solid fa-eye" />
+                          </Link>
+                          {canEdit && cls.status !== 'LIVE' && (
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleStartNow(cls)} title="Mở LIVE ngay" style={{ color: '#16a34a', borderColor: '#bbf7d0' }}>
+                              <i className="fa-solid fa-play" />
+                            </button>
+                          )}
+                          {canEdit && cls.status === 'LIVE' && (
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleEndNow(cls)} title="Kết thúc buổi học" style={{ color: '#ea580c', borderColor: '#fed7aa' }}>
+                              <i className="fa-solid fa-stop" />
+                            </button>
+                          )}
+                          {canEdit && (
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleLock(cls)} title={cls.isLocked ? 'Mở khóa phòng học' : 'Khóa / Ẩn phòng học'}>
+                              <i className={cls.isLocked ? 'fa-solid fa-unlock' : 'fa-solid fa-lock'} />
+                            </button>
+                          )}
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => { setBroadcastTarget(cls); setBroadcastMsg(''); }} title="Gửi thông báo khẩn">
+                            <i className="fa-solid fa-bullhorn" />
                           </button>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleDelete(cls)} title="Xóa" style={{ color: '#dc2626', borderColor: '#fecaca' }}>
-                            <i className="fa-solid fa-trash" />
-                          </button>
-                        </>
-                      )}
-                    </div>
+                          <a href={`/classrooms/${cls.id}/attendance/export`} className="btn btn-outline btn-sm" title="Xuất CSV điểm danh">
+                            <i className="fa-solid fa-file-csv" />
+                          </a>
+                          {canEdit && (
+                            <>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditModal(cls)} title="Chỉnh sửa lớp học">
+                                <i className="fa-solid fa-pen" />
+                              </button>
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => handleDelete(cls)} title="Xóa lớp học" style={{ color: '#dc2626', borderColor: '#fecaca' }}>
+                                <i className="fa-solid fa-trash" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                 </tr>
               ))}
@@ -346,9 +355,9 @@ export default function ClassroomManagePage({ layout }) {
       {/* Edit Modal */}
       {editing && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setEditing(null)}>
-          <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', border: '1px solid #dbeafe' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: '16px 20px', background: '#f0f7ff', borderBottom: '1px solid #dbeafe', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: 17, color: '#0c4a6e' }}>Chỉnh sửa lớp học</h3>
+          <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', border: '1px solid #e5e7eb' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '16px 20px', background: '#fff7ed', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontSize: 17, color: '#111111' }}>Chỉnh sửa lớp học</h3>
               <button type="button" onClick={() => setEditing(null)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>&times;</button>
             </div>
             <form onSubmit={handleSaveEdit} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -376,8 +385,15 @@ export default function ClassroomManagePage({ layout }) {
                   <input type="text" value={editing.meetingUrl} onChange={(e) => setEditing({ ...editing, meetingUrl: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 10, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Mã phòng</label>
-                  <input type="text" value={editing.meetingCode} onChange={(e) => setEditing({ ...editing, meetingCode: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 10, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Chế độ lớp học</label>
+                  <select
+                    value={editing.accessType || 'PUBLIC'}
+                    onChange={(e) => setEditing({ ...editing, accessType: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: 10, border: '1px solid #cbd5e1', boxSizing: 'border-box', background: '#fff' }}
+                  >
+                    <option value="PUBLIC">Công khai</option>
+                    <option value="PRIVATE">Riêng tư (Cần duyệt)</option>
+                  </select>
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
@@ -425,10 +441,10 @@ export default function ClassroomManagePage({ layout }) {
       {/* Broadcast Modal */}
       {broadcastTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setBroadcastTarget(null)}>
-          <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 480, border: '1px solid #dbeafe', overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: '16px 20px', background: '#f0f7ff', borderBottom: '1px solid #dbeafe', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: 16.5, color: '#0c4a6e' }}>
-                <i className="fa-solid fa-bullhorn" style={{ color: '#0284c7', marginRight: 8 }} /> Phát thông báo khẩn
+          <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 480, border: '1px solid #e5e7eb', overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '16px 20px', background: '#fff7ed', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontSize: 16.5, color: '#111111' }}>
+                <i className="fa-solid fa-bullhorn" style={{ color: '#fb923c', marginRight: 8 }} /> Phát thông báo khẩn
               </h3>
               <button type="button" onClick={() => setBroadcastTarget(null)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>&times;</button>
             </div>
@@ -454,6 +470,16 @@ export default function ClassroomManagePage({ layout }) {
           </div>
         </div>
       )}
+      <CreateClassroomModal
+        mode="modal"
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        categoriesProp={categories}
+        onCreated={() => {
+          setShowCreateModal(false);
+          loadData();
+        }}
+      />
     </div>
   );
 

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.math.BigInteger;
 import java.util.*;
 
 @Component
@@ -32,9 +31,12 @@ public class OfficeWordGrader {
                 case "TEXT_BOLD" -> checkTextBold(doc, expected);
                 case "TEXT_ITALIC" -> checkTextItalic(doc, expected);
                 case "TEXT_UNDERLINE" -> checkTextUnderline(doc, expected);
+                case "TEXT_COLOR" -> checkTextColor(doc, expected);
                 case "ALIGNMENT" -> checkAlignment(doc, expected);
                 case "LINE_SPACING" -> checkLineSpacing(doc, expected);
                 case "PARAGRAPH_FORMAT" -> checkParagraphFormat(doc, expected);
+                case "PARAGRAPH_BORDER" -> checkParagraphBorder(doc, expected);
+                case "PAGE_BORDER" -> checkPageBorder(doc);
                 case "TABLE" -> checkTable(doc, expected);
                 case "HEADER" -> checkHeader(doc, expected);
                 case "FOOTER" -> checkFooter(doc, expected);
@@ -445,6 +447,121 @@ public class OfficeWordGrader {
             }
         }
         return CriterionCheckResult.fail("Chưa có Watermark", "Chưa chèn hình mờ (Watermark) cho trang tài liệu.");
+    }
+
+    private List<XWPFParagraph> allParagraphsIncludingTables(XWPFDocument doc) {
+        List<XWPFParagraph> all = new ArrayList<>(doc.getParagraphs());
+        for (XWPFTable t : doc.getTables()) {
+            for (XWPFTableRow row : t.getRows()) {
+                for (XWPFTableCell cell : row.getTableCells()) {
+                    all.addAll(cell.getParagraphs());
+                }
+            }
+        }
+        return all;
+    }
+
+    private CriterionCheckResult checkTextColor(XWPFDocument doc, String expected) {
+        String targetText = "";
+        String targetHex = "";
+        if (expected.contains("|")) {
+            String[] parts = expected.split("\\|", 2);
+            targetText = parts[0].trim();
+            targetHex = parts[1].trim().replace("#", "").toUpperCase();
+        } else if (expected.startsWith("#") || expected.matches("(?i)[0-9a-f]{6}")) {
+            targetHex = expected.replace("#", "").toUpperCase();
+        } else {
+            targetText = expected.trim();
+        }
+
+        List<XWPFParagraph> paragraphs = allParagraphsIncludingTables(doc);
+        Set<String> foundColors = new LinkedHashSet<>();
+
+        for (XWPFParagraph p : paragraphs) {
+            String pText = p.getText() != null ? p.getText() : "";
+            if (!targetText.isBlank() && !pText.toLowerCase().contains(targetText.toLowerCase())) {
+                continue;
+            }
+            for (XWPFRun r : p.getRuns()) {
+                String rText = r.text() != null ? r.text().trim() : "";
+                if (rText.isEmpty()) continue;
+                String c = r.getColor();
+                if (c != null && !c.isBlank() && !"auto".equalsIgnoreCase(c)) {
+                    String norm = c.replace("#", "").toUpperCase();
+                    if (!"000000".equals(norm)) {
+                        foundColors.add("#" + norm);
+                    }
+                    if (targetHex.isBlank()) {
+                        if (!"000000".equals(norm)) {
+                            return CriterionCheckResult.pass("#" + norm, "Đã định dạng màu chữ #" + norm + (targetText.isBlank() ? "" : " cho \"" + targetText + "\""));
+                        }
+                    } else if (norm.equalsIgnoreCase(targetHex) || isSimilarHexColor(norm, targetHex)) {
+                        return CriterionCheckResult.pass("#" + norm, "Màu chữ khớp yêu cầu (#" + norm + ")" + (targetText.isBlank() ? "" : " tại \"" + targetText + "\""));
+                    }
+                }
+            }
+        }
+
+        String actual = foundColors.isEmpty() ? "Mặc định (đen)" : String.join(", ", foundColors);
+        return CriterionCheckResult.fail(actual, "Chưa thấy màu chữ " + (!targetHex.isBlank() ? "#" + targetHex : "nổi bật")
+                + (!targetText.isBlank() ? " cho đoạn \"" + targetText + "\"" : "") + ".");
+    }
+
+    private boolean isSimilarHexColor(String hex1, String hex2) {
+        if (hex1 == null || hex2 == null || hex1.length() != 6 || hex2.length() != 6) return false;
+        try {
+            int r1 = Integer.parseInt(hex1.substring(0, 2), 16);
+            int g1 = Integer.parseInt(hex1.substring(2, 4), 16);
+            int b1 = Integer.parseInt(hex1.substring(4, 6), 16);
+            int r2 = Integer.parseInt(hex2.substring(0, 2), 16);
+            int g2 = Integer.parseInt(hex2.substring(2, 4), 16);
+            int b2 = Integer.parseInt(hex2.substring(4, 6), 16);
+            return Math.abs(r1 - r2) <= 45 && Math.abs(g1 - g2) <= 45 && Math.abs(b1 - b2) <= 45;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private CriterionCheckResult checkParagraphBorder(XWPFDocument doc, String expected) {
+        String targetText = expected != null ? expected.trim() : "";
+
+        for (XWPFParagraph p : doc.getParagraphs()) {
+            String pText = p.getText() != null ? p.getText() : "";
+            if (!targetText.isBlank() && !pText.toLowerCase().contains(targetText.toLowerCase())) {
+                continue;
+            }
+            if (p.getCTP() != null && p.getCTP().isSetPPr()) {
+                var ppr = p.getCTP().getPPr();
+                if (ppr.isSetPBdr() || ppr.isSetShd()) {
+                    return CriterionCheckResult.pass("Có đóng khung/viền",
+                            "Đoạn văn" + (!targetText.isBlank() ? " \"" + targetText + "\"" : "") + " đã được đóng khung/tô nền.");
+                }
+            }
+        }
+
+        // Also accept text placed inside a bordered table cell (common way students box headings in Word)
+        for (XWPFTable t : doc.getTables()) {
+            for (XWPFTableRow row : t.getRows()) {
+                for (XWPFTableCell cell : row.getTableCells()) {
+                    String cText = cell.getText() != null ? cell.getText() : "";
+                    if (targetText.isBlank() || cText.toLowerCase().contains(targetText.toLowerCase())) {
+                        return CriterionCheckResult.pass("Đóng khung (Bảng)",
+                                "Nội dung" + (!targetText.isBlank() ? " \"" + targetText + "\"" : "") + " đã được đóng khung trong bảng.");
+                    }
+                }
+            }
+        }
+
+        return CriterionCheckResult.fail("Chưa đóng khung",
+                "Chưa thấy đóng khung/viền" + (!targetText.isBlank() ? " cho đoạn \"" + targetText + "\"" : "") + ".");
+    }
+
+    private CriterionCheckResult checkPageBorder(XWPFDocument doc) {
+        CTSectPr sectPr = getSectionProperties(doc);
+        if (sectPr != null && sectPr.isSetPgBorders()) {
+            return CriterionCheckResult.pass("Có viền trang", "Tài liệu đã được đóng khung viền trang (Page Border).");
+        }
+        return CriterionCheckResult.fail("Chưa có viền trang", "Chưa thiết lập viền trang (Page Border).");
     }
 
     private CriterionCheckResult checkContainsText(XWPFDocument doc, String expected) {

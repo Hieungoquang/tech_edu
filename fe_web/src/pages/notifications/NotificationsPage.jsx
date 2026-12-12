@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
@@ -18,9 +18,9 @@ function getNotifIconStyle(type) {
     case 'EXAM':
       return { bg: '#fef3c7', color: '#d97706', icon: 'fa-solid fa-trophy' };
     case 'LESSON':
-      return { bg: '#e0f2fe', color: '#0284c7', icon: 'fa-solid fa-book-open' };
+      return { bg: '#ffedd5', color: '#fb923c', icon: 'fa-solid fa-book-open' };
     case 'COURSE':
-      return { bg: '#e0f2fe', color: '#0369a1', icon: 'fa-solid fa-graduation-cap' };
+      return { bg: '#ffedd5', color: '#f97316', icon: 'fa-solid fa-graduation-cap' };
     case 'SYSTEM':
       return { bg: '#f3e8ff', color: '#7e22ce', icon: 'fa-solid fa-gear' };
     default:
@@ -175,7 +175,7 @@ export default function NotificationsPage() {
                 border: '1px dashed var(--line)',
               }}
             >
-              <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#0284c7' }}>
+              <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#fb923c' }}>
                 <i className="fa-solid fa-bell" />
               </div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
@@ -214,8 +214,8 @@ export default function NotificationsPage() {
                   <div
                     key={n.id}
                     style={{
-                      background: unread ? '#f0f7ff' : '#ffffff',
-                      border: `1px solid ${unread ? '#0284c7' : 'var(--line, #dbeafe)'}`,
+                      background: unread ? '#fff7ed' : '#ffffff',
+                      border: `1px solid ${unread ? '#fb923c' : 'var(--line, #e5e7eb)'}`,
                       borderRadius: 12,
                       padding: '18px 20px',
                       marginBottom: 12,
@@ -260,7 +260,7 @@ export default function NotificationsPage() {
                               width: 9,
                               height: 9,
                               borderRadius: '50%',
-                              background: '#38bdf8',
+                              background: '#fdba74',
                               display: 'inline-block',
                               flexShrink: 0,
                             }}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
 import AdminLayout from '../../layouts/AdminLayout';
 import InstructorLayout from '../../layouts/InstructorLayout';
+import { formatScore10 } from '../../utils/scoreFormat';
 
 export default function CertExamBuilderPage() {
   const { id } = useParams();
@@ -32,7 +33,7 @@ export default function CertExamBuilderPage() {
 
   const [showAddTask, setShowAddTask] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState('');
-  const [taskExamScore, setTaskExamScore] = useState(600);
+  const [taskExamScore, setTaskExamScore] = useState(6);
 
   const loadBuilder = useCallback(async () => {
     setLoading(true);
@@ -158,7 +159,7 @@ export default function CertExamBuilderPage() {
   return (
     <Layout title={exam ? `Cấu trúc đề: ${exam.title}` : 'Cấu trúc đề thi'}>
       <div style={{ marginBottom: 16 }}>
-        <Link to="/certbank/exams" style={{ color: '#0ea5e9', textDecoration: 'none', fontWeight: 600 }}>
+        <Link to="/certbank/exams" style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
           <i className="fa-solid fa-arrow-left" /> Quay lại danh sách đề luyện tập
         </Link>
       </div>
@@ -171,8 +172,8 @@ export default function CertExamBuilderPage() {
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
             <div>
-              <h2 style={{ margin: 0, color: '#0c4a6e' }}>
-                <i className="fa-solid fa-sliders" style={{ color: '#0ea5e9', marginRight: 8 }} />
+              <h2 style={{ margin: 0, color: '#111111' }}>
+                <i className="fa-solid fa-sliders" style={{ color: '#fb923c', marginRight: 8 }} />
                 {exam.title}
               </h2>
               <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: 14 }}>
@@ -201,44 +202,44 @@ export default function CertExamBuilderPage() {
 
           {/* Summary Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 24 }}>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #dbeafe' }}>
+            <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>DẠNG ĐỀ THI</div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#0c4a6e', marginTop: 6 }}>{exam.formatLabel}</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: '#111111', marginTop: 6 }}>{exam.formatLabel}</div>
             </div>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #dbeafe' }}>
+            <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>THỜI LƯỢNG</div>
               <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>{exam.durationMinutes} phút</div>
             </div>
             {!exam.practiceOnly && (
-              <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #dbeafe' }}>
+              <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #e5e7eb' }}>
                 <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>PHẦN 1: TRẮC NGHIỆM</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#2563eb', marginTop: 4 }}>
-                  {exam.questionCount} câu ({exam.effectiveMcqTotal} đ)
+                <div style={{ fontSize: 20, fontWeight: 800, color: '#111111', marginTop: 4 }}>
+                  {exam.questionCount} câu ({formatScore10(exam.effectiveMcqTotal)} đ)
                 </div>
               </div>
             )}
             {!exam.theoryOnly && (
-              <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #dbeafe' }}>
+              <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #e5e7eb' }}>
                 <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>PHẦN 2: THỰC HÀNH</div>
                 <div style={{ fontSize: 20, fontWeight: 800, color: '#7c3aed', marginTop: 4 }}>
-                  {exam.taskCount} bài ({exam.practicalTotalScore} đ)
+                  {exam.taskCount} bài ({formatScore10(exam.practicalTotalScore)} đ)
                 </div>
               </div>
             )}
-            <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #dbeafe' }}>
-              <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>ĐIỂM ĐẠT / TỔNG ĐIỂM</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: '#0ea5e9', marginTop: 4 }}>
-                {exam.passScore} / {exam.totalScore} đ
+            <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #e5e7eb' }}>
+              <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>ĐIỂM ĐẠT / THANG ĐIỂM</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: '#f97316', marginTop: 4 }}>
+                {exam.passScore !== null && exam.passScore !== undefined ? `${formatScore10(exam.passScore)} / 10 đ` : 'Không bắt buộc (Thang 10)'}
               </div>
             </div>
           </div>
 
           {/* Section 1: MCQ */}
           {!exam.practiceOnly && (
-            <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #dbeafe', padding: 20, marginBottom: 24 }}>
+            <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 20, marginBottom: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-                <h3 style={{ margin: 0, color: '#0c4a6e' }}>
-                  <i className="fa-solid fa-list-check" style={{ color: '#2563eb', marginRight: 8 }} />
+                <h3 style={{ margin: 0, color: '#111111' }}>
+                  <i className="fa-solid fa-list-check" style={{ color: '#111111', marginRight: 8 }} />
                   PHẦN 1: CÂU HỎI TRẮC NGHIỆM
                 </h3>
                 {!exam.randomMode && (
@@ -260,7 +261,7 @@ export default function CertExamBuilderPage() {
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680, textAlign: 'left', fontSize: 14 }}>
-                    <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #dbeafe' }}>
+                    <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
                       <tr>
                         <th style={{ padding: '10px 14px', width: 55 }}>STT</th>
                         <th style={{ padding: '10px 14px' }}>Nội dung câu hỏi</th>
@@ -284,7 +285,7 @@ export default function CertExamBuilderPage() {
                             <td style={{ padding: '10px 14px', fontWeight: 600 }}>{eq.question?.content}</td>
                             <td style={{ padding: '10px 14px' }}>{eq.question?.topicName || 'Chung'}</td>
                             <td style={{ padding: '10px 14px' }}>{eq.question?.difficultyLabel}</td>
-                            <td style={{ padding: '10px 14px', fontWeight: 700, color: '#0ea5e9' }}>{eq.question?.correctLetters}</td>
+                            <td style={{ padding: '10px 14px', fontWeight: 700, color: '#fb923c' }}>{eq.question?.correctLetters}</td>
                             <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                               <button
                                 type="button"
@@ -307,9 +308,9 @@ export default function CertExamBuilderPage() {
 
           {/* Section 2: Practical Tasks */}
           {!exam.theoryOnly && (
-            <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #dbeafe', padding: 20 }}>
+            <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-                <h3 style={{ margin: 0, color: '#0c4a6e' }}>
+                <h3 style={{ margin: 0, color: '#111111' }}>
                   <i className="fa-solid fa-laptop-code" style={{ color: '#7c3aed', marginRight: 8 }} />
                   PHẦN 2: BÀI THỰC HÀNH OFFICE
                 </h3>
@@ -319,7 +320,7 @@ export default function CertExamBuilderPage() {
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640, textAlign: 'left', fontSize: 14 }}>
-                  <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #dbeafe' }}>
+                  <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
                     <tr>
                       <th style={{ padding: '10px 14px', width: 55 }}>STT</th>
                       <th style={{ padding: '10px 14px' }}>Tên bài thực hành</th>
@@ -340,7 +341,7 @@ export default function CertExamBuilderPage() {
                         <tr key={et.id} style={{ borderBottom: '1px solid #edf6ff' }}>
                           <td style={{ padding: '10px 14px' }}>{idx + 1}</td>
                           <td style={{ padding: '10px 14px', fontWeight: 700 }}>
-                            <Link to={`/certbank/practical-tasks/${et.task?.id}/criteria`} style={{ color: '#0c4a6e', textDecoration: 'none' }}>
+                            <Link to={`/certbank/practical-tasks/${et.task?.id}/criteria`} style={{ color: '#111111', textDecoration: 'none' }}>
                               {et.task?.title}
                             </Link>
                           </td>
@@ -392,7 +393,7 @@ export default function CertExamBuilderPage() {
                   return (
                     <label
                       key={q.id}
-                      style={{ display: 'flex', gap: 10, padding: '10px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', background: checked ? '#f0f9ff' : '#fff' }}
+                      style={{ display: 'flex', gap: 10, padding: '10px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', background: checked ? '#fff7ed' : '#fff' }}
                     >
                       <input
                         type="checkbox"

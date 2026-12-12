@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Chart as ChartJS,
@@ -14,32 +14,56 @@ import { Bar, Doughnut } from 'react-chartjs-2';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import {
+  ChartCard,
+  EmptyState,
+  ErrorState,
+  LoadingSkeleton,
+  PageHeader,
+  StatCard,
+  StatusBadge,
+} from '../../components/dashboard/DashboardUI';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
+
+function formatDateTime(val) {
+  if (!val) return '--';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val).replace('T', ' ').substring(0, 16);
+  return d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
 
 export default function AdminDashboardPage() {
   const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [range, setRange] = useState('30d');
   const [courseSearch, setCourseSearch] = useState('');
 
+  const loadDashboard = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get('/api/web/admin/dashboard', { params: { range } });
+      setData(res.data);
+    } catch (err) {
+      const msg = err.response?.data?.error || 'Không thể tải dữ liệu Tổng quan hệ thống.';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let mounted = true;
-    api.get('/api/web/admin/dashboard')
-      .then((res) => {
-        if (mounted) setData(res.data);
-      })
-      .catch((err) => {
-        toast.error(err.response?.data?.error || 'Không thể tải dữ liệu Dashboard.');
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-    return () => { mounted = false; };
-  }, [toast]);
+    loadDashboard();
+  }, [range]);
 
   const kpis = data?.kpis || {};
+  const aiStatus = data?.aiStatus || {};
   const recentUsers = data?.recentUsers || [];
+  const recentAuditLogs = data?.recentAuditLogs || [];
   const recentCourses = (data?.recentCourses || []).filter((c) =>
     !courseSearch.trim() ||
     (c.title || '').toLowerCase().includes(courseSearch.toLowerCase()) ||
@@ -54,8 +78,9 @@ export default function AdminDashboardPage() {
       {
         label: 'Số khóa học',
         data: Object.values(categoryCounts),
-        backgroundColor: ['#0ea5e9', '#38bdf8', '#0284c7', '#6366f1', '#10b981', '#f59e0b', '#ec4899'],
-        borderRadius: 8,
+        backgroundColor: '#F58B35',
+        borderRadius: 6,
+        maxBarThickness: 38,
       },
     ],
   };
@@ -69,141 +94,179 @@ export default function AdminDashboardPage() {
           roleDistribution.INSTRUCTOR || 0,
           roleDistribution.ADMIN || 0,
         ],
-        backgroundColor: ['#38bdf8', '#6366f1', '#0c4a6e'],
+        backgroundColor: ['#F58B35', '#2563EB', '#172B3A'],
         borderWidth: 0,
       },
     ],
   };
 
+  const aiActive = Boolean(aiStatus.active);
+  const geminiConfigured = Boolean(aiStatus.geminiConfigured);
+
   return (
-    <AdminLayout title="Bảng Điều Khiển Quản Trị">
-      {/* Welcome Hero */}
-      <div
-        style={{
-          background: '#f0f7ff',
-          border: '1px solid #dbeafe',
-          borderRadius: 16,
-          padding: '24px 28px',
-          marginBottom: 24,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 16,
-        }}
-      >
-        <div>
-          <h1 style={{ margin: '0 0 6px', fontSize: '1.5rem', color: '#0c4a6e', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <i className="fa-solid fa-gauge-high" style={{ color: '#0ea5e9' }} />
-            Tổng quan Hệ thống TechEdu
-          </h1>
-          <p style={{ margin: 0, color: '#0369a1', fontSize: '0.92rem' }}>
-            Theo dõi KPIs thời gian thực, quản lý người dùng, khóa học, đề thi và hoạt động cộng đồng.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Link to="/admin/accounts" className="btn btn-primary btn-sm">
-            <i className="fa-solid fa-user-plus" /> Quản lý Tài khoản
-          </Link>
-          <Link to="/admin/courses/moderation" className="btn btn-outline btn-sm">
-            <i className="fa-solid fa-book-open" /> Duyệt Khóa học
-          </Link>
-          <Link to="/admin/analytics" className="btn btn-outline btn-sm">
-            <i className="fa-solid fa-chart-line" /> Báo cáo chi tiết
-          </Link>
-        </div>
-      </div>
+    <AdminLayout title="Tổng quan hệ thống">
+      <PageHeader
+        title="Tổng quan hệ thống"
+        description="Giám sát chỉ số vận hành, kiểm duyệt nội dung đào tạo, trạng thái AI/RAG và nhật ký quản trị."
+        actions={
+          <>
+            <select
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              style={{ height: 36, padding: '0 12px', borderRadius: 9, border: '1px solid #E2E8F0', background: '#FFFFFF', fontSize: 13, fontWeight: 600, color: '#172B3A' }}
+            >
+              <option value="7d">7 ngày gần nhất</option>
+              <option value="30d">30 ngày gần nhất</option>
+              <option value="90d">90 ngày gần nhất</option>
+              <option value="all">Toàn thời gian</option>
+            </select>
+            <Link to="/admin/analytics" className="btn btn-sm btn-outline">
+              <i className="fa-solid fa-chart-line" style={{ marginRight: 6 }} />
+              Báo cáo chi tiết
+            </Link>
+            <Link to="/admin/courses/moderation" className="btn btn-sm btn-primary" style={{ background: '#F58B35', borderColor: '#F58B35' }}>
+              <i className="fa-solid fa-clipboard-check" style={{ marginRight: 6 }} />
+              Kiểm duyệt ({kpis.pendingModerationCount ?? 0})
+            </Link>
+          </>
+        }
+      />
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: 48, color: '#64748b' }}>
-          <i className="fa-solid fa-spinner fa-spin" /> Đang tải dữ liệu hệ thống...
-        </div>
+        <LoadingSkeleton cards={6} rows={5} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={loadDashboard} />
       ) : (
         <>
-          {/* 6 KPI Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 18, marginBottom: 24 }}>
-            {[
-              {
-                label: 'Tổng Người dùng',
-                value: kpis.totalUsers ?? 0,
-                sub: `${kpis.studentCount ?? 0} HV · ${kpis.instructorCount ?? 0} GV · ${kpis.adminCount ?? 0} Admin`,
-                icon: 'fa-users',
-                bg: '#eff6ff',
-                color: '#2563eb',
-              },
-              {
-                label: 'Khóa học Hệ thống',
-                value: kpis.totalCourses ?? 0,
-                sub: `${kpis.activeCourseCount ?? 0} đang xuất bản · ${kpis.totalLessons ?? 0} bài giảng`,
-                icon: 'fa-book-open',
-                bg: '#f0f7ff',
-                color: '#0ea5e9',
-              },
-              {
-                label: 'Bộ đề Thi thử',
-                value: kpis.totalExams ?? 0,
-                sub: `${kpis.totalExamResults ?? 0} lượt làm bài`,
-                icon: 'fa-file-signature',
-                bg: '#faf5ff',
-                color: '#9333ea',
-              },
-              {
-                label: 'Ngân hàng Câu hỏi',
-                value: kpis.totalQuestions ?? 0,
-                sub: 'Câu hỏi trắc nghiệm sẵn sàng',
-                icon: 'fa-layer-group',
-                bg: '#fffbeb',
-                color: '#d97706',
-              },
-              {
-                label: 'Kho Tài liệu',
-                value: kpis.totalDocuments ?? 0,
-                sub: 'Tài liệu & thư mục lưu trữ',
-                icon: 'fa-folder-open',
-                bg: '#ecfdf5',
-                color: '#059669',
-              },
-              {
-                label: 'Thảo luận Cộng đồng',
-                value: kpis.totalPosts ?? 0,
-                sub: 'Bài viết trên diễn đàn',
-                icon: 'fa-comments',
-                bg: '#fff1f2',
-                color: '#e11d48',
-              },
-            ].map((card, i) => (
-              <div
-                key={i}
-                style={{
-                  background: '#fff',
-                  borderRadius: 14,
-                  padding: 20,
-                  border: '1px solid #dbeafe',
-                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.03)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 12, background: card.bg, color: card.color, display: 'grid', placeItems: 'center', fontSize: '1.2rem' }}>
-                    <i className={`fa-solid ${card.icon}`} />
-                  </div>
-                </div>
-                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0c4a6e', lineHeight: 1.1 }}>{card.value}</div>
-                <div style={{ fontSize: '0.85rem', color: '#527a9a', marginTop: 4, fontWeight: 600 }}>{card.label}</div>
-                <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px dashed #e2e8f0', fontSize: '0.76rem', color: '#64748b' }}>
-                  {card.sub}
-                </div>
+          {/* 6 KPI Stat Cards */}
+          <div className="td-stats-grid">
+            <StatCard
+              icon="fa-users"
+              label="Tổng người dùng"
+              value={kpis.totalUsers ?? 0}
+              sub={`${kpis.studentCount ?? 0} HV · ${kpis.instructorCount ?? 0} GV · ${kpis.adminCount ?? 0} Admin`}
+              tone="info"
+              to="/admin/accounts"
+            />
+            <StatCard
+              icon="fa-book-open"
+              label="Tổng khóa học"
+              value={kpis.totalCourses ?? 0}
+              sub={`${kpis.activeCourseCount ?? 0} công khai · ${kpis.totalLessons ?? 0} bài giảng`}
+              tone="primary"
+              to="/admin/courses/moderation"
+            />
+            <StatCard
+              icon="fa-video"
+              label="Lớp học online"
+              value={kpis.totalClassrooms ?? 0}
+              sub="Toàn bộ phòng học trực tuyến"
+              tone="purple"
+              to="/admin/classrooms"
+            />
+            <StatCard
+              icon="fa-award"
+              label="Đánh giá năng lực"
+              value={kpis.totalAssessments ?? kpis.totalExams ?? 0}
+              sub={`${kpis.totalExamResults ?? 0} lượt làm bài đã ghi nhận`}
+              tone="success"
+              to="/admin/assessments"
+            />
+            <StatCard
+              icon="fa-clipboard-check"
+              label="Chờ kiểm duyệt"
+              value={kpis.pendingModerationCount ?? 0}
+              sub={`${kpis.pendingCoursesCount ?? 0} khóa · ${kpis.pendingLessonsCount ?? 0} bài · ${kpis.reportedPostsCount ?? 0} báo cáo`}
+              tone={(kpis.pendingModerationCount ?? 0) > 0 ? 'warning' : 'success'}
+              to="/admin/courses/moderation"
+            />
+            <StatCard
+              icon="fa-brain"
+              label="Kho tri thức RAG"
+              value={aiStatus.totalChunks ?? kpis.totalDocuments ?? 0}
+              sub={aiActive ? `${aiStatus.lessonsIndexed ?? 0} bài · ${aiStatus.documentsIndexed ?? 0} tài liệu` : 'AI Service đang ngoại tuyến'}
+              tone={aiActive ? 'primary' : 'error'}
+              to="/admin/documents"
+            />
+          </div>
+
+          {/* Pending Work & AI/RAG Live Monitor */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20, marginBottom: 22 }}>
+            <ChartCard
+              title="Công việc cần xử lý"
+              icon="fa-list-check"
+              iconColor="#D97706"
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {[
+                  { label: 'Khóa học chờ kiểm duyệt', count: kpis.pendingCoursesCount ?? 0, to: '/admin/courses/moderation', icon: 'fa-book-open' },
+                  { label: 'Bài giảng chờ kiểm duyệt', count: kpis.pendingLessonsCount ?? 0, to: '/admin/courses/moderation', icon: 'fa-file-lines' },
+                  { label: 'Báo cáo vi phạm thảo luận', count: kpis.reportedPostsCount ?? 0, to: '/admin/community/moderation', icon: 'fa-flag' },
+                  { label: 'Bài đánh giá năng lực toàn hệ thống', count: kpis.totalAssessments ?? 0, to: '/admin/assessments', icon: 'fa-award' },
+                ].map((item, idx) => (
+                  <Link
+                    key={idx}
+                    to={item.to}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '11px 14px',
+                      borderRadius: 10,
+                      border: '1px solid #E2E8F0',
+                      textDecoration: 'none',
+                      color: '#172B3A',
+                      background: '#FAFCFE',
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 600 }}>
+                      <i className={`fa-solid ${item.icon}`} style={{ color: '#F58B35', width: 18, textAlign: 'center' }} />
+                      {item.label}
+                    </span>
+                    <StatusBadge tone={item.count > 0 && idx < 3 ? 'warning' : 'neutral'}>{item.count}</StatusBadge>
+                  </Link>
+                ))}
               </div>
-            ))}
+            </ChartCard>
+
+            <ChartCard
+              title="Giám sát AI & RAG (Kiểm tra kết nối thực tế)"
+              icon="fa-microchip"
+              iconColor="#2563EB"
+              action={
+                <Link to="/admin/documents" className="btn btn-sm btn-outline" style={{ fontSize: 12 }}>
+                  Quản lý RAG
+                </Link>
+              }
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                {[
+                  { label: 'Python AI Service', ok: aiActive, okText: 'Đang hoạt động', errText: 'Ngoại tuyến' },
+                  { label: 'Gemini LLM', ok: aiActive && geminiConfigured, okText: aiStatus.model || 'Đã cấu hình', errText: 'Chưa kết nối' },
+                  { label: 'Embedding & Vector DB', ok: aiActive, okText: `${aiStatus.totalChunks ?? 0} chunks`, errText: 'Không khả dụng' },
+                  { label: 'Kho tài liệu tri thức', ok: (kpis.totalDocuments ?? 0) > 0, okText: `${kpis.totalDocuments ?? 0} tài liệu`, errText: 'Chưa có tài liệu' },
+                ].map((svc, idx) => (
+                  <div key={idx} style={{ padding: 12, borderRadius: 10, border: '1px solid #E2E8F0', background: '#FFFFFF' }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: '#64748B', marginBottom: 6 }}>{svc.label}</div>
+                    <StatusBadge tone={svc.ok ? 'success' : 'error'} icon={svc.ok ? 'fa-circle-check' : 'fa-circle-xmark'}>
+                      {svc.ok ? svc.okText : svc.errText}
+                    </StatusBadge>
+                  </div>
+                ))}
+              </div>
+              {!aiActive && (
+                <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 8, background: '#FEF2F2', color: '#991B1B', fontSize: 12.5 }}>
+                  <i className="fa-solid fa-circle-info" style={{ marginRight: 6 }} />
+                  {aiStatus.message || 'Không thể kết nối Python AI RAG Service.'}
+                </div>
+              )}
+            </ChartCard>
           </div>
 
           {/* Charts Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20, marginBottom: 24 }}>
-            <div className="admin-card" style={{ background: '#fff', borderRadius: 14, padding: 20, border: '1px solid #dbeafe' }}>
-              <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', color: '#0c4a6e' }}>
-                <i className="fa-solid fa-chart-column" style={{ color: '#0ea5e9', marginRight: 8 }} />
-                Phân bố Khóa học theo Danh mục
-              </h3>
-              <div style={{ height: 260 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20, marginBottom: 22 }}>
+            <ChartCard title="Phân bố khóa học theo danh mục" icon="fa-chart-column" iconColor="#F58B35">
+              <div style={{ height: 220 }}>
                 {Object.keys(categoryCounts).length > 0 ? (
                   <Bar
                     data={categoryChartData}
@@ -215,17 +278,13 @@ export default function AdminDashboardPage() {
                     }}
                   />
                 ) : (
-                  <p style={{ color: '#64748b', textAlign: 'center', paddingTop: 80 }}>Chưa có dữ liệu khóa học.</p>
+                  <EmptyState icon="fa-chart-bar" title="Chưa có dữ liệu khóa học" />
                 )}
               </div>
-            </div>
+            </ChartCard>
 
-            <div className="admin-card" style={{ background: '#fff', borderRadius: 14, padding: 20, border: '1px solid #dbeafe' }}>
-              <h3 style={{ margin: '0 0 16px', fontSize: '1.05rem', color: '#0c4a6e' }}>
-                <i className="fa-solid fa-chart-pie" style={{ color: '#6366f1', marginRight: 8 }} />
-                Cơ cấu Vai trò Tài khoản
-              </h3>
-              <div style={{ height: 260, display: 'flex', justifyContent: 'center' }}>
+            <ChartCard title="Cơ cấu vai trò tài khoản" icon="fa-chart-pie" iconColor="#2563EB">
+              <div style={{ height: 220, display: 'flex', justifyContent: 'center' }}>
                 <Doughnut
                   data={roleChartData}
                   options={{
@@ -235,133 +294,97 @@ export default function AdminDashboardPage() {
                   }}
                 />
               </div>
-            </div>
+            </ChartCard>
           </div>
 
-          {/* Bottom Grid: Recent Courses & Recent Users */}
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20, alignItems: 'start' }}>
-            <div className="admin-card" style={{ background: '#fff', borderRadius: 14, padding: 20, border: '1px solid #dbeafe' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0c4a6e' }}>
-                  <i className="fa-solid fa-book" style={{ color: '#0ea5e9', marginRight: 8 }} />
-                  Khóa học Gần đây
-                </h3>
+          {/* Bottom Activity Row: Recent Courses + Recent Users + Audit Logs */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(300px, 1fr)', gap: 20, alignItems: 'start' }}>
+            <ChartCard
+              title="Khóa học gần đây"
+              icon="fa-book"
+              action={
                 <input
                   type="text"
-                  placeholder="Tìm nhanh khóa học..."
                   value={courseSearch}
                   onChange={(e) => setCourseSearch(e.target.value)}
-                  style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.85rem', minWidth: 200 }}
+                  placeholder="Tìm khóa học..."
+                  style={{ height: 32, padding: '0 10px', borderRadius: 8, border: '1px solid #E2E8F0', fontSize: 12.5 }}
                 />
-              </div>
-              <div style={{ overflowX: 'auto' }}>
-                <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid #e2e8f0', textAlign: 'left' }}>
-                      <th style={{ padding: '10px 8px' }}>Khóa học</th>
-                      <th style={{ padding: '10px 8px' }}>Danh mục</th>
-                      <th style={{ padding: '10px 8px' }}>Giảng viên</th>
-                      <th style={{ padding: '10px 8px', textAlign: 'center' }}>Bài học</th>
-                      <th style={{ padding: '10px 8px' }}>Trạng thái</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentCourses.map((c) => (
-                      <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '10px 8px', fontWeight: 600, color: '#0c4a6e' }}>{c.title}</td>
-                        <td style={{ padding: '10px 8px' }}>{c.category}</td>
-                        <td style={{ padding: '10px 8px' }}>{c.instructor || 'Admin'}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{c.totalLessons ?? 0}</td>
-                        <td style={{ padding: '10px 8px' }}>
-                          <span
-                            style={{
-                              padding: '3px 10px',
-                              borderRadius: 999,
-                              fontSize: '0.75rem',
-                              fontWeight: 700,
-                              background: c.isActive ? '#dcfce7' : '#fef3c7',
-                              color: c.isActive ? '#15803d' : '#b45309',
-                            }}
-                          >
-                            {c.isActive ? 'Xuất bản' : 'Đang ẩn'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {recentCourses.length === 0 && (
+              }
+            >
+              {recentCourses.length === 0 ? (
+                <EmptyState icon="fa-book-open" title="Chưa có khóa học nào" />
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="data-table" style={{ width: '100%' }}>
+                    <thead>
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', padding: 24, color: '#64748b' }}>
-                          Không tìm thấy khóa học nào.
-                        </td>
+                        <th>Khóa học</th>
+                        <th>Danh mục</th>
+                        <th>Giảng viên</th>
+                        <th>Trạng thái</th>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                    </thead>
+                    <tbody>
+                      {recentCourses.map((c) => {
+                        const st = String(c.approvalStatus || 'APPROVED').toUpperCase();
+                        const tone = st === 'APPROVED' || st === 'PUBLISHED' ? 'success' : st === 'REJECTED' ? 'error' : 'warning';
+                        return (
+                          <tr key={c.id}>
+                            <td style={{ fontWeight: 700, color: '#172B3A' }}>{c.title}</td>
+                            <td>{c.category}</td>
+                            <td>{c.instructor || '--'}</td>
+                            <td><StatusBadge tone={tone}>{st}</StatusBadge></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </ChartCard>
 
-            <div className="admin-card" style={{ background: '#fff', borderRadius: 14, padding: 20, border: '1px solid #dbeafe' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#0c4a6e' }}>
-                  <i className="fa-solid fa-user-clock" style={{ color: '#0ea5e9', marginRight: 8 }} />
-                  Thành viên Mới
-                </h3>
-                <Link to="/admin/accounts" style={{ fontSize: '0.82rem', color: '#0284c7', fontWeight: 600 }}>
-                  Xem tất cả
-                </Link>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {recentUsers.map((u) => (
-                  <div
-                    key={u.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: '10px 12px',
-                      borderRadius: 10,
-                      background: '#f8fafc',
-                      border: '1px solid #e2e8f0',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #38bdf8, #0284c7)',
-                        color: '#fff',
-                        display: 'grid',
-                        placeItems: 'center',
-                        fontWeight: 700,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {(u.fullName || u.userName || 'U').charAt(0).toUpperCase()}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#0c4a6e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {u.fullName || u.userName}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <ChartCard
+                title="Thành viên mới"
+                icon="fa-user-plus"
+                iconColor="#16A34A"
+                action={<Link to="/admin/accounts" style={{ fontSize: 12.5, fontWeight: 600, color: '#F58B35', textDecoration: 'none' }}>Xem tất cả</Link>}
+              >
+                {recentUsers.length === 0 ? (
+                  <EmptyState icon="fa-users" title="Chưa có thành viên mới" />
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {recentUsers.map((u) => (
+                      <div key={u.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingBottom: 8, borderBottom: '1px solid #F1F5F9' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 13, color: '#172B3A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.fullName || u.userName}</div>
+                          <div style={{ fontSize: 11.5, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</div>
+                        </div>
+                        <StatusBadge tone={u.role === 'ADMIN' ? 'error' : u.role === 'INSTRUCTOR' ? 'info' : 'neutral'}>{u.role}</StatusBadge>
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {u.email}
-                      </div>
-                    </div>
-                    <span
-                      style={{
-                        padding: '2px 8px',
-                        borderRadius: 999,
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        background: u.role === 'ADMIN' ? '#fee2e2' : u.role === 'INSTRUCTOR' ? '#e0e7ff' : '#e0f2fe',
-                        color: u.role === 'ADMIN' ? '#b91c1c' : u.role === 'INSTRUCTOR' ? '#4338ca' : '#0369a1',
-                      }}
-                    >
-                      {u.role}
-                    </span>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
+              </ChartCard>
+
+              <ChartCard title="Nhật ký hoạt động quản trị" icon="fa-shield-halved" iconColor="#172B3A">
+                {recentAuditLogs.length === 0 ? (
+                  <EmptyState icon="fa-clock-rotate-left" title="Chưa có nhật ký quản trị" description="Các thao tác kiểm duyệt, khóa tài khoản và cấu hình hệ thống sẽ được ghi nhận tại đây." />
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {recentAuditLogs.map((log) => (
+                      <div key={log.id} style={{ fontSize: 12.5, paddingBottom: 8, borderBottom: '1px solid #F1F5F9' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                          <strong style={{ color: '#172B3A' }}>{log.actorName || 'Admin'}</strong>
+                          <span style={{ fontSize: 11, color: '#64748B' }}>{formatDateTime(log.createdAt)}</span>
+                        </div>
+                        <div style={{ color: '#475569', marginTop: 2 }}>{log.details || log.action}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </ChartCard>
             </div>
           </div>
         </>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -12,7 +12,12 @@ const EMPTY_FORM = {
   description: '',
   instructionText: '',
   duration: 30,
-  maxScore: 100,
+  maxScore: 10,
+  maxAttempts: '',
+  openAt: '',
+  closeAt: '',
+  gradingMethod: 'HYBRID',
+  status: 'DRAFT',
 };
 
 export default function CertTasksPage() {
@@ -20,6 +25,7 @@ export default function CertTasksPage() {
   const toast = useToast();
   const dialog = useDialog();
   const [searchParams, setSearchParams] = useSearchParams();
+  const usageScope = (searchParams.get('scope') || 'PRACTICE').toUpperCase() === 'ASSESSMENT' ? 'ASSESSMENT' : 'PRACTICE';
 
   const [loading, setLoading] = useState(true);
   const [subjects, setSubjects] = useState([]);
@@ -31,12 +37,15 @@ export default function CertTasksPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [instructionFile, setInstructionFile] = useState(null);
   const [templateFile, setTemplateFile] = useState(null);
+  const [referenceFile, setReferenceFile] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [analyzingAi, setAnalyzingAi] = useState(false);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
     try {
-      const params = activeSubjectId ? { subjectId: activeSubjectId } : {};
+      const params = { scope: usageScope };
+      if (activeSubjectId) params.subjectId = activeSubjectId;
       const res = await api.get('/api/web/certbank/tasks', { params });
       setSubjects(res.data.subjects || []);
       if (res.data.activeSubjectId) {
@@ -56,7 +65,7 @@ export default function CertTasksPage() {
 
   const handleTab = (subId) => {
     setActiveSubjectId(String(subId));
-    setSearchParams({ subjectId: String(subId) });
+    setSearchParams(usageScope === 'ASSESSMENT' ? { subjectId: String(subId), scope: 'ASSESSMENT' } : { subjectId: String(subId) });
   };
 
   const openCreate = () => {
@@ -64,6 +73,7 @@ export default function CertTasksPage() {
     setForm(EMPTY_FORM);
     setInstructionFile(null);
     setTemplateFile(null);
+    setReferenceFile(null);
     setShowModal(true);
   };
 
@@ -74,11 +84,45 @@ export default function CertTasksPage() {
       description: t.description || '',
       instructionText: t.instructionText || '',
       duration: t.duration ?? 30,
-      maxScore: t.maxScore ?? 100,
+      maxScore: t.maxScore ?? 10,
+      maxAttempts: t.maxAttempts ?? '',
+      openAt: t.openAt ? String(t.openAt).slice(0, 16) : '',
+      closeAt: t.closeAt ? String(t.closeAt).slice(0, 16) : '',
+      gradingMethod: t.gradingMethod || 'HYBRID',
+      status: t.status || 'DRAFT',
     });
     setInstructionFile(null);
     setTemplateFile(null);
+    setReferenceFile(null);
     setShowModal(true);
+  };
+
+  const handleAnalyzePreview = async () => {
+    if (!instructionFile) {
+      toast.warning('Vui lòng chọn file đề bài (.pdf hoặc .docx) để AI phân tích.');
+      return;
+    }
+    const activeSub = subjects.find((s) => String(s.id) === String(activeSubjectId));
+    setAnalyzingAi(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', instructionFile);
+      fd.append('subjectCode', activeSub?.code || 'WORD');
+      const res = await api.post('/api/web/certbank/tasks/analyze-ai-preview', fd);
+      if (res.data?.success) {
+        setForm((prev) => ({
+          ...prev,
+          title: prev.title || res.data.suggestedTitle || prev.title,
+          instructionText: res.data.extractedText || prev.instructionText,
+          description: prev.description || res.data.summary || prev.description,
+        }));
+        toast.success(`AI đã đọc đề và nhận diện ${res.data.criteria?.length || 0} tiêu chí! Hãy lưu bài và vào mục "Tiêu chí" để xem/xác nhận.`);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể phân tích đề bằng AI.');
+    } finally {
+      setAnalyzingAi(false);
+    }
   };
 
   const handleSave = async (e) => {
@@ -91,9 +135,16 @@ export default function CertTasksPage() {
       fd.append('description', form.description || '');
       fd.append('instructionText', form.instructionText || '');
       fd.append('duration', String(form.duration || 30));
-      fd.append('maxScore', String(form.maxScore || 100));
+      fd.append('maxScore', String(form.maxScore || 10));
+      if (form.maxAttempts !== '' && form.maxAttempts !== null) fd.append('maxAttempts', String(form.maxAttempts));
+      if (form.openAt) fd.append('openAt', form.openAt);
+      if (form.closeAt) fd.append('closeAt', form.closeAt);
+      fd.append('gradingMethod', form.gradingMethod || 'HYBRID');
+      fd.append('status', form.status || 'DRAFT');
+      fd.append('usageScope', usageScope);
       if (instructionFile) fd.append('instructionFile', instructionFile);
       if (templateFile) fd.append('templateFile', templateFile);
+      if (referenceFile) fd.append('referenceFile', referenceFile);
 
       if (editingTask) {
         const res = await api.post(`/api/web/certbank/tasks/${editingTask.id}`, fd);
@@ -132,7 +183,7 @@ export default function CertTasksPage() {
     <Layout title="Ngân hàng Bài thực hành Office">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 22, color: '#0c4a6e' }}>
+          <h2 style={{ margin: 0, fontSize: 22, color: '#111111' }}>
             <i className="fa-solid fa-laptop-code" style={{ color: '#7c3aed', marginRight: 8 }} />
             Ngân hàng Bài thực hành Office
           </h2>
@@ -171,9 +222,9 @@ export default function CertTasksPage() {
       </div>
 
       {/* Tasks Table */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #dbeafe', overflowX: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 780, textAlign: 'left', fontSize: 14 }}>
-          <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #dbeafe' }}>
+          <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
             <tr>
               <th style={{ padding: '12px 16px' }}>Bài thực hành</th>
               <th style={{ padding: '12px 14px' }}>Tệp đính kèm</th>
@@ -191,7 +242,7 @@ export default function CertTasksPage() {
               tasks.map((t) => (
                 <tr key={t.id} style={{ borderBottom: '1px solid #edf6ff' }}>
                   <td style={{ padding: '12px 16px' }}>
-                    <div style={{ fontWeight: 700, color: '#0c4a6e' }}>{t.title}</div>
+                    <div style={{ fontWeight: 700, color: '#111111' }}>{t.title}</div>
                     {t.description && <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{t.description}</div>}
                   </td>
                   <td style={{ padding: '12px 14px', fontSize: 13 }}>
@@ -199,7 +250,7 @@ export default function CertTasksPage() {
                       <div>
                         <a
                           href={`/api/web/certbank/download/file?path=${encodeURIComponent(t.instructionFile)}&name=${encodeURIComponent(t.instructionFileName || 'de-bai')}`}
-                          style={{ color: '#0284c7', textDecoration: 'none' }}
+                          style={{ color: '#fb923c', textDecoration: 'none' }}
                         >
                           <i className="fa-solid fa-file-lines" /> {t.instructionFileName || 'File đề bài'}
                         </a>
@@ -224,7 +275,7 @@ export default function CertTasksPage() {
                   <td style={{ padding: '12px 14px' }}>
                     <Link
                       to={`/certbank/practical-tasks/${t.id}/criteria`}
-                      style={{ color: '#0ea5e9', fontWeight: 700, textDecoration: 'none' }}
+                      style={{ color: '#fb923c', fontWeight: 700, textDecoration: 'none' }}
                     >
                       <i className="fa-solid fa-list-check" /> {t.criteriaCount || 0} tiêu chí ({t.criteriaTotal || 0} đ)
                     </Link>
@@ -277,31 +328,82 @@ export default function CertTasksPage() {
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Hướng dẫn / Yêu cầu đề bài (hiển thị trực tiếp trong phòng thi)</label>
                 <textarea rows={4} value={form.instructionText} onChange={(e) => setForm({ ...form, instructionText: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 12 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Thời gian gợi ý (phút)</label>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Thời gian (phút)</label>
                   <input type="number" min={5} value={form.duration} onChange={(e) => setForm({ ...form, duration: Number(e.target.value) })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Thang điểm tối đa</label>
-                  <input type="number" step="10" value={form.maxScore} onChange={(e) => setForm({ ...form, maxScore: Number(e.target.value) })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Số lượt tối đa</label>
+                  <input type="number" min={1} placeholder="Không giới hạn" value={form.maxAttempts} onChange={(e) => setForm({ ...form, maxAttempts: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Thang điểm</label>
+                  <input type="number" step="0.5" value={form.maxScore} onChange={(e) => setForm({ ...form, maxScore: Number(e.target.value) })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Thời gian mở bài</label>
+                  <input type="datetime-local" value={form.openAt} onChange={(e) => setForm({ ...form, openAt: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Thời gian đóng bài</label>
+                  <input type="datetime-local" value={form.closeAt} onChange={(e) => setForm({ ...form, closeAt: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Phương thức chấm điểm</label>
+                  <select value={form.gradingMethod} onChange={(e) => setForm({ ...form, gradingMethod: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }}>
+                    <option value="HYBRID">Hybrid (Tự động + AI RAG + GV duyệt)</option>
+                    <option value="AUTO">Tự động hoàn toàn</option>
+                    <option value="MANUAL">Chấm thủ công</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Trạng thái</label>
+                  <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }}>
+                    <option value="DRAFT">Bản nháp (DRAFT)</option>
+                    <option value="PUBLISHED">Công khai (PUBLISHED)</option>
+                    <option value="ACTIVE">Đang hoạt động (ACTIVE)</option>
+                  </select>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-                    File đề bài (.pdf/.docx/.txt)
-                    {editingTask?.instructionFileName && <span style={{ color: '#0284c7', fontWeight: 400 }}> ({editingTask.instructionFileName})</span>}
+                    File đề bài (.pdf/.docx)
+                    {editingTask?.instructionFileName && <span style={{ color: '#fb923c', fontWeight: 400 }}> ({editingTask.instructionFileName})</span>}
                   </label>
                   <input type="file" accept=".pdf,.docx,.txt" onChange={(e) => setInstructionFile(e.target.files?.[0] || null)} />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-                    File mẫu (.docx/.xlsx/.pptx)
+                    File dữ liệu mẫu (.docx/.xlsx/.pptx/.pdf)
                     {editingTask?.templateFileName && <span style={{ color: '#7c3aed', fontWeight: 400 }}> ({editingTask.templateFileName})</span>}
                   </label>
-                  <input type="file" accept=".docx,.xlsx,.pptx" onChange={(e) => setTemplateFile(e.target.files?.[0] || null)} />
+                  <input type="file" accept=".docx,.xlsx,.pptx,.pdf" onChange={(e) => setTemplateFile(e.target.files?.[0] || null)} />
                 </div>
+              </div>
+              <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+                    File bài làm mẫu đối chiếu (không bắt buộc, ẩn với học viên)
+                    {editingTask?.referenceFileName && <span style={{ color: '#16a34a', fontWeight: 400 }}> ({editingTask.referenceFileName})</span>}
+                  </label>
+                  <input type="file" accept=".docx,.xlsx,.pptx,.pdf" onChange={(e) => setReferenceFile(e.target.files?.[0] || null)} />
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  disabled={analyzingAi}
+                  onClick={handleAnalyzePreview}
+                  style={{ borderColor: '#7c3aed', color: '#6d28d9' }}
+                >
+                  <i className={`fa-solid ${analyzingAi ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'}`} />{' '}
+                  {analyzingAi ? 'Đang phân tích...' : 'Phân tích đề bằng AI'}
+                </button>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Hủy</button>

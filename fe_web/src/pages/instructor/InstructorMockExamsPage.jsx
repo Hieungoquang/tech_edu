@@ -1,9 +1,11 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import { useAuth } from '../../context/AuthContext';
+import { canModifyInstructorItem } from '../../utils/permissions';
 
 function formatDateTime(val) {
   if (!val) return '--';
@@ -32,6 +34,7 @@ const EMPTY_FORM = {
 };
 
 export default function InstructorMockExamsPage() {
+  const { user } = useAuth();
   const toast = useToast();
   const dialog = useDialog();
 
@@ -218,7 +221,7 @@ export default function InstructorMockExamsPage() {
                     </td>
                     <td>{ex.category || <span style={{ color: 'var(--muted)' }}>--</span>}</td>
                     <td>
-                      <span className="badge-status" style={{ background: '#edf6ff', color: '#0369a1' }}>
+                      <span className="badge-status" style={{ background: '#edf6ff', color: '#f97316' }}>
                         {ex.type || 'Đề thi thử'}
                       </span>
                     </td>
@@ -236,24 +239,26 @@ export default function InstructorMockExamsPage() {
                       )}
                     </td>
                     <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <Link
-                          to={`/instructor/mock-exams/${ex.id}/questions`}
-                          className="btn btn-sm btn-primary"
-                          title="Quản lý câu hỏi"
-                          style={{ padding: '5px 10px', fontSize: '0.78rem' }}
-                        >
-                          <i className="fa-solid fa-list-ol" /> Câu hỏi
-                        </Link>
-                        <button
-                          type="button"
-                          className="btn-action danger"
-                          title="Xóa đề thi"
-                          onClick={() => handleDelete(ex)}
-                        >
-                          <i className="fa-solid fa-trash" />
-                        </button>
-                      </div>
+                      {canModifyInstructorItem(user, ex) && (
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <Link
+                            to={`/instructor/mock-exams/${ex.id}/questions`}
+                            className="btn btn-sm btn-primary"
+                            title="Quản lý câu hỏi"
+                            style={{ padding: '5px 10px', fontSize: '0.78rem' }}
+                          >
+                            <i className="fa-solid fa-list-ol" /> Câu hỏi
+                          </Link>
+                          <button
+                            type="button"
+                            className="btn-action danger"
+                            title="Xóa đề thi"
+                            onClick={() => handleDelete(ex)}
+                          >
+                            <i className="fa-solid fa-trash" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -337,7 +342,7 @@ export default function InstructorMockExamsPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalOpen(false)}>Hủy</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang tạo...' : 'Tạo đề thi'}

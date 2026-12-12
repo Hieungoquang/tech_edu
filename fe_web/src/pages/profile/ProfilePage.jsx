@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+﻿import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
@@ -164,10 +164,10 @@ export default function ProfilePage() {
             {/* Header Banner */}
             <div
               style={{
-                background: '#f0f7ff',
+                background: '#fff7ed',
                 borderBottom: '1px solid #93c5fd',
                 padding: '32px 32px',
-                color: '#0c4a6e',
+                color: '#111111',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -184,7 +184,7 @@ export default function ProfilePage() {
                       borderRadius: '50%',
                       background: '#ffffff',
                       border: '4px solid #ffffff',
-                      color: '#0c4a6e',
+                      color: '#111111',
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: 36,
@@ -216,7 +216,7 @@ export default function ProfilePage() {
                       height: 30,
                       borderRadius: '50%',
                       border: '2px solid #fff',
-                      background: '#0284c7',
+                      background: '#fb923c',
                       color: '#fff',
                       display: 'grid',
                       placeItems: 'center',
@@ -236,15 +236,15 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <h1 style={{ margin: '0 0 6px', fontSize: 25, fontWeight: 800, color: '#0c4a6e' }}>
+                  <h1 style={{ margin: '0 0 6px', fontSize: 25, fontWeight: 800, color: '#111111' }}>
                     {profile.fullName || profile.userName}
                   </h1>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                     <span
                       style={{
                         background: 'rgba(255,255,255,0.85)',
-                        color: '#0284c7',
-                        border: '1px solid #dbeafe',
+                        color: '#fb923c',
+                        border: '1px solid #e5e7eb',
                         padding: '3px 12px',
                         borderRadius: 20,
                         fontSize: 13,
@@ -253,25 +253,25 @@ export default function ProfilePage() {
                     >
                       {roleLabel}
                     </span>
-                    <span style={{ fontSize: 13.5, color: '#0369a1', fontWeight: 600 }}>{profile.email}</span>
+                    <span style={{ fontSize: 13.5, color: '#f97316', fontWeight: 600 }}>{profile.email}</span>
                   </div>
                 </div>
               </div>
 
               {stats && (
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <div style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#0284c7' }}>Lv.{stats.level ?? 1}</div>
+                  <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#fb923c' }}>Lv.{stats.level ?? 1}</div>
                     <div style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>{stats.totalXp ?? 0} XP</div>
                   </div>
-                  <div style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
+                  <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
                     <div style={{ fontSize: 16, fontWeight: 800, color: '#ea580c' }}>
                       <i className="fa-solid fa-fire" style={{ marginRight: 4 }} />
                       {stats.streak ?? 0}
                     </div>
                     <div style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>Ngày streak</div>
                   </div>
-                  <div style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
+                  <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
                     <div style={{ fontSize: 16, fontWeight: 800, color: '#059669' }}>{stats.enrolledCount ?? 0}</div>
                     <div style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>Khóa học</div>
                   </div>
@@ -298,8 +298,8 @@ export default function ProfilePage() {
                     fontSize: 13.5,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    color: activeTab === tab.id ? '#0284c7' : '#527a9a',
-                    borderBottom: activeTab === tab.id ? '2.5px solid #0284c7' : '2.5px solid transparent',
+                    color: activeTab === tab.id ? '#fb923c' : '#527a9a',
+                    borderBottom: activeTab === tab.id ? '2.5px solid #fb923c' : '2.5px solid transparent',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 7,
@@ -335,7 +335,7 @@ export default function ProfilePage() {
                     ].map((item, i) => (
                       <div
                         key={i}
-                        style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 12, padding: '14px 18px' }}
+                        style={{ background: '#fff7ed', border: '1px solid #e5e7eb', borderRadius: 12, padding: '14px 18px' }}
                       >
                         <label
                           style={{
@@ -388,7 +388,7 @@ export default function ProfilePage() {
                   </h3>
 
                   <div style={{ marginBottom: 16 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Ảnh đại diện
                     </label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -406,7 +406,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div style={{ marginBottom: 16 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Họ và tên
                     </label>
                     <input
@@ -420,7 +420,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div style={{ marginBottom: 16 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Số điện thoại
                     </label>
                     <input
@@ -433,7 +433,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Email (không thể thay đổi)
                     </label>
                     <input
@@ -463,7 +463,7 @@ export default function ProfilePage() {
                   </h3>
 
                   <div style={{ marginBottom: 14 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Mật khẩu hiện tại
                     </label>
                     <input
@@ -477,7 +477,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div style={{ marginBottom: 14 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Mật khẩu mới (tối thiểu 8 ký tự)
                     </label>
                     <input
@@ -492,7 +492,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                       Xác nhận mật khẩu mới
                     </label>
                     <input
@@ -536,22 +536,22 @@ export default function ProfilePage() {
                             gap: 16,
                             padding: '14px 18px',
                             borderRadius: 12,
-                            border: '1px solid #dbeafe',
+                            border: '1px solid #e5e7eb',
                             background: '#f8fbff',
                             flexWrap: 'wrap',
                           }}
                         >
                           <div style={{ flex: 1, minWidth: 220 }}>
-                            <div style={{ fontSize: 15, fontWeight: 700, color: '#0c4a6e', marginBottom: 4 }}>{c.title}</div>
+                            <div style={{ fontSize: 15, fontWeight: 700, color: '#111111', marginBottom: 4 }}>{c.title}</div>
                             <div style={{ fontSize: 12.5, color: '#527a9a', marginBottom: 8 }}>
                               {c.category || 'CNTT'} • {c.completedLessons || 0}/{c.totalLessons || 0} bài học ({c.progressPercent || 0}%)
                             </div>
-                            <div style={{ height: 7, background: '#dbeafe', borderRadius: 99, overflow: 'hidden', maxWidth: 320 }}>
+                            <div style={{ height: 7, background: '#e5e7eb', borderRadius: 99, overflow: 'hidden', maxWidth: 320 }}>
                               <div
                                 style={{
                                   height: '100%',
                                   width: `${c.progressPercent || 0}%`,
-                                  background: c.progressPercent >= 100 ? '#10b981' : '#0ea5e9',
+                                  background: c.progressPercent >= 100 ? '#10b981' : '#fb923c',
                                   borderRadius: 99,
                                 }}
                               />

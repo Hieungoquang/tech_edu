@@ -1,11 +1,11 @@
-/* ===================================================
+﻿/* ===================================================
    OFFICELAB DIGITAL CERTIFICATE & VERIFICATION STYLES
    =================================================== */
 
 /* --- Certificate Viewing & Print Canvas --- */
 .cert-page-wrapper {
     min-height: 100vh;
-    background: #0c4a6e;
+    background: #111111;
     padding: 30px 16px 60px;
     display: flex;
     flex-direction: column;
@@ -58,13 +58,13 @@
 }
 
 .btn-cert-primary {
-    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    background: linear-gradient(135deg, #fb923c 0%, #fdba74 100%);
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .btn-cert-primary:hover {
-    background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+    background: linear-gradient(135deg, #fb923c 0%, #fb923c 100%);
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
@@ -89,7 +89,7 @@
     border-radius: 8px;
     position: relative;
     overflow: hidden;
-    color: #0c4a6e;
+    color: #111111;
     box-sizing: border-box;
 }
 
@@ -131,7 +131,7 @@
     opacity: 0.035;
     pointer-events: none;
     font-size: 280px;
-    color: #0284c7;
+    color: #fb923c;
     z-index: 1;
 }
 
@@ -154,7 +154,7 @@
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    background: linear-gradient(135deg, #fb923c 0%, #fb923c 100%);
     
     display: grid;
     place-items: center;
@@ -166,14 +166,14 @@
     font-size: 18px;
     font-weight: 800;
     letter-spacing: 2px;
-    color: #0284c7;
+    color: #fb923c;
     text-transform: uppercase;
 }
 
 .cert-main-title-vn {
     font-size: 28px;
     font-weight: 900;
-    color: #0284c7;
+    color: #fb923c;
     letter-spacing: 1.5px;
     margin: 8px 0 2px;
     text-transform: uppercase;
@@ -201,7 +201,7 @@
 .cert-student-name {
     font-size: 36px;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     font-family: 'Georgia', 'Times New Roman', serif;
     letter-spacing: 1px;
     margin: 4px 0 10px;
@@ -231,7 +231,7 @@
 .cert-course-name {
     font-size: 24px;
     font-weight: 800;
-    color: #0369a1;
+    color: #f97316;
     margin: 6px 0 16px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -252,7 +252,7 @@
     gap: 6px;
     padding: 6px 14px;
     background: #edf6ff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     border-radius: 20px;
     font-size: 12.5px;
     font-weight: 600;
@@ -302,7 +302,7 @@
 .cert-sign-name {
     font-size: 13.5px;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     border-top: 1.5px solid #cbd5e1;
     display: inline-block;
     padding-top: 6px;
@@ -434,13 +434,13 @@
     border-radius: 20px;
     box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.08);
     overflow: hidden;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
 }
 
 .verify-header-success {
-    background: #f0f7ff;
+    background: #fff7ed;
     border-bottom: 1px solid #93c5fd;
-    color: #0c4a6e;
+    color: #111111;
     padding: 32px 24px;
     text-align: center;
 }
@@ -463,19 +463,19 @@
     font-size: 32px;
     margin: 0 auto 16px;
     border: 3px solid #93c5fd;
-    color: #0284c7;
+    color: #fb923c;
 }
 
 .verify-title {
     font-size: 22px;
     font-weight: 800;
     margin: 0 0 6px;
-    color: #0c4a6e;
+    color: #111111;
 }
 
 .verify-subtitle {
     font-size: 14px;
-    color: #0369a1;
+    color: #f97316;
     margin: 0;
 }
 
@@ -490,8 +490,8 @@
 }
 
 .verify-info-item {
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 14px 18px;
 }
@@ -508,18 +508,18 @@
 .verify-info-value {
     font-size: 15px;
     font-weight: 700;
-    color: #0c4a6e;
+    color: #111111;
 }
 
 /* --- My Certificates List Page Styles --- */
 .my-cert-header {
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
-    color: #0c4a6e;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
+    color: #111111;
     padding: 40px 24px;
     border-radius: 20px;
     margin-bottom: 32px;
-    box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 10px 25px -5px rgba(251, 146, 60, 0.15);
 }
 
 .cert-card-grid {
@@ -531,7 +531,7 @@
 .my-cert-card {
     background: #ffffff;
     border-radius: 16px;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
     overflow: hidden;
     display: flex;
@@ -545,10 +545,10 @@
 }
 
 .my-cert-card-header {
-    background: #f0f7ff;
+    background: #fff7ed;
     border-bottom: 1px solid #93c5fd;
     padding: 20px;
-    color: #0c4a6e;
+    color: #111111;
     position: relative;
 }
 
@@ -561,7 +561,7 @@
 }
 
 .cert-progress-box {
-    background: #f0f7ff;
+    background: #fff7ed;
     border: 1px dashed #cbd5e1;
     border-radius: 14px;
     padding: 18px;

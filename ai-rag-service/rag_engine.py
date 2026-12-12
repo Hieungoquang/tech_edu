@@ -9,22 +9,41 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 
 import db
+import exercise_engine
 
 VECTOR_DIM = 768
+ENV_FILE = Path(__file__).resolve().parent / ".env"
+PLACEHOLDER_KEYS = {
+    "your_google_api_key_here",
+    "your_gemini_api_key_here",
+    "your_api_key_here",
+    "changeme",
+}
 
 
 def get_gemini_key() -> str:
-    return os.getenv("GEMINI_API_KEY", "").strip()
+    if ENV_FILE.is_file():
+        load_dotenv(dotenv_path=ENV_FILE, override=True)
+    for env_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        val = (os.getenv(env_name) or "").strip()
+        if val and val.lower() not in PLACEHOLDER_KEYS:
+            return val
+    return ""
 
 
 def get_gemini_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    if ENV_FILE.is_file():
+        load_dotenv(dotenv_path=ENV_FILE, override=True)
+    return os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 
 def get_embedding_model() -> str:
-    return os.getenv("GEMINI_EMBEDDING_MODEL", "text-embedding-004").strip() or "text-embedding-004"
+    if ENV_FILE.is_file():
+        load_dotenv(dotenv_path=ENV_FILE, override=True)
+    return os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001").strip() or "gemini-embedding-001"
 
 
 def is_gemini_configured() -> bool:
@@ -81,15 +100,16 @@ def embed_text(text: str) -> List[float]:
     if not text or not text.strip():
         return [0.0] * VECTOR_DIM
     api_key = get_gemini_key()
-    if api_key and not api_key.startswith("AQ."):
+    if api_key:
         try:
             model = get_embedding_model()
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:embedContent?key={api_key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:embedContent"
             payload = {
                 "model": f"models/{model}",
                 "content": {"parts": [{"text": text[:4000]}]},
+                "outputDimensionality": VECTOR_DIM,
             }
-            resp = requests.post(url, json=payload, timeout=20)
+            resp = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=20)
             if resp.status_code == 200:
                 values = resp.json().get("embedding", {}).get("values")
                 if isinstance(values, list) and values:
@@ -110,27 +130,40 @@ def cosine_similarity(a: List[float], b: List[float]) -> float:
     return dot / (na * nb)
 
 
-def call_gemini(system_prompt: str, user_prompt: str, temperature: float = 0.3) -> Tuple[Optional[str], Optional[str]]:
+def call_gemini(
+    system_prompt: str,
+    user_prompt: str,
+    temperature: float = 0.3,
+    max_output_tokens: int = 2048,
+    response_mime_type: Optional[str] = None,
+) -> Tuple[Optional[str], Optional[str]]:
     api_key = get_gemini_key()
     if not api_key:
         return None, "GEMINI_API_KEY chưa được cấu hình trong Python RAG service (.env)"
     model = get_gemini_model()
-    if api_key.startswith("AQ."):
-        url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent?key={api_key}"
-    else:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+    gen_config: Dict[str, Any] = {
+        "temperature": temperature,
+        "maxOutputTokens": max_output_tokens,
+    }
+    if response_mime_type:
+        gen_config["responseMimeType"] = response_mime_type
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": temperature, "maxOutputTokens": 2048},
+        "generationConfig": gen_config,
     }
     try:
-        resp = requests.post(url, json=payload, timeout=45)
+        resp = requests.post(url, headers=headers, json=payload, timeout=45)
         if resp.status_code == 200:
             data = resp.json()
             candidates = data.get("candidates") or []
             if candidates:
                 parts = candidates[0].get("content", {}).get("parts") or []
+                text_parts = [p.get("text", "") for p in parts if p.get("text") and not p.get("thought")]
+                if text_parts:
+                    return "\n".join(text_parts), None
                 if parts and parts[0].get("text"):
                     return parts[0]["text"], None
             return None, "Gemini trả về phản hồi rỗng"
@@ -279,6 +312,7 @@ def index_document(document_id: int) -> int:
 
 def index_all() -> Dict[str, int]:
     db.ensure_chunks_table()
+    stale_removed = db.cleanup_stale_chunks()
     lessons = db.fetch_all_lessons()
     docs = db.fetch_all_documents()
     total_chunks = 0
@@ -287,6 +321,7 @@ def index_all() -> Dict[str, int]:
     for d in docs:
         total_chunks += index_document(d["id"])
     return {
+        "staleChunksRemoved": stale_removed,
         "lessonsProcessed": len(lessons),
         "documentsProcessed": len(docs),
         "totalChunksCreated": total_chunks,
@@ -319,21 +354,124 @@ def retrieve_top_chunks(
     return scored[:top_k]
 
 
+GENERAL_GUIDANCE_PATTERN = re.compile(
+    r"(nên\s+(bắt\s+đầu|học)\s+(từ\s+)?(khóa|môn)|lộ\s+trình\s+(học|ôn\s+thi)|chọn\s+khóa\s+học|khóa\s+học\s+nào|hệ\s+thống\s+có\s+những\s+khóa|xin\s+chào|bạn\s+là\s+ai)",
+    re.IGNORECASE,
+)
+
+
+def is_general_guidance_question(question: str) -> bool:
+    q = (question or "").strip()
+    return len(q) <= 120 and bool(GENERAL_GUIDANCE_PATTERN.search(q))
+
+
+def format_courses_catalog() -> str:
+    try:
+        courses = db.fetch_courses_summary()
+    except Exception:
+        return ""
+    if not courses:
+        return ""
+    lines = []
+    for c in courses:
+        title = c.get("title") or f"Khóa học #{c.get('id')}"
+        cat = c.get("category") or ""
+        level = c.get("level") or "Cơ bản"
+        cnt = c.get("lesson_count") or 0
+        desc = strip_html(c.get("description"))[:140]
+        line = f"- **{title}** (Danh mục: {cat}, Cấp độ: {level}, {cnt} bài học)"
+        if desc:
+            line += f": {desc}"
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def ask_with_rag(
     question: str,
     course_id: Optional[int] = None,
     lesson_id: Optional[int] = None,
     history: Optional[List[Dict[str, str]]] = None,
 ) -> Dict[str, Any]:
-    top_chunks = retrieve_top_chunks(question, course_id=course_id, lesson_id=lesson_id, top_k=4)
+    skip_rag = is_general_guidance_question(question) and lesson_id is None and course_id is None
     context_blocks = []
     sources = []
+
+    # Khi học viên đang ở trong một bài học cụ thể, LUÔN nạp thẳng nội dung bài học đó
+    # để các câu như "tóm tắt bài học này đi", "giải thích bài này" luôn có đủ ngữ cảnh.
+    current_lesson = None
+    if lesson_id is not None:
+        try:
+            current_lesson = db.fetch_lesson(lesson_id)
+        except Exception:
+            current_lesson = None
+
+    # Nếu học viên yêu cầu tạo bài tập thực hành -> tự động sinh đề + xuất file PDF để tải về & nộp bài chấm điểm
+    if exercise_engine.is_exercise_request(question):
+        ex, ex_err = exercise_engine.create_practice_exercise(
+            question=question,
+            lesson=current_lesson,
+            call_gemini_fn=call_gemini,
+            strip_html_fn=strip_html,
+        )
+        if ex:
+            req_preview = "\n".join(f"{i}. {r}" for i, r in enumerate(ex.get("requirements") or [], start=1))
+            card_payload = json.dumps(
+                {
+                    "id": ex["id"],
+                    "title": ex["title"],
+                    "software": ex["software"],
+                    "exerciseType": ex.get("exerciseType") or "",
+                    "difficulty": ex.get("difficulty") or "",
+                    "pdfUrl": ex["pdfUrl"],
+                    "acceptedTypes": ex["acceptedTypes"],
+                    "submissionHint": ex.get("submissionHint") or "",
+                },
+                ensure_ascii=False,
+            )
+            answer_text = (
+                f"Mình đã tạo xong **Phiếu bài tập thực hành** cho bạn và xuất sẵn file **PDF** để bạn tải về làm trực tiếp trên máy!\n\n"
+                f"**{ex['title']}**\n"
+                f"{req_preview}\n\n"
+                f"Sau khi làm xong, hãy bấm **Nộp bài để AI chấm điểm** ngay bên dưới nhé.\n"
+                f"[EXERCISE_CARD:{card_payload}]"
+            )
+            return {
+                "answer": answer_text,
+                "sources": [],
+                "hasContext": bool(current_lesson),
+                "engine": "python-rag",
+                "exercise": ex,
+            }
+        # Nếu sinh PDF gặp lỗi, fallback tiếp về trả lời text bình thường
+        print(f"[Python-RAG] Exercise PDF fallback: {ex_err}")
+
+    if current_lesson:
+            l_title = current_lesson.get("title") or f"Bài học #{lesson_id}"
+            l_desc = strip_html(current_lesson.get("description"))
+            l_content = strip_html(current_lesson.get("content"))
+            lesson_text = "\n\n".join(p for p in [f"Tiêu đề: {l_title}", l_desc, l_content] if p)
+            if lesson_text:
+                context_blocks.append(f"[NỘI DUNG BÀI HỌC ĐANG XEM - {l_title}]\n{lesson_text[:6000]}")
+                sources.append(
+                    {
+                        "title": l_title,
+                        "snippet": (l_content or l_desc)[:180] + ("..." if len(l_content or l_desc) > 180 else ""),
+                        "lessonId": lesson_id,
+                        "courseId": current_lesson.get("course_id") or course_id,
+                        "documentId": None,
+                        "pageNumber": None,
+                        "similarity": 1.0,
+                    }
+                )
+
+    top_chunks = [] if (skip_rag or current_lesson is not None) else retrieve_top_chunks(question, course_id=course_id, lesson_id=lesson_id, top_k=4)
+    min_score = 0.45 if (lesson_id is None and course_id is None) else 0.25
     for idx, (score, chunk) in enumerate(top_chunks, start=1):
-        if score < 0.05:
+        if score < min_score:
             continue
         title = chunk.get("source_title") or "Tài liệu khóa học"
         content = (chunk.get("content") or "").strip()
-        context_blocks.append(f"--- [TÀI LIỆU {idx}: {title}] ---\n{content}")
+        context_blocks.append(f"[{title}]\n{content}")
         sources.append(
             {
                 "title": title,
@@ -347,10 +485,18 @@ def ask_with_rag(
         )
 
     system_prompt = (
-        "Bạn là TechEdu AI Tutor (chạy trên Python RAG Engine) — trợ giảng Tin học & Lập trình thân thiện, "
-        "trả lời rõ ràng bằng tiếng Việt, ưu tiên bám sát ngữ cảnh tài liệu khóa học nếu có và đưa ví dụ dễ hiểu."
+        "Bạn là Clippy — trợ giảng AI thân thiện của nền tảng học tập TechEdu Learning Hub. "
+        "Hãy trả lời tự nhiên, ngắn gọn, rõ ràng và dễ hiểu bằng tiếng Việt. "
+        "Nguyên tắc quan trọng:\n"
+        "1. Nếu học viên hỏi về lộ trình học hoặc chọn khóa học, hãy tư vấn dựa trên DANH SÁCH KHÓA HỌC THỰC TẾ trên hệ thống TechEdu.\n"
+        "2. Chỉ sử dụng các đoạn NGỮ CẢNH TÀI LIỆU nếu chúng thực sự liên quan đến câu hỏi; tuyệt đối không nhắc các nhãn kỹ thuật như 'Tài liệu 1, Tài liệu 2' hay bịa thông tin từ đoạn trích lạc đề.\n"
+        "3. Nếu có ví dụ hoặc các bước thực hành, trình bày gọn gàng bằng gạch đầu dòng."
     )
     user_prompt_parts = []
+    if lesson_id is None:
+        catalog = format_courses_catalog()
+        if catalog:
+            user_prompt_parts.append("DANH SÁCH KHÓA HỌC HIỆN CÓ TRÊN HỆ THỐNG TECHEDU:\n" + catalog)
     if history:
         hist_lines = []
         for msg in history[-6:]:
@@ -358,7 +504,7 @@ def ask_with_rag(
             hist_lines.append(f"{role}: {msg.get('content', '')}")
         user_prompt_parts.append("LỊCH SỬ HỘI THOẠI:\n" + "\n".join(hist_lines))
     if context_blocks:
-        user_prompt_parts.append("NGỮ CẢNH TÀI LIỆU CỦA KHÓA HỌC:\n" + "\n\n".join(context_blocks))
+        user_prompt_parts.append("NGỮ CẢNH TÀI LIỆU LIÊN QUAN:\n" + "\n\n".join(context_blocks))
     user_prompt_parts.append(f"CÂU HỎI CỦA HỌC VIÊN:\n{question}")
     full_user_prompt = "\n\n".join(user_prompt_parts)
 
@@ -510,4 +656,333 @@ def generate_quiz_questions(
             "category": category,
         }
         for i in range(max(1, min(num_questions, 10)))
+    ]
+
+
+def _extract_json_block(raw: str) -> Optional[Any]:
+    if not raw:
+        return None
+    cleaned = raw.strip()
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned)
+    if fence:
+        cleaned = fence.group(1).strip()
+    try:
+        return json.loads(cleaned)
+    except Exception:
+        pass
+    for start_ch, end_ch in (("{", "}"), ("[", "]")):
+        s = cleaned.find(start_ch)
+        e = cleaned.rfind(end_ch)
+        if s != -1 and e != -1 and e > s:
+            try:
+                return json.loads(cleaned[s : e + 1])
+            except Exception:
+                continue
+    return None
+
+
+def _query_qdrant_optional(query_text: str, top_k: int = 4) -> List[Dict[str, Any]]:
+    """Truy xuất ngữ cảnh bổ sung từ Qdrant nếu dịch vụ Qdrant đang chạy."""
+    qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333").rstrip("/")
+    collection = os.getenv("QDRANT_COLLECTION", "itlearning_chunks")
+    try:
+        vec = embed_text(query_text)
+        resp = requests.post(
+            f"{qdrant_url}/collections/{collection}/points/search",
+            json={"vector": vec, "limit": top_k, "with_payload": True},
+            timeout=3,
+        )
+        if resp.status_code == 200:
+            hits = resp.json().get("result") or []
+            out = []
+            for h in hits:
+                payload = h.get("payload") or {}
+                out.append(
+                    {
+                        "title": payload.get("source_title") or payload.get("title") or "Tài liệu Qdrant",
+                        "snippet": str(payload.get("content") or "")[:350],
+                        "similarity": float(h.get("score") or 0.0),
+                        "lessonId": payload.get("lesson_id"),
+                        "courseId": payload.get("course_id"),
+                    }
+                )
+            return out
+    except Exception:
+        pass
+    return []
+
+
+def analyze_competency(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Phân tích năng lực học viên sau bài đánh giá bằng RAG (Qdrant + PostgreSQL chunks) & Gemini LLM."""
+    exam_title = str(payload.get("examTitle") or "Bài đánh giá năng lực")
+    score = float(payload.get("score") or 0.0)
+    max_score = float(payload.get("maxScore") or 10.0)
+    pass_score = float(payload.get("passScore") or 5.0)
+    passed = bool(payload.get("passed"))
+    correct_count = int(payload.get("correctCount") or 0)
+    total_questions = int(payload.get("totalQuestions") or 0)
+    wrong_questions = payload.get("wrongQuestions") or []
+    topic_breakdown = payload.get("topicBreakdown") or []
+    available_lessons = payload.get("availableLessons") or []
+
+    # 1. Xây dựng truy vấn RAG từ chủ đề yếu và câu trả lời sai
+    weak_topics = [
+        str(t.get("topic") or "")
+        for t in topic_breakdown
+        if float(t.get("accuracy") or 0) < 70 and t.get("topic")
+    ]
+    wrong_snippets = [str(w.get("content") or "")[:180] for w in wrong_questions[:6]]
+    rag_query = " ".join(weak_topics + wrong_snippets).strip() or exam_title
+
+    rag_sources: List[Dict[str, Any]] = []
+    # Ưu tiên Qdrant nếu có dữ liệu
+    rag_sources.extend(_query_qdrant_optional(rag_query, top_k=4))
+    # Bổ sung từ PostgreSQL document_chunks RAG hiện có
+    try:
+        chunks = retrieve_top_chunks(rag_query, top_k=5)
+        for ch in chunks:
+            rag_sources.append(
+                {
+                    "title": ch.get("source_title") or "Bài giảng hệ thống",
+                    "snippet": str(ch.get("content") or "")[:350],
+                    "similarity": round(float(ch.get("similarity") or 0.0), 4),
+                    "lessonId": ch.get("lesson_id"),
+                    "courseId": ch.get("course_id"),
+                }
+            )
+    except Exception as exc:
+        print(f"[Python-RAG] Competency retrieve warning: {exc}")
+
+    context_text = "\n\n".join(
+        f"[{idx + 1}] {s.get('title')}: {s.get('snippet')}" for idx, s in enumerate(rag_sources[:6])
+    )
+    lessons_catalog = [
+        {
+            "lessonId": l.get("lessonId"),
+            "courseId": l.get("courseId"),
+            "title": l.get("title"),
+            "courseTitle": l.get("courseTitle"),
+            "url": l.get("url"),
+        }
+        for l in available_lessons[:25]
+        if l.get("lessonId")
+    ]
+    lessons_by_id = {int(l["lessonId"]): l for l in lessons_catalog}
+
+    system_prompt = (
+        "Bạn là chuyên gia AI phân tích năng lực học tập trong hệ thống ITLearning (TechEdu). "
+        "Hãy phân tích kết quả bài đánh giá của học viên hoàn toàn bằng tiếng Việt, khách quan, súc tích, mang tính sư phạm. "
+        "TUYỆT ĐỐI KHÔNG tự tạo liên kết hay bài giảng không có trong danh sách bài giảng thực tế được cung cấp. "
+        "Chỉ trả về duy nhất một JSON object hợp lệ (không thêm markdown thừa) theo cấu trúc:\n"
+        "{\n"
+        '  "overallFeedback": "Nhận xét tổng quan 2-4 câu về mức độ năng lực hiện tại",\n'
+        '  "strengths": ["Kiến thức đã nắm vững 1", "..."],\n'
+        '  "weaknesses": ["Kiến thức cần cải thiện 1", "..."],\n'
+        '  "mistakeExplanations": [{"question": "tóm tắt câu hỏi", "topic": "chủ đề", "reason": "nguyên nhân trả lời sai và cách hiểu đúng"}],\n'
+        '  "recommendedLessonIds": [{"lessonId": 123, "reason": "lý do nên ôn bài này"}],\n'
+        '  "recommendedPractices": [{"title": "Tên chủ đề luyện tập", "topic": "Chủ đề", "reason": "lý do luyện tập"}],\n'
+        '  "studyPlan": [{"step": 1, "title": "Bước ôn tập", "description": "Hành động cụ thể", "duration": "20 phút"}]\n'
+        "}"
+    )
+
+    user_prompt = json.dumps(
+        {
+            "examTitle": exam_title,
+            "scoreScale10": score,
+            "maxScore": max_score,
+            "passScore": pass_score,
+            "passed": passed,
+            "correctCount": correct_count,
+            "totalQuestions": total_questions,
+            "topicBreakdown": topic_breakdown,
+            "wrongQuestions": wrong_questions[:10],
+            "retrievedLectureContext": context_text,
+            "availableSystemLessons": lessons_catalog,
+        },
+        ensure_ascii=False,
+    )
+
+    raw_text, err = call_gemini(system_prompt, user_prompt, temperature=0.25)
+    parsed = _extract_json_block(raw_text or "") if raw_text else None
+
+    if isinstance(parsed, dict) and parsed.get("overallFeedback"):
+        # Chỉ giữ lại các bài giảng thực sự tồn tại trong hệ thống
+        rec_lessons = []
+        for item in parsed.get("recommendedLessonIds") or []:
+            if not isinstance(item, dict):
+                continue
+            try:
+                lid = int(item.get("lessonId"))
+            except Exception:
+                continue
+            if lid in lessons_by_id:
+                real_l = dict(lessons_by_id[lid])
+                real_l["reason"] = str(item.get("reason") or "Ôn tập củng cố kiến thức liên quan.")
+                rec_lessons.append(real_l)
+
+        return {
+            "success": True,
+            "status": "COMPLETED",
+            "modelUsed": get_gemini_model(),
+            "overallFeedback": str(parsed.get("overallFeedback") or ""),
+            "strengths": [str(x) for x in (parsed.get("strengths") or []) if x],
+            "weaknesses": [str(x) for x in (parsed.get("weaknesses") or []) if x],
+            "mistakeExplanations": parsed.get("mistakeExplanations") or [],
+            "recommendedLessons": rec_lessons,
+            "recommendedPractices": parsed.get("recommendedPractices") or [],
+            "studyPlan": parsed.get("studyPlan") or [],
+            "ragSources": rag_sources[:5],
+        }
+
+    # Fallback phân tích có cấu trúc khi LLM không khả dụng (không bao giờ làm lỗi trang kết quả)
+    strengths = [
+        f"{t.get('topic')} ({t.get('correct')}/{t.get('total')} câu đúng - {t.get('accuracy')}%)"
+        for t in topic_breakdown
+        if float(t.get("accuracy") or 0) >= 70
+    ]
+    weaknesses = [
+        f"{t.get('topic')} ({t.get('correct')}/{t.get('total')} câu đúng - {t.get('accuracy')}%)"
+        for t in topic_breakdown
+        if float(t.get("accuracy") or 0) < 70
+    ]
+    mistake_explanations = [
+        {
+            "question": str(w.get("content") or "")[:140],
+            "topic": str(w.get("topic") or "Chung"),
+            "reason": str(w.get("explanation") or f"Cần đối chiếu lại đáp án đúng: {w.get('correctAnswer') or 'xem lời giải chi tiết'}."),
+        }
+        for w in wrong_questions[:5]
+    ]
+    rec_lessons = []
+    for l in lessons_catalog[:3]:
+        item = dict(l)
+        item["reason"] = "Bài giảng liên quan trong hệ thống giúp củng cố kiến thức."
+        rec_lessons.append(item)
+
+    overall = (
+        f"Bạn đạt {score:.2f}/10 điểm ({correct_count}/{total_questions} câu đúng) ở bài đánh giá \"{exam_title}\". "
+        + ("Chúc mừng bạn đã đạt chuẩn năng lực yêu cầu!" if passed else f"Bạn cần đạt tối thiểu {pass_score:.2f}/10 điểm. Hãy tập trung ôn lại các chủ đề còn yếu.")
+    )
+
+    return {
+        "success": True,
+        "status": "FALLBACK",
+        "modelUsed": "rule-based-fallback",
+        "errorMessage": err,
+        "overallFeedback": overall,
+        "strengths": strengths or (["Hoàn thành toàn bộ bài đánh giá đúng thời gian quy định."] if passed else []),
+        "weaknesses": weaknesses or ([] if passed else ["Cần ôn tập lại kiến thức nền tảng của các câu trả lời sai."]),
+        "mistakeExplanations": mistake_explanations,
+        "recommendedLessons": rec_lessons,
+        "recommendedPractices": [
+            {
+                "title": f"Luyện tập chủ đề {w}",
+                "topic": w,
+                "reason": "Củng cố lại các dạng câu hỏi có tỷ lệ sai cao.",
+            }
+            for w in (weak_topics[:3] or [exam_title])
+        ],
+        "studyPlan": [
+            {
+                "step": 1,
+                "title": "Xem lại các câu trả lời sai",
+                "description": "Đọc kỹ giải thích từng câu chưa đúng để hiểu rõ bản chất kiến thức.",
+                "duration": "15 phút",
+            },
+            {
+                "step": 2,
+                "title": "Ôn tập bài giảng liên quan",
+                "description": "Học lại các bài giảng được đề xuất trong hệ thống đối với các chủ đề dưới 70%.",
+                "duration": "30 phút",
+            },
+            {
+                "step": 3,
+                "title": "Luyện tập và làm lại bài đánh giá",
+                "description": "Thực hành thêm tại mục Luyện tập kiến thức rồi làm lại bài đánh giá để đo mức tiến bộ.",
+                "duration": "25 phút",
+            },
+        ],
+        "ragSources": rag_sources[:5],
+    }
+
+
+def generate_assessment_questions(
+    topic: Optional[str] = None,
+    lesson_id: Optional[int] = None,
+    num_questions: int = 5,
+    difficulty: str = "MEDIUM",
+    question_types: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Sinh câu hỏi đánh giá năng lực bằng AI dựa trên nội dung bài giảng (cần giảng viên duyệt)."""
+    n = max(1, min(int(num_questions or 5), 15))
+    allowed_types = question_types or ["SINGLE_CHOICE", "MULTIPLE_CHOICE", "TRUE_FALSE"]
+    context_text = ""
+    if lesson_id:
+        lesson = db.fetch_lesson(lesson_id)
+        if lesson:
+            context_text = f"{lesson.get('title', '')}\n{strip_html(lesson.get('content'))}"[:4000]
+    if not context_text and topic:
+        chunks = retrieve_top_chunks(topic, top_k=4)
+        context_text = "\n\n".join(c.get("content", "") for c in chunks)[:4000]
+
+    system_prompt = (
+        "Bạn là giảng viên CNTT chuyên biên soạn câu hỏi đánh giá năng lực bằng tiếng Việt. "
+        "Hãy tạo đúng danh sách JSON array các câu hỏi (không kèm văn bản thừa). "
+        "Mỗi phần tử có dạng:\n"
+        '{"content":"Nội dung câu hỏi","type":"SINGLE_CHOICE|MULTIPLE_CHOICE|TRUE_FALSE|FILL_IN_BLANK|MATCHING",'
+        '"difficulty":"EASY|MEDIUM|HARD","explanation":"Giải thích đáp án chi tiết",'
+        '"options":[{"content":"Phương án","isCorrect":true}],'
+        '"correctTextAnswer":"đáp án điền chỗ trống (chỉ khi type=FILL_IN_BLANK)",'
+        '"matchingPairs":[{"left":"Khái niệm","right":"Định nghĩa"}]}'
+    )
+    user_prompt = (
+        f"Hãy tạo {n} câu hỏi đánh giá năng lực mức độ {difficulty}, sử dụng các loại câu hỏi: {', '.join(allowed_types)}.\n"
+        f"Chủ đề: {topic or 'Kiến thức bài giảng'}\n"
+        f"Nội dung bài giảng tham khảo:\n{context_text or 'Kiến thức CNTT tiêu chuẩn'}"
+    )
+
+    raw_text, _ = call_gemini(system_prompt, user_prompt, temperature=0.35)
+    parsed = _extract_json_block(raw_text or "") if raw_text else None
+    if isinstance(parsed, list) and parsed:
+        cleaned = []
+        for item in parsed[:n]:
+            if not isinstance(item, dict) or not item.get("content"):
+                continue
+            q_type = str(item.get("type") or "SINGLE_CHOICE").upper()
+            if q_type not in {"SINGLE_CHOICE", "MULTIPLE_CHOICE", "TRUE_FALSE", "FILL_IN_BLANK", "MATCHING"}:
+                q_type = "SINGLE_CHOICE"
+            cleaned.append(
+                {
+                    "content": str(item.get("content")).strip(),
+                    "type": q_type,
+                    "difficulty": str(item.get("difficulty") or difficulty).upper(),
+                    "explanation": str(item.get("explanation") or "").strip(),
+                    "options": item.get("options") or [],
+                    "correctTextAnswer": str(item.get("correctTextAnswer") or "").strip(),
+                    "matchingPairs": item.get("matchingPairs") or [],
+                    "aiGenerated": True,
+                    "aiVerified": False,
+                }
+            )
+        if cleaned:
+            return cleaned
+
+    return [
+        {
+            "content": f"Câu hỏi đánh giá #{i + 1} về {topic or 'nội dung bài giảng'} (AI tạo nháp - cần giảng viên kiểm tra)",
+            "type": "SINGLE_CHOICE",
+            "difficulty": difficulty,
+            "explanation": "Giảng viên vui lòng cập nhật nội dung và xác nhận câu hỏi trước khi xuất bản.",
+            "options": [
+                {"content": "Đáp án đúng mẫu", "isCorrect": True},
+                {"content": "Đáp án nhiễu 1", "isCorrect": False},
+                {"content": "Đáp án nhiễu 2", "isCorrect": False},
+                {"content": "Đáp án nhiễu 3", "isCorrect": False},
+            ],
+            "correctTextAnswer": "",
+            "matchingPairs": [],
+            "aiGenerated": True,
+            "aiVerified": False,
+        }
+        for i in range(n)
     ]

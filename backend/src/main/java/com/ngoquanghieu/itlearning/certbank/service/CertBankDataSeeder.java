@@ -1,14 +1,29 @@
 package com.ngoquanghieu.itlearning.certbank.service;
 
 import com.ngoquanghieu.itlearning.certbank.CertConstants;
-import com.ngoquanghieu.itlearning.certbank.entity.*;
-import com.ngoquanghieu.itlearning.certbank.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import com.ngoquanghieu.itlearning.certbank.entity.BankQuestion;
+import com.ngoquanghieu.itlearning.certbank.entity.CertExam;
+import com.ngoquanghieu.itlearning.certbank.entity.ExamPracticalTask;
+import com.ngoquanghieu.itlearning.certbank.entity.ExamQuestion;
+import com.ngoquanghieu.itlearning.certbank.entity.GradingCriteria;
+import com.ngoquanghieu.itlearning.certbank.entity.PracticalTask;
+import com.ngoquanghieu.itlearning.certbank.entity.QuestionOption;
+import com.ngoquanghieu.itlearning.certbank.entity.QuestionTopic;
+import com.ngoquanghieu.itlearning.certbank.entity.Subject;
+import com.ngoquanghieu.itlearning.certbank.repository.BankQuestionRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.CertExamRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.ExamPracticalTaskRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.ExamQuestionRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.GradingCriteriaRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.PracticalTaskRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.QuestionTopicRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.SubjectRepository;
 
 @Component
 @Order(10)
@@ -132,15 +147,24 @@ public class CertBankDataSeeder implements CommandLineRunner {
         c5.setPracticalTask(finalTask1);
         criteriaRepository.save(c5);
 
-        // 5. Đề thi mô phỏng MOS Word 365
+        // 5. Đề thi thử Tin học cơ bản - Word (Thang điểm 10)
         CertExam exam = new CertExam();
-        exam.setTitle("MOS Word 365 - Mock Test 01");
-        exam.setCertificate("MOS Word Associate 365");
+        exam.setTitle("Tin học cơ bản - Đề thi thử Word 01");
+        exam.setExamCode("THCB-2026-0001");
+        exam.setExamType(CertConstants.EXAM_TYPE_MOCK);
+        exam.setCertificate(CertConstants.PROGRAM_BASIC);
+        exam.setKnowledgeScope("Soạn thảo và định dạng văn bản cơ bản");
+        exam.setDifficultyLevel(CertConstants.MEDIUM);
+        exam.setTargetAudience("Học viên chương trình Tin học cơ bản");
         exam.setSubject(word);
-        exam.setDescription("Bài thi mô phỏng chuẩn MOS gồm phần Trắc nghiệm kiểm tra kiến thức và phần Thực hành xử lý tài liệu thực tế.");
-        exam.setDurationMinutes(50);
-        exam.setPassScore(700.0);
-        exam.setMcqTotalScore(400.0);
+        exam.setSubjectIdsJson("[" + word.getId() + "]");
+        exam.setDescription("Đề thi thử tổng hợp chương trình Tin học cơ bản gồm phần Trắc nghiệm kiến thức (4 điểm) và phần Thực hành xử lý tài liệu (6 điểm).");
+        exam.setInstructions("Hoàn thành đầy đủ phần Trắc nghiệm và tải lên tệp bài làm Word trước khi hết thời gian quy định.");
+        exam.setDurationMinutes(45);
+        exam.setPassScore(new java.math.BigDecimal("5.00"));
+        exam.setMcqTotalScore(new java.math.BigDecimal("4.00"));
+        exam.setPracticalTotalScoreConfig(new java.math.BigDecimal("6.00"));
+        exam.setTotalScoreConfig(CertConstants.MAX_SCORE_SCALE_10);
         exam.setQuestionMode(CertConstants.MODE_MANUAL);
         exam.setStatus(CertConstants.EXAM_PUBLISHED);
         exam.setPublishedAt(LocalDateTime.now());
@@ -151,11 +175,11 @@ public class CertBankDataSeeder implements CommandLineRunner {
         ExamQuestion eq2 = new ExamQuestion(); eq2.setExam(exam); eq2.setQuestion(q2); eq2.setOrderIndex(2); examQuestionRepository.save(eq2);
         ExamQuestion eq3 = new ExamQuestion(); eq3.setExam(exam); eq3.setQuestion(q3); eq3.setOrderIndex(3); examQuestionRepository.save(eq3);
 
-        // Gắn bài thực hành vào đề (600 điểm)
+        // Gắn bài thực hành vào đề (6.00 điểm)
         ExamPracticalTask et1 = new ExamPracticalTask();
         et1.setExam(exam);
         et1.setTask(task1);
-        et1.setExamScore(600.0);
+        et1.setExamScore(new java.math.BigDecimal("6.00"));
         et1.setOrderIndex(1);
         examPracticalTaskRepository.save(et1);
     }

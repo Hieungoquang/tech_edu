@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -62,7 +62,7 @@ export default function AdminSettingsPage() {
   return (
     <AdminLayout title="Cấu hình Hệ thống & Bảo mật">
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#0c4a6e' }}>Cấu hình Hệ thống & Bảo mật</h1>
+        <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>Cấu hình Hệ thống & Bảo mật</h1>
         <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
           Thiết lập thông tin thương hiệu, cấu hình máy chủ gửi Email SMTP và sao lưu dữ liệu (Backup).
         </p>
@@ -73,9 +73,9 @@ export default function AdminSettingsPage() {
       ) : (
         <form onSubmit={handleSave} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
           {/* General */}
-          <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <h3 style={{ margin: 0, color: '#0c4a6e' }}>
-              <i className="fa-solid fa-sliders" style={{ color: '#0ea5e9', marginRight: 8 }} />
+          <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h3 style={{ margin: 0, color: '#111111' }}>
+              <i className="fa-solid fa-sliders" style={{ color: '#fb923c', marginRight: 8 }} />
               Thông tin Nền tảng & Giao diện
             </h3>
             <div>
@@ -113,9 +113,9 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* SMTP */}
-          <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <h3 style={{ margin: 0, color: '#0c4a6e' }}>
-              <i className="fa-solid fa-envelope-circle-check" style={{ color: '#0ea5e9', marginRight: 8 }} />
+          <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h3 style={{ margin: 0, color: '#111111' }}>
+              <i className="fa-solid fa-envelope-circle-check" style={{ color: '#fb923c', marginRight: 8 }} />
               Cấu hình Máy chủ Email (SMTP)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
@@ -168,9 +168,9 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Backup */}
-          <div style={{ gridColumn: '1 / -1', background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ gridColumn: '1 / -1', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h3 style={{ margin: '0 0 6px', color: '#0c4a6e' }}>
+              <h3 style={{ margin: '0 0 6px', color: '#111111' }}>
                 <i className="fa-solid fa-database" style={{ color: '#7c3aed', marginRight: 8 }} />
                 Sao lưu Cơ sở Dữ liệu (JSON Snapshot)
               </h3>

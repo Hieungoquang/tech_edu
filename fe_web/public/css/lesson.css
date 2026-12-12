@@ -1,17 +1,17 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    lesson.css – Perfected W3Schools / Tutorial Layout for IT-Certify Hub
    ========================================================================== */
 
 :root {
-    --w3-green: #0ea5e9;
-    --w3-green-hover: #0284c7;
-    --w3-green-light: #f0f9ff;
-    --w3-dark: #0c4a6e;
+    --w3-green: #fb923c;
+    --w3-green-hover: #fb923c;
+    --w3-green-light: #fff7ed;
+    --w3-dark: #111111;
     --w3-light-bg: #f5faff;
-    --w3-border: #dbeafe;
-    --w3-text: #0c4a6e;
+    --w3-border: #e5e7eb;
+    --w3-text: #111111;
     --w3-muted: #527a9a;
-    --w3-blue: #0ea5e9;
+    --w3-blue: #fb923c;
     --w3-yellow-bg: #fffbeb;
     --w3-yellow-border: #fef08a;
     --w3-yellow-text: #854d0e;
@@ -105,7 +105,7 @@ body.lesson-view-body {
     min-width: 290px;
     max-width: 290px;
     flex-shrink: 0;
-    background: #f0f7ff;
+    background: #fff7ed;
     border-right: 1px solid var(--w3-border);
     display: flex;
     flex-direction: column;
@@ -153,7 +153,7 @@ body.lesson-view-body {
 
 .w3-progress-bar {
     height: 6px;
-    background: #dbeafe;
+    background: #e5e7eb;
     border-radius: 6px;
     overflow: hidden;
 }
@@ -179,7 +179,7 @@ body.lesson-view-body {
     border-radius: 6px;
     font-size: 12.5px;
     outline: none;
-    background: #f0f7ff;
+    background: #fff7ed;
     box-sizing: border-box;
     font-family: inherit;
 }
@@ -216,28 +216,28 @@ body.lesson-view-body {
 }
 
 .w3-lesson-link:hover {
-    background: #dbeafe;
-    color: #0c4a6e;
+    background: #e5e7eb;
+    color: #111111;
 }
 
 .w3-lesson-link.active {
-    background: #f0f7ff !important;
-    color: #0c4a6e !important;
-    border: 1px solid #dbeafe;
+    background: #fff7ed !important;
+    color: #111111 !important;
+    border: 1px solid #e5e7eb;
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .w3-lesson-link.active .w3-lesson-num {
     background: #ffffff;
-    color: #0284c7;
+    color: #fb923c;
 }
 
 .w3-lesson-num {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #dbeafe;
+    background: #e5e7eb;
     color: #2b5b7c;
     font-size: 11px;
     font-weight: 700;
@@ -248,8 +248,8 @@ body.lesson-view-body {
 }
 
 .w3-lesson-link.completed .w3-lesson-num {
-    background: #bae6fd;
-    color: #0c4a6e;
+    background: #fed7aa;
+    color: #111111;
 }
 
 .w3-lesson-text {
@@ -293,26 +293,26 @@ body.lesson-view-body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #f0f7ff;
-    color: #0c4a6e;
+    background: #fff7ed;
+    color: #111111;
     padding: 9px 20px;
     border-radius: 8px;
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     cursor: pointer;
     transition: background 0.15s, transform 0.1s;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .w3-btn-prev:hover, .w3-btn-next:hover {
-    background: #f0f7ff;
+    background: #fff7ed;
     color: #082f49;
 }
 
 .w3-btn-prev.disabled, .w3-btn-next.disabled {
-    background: #dbeafe;
+    background: #e5e7eb;
     color: #527a9a;
     cursor: not-allowed;
     box-shadow: none;
@@ -330,9 +330,9 @@ body.lesson-view-body {
 }
 
 .w3-status-badge.completed {
-    background: #f0f7ff;
-    color: #0ea5e9;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    color: #fb923c;
+    border: 1px solid #e5e7eb;
 }
 
 .w3-status-badge.pending {
@@ -349,7 +349,7 @@ body.lesson-view-body {
 .w3-lesson-h1 {
     font-size: 28px;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     margin: 0 0 10px 0;
     line-height: 1.35;
     letter-spacing: -0.02em;
@@ -366,7 +366,7 @@ body.lesson-view-body {
 
 .w3-tag-pill {
     background: #eff6ff;
-    color: #2563eb;
+    color: #111111;
     border: 1px solid #bfdbfe;
     padding: 2px 10px;
     border-radius: 12px;
@@ -377,8 +377,8 @@ body.lesson-view-body {
 
 /* Admin Quick Action Toolbar */
 .w3-admin-toolbar {
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
     border-left: 4px solid var(--w3-blue);
     border-radius: 8px;
     padding: 12px 16px;
@@ -396,7 +396,7 @@ body.lesson-view-body {
     gap: 8px;
     font-size: 13px;
     font-weight: 700;
-    color: #0c4a6e;
+    color: #111111;
 }
 
 .w3-admin-btns {
@@ -445,7 +445,7 @@ body.lesson-view-body {
 .w3-video-card {
     max-width: 780px;
     width: 100%;
-    background: #0c4a6e;
+    background: #111111;
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 24px;
@@ -467,7 +467,7 @@ body.lesson-view-body {
 }
 
 .w3-video-header {
-    background: #0c4a6e;
+    background: #111111;
     padding: 8px 14px;
     display: flex;
     align-items: center;
@@ -541,7 +541,7 @@ body.lesson-view-body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #0c4a6e, #0c4a6e);
+    background: linear-gradient(135deg, #111111, #111111);
     color: #fff;
     cursor: pointer;
     text-align: center;
@@ -570,7 +570,7 @@ body.lesson-view-body {
 .w3-article-content {
     font-size: 15.5px;
     line-height: 1.75;
-    color: #0c4a6e;
+    color: #111111;
     margin-bottom: 36px;
     overflow-x: hidden;
 }
@@ -578,16 +578,16 @@ body.lesson-view-body {
 .w3-article-content h2 {
     font-size: 22px;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     margin: 32px 0 14px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #dbeafe;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .w3-article-content h3 {
     font-size: 18px;
     font-weight: 700;
-    color: #0c4a6e;
+    color: #111111;
     margin: 24px 0 10px;
 }
 
@@ -608,7 +608,7 @@ body.lesson-view-body {
     max-width: 100%;
     height: auto;
     border-radius: 8px;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     margin: 14px 0;
     box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
@@ -620,7 +620,7 @@ body.lesson-view-body {
     border-collapse: collapse;
     margin: 20px 0;
     font-size: 14px;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     border-radius: 8px;
     overflow-x: auto;
     display: block;
@@ -628,7 +628,7 @@ body.lesson-view-body {
 
 .w3-article-content table th {
     background: #edf6ff;
-    color: #0c4a6e;
+    color: #111111;
     font-weight: 700;
     padding: 10px 14px;
     text-align: left;
@@ -637,11 +637,11 @@ body.lesson-view-body {
 
 .w3-article-content table td {
     padding: 10px 14px;
-    border-bottom: 1px solid #dbeafe;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .w3-article-content table tr:nth-child(even) {
-    background: #f0f7ff;
+    background: #fff7ed;
 }
 
 /* ===== INTEGRATED PRACTICE & EXERCISE BOX ===== */
@@ -655,9 +655,9 @@ body.lesson-view-body {
 }
 
 .w3-exercise-header {
-    background: #f0f7ff;
-    border-bottom: 1px solid #dbeafe;
-    color: #0369a1;
+    background: #fff7ed;
+    border-bottom: 1px solid #e5e7eb;
+    color: #f97316;
     padding: 16px 20px;
     display: flex;
     justify-content: space-between;
@@ -681,8 +681,8 @@ body.lesson-view-body {
 }
 
 .w3-download-file-card {
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
     padding: 16px;
     margin-bottom: 20px;
@@ -694,7 +694,7 @@ body.lesson-view-body {
 }
 
 .w3-upload-box {
-    background: #f0f7ff;
+    background: #fff7ed;
     border: 2px dashed #cbd5e1;
     border-radius: 10px;
     padding: 24px;
@@ -705,13 +705,13 @@ body.lesson-view-body {
 
 .w3-upload-box:hover {
     border-color: var(--w3-green);
-    background: #f0f7ff;
+    background: #fff7ed;
 }
 
 /* Quiz questions in article */
 .w3-quiz-card {
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
     padding: 16px 18px;
     margin-bottom: 16px;
@@ -720,7 +720,7 @@ body.lesson-view-body {
 .w3-quiz-q-title {
     font-weight: 700;
     font-size: 14.5px;
-    color: #0c4a6e;
+    color: #111111;
     margin-bottom: 12px;
 }
 
@@ -745,8 +745,8 @@ body.lesson-view-body {
 .w3-discussion-section {
     margin-top: 40px;
     padding: 24px;
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
     border-radius: 14px;
 }
 
@@ -756,13 +756,13 @@ body.lesson-view-body {
     align-items: center;
     margin-bottom: 20px;
     padding-bottom: 12px;
-    border-bottom: 1.5px solid #dbeafe;
+    border-bottom: 1.5px solid #e5e7eb;
 }
 
 .w3-discussion-title {
     font-size: 17px;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     margin: 0;
     display: flex;
     align-items: center;
@@ -770,9 +770,9 @@ body.lesson-view-body {
 }
 
 .lesson-comments-badge {
-    background: #f0f7ff;
-    color: #0ea5e9;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    color: #fb923c;
+    border: 1px solid #e5e7eb;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 800;
@@ -784,7 +784,7 @@ body.lesson-view-body {
     display: flex;
     gap: 14px;
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 24px;
@@ -802,14 +802,14 @@ body.lesson-view-body {
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid #dbeafe;
+    border: 2px solid #e5e7eb;
 }
 
 .avatar-circle-placeholder {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    background: linear-gradient(135deg, #fb923c, #fdba74);
     
     font-weight: 700;
     font-size: 15px;
@@ -844,7 +844,7 @@ body.lesson-view-body {
 
 .lesson-comment-textarea:focus {
     border-color: var(--w3-green);
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.12);
 }
 
 .lesson-comment-actions {
@@ -876,7 +876,7 @@ body.lesson-view-body {
 }
 
 .btn-submit-comment:hover {
-    background: #0284c7;
+    background: #fb923c;
     transform: translateY(-1px);
 }
 
@@ -912,7 +912,7 @@ body.lesson-view-body {
 
 .lesson-comment-item {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 16px 18px;
     transition: box-shadow 0.2s, opacity 0.25s;
@@ -944,7 +944,7 @@ body.lesson-view-body {
 .author-name {
     font-weight: 700;
     font-size: 13.5px;
-    color: #0c4a6e;
+    color: #111111;
 }
 
 .role-tag {
@@ -965,9 +965,9 @@ body.lesson-view-body {
 }
 
 .role-tag-instructor {
-    background: #f0f7ff;
-    color: #0284c7;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    color: #fb923c;
+    border: 1px solid #e5e7eb;
 }
 
 .comment-time {
@@ -1009,18 +1009,18 @@ body.lesson-view-body {
 }
 
 .btn-comment-action:hover {
-    color: #0c4a6e;
+    color: #111111;
     background: #edf6ff;
 }
 
 .btn-comment-action.liked {
-    color: #0ea5e9;
+    color: #fb923c;
     font-weight: 700;
-    background: #f0f7ff;
+    background: #fff7ed;
 }
 
 .btn-comment-action.liked i {
-    color: #0ea5e9;
+    color: #fb923c;
     transform: scale(1.1);
 }
 
@@ -1038,15 +1038,15 @@ body.lesson-view-body {
 .lesson-replies-wrap {
     margin-top: 14px;
     padding-left: 16px;
-    border-left: 2.5px solid #dbeafe;
+    border-left: 2.5px solid #e5e7eb;
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
 .lesson-reply-item {
-    background: #f0f7ff;
-    border: 1px solid #dbeafe;
+    background: #fff7ed;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
     padding: 12px 14px;
     display: flex;
@@ -1056,7 +1056,7 @@ body.lesson-view-body {
 .lesson-reply-form {
     margin-top: 12px;
     padding: 12px;
-    background: #f0f7ff;
+    background: #fff7ed;
     border: 1px dashed #cbd5e1;
     border-radius: 10px;
     display: flex;
@@ -1131,8 +1131,8 @@ body.lesson-view-body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #f0f7ff;
-    border-top: 1px solid #0c4a6e;
+    background: #fff7ed;
+    border-top: 1px solid #111111;
     border-left: none;
     border-right: none;
     border-bottom: none;
@@ -1145,7 +1145,7 @@ body.lesson-view-body {
 
 .lesson-interaction-tabs {
     margin-top: 36px;
-    border-bottom: 2px solid #dbeafe;
+    border-bottom: 2px solid #e5e7eb;
     display: flex;
     gap: 8px;
     overflow-x: auto;
@@ -1168,13 +1168,13 @@ body.lesson-view-body {
 }
 
 .lesson-tab-btn:hover {
-    color: #0ea5e9;
+    color: #fb923c;
 }
 
 .lesson-tab-btn.active {
-    color: #0ea5e9;
+    color: #fb923c;
     font-weight: 800;
-    border-bottom-color: #0ea5e9;
+    border-bottom-color: #fb923c;
 }
 
 .lesson-notes-container {
@@ -1194,16 +1194,16 @@ body.lesson-view-body {
     margin: 0;
     font-size: 18px;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
 .btn-timestamp-pill {
-    background: #f0f7ff;
-    color: #0ea5e9;
-    border: 1.5px solid #bae6fd;
+    background: #fff7ed;
+    color: #fb923c;
+    border: 1.5px solid #fed7aa;
     border-radius: 20px;
     padding: 4px 12px;
     font-size: 12.5px;
@@ -1218,16 +1218,16 @@ body.lesson-view-body {
 }
 
 .btn-timestamp-pill:hover {
-    background: #0ea5e9;
+    background: #fb923c;
     
-    border-color: #0ea5e9;
+    border-color: #fb923c;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     transform: translateY(-1px);
 }
 
 .lesson-note-card {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 16px 20px;
     margin-bottom: 14px;
@@ -1258,7 +1258,7 @@ body.lesson-view-body {
 }
 
 .lesson-note-editor {
-    background: #f0f7ff;
+    background: #fff7ed;
     border: 1.5px solid #cbd5e1;
     border-radius: 12px;
     padding: 16px;
@@ -1279,7 +1279,54 @@ body.lesson-view-body {
 }
 
 .lesson-note-editor textarea:focus {
-    border-color: #0ea5e9;
+    border-color: #fb923c;
     background: #ffffff;
 }
 
+
+
+/* ==================== RESPONSIVE LESSON FIGURES & IMAGES ==================== */
+.w3-article-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    display: block;
+}
+
+.w3-article-content figure.lesson-figure {
+    margin: 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.w3-article-content figure.lesson-align-left {
+    align-items: flex-start;
+    text-align: left;
+}
+
+.w3-article-content figure.lesson-align-center {
+    align-items: center;
+    text-align: center;
+}
+
+.w3-article-content figure.lesson-align-right {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.w3-article-content figure.lesson-figure figcaption {
+    font-size: 0.84rem;
+    color: #64748b;
+    font-style: italic;
+    line-height: 1.45;
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .w3-article-content figure.lesson-figure img {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}

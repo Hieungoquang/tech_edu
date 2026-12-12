@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
@@ -227,7 +227,7 @@ export default function InstructorQuizzesPage() {
                         )}
                       </td>
                       <td>
-                        <span className="badge-status" style={{ background: '#edf6ff', color: '#0369a1' }}>
+                        <span className="badge-status" style={{ background: '#edf6ff', color: '#f97316' }}>
                           {ex.type || 'Quiz bài học'}
                         </span>
                       </td>
@@ -236,7 +236,7 @@ export default function InstructorQuizzesPage() {
                       <td>{ex.durationMinutes ?? 20} phút</td>
                       <td>{row.attemptCount ?? 0} lượt</td>
                       <td>
-                        <span style={{ fontWeight: 700, color: (row.avgScore || 0) >= 5 ? '#0284c7' : '#d97706' }}>
+                        <span style={{ fontWeight: 700, color: (row.avgScore || 0) >= 5 ? '#fb923c' : '#d97706' }}>
                           {row.attemptCount > 0 ? `${row.avgScore}/10` : '--'}
                         </span>
                       </td>
@@ -343,7 +343,7 @@ export default function InstructorQuizzesPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalOpen(false)}>Hủy</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang tạo...' : 'Tạo bộ đề'}

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+﻿import React, { createContext, useContext, useState, useCallback, useRef, useMemo } from 'react';
 
 const ToastContext = createContext(null);
 
@@ -38,18 +38,23 @@ export function ToastProvider({ children }) {
     if (type === 'info') {
       return { background: '#eff6ff', border: '1px solid #bfdbfe', borderLeft: '5px solid #3b82f6', color: '#1e40af' };
     }
-    return { background: '#f0f7ff', border: '1px solid #dbeafe', borderLeft: '5px solid #38bdf8', color: '#0369a1' };
+    return { background: '#fff7ed', border: '1px solid #e5e7eb', borderLeft: '5px solid #fdba74', color: '#f97316' };
   };
 
   const getIcon = (type) => {
     if (type === 'error') return <i className="fa-solid fa-circle-exclamation" style={{ fontSize: 20, color: '#ef4444', flexShrink: 0 }} />;
     if (type === 'warning') return <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: 20, color: '#f59e0b', flexShrink: 0 }} />;
     if (type === 'info') return <i className="fa-solid fa-circle-info" style={{ fontSize: 20, color: '#3b82f6', flexShrink: 0 }} />;
-    return <i className="fa-solid fa-circle-check" style={{ fontSize: 20, color: '#38bdf8', flexShrink: 0 }} />;
+    return <i className="fa-solid fa-circle-check" style={{ fontSize: 20, color: '#fdba74', flexShrink: 0 }} />;
   };
 
+  const toastApi = useMemo(
+    () => ({ showToast, hideToast, success, error, warning, info }),
+    [showToast, hideToast, success, error, warning, info]
+  );
+
   return (
-    <ToastContext.Provider value={{ showToast, hideToast, success, error, warning, info }}>
+    <ToastContext.Provider value={toastApi}>
       {children}
       {toast && (
         <div

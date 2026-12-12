@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -54,10 +54,10 @@ export default function ExamHistoryPage() {
               <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28 }} />
             </div>
           ) : history.length === 0 ? (
-            <div className="empty-placeholder" style={{ padding: '72px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1px dashed var(--line, #dbeafe)' }}>
-            <div className="empty-placeholder" style={{ padding: '72px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1.5px dashed var(--line, #dbeafe)' }}>
-              <div style={{ fontSize: 52, marginBottom: 16, color: '#0284c7' }}><i className="fa-solid fa-scroll" /></div>
-              <h3 style={{ fontSize: 24, fontWeight: 800, color: '#0c4a6e', margin: '0 0 10px' }}>Trống - Chưa có lịch sử thi thử</h3>
+            <div className="empty-placeholder" style={{ padding: '72px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1px dashed var(--line, #e5e7eb)' }}>
+            <div className="empty-placeholder" style={{ padding: '72px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1.5px dashed var(--line, #e5e7eb)' }}>
+              <div style={{ fontSize: 52, marginBottom: 16, color: '#fb923c' }}><i className="fa-solid fa-scroll" /></div>
+              <h3 style={{ fontSize: 24, fontWeight: 800, color: '#111111', margin: '0 0 10px' }}>Trống - Chưa có lịch sử thi thử</h3>
               <p style={{ fontSize: 15, color: '#527a9a', maxWidth: 520, margin: '0 auto 24px', lineHeight: 1.6 }}>
                 Bạn chưa tham gia bài thi thử hoặc bài luyện tập trắc nghiệm nào trên hệ thống TechEdu.
               </p>
@@ -70,8 +70,8 @@ export default function ExamHistoryPage() {
             <>
               {/* Stats Summary */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
-                <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 12, background: '#eff6ff', color: '#2563eb', display: 'grid', placeItems: 'center', fontSize: 20 }}>
+                <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 12, background: '#eff6ff', color: '#111111', display: 'grid', placeItems: 'center', fontSize: 20 }}>
                     <i className="fa-solid fa-list-check" />
                   </div>
                   <div>
@@ -80,17 +80,17 @@ export default function ExamHistoryPage() {
                   </div>
                 </div>
 
-                <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 12, background: '#f0f7ff', color: '#38bdf8', display: 'grid', placeItems: 'center', fontSize: 20 }}>
+                <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 12, background: '#fff7ed', color: '#fdba74', display: 'grid', placeItems: 'center', fontSize: 20 }}>
                     <i className="fa-solid fa-trophy" />
                   </div>
                   <div>
                     <small style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, display: 'block' }}>Bài thi ĐẠT (Pass)</small>
-                    <b style={{ fontSize: 20, fontWeight: 800, color: '#0ea5e9' }}>{passedCount}</b>
+                    <b style={{ fontSize: 20, fontWeight: 800, color: '#fb923c' }}>{passedCount}</b>
                   </div>
                 </div>
 
-                <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
+                <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
                   <div style={{ width: 48, height: 48, borderRadius: 12, background: '#fef3c7', color: '#d97706', display: 'grid', placeItems: 'center', fontSize: 20 }}>
                     <i className="fa-solid fa-star" />
                   </div>
@@ -111,7 +111,7 @@ export default function ExamHistoryPage() {
                   key={item.id}
                   style={{
                     background: '#fff',
-                    border: '1px solid #dbeafe',
+                    border: '1px solid #e5e7eb',
                     borderRadius: 14,
                     padding: '20px 24px',
                     marginBottom: 16,
@@ -127,8 +127,8 @@ export default function ExamHistoryPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                       <span
                         style={{
-                          background: item.isPassed ? '#e0f2fe' : '#fef2f2',
-                          color: item.isPassed ? '#0369a1' : '#991b1b',
+                          background: item.isPassed ? '#ffedd5' : '#fef2f2',
+                          color: item.isPassed ? '#f97316' : '#991b1b',
                           fontSize: 12,
                           fontWeight: 800,
                           padding: '4px 10px',
@@ -153,7 +153,7 @@ export default function ExamHistoryPage() {
                     </h4>
 
                     <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13.5, color: '#2b5b7c' }}>
-                      <span>Số câu đúng: <strong style={{ color: '#0ea5e9' }}>{item.correctAnswers}/{item.totalQuestions}</strong> câu</span>
+                      <span>Số câu đúng: <strong style={{ color: '#fb923c' }}>{item.correctAnswers}/{item.totalQuestions}</strong> câu</span>
                       <span>Điểm đạt được: <strong style={{ fontSize: 15, color: 'var(--primary)' }}>{item.score}%</strong></span>
                       <span>Yêu cầu Đạt: <strong>{item.passMark || 70}%</strong></span>
                     </div>

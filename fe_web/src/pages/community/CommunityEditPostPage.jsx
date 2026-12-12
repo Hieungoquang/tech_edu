@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useRef } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import { canEditPost } from '../../utils/permissions';
 
 const POST_CATEGORIES = [
   '💡 Mẹo & Thủ thuật',
@@ -27,6 +28,7 @@ export default function CommunityEditPostPage() {
   const [content, setContent] = useState('');
   const [previewMode, setPreviewMode] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [saving, setSaving] = useState(false);
   const textareaRef = useRef(null);
 
@@ -35,28 +37,30 @@ export default function CommunityEditPostPage() {
     async function loadPost() {
       if (!resolvedId) return;
       setLoading(true);
+      setAuthorized(false);
       try {
         const res = await api.get(`/api/web/community/posts/${resolvedId}`);
         if (!active) return;
         const p = res.data?.post;
-        const canEdit = Boolean(res.data?.canEdit ?? p?.canEdit);
+        const allowed = Boolean((res.data?.canEdit ?? p?.canEdit) && (!user || canEditPost(user, p)));
         if (!p) {
           toast.error('Bài viết không tồn tại!');
-          navigate('/community');
+          navigate('/community', { replace: true });
           return;
         }
-        if (!canEdit) {
+        if (!allowed) {
           toast.error('Bạn không có quyền chỉnh sửa bài viết này!');
-          navigate(`/community/post/${resolvedId}`);
+          navigate(`/community/post/${resolvedId}`, { replace: true });
           return;
         }
+        setAuthorized(true);
         setTitle(p.title || '');
         setCategory(p.category || 'Microsoft Excel');
         setContent(p.content || '');
       } catch (err) {
         if (active && err.response?.status !== 401) {
           toast.error(err.response?.data?.error || 'Không thể tải thông tin bài viết.');
-          navigate('/community');
+          navigate('/community', { replace: true });
         }
       } finally {
         if (active) setLoading(false);
@@ -66,7 +70,7 @@ export default function CommunityEditPostPage() {
     return () => {
       active = false;
     };
-  }, [resolvedId, navigate, toast]);
+  }, [resolvedId, navigate, toast, user]);
 
   const applyFormat = (before, after = '', placeholder = '') => {
     const el = textareaRef.current;
@@ -143,7 +147,7 @@ export default function CommunityEditPostPage() {
                 alignItems: 'center',
                 gap: 8,
                 textDecoration: 'none',
-                color: '#0284c7',
+                color: '#fb923c',
                 fontWeight: 700,
                 fontSize: 14,
               }}
@@ -156,7 +160,7 @@ export default function CommunityEditPostPage() {
             style={{
               background: '#fff',
               borderRadius: 18,
-              border: '1px solid #dbeafe',
+              border: '1px solid #e5e7eb',
               overflow: 'hidden',
               boxShadow: '0 6px 20px rgba(15, 23, 42, 0.05)',
             }}
@@ -165,12 +169,12 @@ export default function CommunityEditPostPage() {
             <div
               style={{
                 padding: '20px 26px',
-                background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
-                borderBottom: '1px solid #dbeafe',
+                background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+                borderBottom: '1px solid #e5e7eb',
               }}
             >
-              <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#0c4a6e' }}>
-                <i className="fa-regular fa-pen-to-square" style={{ color: '#0284c7', marginRight: 10 }} />
+              <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#111111' }}>
+                <i className="fa-regular fa-pen-to-square" style={{ color: '#fb923c', marginRight: 10 }} />
                 Chỉnh sửa bài viết thảo luận
               </h1>
               {user && (
@@ -180,15 +184,15 @@ export default function CommunityEditPostPage() {
               )}
             </div>
 
-            {loading ? (
+            {loading || !authorized ? (
               <div style={{ textAlign: 'center', padding: 60, color: '#64748b' }}>
-                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 26, marginBottom: 10, color: '#0284c7' }} />
+                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 26, marginBottom: 10, color: '#fb923c' }} />
                 <div>Đang tải dữ liệu bài viết...</div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                     Tiêu đề bài viết <span style={{ color: '#ef4444' }}>*</span>
                   </label>
                   <input
@@ -210,7 +214,7 @@ export default function CommunityEditPostPage() {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#111111', marginBottom: 6 }}>
                     Chuyên mục
                   </label>
                   <select
@@ -223,7 +227,7 @@ export default function CommunityEditPostPage() {
                       border: '1px solid #cbd5e1',
                       fontSize: 14,
                       background: '#fff',
-                      color: '#0c4a6e',
+                      color: '#111111',
                       fontWeight: 600,
                       boxSizing: 'border-box',
                     }}
@@ -238,7 +242,7 @@ export default function CommunityEditPostPage() {
 
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <label style={{ fontSize: 13.5, fontWeight: 700, color: '#0c4a6e' }}>
+                    <label style={{ fontSize: 13.5, fontWeight: 700, color: '#111111' }}>
                       Nội dung bài viết <span style={{ color: '#ef4444' }}>*</span>
                     </label>
                     <div style={{ display: 'inline-flex', background: '#f1f5f9', borderRadius: 8, padding: 2 }}>
@@ -253,7 +257,7 @@ export default function CommunityEditPostPage() {
                           fontWeight: 700,
                           cursor: 'pointer',
                           background: !previewMode ? '#fff' : 'transparent',
-                          color: !previewMode ? '#0284c7' : '#64748b',
+                          color: !previewMode ? '#fb923c' : '#64748b',
                         }}
                       >
                         Soạn thảo
@@ -269,7 +273,7 @@ export default function CommunityEditPostPage() {
                           fontWeight: 700,
                           cursor: 'pointer',
                           background: previewMode ? '#fff' : 'transparent',
-                          color: previewMode ? '#0284c7' : '#64748b',
+                          color: previewMode ? '#fb923c' : '#64748b',
                         }}
                       >
                         Xem trước

@@ -1,13 +1,22 @@
+import base64
 import os
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+import competency_insight_engine
 import db
+import exercise_engine
+import learning_path_engine
+import mistake_explainer_engine
 import rag_engine
+from practical_engine.exam_analyzer import analyze_exam_file
+from practical_engine.rag_remediator import generate_rag_remediation
+from practical_engine.rag_remediator import grade_office_submission
 
 load_dotenv()
 
@@ -59,6 +68,27 @@ class GenerateQuizRequest(BaseModel):
     numQuestions: int = 5
     difficulty: int = 2
     category: str = "Microsoft Word"
+
+
+class AnalyzeCompetencyRequest(BaseModel):
+    examTitle: str = "Bài đánh giá năng lực"
+    score: float = 0.0
+    maxScore: float = 10.0
+    passScore: float = 5.0
+    passed: bool = False
+    correctCount: int = 0
+    totalQuestions: int = 0
+    wrongQuestions: List[Dict[str, Any]] = []
+    topicBreakdown: List[Dict[str, Any]] = []
+    availableLessons: List[Dict[str, Any]] = []
+
+
+class GenerateAssessmentQuestionsRequest(BaseModel):
+    topic: Optional[str] = None
+    lessonId: Optional[int] = None
+    numQuestions: int = 5
+    difficulty: str = "MEDIUM"
+    questionTypes: Optional[List[str]] = None
 
 
 @app.get("/health")
@@ -125,6 +155,23 @@ def generate_quiz(req: GenerateQuizRequest):
     return {"success": True, "questions": questions}
 
 
+@app.post("/api/rag/analyze-competency")
+def analyze_competency_endpoint(req: AnalyzeCompetencyRequest):
+    return rag_engine.analyze_competency(req.model_dump())
+
+
+@app.post("/api/rag/generate-assessment-questions")
+def generate_assessment_questions_endpoint(req: GenerateAssessmentQuestionsRequest):
+    questions = rag_engine.generate_assessment_questions(
+        topic=req.topic,
+        lesson_id=req.lessonId,
+        num_questions=req.numQuestions,
+        difficulty=req.difficulty,
+        question_types=req.questionTypes,
+    )
+    return {"success": True, "questions": questions}
+
+
 @app.post("/api/rag/index-lesson/{lesson_id}")
 def index_lesson(lesson_id: int):
     count = rag_engine.index_lesson(lesson_id)
@@ -153,6 +200,115 @@ def delete_document_chunks(document_id: int):
 def index_all():
     res = rag_engine.index_all()
     return {"success": True, **res}
+
+
+@app.get("/api/rag/exercise/{exercise_id}/pdf")
+def download_exercise_pdf(exercise_id: str):
+    pdf_path = exercise_engine.get_exercise_pdf_path(exercise_id)
+    if not pdf_path:
+        raise HTTPException(status_code=404, detail="Không tìm thấy file PDF đề bài tập.")
+    return FileResponse(
+        path=str(pdf_path),
+        media_type="application/pdf",
+        filename=f"BaiTapThucHanh_{exercise_id}.pdf",
+    )
+
+
+@app.post("/api/rag/exercise/{exercise_id}/grade")
+async def grade_exercise(exercise_id: str, file: UploadFile = File(...)):
+    file_bytes = await file.read()
+    if not file_bytes:
+        return {"success": False, "error": "File tải lên đang rỗng."}
+    if len(file_bytes) > 15 * 1024 * 1024:
+        return {"success": False, "error": "File vượt quá giới hạn 15MB."}
+    return exercise_engine.grade_exercise_submission(
+        exercise_id=exercise_id,
+        file_bytes=file_bytes,
+        filename=file.filename or "submission.docx",
+        call_gemini_fn=rag_engine.call_gemini,
+    )
+
+
+class PracticalGradeOfficeRequest(BaseModel):
+    subjectCode: str = "WORD"
+    fileBase64: str
+    criteria: List[Dict[str, Any]] = []
+
+
+class PracticalExplainErrorsRequest(BaseModel):
+    subjectCode: str = "WORD"
+    failedItems: List[Dict[str, Any]] = []
+
+
+@app.post("/api/rag/analyze-practical-exam")
+async def analyze_practical_exam(
+    file: UploadFile = File(...),
+    subjectCode: str = Form("WORD"),
+):
+    file_bytes = await file.read()
+    if not file_bytes:
+        return {"success": False, "error": "File đề bài tải lên đang rỗng."}
+    if len(file_bytes) > 20 * 1024 * 1024:
+        return {"success": False, "error": "File đề bài vượt quá giới hạn 20MB."}
+    return analyze_exam_file(
+        file_bytes=file_bytes,
+        filename=file.filename or "exam.pdf",
+        subject_code=subjectCode,
+        call_gemini_fn=rag_engine.call_gemini,
+    )
+
+
+@app.post("/api/rag/grade-practical-office")
+def grade_practical_office(req: PracticalGradeOfficeRequest):
+    try:
+        file_bytes = base64.b64decode(req.fileBase64)
+    except Exception:
+        return {"success": False, "error": "Dữ liệu fileBase64 không hợp lệ."}
+    return grade_office_submission(
+        subject_code=req.subjectCode,
+        file_bytes=file_bytes,
+        criteria=req.criteria,
+    )
+
+
+@app.post("/api/rag/explain-practical-errors")
+def explain_practical_errors(req: PracticalExplainErrorsRequest):
+    def _retrieve(query: str, top_k: int):
+        pairs = rag_engine.retrieve_top_chunks(query, top_k=top_k)
+        return [row for _, row in pairs]
+
+    guides = generate_rag_remediation(
+        subject_code=req.subjectCode,
+        failed_items=req.failedItems,
+        retrieve_fn=_retrieve,
+        call_gemini_fn=rag_engine.call_gemini,
+    )
+    return {"success": True, "guides": guides}
+
+
+@app.post("/api/rag/generate-learning-path")
+def generate_learning_path_endpoint(payload: Dict[str, Any]):
+    return learning_path_engine.generate_learning_path(payload, rag_engine)
+
+
+@app.post("/api/rag/adapt-learning-path")
+def adapt_learning_path_endpoint(payload: Dict[str, Any]):
+    return learning_path_engine.adapt_learning_path(payload, rag_engine)
+
+
+@app.post("/api/rag/competency-insights")
+def competency_insights_endpoint(payload: Dict[str, Any]):
+    return competency_insight_engine.generate_competency_insights(payload, rag_engine)
+
+
+@app.post("/api/rag/suggest-skill-tags")
+def suggest_skill_tags_endpoint(payload: Dict[str, Any]):
+    return competency_insight_engine.suggest_skill_tags(payload, rag_engine)
+
+
+@app.post("/api/rag/explain-mistake")
+def explain_mistake_endpoint(payload: Dict[str, Any]):
+    return mistake_explainer_engine.explain_mistake_with_rag(payload, rag_engine)
 
 
 if __name__ == "__main__":

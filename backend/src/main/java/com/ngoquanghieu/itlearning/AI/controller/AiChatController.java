@@ -1,19 +1,28 @@
 package com.ngoquanghieu.itlearning.AI.controller;
 
-import com.ngoquanghieu.itlearning.AI.dto.*;
 import com.ngoquanghieu.itlearning.AI.repository.DocumentChunkRepository;
 import com.ngoquanghieu.itlearning.AI.service.PythonRagClientService;
-import com.ngoquanghieu.itlearning.repository.CourseRepository;
-import com.ngoquanghieu.itlearning.repository.DocumentRepository;
-import com.ngoquanghieu.itlearning.repository.EnrollmentRepository;
-import com.ngoquanghieu.itlearning.repository.LessonRepository;
-import com.ngoquanghieu.itlearning.repository.MockExamRepository;
+import com.ngoquanghieu.itlearning.course.repository.CourseRepository;
+import com.ngoquanghieu.itlearning.document.repository.DocumentRepository;
+import com.ngoquanghieu.itlearning.course.repository.EnrollmentRepository;
+import com.ngoquanghieu.itlearning.course.repository.LessonRepository;
+import com.ngoquanghieu.itlearning.exam.repository.MockExamRepository;
+import com.ngoquanghieu.itlearning.security.AuthenticatedUser;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.ngoquanghieu.itlearning.AI.dto.AiChatRequest;
+import com.ngoquanghieu.itlearning.AI.dto.AiChatResponse;
+import com.ngoquanghieu.itlearning.AI.dto.AiQuizRequest;
+import com.ngoquanghieu.itlearning.AI.dto.ExplainErrorRequest;
+import com.ngoquanghieu.itlearning.AI.dto.GeneratedQuestionDto;
+import com.ngoquanghieu.itlearning.AI.dto.ProactiveTipRequest;
+import com.ngoquanghieu.itlearning.AI.dto.ProactiveTipResponse;
+import com.ngoquanghieu.itlearning.AI.dto.SaveGeneratedQuizRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -31,6 +40,30 @@ public class AiChatController {
     private final DocumentRepository documentRepository;
     private final MockExamRepository mockExamRepository;
     private final CourseRepository courseRepository;
+
+    private AuthenticatedUser getPrincipal() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AuthenticatedUser au) {
+            return au;
+        }
+        return null;
+    }
+
+    private Long resolveUserId(HttpSession session) {
+        AuthenticatedUser au = getPrincipal();
+        if (au != null && au.id() != null) {
+            return au.id();
+        }
+        return session != null ? (Long) session.getAttribute("userId") : null;
+    }
+
+    private String resolveUserRole(HttpSession session) {
+        AuthenticatedUser au = getPrincipal();
+        if (au != null && au.role() != null) {
+            return au.role().name();
+        }
+        return session != null ? (String) session.getAttribute("userRole") : null;
+    }
 
     /**
      * Endpoint kiểm tra trạng thái dịch vụ Python AI & RAG.
@@ -168,10 +201,10 @@ public class AiChatController {
             ));
         }
 
-        if (!"ADMIN".equalsIgnoreCase(role) && !"INSTRUCTOR".equalsIgnoreCase(role)) {
+        if (!"ADMIN".equalsIgnoreCase(role)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "success", false,
-                    "message", "Chỉ Quản trị viên (ADMIN) hoặc Giảng viên (INSTRUCTOR) mới có quyền tạo chỉ mục dữ liệu."
+                    "message", "Chỉ Quản trị viên (ADMIN) mới có quyền đồng bộ và lập chỉ mục toàn bộ dữ liệu RAG."
             ));
         }
 
@@ -187,18 +220,21 @@ public class AiChatController {
      * Endpoint hỏi đáp thông minh với AI Tutor (RAG).
      */
     @PostMapping("/ask")
-    public ResponseEntity<AiChatResponse> askAi(@RequestBody AiChatRequest request, HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        String role = (String) session.getAttribute("userRole");
+    public ResponseEntity<?> askAi(@RequestBody AiChatRequest request, HttpSession session) {
+        Long userId = resolveUserId(session);
+        String role = resolveUserRole(session);
+
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "error", "Vui lòng đăng nhập để sử dụng trợ lý AI Tutor."
+            ));
+        }
 
         log.info("AI Ask Request: user={}, role={}, question='{}', courseId={}, lessonId={}",
                 userId, role, request.getQuestion(), request.getCourseId(), request.getLessonId());
 
-        if (userId == null) {
-            // Unauthenticated callers cannot query private/enrolled course or lesson RAG chunks
-            request.setCourseId(null);
-            request.setLessonId(null);
-        } else if ("STUDENT".equalsIgnoreCase(role) && request.getCourseId() != null) {
+        if ("STUDENT".equalsIgnoreCase(role) && request.getCourseId() != null) {
             boolean enrolled = enrollmentRepository.existsByUserIdAndCourseId(userId, request.getCourseId());
             if (!enrolled) {
                 log.info("Student {} not enrolled in course {}. Expanding scope to public resources.", userId, request.getCourseId());
@@ -215,7 +251,14 @@ public class AiChatController {
      * Endpoint giải thích câu làm sai trong bài thi / Quiz.
      */
     @PostMapping("/explain-error")
-    public ResponseEntity<Map<String, Object>> explainError(@RequestBody ExplainErrorRequest request) {
+    public ResponseEntity<Map<String, Object>> explainError(@RequestBody ExplainErrorRequest request, HttpSession session) {
+        Long userId = resolveUserId(session);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "error", "Vui lòng đăng nhập để sử dụng tính năng giải thích lỗi AI."
+            ));
+        }
         log.info("Explaining mistake for question: {}", request.getQuestionContent());
         String explanation = pythonRagClient.explainMistake(request);
         return ResponseEntity.ok(Map.of(
@@ -229,7 +272,10 @@ public class AiChatController {
      */
     @PostMapping("/proactive-tip")
     public ResponseEntity<ProactiveTipResponse> getProactiveTip(@RequestBody ProactiveTipRequest request, HttpSession session) {
-        String studentName = (String) session.getAttribute("userFullName");
+        AuthenticatedUser au = getPrincipal();
+        String studentName = (au != null && au.fullName() != null)
+                ? au.fullName()
+                : (session != null ? (String) session.getAttribute("userFullName") : null);
         if (studentName != null && request.getStudentName() == null) {
             request.setStudentName(studentName);
         }

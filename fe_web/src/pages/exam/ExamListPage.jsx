@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -94,7 +94,7 @@ export default function ExamListPage() {
               <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28 }} />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1px dashed var(--line, #dbeafe)' }}>
+            <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1px dashed var(--line, #e5e7eb)' }}>
               <div className="empty-icon" style={{ fontSize: 48, marginBottom: 12 }}><i className="fa-solid fa-file-signature" /></div>
               <h3>Hiện chưa có bài thi thử nào</h3>
               <p>Các bộ đề thi thử trắc nghiệm do Giảng viên &amp; Admin biên soạn sẽ sớm xuất hiện tại đây.</p>
@@ -122,12 +122,12 @@ export default function ExamListPage() {
                   <div>
                     <div className="exam-card-meta">
                       <div className="exam-card-meta-item">
-                        <i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }} />
+                        <i className="fa-solid fa-clock" style={{ color: '#fb923c' }} />
                         <span>{e.durationMinutes || 60} phút</span>
                       </div>
                       <div style={{ width: 1, height: 16, background: '#cbd5e1' }} />
                       <div className="exam-card-meta-item">
-                        <i className="fa-solid fa-circle-question" style={{ color: '#0284c7' }} />
+                        <i className="fa-solid fa-circle-question" style={{ color: '#fb923c' }} />
                         <span>{e.totalQuestions || 0} câu hỏi</span>
                       </div>
                       <div style={{ width: 1, height: 16, background: '#cbd5e1' }} />

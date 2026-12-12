@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 /** Kết quả chấm của từng tiêu chí cho một bài nộp thực hành (bảng grading_results theo đặc tả). */
 @Entity
 @Table(name = "submission_grading_results")
@@ -38,11 +41,33 @@ public class SubmissionGradingResult {
     @Column(nullable = false)
     private Boolean passed = false;
 
-    private Double scoreEarned = 0.0;
-    private Double maxScore = 0.0;
+    /** Trạng thái chi tiết: PASSED, PARTIAL, FAILED, NEEDS_REVIEW, UNSUPPORTED, ERROR. */
+    @Column(length = 24)
+    private String status = "FAILED";
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal scoreEarned = BigDecimal.ZERO;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal maxScore = BigDecimal.ZERO;
 
     @Column(columnDefinition = "TEXT")
     private String feedback;
+
+    /** Hướng dẫn khắc phục sinh từ AI + RAG giáo trình. */
+    @Column(columnDefinition = "TEXT")
+    private String remediationGuide;
+
+    private Boolean manualAdjusted = false;
+
+    @Column(columnDefinition = "TEXT")
+    private String adjustmentReason;
+
+    private Long adjustedBy;
+    private String adjustedByName;
+    private LocalDateTime adjustedAt;
+
+    private Integer criteriaVersion;
 
     private Integer orderIndex = 0;
 }

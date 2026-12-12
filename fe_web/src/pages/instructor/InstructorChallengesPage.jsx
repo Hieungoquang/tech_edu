@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -8,17 +8,17 @@ const LANG_NAMES = { PYTHON: 'Python 3', JAVA: 'Java', JAVASCRIPT: 'JavaScript',
 const ALL_LANGS = ['PYTHON', 'JAVA', 'JAVASCRIPT', 'CPP'];
 
 const DIFF_STYLE = {
-  EASY: { bg: '#f0f9ff', color: '#0369a1', label: 'Easy' },
+  EASY: { bg: '#fff7ed', color: '#f97316', label: 'Easy' },
   MEDIUM: { bg: '#fffbeb', color: '#b45309', label: 'Medium' },
   HARD: { bg: '#fee2e2', color: '#991b1b', label: 'Hard' },
 };
 
 const STATUS_STYLE = {
-  ACCEPTED: { color: '#0ea5e9', label: 'Accepted' },
+  ACCEPTED: { color: '#fb923c', label: 'Accepted' },
   WRONG_ANSWER: { color: '#dc2626', label: 'Wrong Answer' },
   COMPILE_ERROR: { color: '#b45309', label: 'Compile Error' },
   RUNTIME_ERROR: { color: '#7c3aed', label: 'Runtime Error' },
-  TIME_LIMIT_EXCEEDED: { color: '#0369a1', label: 'Time Limit' },
+  TIME_LIMIT_EXCEEDED: { color: '#f97316', label: 'Time Limit' },
   SYSTEM_ERROR: { color: '#2b5b7c', label: 'System Error' },
 };
 
@@ -296,7 +296,7 @@ export default function InstructorChallengesPage() {
         <div style={{ marginBottom: 12, fontSize: '0.82rem', color: 'var(--muted)' }}>
           <i className="fa-solid fa-server" /> Trình chấm trên máy chủ:{' '}
           {Object.entries(languages).map(([k, v]) => (
-            <span key={k} style={{ marginRight: 10, color: v.available ? '#0ea5e9' : '#dc2626', fontWeight: 600 }}>
+            <span key={k} style={{ marginRight: 10, color: v.available ? '#fb923c' : '#dc2626', fontWeight: 600 }}>
               <i className={v.available ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'} style={{ marginRight: 4 }} />{v.name}
             </span>
           ))}
@@ -380,10 +380,10 @@ export default function InstructorChallengesPage() {
                       </td>
                       <td><b>{s.testCount ?? 0}</b> ({s.publicCount ?? 0} công khai, {s.hiddenCount ?? 0} ẩn)</td>
                       <td>{s.submissionCount ?? 0} lượt</td>
-                      <td><span style={{ color: '#0ea5e9', fontWeight: 700 }}>{s.acRate ?? 0}%</span></td>
+                      <td><span style={{ color: '#fb923c', fontWeight: 700 }}>{s.acRate ?? 0}%</span></td>
                       <td>
                         {c.isPublished ? (
-                          <span className="badge-status" style={{ background: '#f0f7ff', color: '#0369a1' }}>Đã xuất bản</span>
+                          <span className="badge-status" style={{ background: '#fff7ed', color: '#f97316' }}>Đã xuất bản</span>
                         ) : (
                           <span className="badge-status" style={{ background: '#edf6ff', color: '#2b5b7c' }}>Nháp</span>
                         )}
@@ -584,7 +584,7 @@ export default function InstructorChallengesPage() {
                         padding: '4px 10px',
                         borderRadius: 6,
                         border: '1px solid var(--line)',
-                        background: activeStarterLang === l ? '#0284c7' : '#fff',
+                        background: activeStarterLang === l ? '#fb923c' : '#fff',
                         color: activeStarterLang === l ? '#fff' : '#0f172a',
                         cursor: 'pointer',
                         fontSize: '0.78rem',
@@ -629,7 +629,7 @@ export default function InstructorChallengesPage() {
                 {form.testCases.map((tc, idx) => (
                   <div key={idx} className="testcase-item" style={{ marginBottom: 10, padding: 12, border: '1px solid var(--line)', borderRadius: 8 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.82rem', color: tc.hidden ? '#b45309' : '#0c4a6e' }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.82rem', color: tc.hidden ? '#b45309' : '#111111' }}>
                         Test Case #{idx + 1} {tc.hidden ? '(Hidden)' : '(Public)'}
                       </span>
                       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -670,7 +670,7 @@ export default function InstructorChallengesPage() {
                 ))}
               </div>
             </div>
-            <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button type="button" className="btn btn-sm btn-outline" onClick={() => setEditorOpen(false)}>Đóng</button>
               <button type="button" className="btn btn-sm btn-outline" disabled={saving} onClick={() => saveChallenge(false)}>Lưu nháp</button>
               <button type="button" className="btn btn-sm btn-primary" disabled={saving} onClick={() => saveChallenge(true)}>
@@ -748,11 +748,11 @@ export default function InstructorChallengesPage() {
                   <h4 style={{ margin: '0 0 8px' }}>
                     Bài nộp #{subsModal.selectedSub.id} — {subsModal.selectedSub.userName || ''}
                   </h4>
-                  <pre style={{ background: '#0c4a6e', color: '#dbeafe', padding: 12, borderRadius: 8, maxHeight: 320, overflow: 'auto', fontSize: '0.8rem' }}>
+                  <pre style={{ background: '#111111', color: '#e5e7eb', padding: 12, borderRadius: 8, maxHeight: 320, overflow: 'auto', fontSize: '0.8rem' }}>
                     {subsModal.selectedSub.sourceCode}
                   </pre>
                   {subsModal.selectedSub.compileOutput && (
-                    <pre style={{ background: '#0c4a6e', color: '#fca5a5', padding: 12, borderRadius: 8, maxHeight: 200, overflow: 'auto', fontSize: '0.8rem', marginTop: 8 }}>
+                    <pre style={{ background: '#111111', color: '#fca5a5', padding: 12, borderRadius: 8, maxHeight: 200, overflow: 'auto', fontSize: '0.8rem', marginTop: 8 }}>
                       {subsModal.selectedSub.compileOutput}
                     </pre>
                   )}

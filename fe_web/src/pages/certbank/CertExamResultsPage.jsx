@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import AdminLayout from '../../layouts/AdminLayout';
 import InstructorLayout from '../../layouts/InstructorLayout';
+import { formatScore10 } from '../../utils/scoreFormat';
 
 export default function CertExamResultsPage() {
   const { id } = useParams();
@@ -39,13 +40,22 @@ export default function CertExamResultsPage() {
   return (
     <Layout title={exam ? `Kết quả: ${exam.title}` : 'Kết quả làm bài'}>
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <Link to="/certbank/exams" style={{ color: '#0ea5e9', textDecoration: 'none', fontWeight: 600 }}>
+        <Link to="/certbank/exams" style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
           <i className="fa-solid fa-arrow-left" /> Quay lại danh sách đề luyện tập
         </Link>
         {exam && (
-          <Link to={`/certbank/exams/${exam.id}/builder`} className="btn btn-outline btn-sm" style={{ textDecoration: 'none' }}>
-            <i className="fa-solid fa-sliders" /> Cấu trúc đề thi
-          </Link>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <a
+              href={`/api/web/certbank/exams/${exam.id}/results/export`}
+              className="btn btn-outline btn-sm"
+              style={{ textDecoration: 'none' }}
+            >
+              <i className="fa-solid fa-file-csv" /> Xuất báo cáo CSV
+            </a>
+            <Link to={`/certbank/exams/${exam.id}/builder`} className="btn btn-outline btn-sm" style={{ textDecoration: 'none' }}>
+              <i className="fa-solid fa-sliders" /> Cấu trúc đề thi
+            </Link>
+          </div>
         )}
       </div>
 
@@ -55,35 +65,35 @@ export default function CertExamResultsPage() {
         </div>
       ) : (
         <>
-          <h2 style={{ margin: '0 0 18px', color: '#0c4a6e' }}>
-            <i className="fa-solid fa-square-poll-vertical" style={{ color: '#0ea5e9', marginRight: 8 }} />
+          <h2 style={{ margin: '0 0 18px', color: '#111111' }}>
+            <i className="fa-solid fa-square-poll-vertical" style={{ color: '#fb923c', marginRight: 8 }} />
             Kết quả làm bài: {exam?.title}
           </h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 24 }}>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #dbeafe' }}>
+            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>TỔNG LƯỢT THI</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#0c4a6e', marginTop: 4 }}>{stats.totalAttempts}</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#111111', marginTop: 4 }}>{stats.totalAttempts}</div>
             </div>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #dbeafe' }}>
+            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐẠT YÊU CẦU</div>
               <div style={{ fontSize: 26, fontWeight: 800, color: '#059669', marginTop: 4 }}>
                 {stats.passedCount} <span style={{ fontSize: 14, fontWeight: 600 }}>({stats.passRate}%)</span>
               </div>
             </div>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #dbeafe' }}>
-              <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐIỂM TRUNG BÌNH</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#0284c7', marginTop: 4 }}>{stats.avgScore}</div>
+            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}>
+              <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐIỂM TRUNG BÌNH (THANG 10)</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#f97316', marginTop: 4 }}>{formatScore10(stats.avgScore)} / 10</div>
             </div>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #dbeafe' }}>
-              <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐIỂM CAO NHẤT</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#7c3aed', marginTop: 4 }}>{stats.maxScoreAchieved}</div>
+            <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}>
+              <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐIỂM CAO NHẤT (THANG 10)</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#7c3aed', marginTop: 4 }}>{formatScore10(stats.maxScoreAchieved)} / 10</div>
             </div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #dbeafe', overflowX: 'auto' }}>
+          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800, textAlign: 'left', fontSize: 14 }}>
-              <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #dbeafe' }}>
+              <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
                 <tr>
                   <th style={{ padding: '12px 16px' }}>Thí sinh</th>
                   <th style={{ padding: '12px 14px' }}>Trạng thái</th>
@@ -108,13 +118,13 @@ export default function CertExamResultsPage() {
                       <td style={{ padding: '12px 16px', fontWeight: 600 }}>{a.studentName || `HV #${a.studentId}`}</td>
                       <td style={{ padding: '12px 14px' }}>{a.statusLabel}</td>
                       <td style={{ padding: '12px 14px' }}>
-                        {a.mcqMaxScore > 0 ? `${a.mcqScore} / ${a.mcqMaxScore} (${a.correctCount}/${a.questionCount})` : '—'}
+                        {a.mcqMaxScore > 0 ? `${formatScore10(a.mcqScore)} / ${formatScore10(a.mcqMaxScore)} (${a.correctCount}/${a.questionCount})` : '—'}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        {a.practicalMaxScore > 0 ? `${a.practicalScore} / ${a.practicalMaxScore}` : '—'}
+                        {a.practicalMaxScore > 0 ? `${formatScore10(a.practicalScore)} / ${formatScore10(a.practicalMaxScore)}` : '—'}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: 800, color: '#0284c7' }}>
-                        {a.totalScore} / {a.maxScore}
+                      <td style={{ padding: '12px 14px', fontWeight: 800, color: '#f97316' }}>
+                        {formatScore10(a.totalScore)} / {formatScore10(a.maxScore || 10)}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         {a.inProgress ? (

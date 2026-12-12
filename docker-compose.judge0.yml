@@ -1,0 +1,114 @@
+# Judge0 CE (v1.13.1) - Isolated Code Execution Engine for ITLearning System
+# Security-hardened, isolated Docker network with no access to main application DB or internal services.
+# Usage:
+#   docker compose -f docker-compose.judge0.yml up -d
+# Verify:
+#   curl -H "X-Auth-Token: itlearning-judge0-secret" http://localhost:2358/about
+
+x-logging: &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+
+services:
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    container_name: itlearning-judge0-server
+    ports:
+      - "127.0.0.1:2358:2358"
+    privileged: true
+    environment:
+      REDIS_HOST: judge0-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-Judge0RedisStrongPass2026}
+      POSTGRES_HOST: judge0-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:-Judge0DbStrongPass2026}
+      AUTHN_HEADER: X-Auth-Token
+      AUTHN_TOKEN: ${JUDGE0_AUTH_TOKEN:-itlearning-judge0-secret}
+      ENABLE_WAIT_RESULT: "true"
+      ENABLE_BATCHED_SUBMISSIONS: "true"
+      MAX_QUEUE_SIZE: "100"
+      MAX_CPU_TIME_LIMIT: "10"
+      MAX_CPU_EXTRA_TIME: "2"
+      MAX_WALL_TIME_LIMIT: "15"
+      MAX_MEMORY_LIMIT: "4096000"
+      MAX_STACK_LIMIT: "128000"
+      MAX_MAX_PROCESSES_AND_OR_THREADS: "64"
+      MAX_MAX_FILE_SIZE: "4096"
+      ENABLE_NETWORK: "false"
+      ALLOW_ENABLE_NETWORK: "false"
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    networks:
+      - judge0_isolated_net
+    restart: unless-stopped
+    <<: *default-logging
+
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    container_name: itlearning-judge0-workers
+    command: ["./scripts/workers"]
+    privileged: true
+    environment:
+      REDIS_HOST: judge0-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:-Judge0RedisStrongPass2026}
+      POSTGRES_HOST: judge0-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:-Judge0DbStrongPass2026}
+      AUTHN_HEADER: X-Auth-Token
+      AUTHN_TOKEN: ${JUDGE0_AUTH_TOKEN:-itlearning-judge0-secret}
+      MAX_CPU_TIME_LIMIT: "10"
+      MAX_WALL_TIME_LIMIT: "15"
+      MAX_MEMORY_LIMIT: "4096000"
+      MAX_MAX_FILE_SIZE: "4096"
+      ENABLE_NETWORK: "false"
+      ALLOW_ENABLE_NETWORK: "false"
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    networks:
+      - judge0_isolated_net
+    restart: unless-stopped
+    <<: *default-logging
+
+  judge0-db:
+    image: postgres:16.2-alpine
+    container_name: itlearning-judge0-db
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:-Judge0DbStrongPass2026}
+    volumes:
+      - judge0_postgres_data:/var/lib/postgresql/data
+    networks:
+      - judge0_isolated_net
+    restart: unless-stopped
+    <<: *default-logging
+
+  judge0-redis:
+    image: redis:7.2.4-alpine
+    container_name: itlearning-judge0-redis
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${JUDGE0_REDIS_PASSWORD:-Judge0RedisStrongPass2026}"]
+    volumes:
+      - judge0_redis_data:/data
+    networks:
+      - judge0_isolated_net
+    restart: unless-stopped
+    <<: *default-logging
+
+networks:
+  judge0_isolated_net:
+    driver: bridge
+
+volumes:
+  judge0_postgres_data:
+  judge0_redis_data:

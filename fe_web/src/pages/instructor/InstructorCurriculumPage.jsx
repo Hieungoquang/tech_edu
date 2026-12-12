@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import CreateLessonModal from '../../components/CreateLessonModal';
 
 const EMPTY_LESSON = {
   title: '',
@@ -195,8 +196,12 @@ export default function InstructorCurriculumPage() {
             </select>
           </div>
           {selectedCourse && (
-            selectedCourse.isActive ? (
-              <span className="badge-status published"><i className="fa-solid fa-eye" /> Chế độ công khai</span>
+            ((selectedCourse.approvalStatus || 'APPROVED').toUpperCase() === 'PENDING') ? (
+              <span className="badge-status pending"><i className="fa-solid fa-clock" /> Khóa học chờ duyệt</span>
+            ) : ((selectedCourse.approvalStatus || 'APPROVED').toUpperCase() === 'REJECTED') ? (
+              <span className="badge-status" style={{ background: '#fee2e2', color: '#dc2626' }}><i className="fa-solid fa-circle-xmark" /> Bị từ chối</span>
+            ) : selectedCourse.isActive ? (
+              <span className="badge-status published"><i className="fa-solid fa-eye" /> Đã xuất bản</span>
             ) : (
               <span className="badge-status pending"><i className="fa-solid fa-lock" /> Đang ẩn</span>
             )
@@ -208,7 +213,7 @@ export default function InstructorCurriculumPage() {
       <div className="curriculum-module">
         <div className="curriculum-module-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <i className="fa-solid fa-book-open" style={{ color: '#2563eb' }} />
+            <i className="fa-solid fa-book-open" style={{ color: '#111111' }} />
             <span style={{ fontWeight: 700, color: 'var(--ink)' }}>
               {selectedCourse ? selectedCourse.title : 'Giáo trình khóa học'}
             </span>
@@ -228,7 +233,7 @@ export default function InstructorCurriculumPage() {
           lessons.map((l, idx) => (
             <div className="curriculum-lesson-item" key={l.id}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <i className={`fa-solid ${l.videoUrl ? 'fa-circle-play' : 'fa-file-lines'}`} style={{ color: '#0284c7' }} />
+                <i className={`fa-solid ${l.videoUrl ? 'fa-circle-play' : 'fa-file-lines'}`} style={{ color: '#fb923c' }} />
                 <div>
                   <b style={{ fontSize: '0.88rem' }}>
                     {l.orderIndex != null ? `${l.orderIndex}. ` : ''}{l.title}
@@ -236,9 +241,27 @@ export default function InstructorCurriculumPage() {
                   <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
                     Thời lượng: {l.duration || 15} phút{l.videoUrl ? ` • ${l.videoUrl}` : ''}
                   </div>
+                  {((l.approvalStatus || 'APPROVED').toUpperCase() === 'REJECTED') && l.rejectionReason && (
+                    <div style={{ fontSize: '0.74rem', color: '#dc2626', marginTop: 2 }}>
+                      Lý do từ chối: {l.rejectionReason}
+                    </div>
+                  )}
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {((l.approvalStatus || 'APPROVED').toUpperCase() === 'PENDING') ? (
+                  <span className="badge-status pending" style={{ fontSize: '0.72rem' }}>
+                    <i className="fa-solid fa-clock" /> Chờ duyệt
+                  </span>
+                ) : ((l.approvalStatus || 'APPROVED').toUpperCase() === 'REJECTED') ? (
+                  <span className="badge-status" style={{ background: '#fee2e2', color: '#dc2626', fontSize: '0.72rem' }}>
+                    <i className="fa-solid fa-circle-xmark" /> Từ chối
+                  </span>
+                ) : (
+                  <span className="badge-status published" style={{ fontSize: '0.72rem' }}>
+                    <i className="fa-solid fa-check" /> Đã duyệt
+                  </span>
+                )}
                 <span className="lesson-type-tag video">
                   <i className={`fa-solid ${l.videoUrl ? 'fa-video' : 'fa-book-open'}`} /> {l.videoUrl ? 'Video' : 'Lý thuyết'}
                 </span>
@@ -272,8 +295,25 @@ export default function InstructorCurriculumPage() {
         )}
       </div>
 
-      {/* Add / Edit Lesson Modal */}
-      {modalMode && (
+      {/* Create Lesson Modal */}
+      {modalMode === 'create' && selectedCourse && (
+        <CreateLessonModal
+          mode="modal"
+          isOpen
+          fixedCourseId={selectedCourse.id}
+          fixedCourseTitle={selectedCourse.title}
+          defaultOrderIndex={lessons.length + 1}
+          existingChapters={lessons.map((l) => l.chapterTitle).filter(Boolean)}
+          onClose={() => setModalMode(null)}
+          onCreated={() => {
+            setModalMode(null);
+            loadCurriculum(selectedCourse.id);
+          }}
+        />
+      )}
+
+      {/* Edit Lesson Modal */}
+      {modalMode === 'edit' && (
         <div className="admin-modal open" style={{ display: 'flex' }} onClick={() => setModalMode(null)}>
           <div className="admin-modal-dialog" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
             <div className="admin-card-header">
@@ -334,7 +374,7 @@ export default function InstructorCurriculumPage() {
                         checked={form.contentType === 'theory'}
                         onChange={() => setForm({ ...form, contentType: 'theory', videoUrl: '' })}
                       />
-                      <span><i className="fa-solid fa-book-open" style={{ color: '#2563eb', marginRight: 4 }} /> Chỉ có lý thuyết</span>
+                      <span><i className="fa-solid fa-book-open" style={{ color: '#111111', marginRight: 4 }} /> Chỉ có lý thuyết</span>
                     </label>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13, background: '#fff', padding: '8px 12px', border: '1.5px solid #cbd5e1', borderRadius: 8 }}>
                       <input
@@ -342,7 +382,7 @@ export default function InstructorCurriculumPage() {
                         checked={form.contentType === 'video'}
                         onChange={() => setForm({ ...form, contentType: 'video' })}
                       />
-                      <span><i className="fa-solid fa-video" style={{ color: '#0ea5e9', marginRight: 4 }} /> Có video bài giảng</span>
+                      <span><i className="fa-solid fa-video" style={{ color: '#fb923c', marginRight: 4 }} /> Có video bài giảng</span>
                     </label>
                   </div>
 
@@ -382,7 +422,7 @@ export default function InstructorCurriculumPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalMode(null)}>Đóng</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang lưu...' : modalMode === 'edit' ? 'Lưu thay đổi' : 'Lưu bài học'}

@@ -12,15 +12,18 @@ export function AuthProvider({ children }) {
   const refreshAuth = useCallback(async () => {
     try {
       const res = await api.get('/api/web/me');
-      setUser(res.data?.authenticated ? res.data.user : null);
+      const authUser = res.data?.authenticated ? res.data.user : null;
+      setUser(authUser);
       if (res.data?.global) {
         setGlobalData(res.data.global);
       }
       if (res.data?.unreadNotifications !== undefined) {
         setUnreadNotifications(res.data.unreadNotifications);
       }
+      return authUser;
     } catch {
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -38,12 +41,20 @@ export function AuthProvider({ children }) {
     }
     setUser(null);
     setUnreadNotifications(0);
+    try {
+      sessionStorage.removeItem('techedu_clippy_welcomed');
+    } catch {
+      // ignore
+    }
   }, []);
+
+  const role = String(user?.role || '').toUpperCase();
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        role,
         setUser,
         globalData,
         loading,
@@ -51,8 +62,10 @@ export function AuthProvider({ children }) {
         logout,
         unreadNotifications,
         setUnreadNotifications,
-        isAdmin: user?.role === 'ADMIN',
-        isInstructor: user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN',
+        isAdmin: role === 'ADMIN',
+        isInstructor: role === 'INSTRUCTOR',
+        isStudent: role === 'STUDENT',
+        isStaff: role === 'ADMIN' || role === 'INSTRUCTOR',
       }}
     >
       {children}

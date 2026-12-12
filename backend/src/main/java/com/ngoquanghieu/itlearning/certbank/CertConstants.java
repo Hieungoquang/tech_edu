@@ -14,12 +14,16 @@ public final class CertConstants {
     public static final String SINGLE_CHOICE = "SINGLE_CHOICE";
     public static final String MULTIPLE_CHOICE = "MULTIPLE_CHOICE";
     public static final String TRUE_FALSE = "TRUE_FALSE";
+    public static final String FILL_IN_BLANK = "FILL_IN_BLANK";
+    public static final String MATCHING = "MATCHING";
 
     public static final Map<String, String> QUESTION_TYPES = new LinkedHashMap<>();
     static {
-        QUESTION_TYPES.put(SINGLE_CHOICE, "Một đáp án");
-        QUESTION_TYPES.put(MULTIPLE_CHOICE, "Nhiều đáp án");
+        QUESTION_TYPES.put(SINGLE_CHOICE, "Trắc nghiệm một đáp án");
+        QUESTION_TYPES.put(MULTIPLE_CHOICE, "Trắc nghiệm nhiều đáp án");
         QUESTION_TYPES.put(TRUE_FALSE, "Đúng / Sai");
+        QUESTION_TYPES.put(FILL_IN_BLANK, "Điền vào chỗ trống");
+        QUESTION_TYPES.put(MATCHING, "Ghép cặp");
     }
 
     // ===== Độ khó =====
@@ -29,9 +33,9 @@ public final class CertConstants {
 
     public static final Map<String, String> DIFFICULTIES = new LinkedHashMap<>();
     static {
-        DIFFICULTIES.put(EASY, "Dễ");
+        DIFFICULTIES.put(EASY, "Cơ bản");
         DIFFICULTIES.put(MEDIUM, "Trung bình");
-        DIFFICULTIES.put(HARD, "Khó");
+        DIFFICULTIES.put(HARD, "Nâng cao");
     }
 
     // ===== Trạng thái nội dung ngân hàng =====
@@ -46,21 +50,23 @@ public final class CertConstants {
         CONTENT_STATUSES.put(CONTENT_ARCHIVED, "Lưu trữ");
     }
 
-    // ===== Trạng thái đề thi =====
+    // ===== Trạng thái bài đánh giá =====
     public static final String EXAM_DRAFT = "DRAFT";
     public static final String EXAM_REVIEW = "REVIEW";
     public static final String EXAM_PUBLISHED = "PUBLISHED";
     public static final String EXAM_CLOSED = "CLOSED";
+    public static final String EXAM_HIDDEN = "HIDDEN";
 
     public static final Map<String, String> EXAM_STATUSES = new LinkedHashMap<>();
     static {
         EXAM_STATUSES.put(EXAM_DRAFT, "Bản nháp");
         EXAM_STATUSES.put(EXAM_REVIEW, "Chờ duyệt");
-        EXAM_STATUSES.put(EXAM_PUBLISHED, "Đã xuất bản");
+        EXAM_STATUSES.put(EXAM_PUBLISHED, "Đang xuất bản");
         EXAM_STATUSES.put(EXAM_CLOSED, "Đã đóng");
+        EXAM_STATUSES.put(EXAM_HIDDEN, "Đã ẩn");
     }
 
-    // ===== Định dạng đề thi =====
+    // ===== Định dạng bài đánh giá =====
     public static final String FORMAT_COMBINED = "COMBINED";             // Kết hợp lý thuyết và thực hành
     public static final String FORMAT_THEORY_ONLY = "THEORY_ONLY";       // Chỉ lý thuyết
     public static final String FORMAT_PRACTICE_ONLY = "PRACTICE_ONLY";   // Chỉ thực hành
@@ -68,14 +74,42 @@ public final class CertConstants {
     public static final Map<String, String> EXAM_FORMATS = new LinkedHashMap<>();
     static {
         EXAM_FORMATS.put(FORMAT_COMBINED, "Kết hợp lý thuyết và thực hành");
-        EXAM_FORMATS.put(FORMAT_THEORY_ONLY, "Chỉ lý thuyết (Trắc nghiệm)");
+        EXAM_FORMATS.put(FORMAT_THEORY_ONLY, "Trắc nghiệm & Câu hỏi đánh giá");
         EXAM_FORMATS.put(FORMAT_PRACTICE_ONLY, "Chỉ thực hành (Office)");
     }
 
-    // ===== Phân loại chứng chỉ =====
-    public static final String CERT_MOS = "MOS";
-    public static final String CERT_BASIC = "Chứng chỉ tin học cơ bản";
-    public static final String CERT_ADVANCED = "Chứng chỉ tin học nâng cao";
+    // ===== Loại bài (Luyện tập kiến thức / Đánh giá năng lực) =====
+    public static final String EXAM_TYPE_PRACTICE = "PRACTICE";
+    public static final String EXAM_TYPE_MOCK = "MOCK";
+
+    public static final Map<String, String> EXAM_TYPES = new LinkedHashMap<>();
+    static {
+        EXAM_TYPES.put(EXAM_TYPE_PRACTICE, "Luyện tập kiến thức");
+        EXAM_TYPES.put(EXAM_TYPE_MOCK, "Đánh giá năng lực");
+    }
+
+    // ===== Chương trình học mặc định =====
+    public static final String PROGRAM_BASIC = "Tin học cơ bản";
+    public static final String CERT_BASIC = "Tin học cơ bản";
+    public static final String CERT_ADVANCED = "Tin học nâng cao";
+
+    // ===== Hiển thị kết quả sau khi nộp bài =====
+    public static final String RESULT_VISIBILITY_IMMEDIATE = "IMMEDIATE";
+    public static final String RESULT_VISIBILITY_SCORE_ONLY = "SCORE_ONLY";
+    public static final String RESULT_VISIBILITY_AFTER_CLOSE = "AFTER_CLOSE";
+
+    public static final Map<String, String> RESULT_VISIBILITIES = new LinkedHashMap<>();
+    static {
+        RESULT_VISIBILITIES.put(RESULT_VISIBILITY_IMMEDIATE, "Xem điểm và đáp án ngay sau khi nộp");
+        RESULT_VISIBILITIES.put(RESULT_VISIBILITY_SCORE_ONLY, "Chỉ xem điểm tổng, ẩn đáp án chi tiết");
+        RESULT_VISIBILITIES.put(RESULT_VISIBILITY_AFTER_CLOSE, "Chỉ xem khi kết thúc đợt thi");
+    }
+
+    // ===== Thang điểm chuẩn 10 =====
+    public static final java.math.BigDecimal MAX_SCORE_SCALE_10 = new java.math.BigDecimal("10.00");
+    public static final java.math.BigDecimal DEFAULT_PASS_SCORE = new java.math.BigDecimal("5.00");
+    public static final java.math.BigDecimal DEFAULT_COMBINED_THEORY = new java.math.BigDecimal("4.00");
+    public static final java.math.BigDecimal DEFAULT_COMBINED_PRACTICAL = new java.math.BigDecimal("6.00");
 
     // ===== Chế độ lấy câu hỏi =====
     public static final String MODE_MANUAL = "MANUAL";
@@ -84,17 +118,88 @@ public final class CertConstants {
     // ===== Trạng thái lượt thi =====
     public static final String ATTEMPT_IN_PROGRESS = "IN_PROGRESS";
     public static final String ATTEMPT_GRADED = "GRADED";
+    public static final String ATTEMPT_NOT_STARTED = "NOT_STARTED";
+    public static final String ATTEMPT_THEORY_IN_PROGRESS = "THEORY_IN_PROGRESS";
+    public static final String ATTEMPT_THEORY_SUBMITTED = "THEORY_SUBMITTED";
+    public static final String ATTEMPT_PRACTICAL_IN_PROGRESS = "PRACTICAL_IN_PROGRESS";
+    public static final String ATTEMPT_PRACTICAL_SUBMITTED = "PRACTICAL_SUBMITTED";
+    public static final String ATTEMPT_GRADING = "GRADING";
+    public static final String ATTEMPT_NEEDS_REVIEW = "NEEDS_REVIEW";
+    public static final String ATTEMPT_COMPLETED = "COMPLETED";
 
     public static final Map<String, String> ATTEMPT_STATUSES = new LinkedHashMap<>();
     static {
         ATTEMPT_STATUSES.put(ATTEMPT_IN_PROGRESS, "Đang làm bài");
         ATTEMPT_STATUSES.put(ATTEMPT_GRADED, "Đã chấm");
+        ATTEMPT_STATUSES.put(ATTEMPT_NOT_STARTED, "Chưa bắt đầu");
+        ATTEMPT_STATUSES.put(ATTEMPT_THEORY_IN_PROGRESS, "Đang thi Lý thuyết");
+        ATTEMPT_STATUSES.put(ATTEMPT_THEORY_SUBMITTED, "Đã nộp Lý thuyết");
+        ATTEMPT_STATUSES.put(ATTEMPT_PRACTICAL_IN_PROGRESS, "Đang thi Thực hành");
+        ATTEMPT_STATUSES.put(ATTEMPT_PRACTICAL_SUBMITTED, "Đã nộp Thực hành");
+        ATTEMPT_STATUSES.put(ATTEMPT_GRADING, "Đang chấm điểm");
+        ATTEMPT_STATUSES.put(ATTEMPT_NEEDS_REVIEW, "Chờ giảng viên chấm");
+        ATTEMPT_STATUSES.put(ATTEMPT_COMPLETED, "Hoàn thành");
     }
+
+    // ===== Cấp độ Đánh giá năng lực (TDMU) =====
+    public static final String LEVEL_BASIC = "BASIC";
+    public static final String LEVEL_ADVANCED = "ADVANCED";
+
+    public static final Map<String, String> ASSESSMENT_LEVELS = new LinkedHashMap<>();
+    static {
+        ASSESSMENT_LEVELS.put(LEVEL_BASIC, "Tin học cơ bản");
+        ASSESSMENT_LEVELS.put(LEVEL_ADVANCED, "Tin học nâng cao");
+    }
+
+    public static final Map<String, String> BASIC_MODULES = new LinkedHashMap<>();
+    static {
+        BASIC_MODULES.put("IT_FUNDAMENTALS", "Hiểu biết về CNTT cơ bản");
+        BASIC_MODULES.put("COMPUTER_BASICS", "Sử dụng máy tính cơ bản");
+        BASIC_MODULES.put("WORD_BASIC", "Xử lý văn bản cơ bản");
+        BASIC_MODULES.put("EXCEL_BASIC", "Sử dụng bảng tính cơ bản");
+        BASIC_MODULES.put("PPT_BASIC", "Sử dụng trình chiếu cơ bản");
+        BASIC_MODULES.put("INTERNET_BASIC", "Sử dụng Internet cơ bản");
+    }
+
+    public static final Map<String, String> ADVANCED_MODULES = new LinkedHashMap<>();
+    static {
+        ADVANCED_MODULES.put("WORD_ADV", "Xử lý văn bản nâng cao");
+        ADVANCED_MODULES.put("EXCEL_ADV", "Sử dụng bảng tính nâng cao");
+        ADVANCED_MODULES.put("PPT_ADV", "Sử dụng trình chiếu nâng cao");
+    }
+
+    // ===== Kết quả đánh giá năng lực =====
+    public static final String EVAL_PASSED = "PASSED";
+    public static final String EVAL_FAILED = "FAILED";
+    public static final String EVAL_PENDING_REVIEW = "PENDING_REVIEW";
+    public static final String EVAL_INCOMPLETE = "INCOMPLETE";
 
     // ===== Mã môn học =====
     public static final String SUBJECT_WORD = "WORD";
     public static final String SUBJECT_EXCEL = "EXCEL";
     public static final String SUBJECT_POWERPOINT = "POWERPOINT";
+
+    // ===== Trạng thái đánh giá từng tiêu chí thực hành (Hybrid Grading) =====
+    public static final String CRITERIA_STATUS_PASSED = "PASSED";
+    public static final String CRITERIA_STATUS_PARTIAL = "PARTIAL";
+    public static final String CRITERIA_STATUS_FAILED = "FAILED";
+    public static final String CRITERIA_STATUS_NEEDS_REVIEW = "NEEDS_REVIEW";
+    public static final String CRITERIA_STATUS_UNSUPPORTED = "UNSUPPORTED";
+    public static final String CRITERIA_STATUS_ERROR = "ERROR";
+
+    // ===== Phương thức chấm bài thực hành =====
+    public static final String GRADING_METHOD_AUTO = "AUTO";
+    public static final String GRADING_METHOD_HYBRID = "HYBRID";
+    public static final String GRADING_METHOD_MANUAL = "MANUAL";
+
+    // ===== Trạng thái chấm bài nộp thực hành =====
+    public static final String SUBMISSION_AUTO_GRADED = "AUTO_GRADED";
+    public static final String SUBMISSION_PENDING_REVIEW = "PENDING_REVIEW";
+    public static final String SUBMISSION_PUBLISHED = "PUBLISHED";
+
+    // ===== Trạng thái bài thực hành =====
+    public static final String TASK_DRAFT = "DRAFT";
+    public static final String TASK_PUBLISHED = "PUBLISHED";
 
     // ===== Vai trò =====
     public static final String ROLE_ADMIN = "ADMIN";

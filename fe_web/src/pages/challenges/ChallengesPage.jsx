@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -60,8 +60,8 @@ export default function ChallengesPage() {
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
             <div>
-              <h1 style={{ fontSize: 24, fontWeight: 800, color: '#0c4a6e', margin: '0 0 4px' }}>
-                <i className="fa-solid fa-code" style={{ color: '#0ea5e9', marginRight: 8 }} />
+              <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111111', margin: '0 0 4px' }}>
+                <i className="fa-solid fa-code" style={{ color: '#fb923c', marginRight: 8 }} />
                 Thử thách Lập trình &amp; Thuật toán
               </h1>
               <p style={{ margin: 0, color: '#527a9a', fontSize: 14 }}>
@@ -74,7 +74,7 @@ export default function ChallengesPage() {
           </div>
 
           {/* Filter Toolbar */}
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20, background: '#fff', padding: 14, borderRadius: 12, border: '1px solid #dbeafe' }}>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20, background: '#fff', padding: 14, borderRadius: 12, border: '1px solid #e5e7eb' }}>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -100,8 +100,8 @@ export default function ChallengesPage() {
               <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28 }} />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 14, border: '1px dashed var(--line, #dbeafe)' }}>
-              <div style={{ fontSize: 48, marginBottom: 12, color: '#0284c7' }}><i className="fa-solid fa-laptop-code" /></div>
+            <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 14, border: '1px dashed var(--line, #e5e7eb)' }}>
+              <div style={{ fontSize: 48, marginBottom: 12, color: '#fb923c' }}><i className="fa-solid fa-laptop-code" /></div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>Không tìm thấy bài tập nào</h3>
               <p style={{ fontSize: 15, color: 'var(--muted)' }}>Thử thay đổi bộ lọc khóa học hoặc độ khó.</p>
             </div>
@@ -111,7 +111,7 @@ export default function ChallengesPage() {
                 key={c.id}
                 style={{
                   background: '#fff',
-                  border: '1px solid #dbeafe',
+                  border: '1px solid #e5e7eb',
                   borderRadius: 12,
                   padding: '16px 20px',
                   marginBottom: 12,
@@ -130,20 +130,20 @@ export default function ChallengesPage() {
                         padding: '2px 8px',
                         borderRadius: 6,
                         fontWeight: 700,
-                        background: c.difficulty === 'EASY' ? '#e0f2fe' : c.difficulty === 'MEDIUM' ? '#fef3c7' : '#fee2e2',
-                        color: c.difficulty === 'EASY' ? '#0369a1' : c.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
+                        background: c.difficulty === 'EASY' ? '#ffedd5' : c.difficulty === 'MEDIUM' ? '#fef3c7' : '#fee2e2',
+                        color: c.difficulty === 'EASY' ? '#f97316' : c.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
                       }}
                     >
                       {c.difficulty === 'EASY' ? 'Dễ' : c.difficulty === 'MEDIUM' ? 'Trung bình' : 'Khó'}
                     </span>
-                    {c.courseTitle && <span style={{ fontSize: 12, color: '#0284c7', fontWeight: 600 }}>{c.courseTitle}</span>}
+                    {c.courseTitle && <span style={{ fontSize: 12, color: '#fb923c', fontWeight: 600 }}>{c.courseTitle}</span>}
                     {c.solved && (
-                      <span style={{ fontSize: 12, color: '#0ea5e9', fontWeight: 700 }}>
+                      <span style={{ fontSize: 12, color: '#fb923c', fontWeight: 700 }}>
                         <i className="fa-solid fa-circle-check" /> Đã giải
                       </span>
                     )}
                   </div>
-                  <h4 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#0c4a6e' }}>
+                  <h4 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#111111' }}>
                     <Link to={`/challenges/${c.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                       {c.title}
                     </Link>
@@ -151,7 +151,7 @@ export default function ChallengesPage() {
                   <div style={{ fontSize: 12.5, color: '#527a9a', display: 'flex', gap: 14, alignItems: 'center' }}>
                     <span><i className="fa-solid fa-coins" style={{ color: '#f59e0b' }} /> <strong>{c.points}</strong> điểm</span>
                     <span><i className="fa-solid fa-users" /> {c.stats?.submissionCount || 0} lượt nộp</span>
-                    <span><i className="fa-solid fa-check-double" style={{ color: '#0ea5e9' }} /> AC: {c.stats?.acRate || 0}%</span>
+                    <span><i className="fa-solid fa-check-double" style={{ color: '#fb923c' }} /> AC: {c.stats?.acRate || 0}%</span>
                   </div>
                 </div>
 

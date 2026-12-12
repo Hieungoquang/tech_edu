@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import api from '../../api/client';
@@ -47,8 +47,8 @@ export default function FlashcardsPage() {
           {/* Hero */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
-              border: '1px solid #bae6fd',
+              background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+              border: '1px solid #fed7aa',
               borderRadius: 18,
               padding: '28px 30px',
               marginBottom: 24,
@@ -66,8 +66,8 @@ export default function FlashcardsPage() {
                   alignItems: 'center',
                   gap: 6,
                   background: '#fff',
-                  color: '#0284c7',
-                  border: '1px solid #bae6fd',
+                  color: '#fb923c',
+                  border: '1px solid #fed7aa',
                   padding: '4px 12px',
                   borderRadius: 999,
                   fontSize: 12.5,
@@ -77,10 +77,10 @@ export default function FlashcardsPage() {
               >
                 <i className="fa-solid fa-layer-group" /> Lặp lại ngắt quãng (Spaced Repetition)
               </span>
-              <h1 style={{ margin: '0 0 6px', fontSize: 28, fontWeight: 800, color: '#0c4a6e' }}>
+              <h1 style={{ margin: '0 0 6px', fontSize: 28, fontWeight: 800, color: '#111111' }}>
                 Ôn tập Flashcards Thông Minh
               </h1>
-              <p style={{ margin: 0, color: '#0369a1', fontSize: 14.5, maxWidth: 560 }}>
+              <p style={{ margin: 0, color: '#f97316', fontSize: 14.5, maxWidth: 560 }}>
                 Ghi nhớ công thức Excel, phím tắt Word, PowerPoint và kiến thức CNTT nhanh chóng với thẻ lật 3D tương tác.
               </p>
             </div>
@@ -89,14 +89,14 @@ export default function FlashcardsPage() {
               <div
                 style={{
                   background: '#fff',
-                  border: '1px solid #bae6fd',
+                  border: '1px solid #fed7aa',
                   borderRadius: 14,
                   padding: '14px 22px',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#0c4a6e', lineHeight: 1 }}>{totalCards}</div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#0369a1', marginTop: 4 }}>TỔNG SỐ THẺ</div>
+                <div style={{ fontSize: 28, fontWeight: 900, color: '#111111', lineHeight: 1 }}>{totalCards}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#f97316', marginTop: 4 }}>TỔNG SỐ THẺ</div>
               </div>
               <Link
                 to="/flashcards/study/today"
@@ -141,15 +141,15 @@ export default function FlashcardsPage() {
           {/* Sets Grid */}
           {loading ? (
             <div style={{ textAlign: 'center', padding: 60, color: 'var(--muted)' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#0ea5e9' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c' }} />
               <p>Đang tải bộ Flashcards...</p>
             </div>
           ) : filteredSets.length === 0 ? (
             <div style={{ textAlign: 'center', padding: 50, background: '#fff', borderRadius: 16, border: '1px dashed #cbd5e1' }}>
-              <div style={{ fontSize: 44, marginBottom: 10, color: '#0284c7' }}>
+              <div style={{ fontSize: 44, marginBottom: 10, color: '#fb923c' }}>
                 <i className="fa-solid fa-layer-group" />
               </div>
-              <h3 style={{ margin: '0 0 8px', color: '#0c4a6e' }}>Chưa tìm thấy bộ thẻ nào</h3>
+              <h3 style={{ margin: '0 0 8px', color: '#111111' }}>Chưa tìm thấy bộ thẻ nào</h3>
               <p style={{ color: '#527a9a' }}>Thử từ khóa khác hoặc chọn "Ôn nhanh hôm nay".</p>
             </div>
           ) : (
@@ -164,15 +164,15 @@ export default function FlashcardsPage() {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     borderRadius: 16,
-                    border: '1px solid #dbeafe',
+                    border: '1px solid #e5e7eb',
                   }}
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                       <span
                         style={{
-                          background: '#e0f2fe',
-                          color: '#0369a1',
+                          background: '#ffedd5',
+                          color: '#f97316',
                           padding: '4px 10px',
                           borderRadius: 999,
                           fontSize: 12,
@@ -182,11 +182,11 @@ export default function FlashcardsPage() {
                         {s.category || 'CNTT'}
                       </span>
                       <span style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b' }}>
-                        <i className="fa-regular fa-clone" style={{ marginRight: 4, color: '#0ea5e9' }} />
+                        <i className="fa-regular fa-clone" style={{ marginRight: 4, color: '#fb923c' }} />
                         {s.cardCount} thẻ
                       </span>
                     </div>
-                    <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800, color: '#0c4a6e', lineHeight: 1.4 }}>
+                    <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800, color: '#111111', lineHeight: 1.4 }}>
                       {s.title}
                     </h3>
                     <p style={{ margin: '0 0 18px', fontSize: 13.5, color: '#527a9a', lineHeight: 1.55 }}>

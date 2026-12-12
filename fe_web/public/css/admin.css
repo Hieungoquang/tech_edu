@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    ADMIN & INSTRUCTOR PORTAL STYLES
    IT-Certify Hub - Emerald Theme Synchronized with Homepage
    ========================================================================== */
@@ -12,20 +12,20 @@
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
     /* Soft Pastel Sky Blue Theme - Matching Homepage */
-    --primary: #38bdf8;
-    --primary-hover: #0ea5e9;
-    --primary-dark: #0369a1;
-    --primary-light: #7dd3fc;
-    --primary-soft: #e0f2fe;
+    --primary: #fdba74;
+    --primary-hover: #fb923c;
+    --primary-dark: #f97316;
+    --primary-light: #fed7aa;
+    --primary-soft: #ffedd5;
     --primary-pale: #f4faff;
-    --primary-border: #bae6fd;
-    --primary-gradient: #f0f7ff;
+    --primary-border: #fed7aa;
+    --primary-gradient: #fff7ed;
 
     /* Base Neutrals - Harmonized Blue Typography */
-    --ink: #0c4a6e;
+    --ink: #111111;
     --text: #1e4e68;
     --muted: #527a9a;
-    --line: #dbeafe;
+    --line: #e5e7eb;
     --surface: #ffffff;
     --bg: #f5faff;
 
@@ -34,16 +34,16 @@
     --sidebar-collapsed-width: 70px;
     --admin-header-height: 68px;
     --admin-bg: #f5faff;
-    --admin-sidebar-bg: #f0f9ff;
-    --admin-sidebar-hover: rgba(56, 189, 248, 0.14);
-    --admin-sidebar-active: #bae6fd;
-    --admin-sidebar-text: #0369a1;
-    --admin-sidebar-title: #0284c7;
+    --admin-sidebar-bg: #fff7ed;
+    --admin-sidebar-hover: rgba(251, 146, 60, 0.14);
+    --admin-sidebar-active: #fed7aa;
+    --admin-sidebar-text: #f97316;
+    --admin-sidebar-title: #fb923c;
 
     /* Elevation & Shapes */
     --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
-    --shadow: 0 10px 25px rgba(14, 165, 233, 0.08);
-    --shadow-lg: 0 20px 40px rgba(14, 165, 233, 0.12);
+    --shadow: 0 10px 25px rgba(251, 146, 60, 0.08);
+    --shadow-lg: 0 20px 40px rgba(251, 146, 60, 0.12);
     --radius: 12px;
     --radius-lg: 18px;
 }
@@ -80,7 +80,7 @@ html, body {
 input, select, textarea, button, optgroup, option {
     font-family: var(--font-body);
     font-size: 14px;
-    color: #0c4a6e;
+    color: #111111;
 }
 
 /* Đồng bộ Phân cấp Tiêu đề */
@@ -89,7 +89,7 @@ h1, .h1, .page-title-wrap h1 {
     font-size: 1.55rem;
     font-weight: 800;
     line-height: 1.3;
-    color: #0c4a6e;
+    color: #111111;
     letter-spacing: -0.015em;
 }
 h2, .h2, .admin-card-header h2 {
@@ -97,7 +97,7 @@ h2, .h2, .admin-card-header h2 {
     font-size: 1.3rem;
     font-weight: 700;
     line-height: 1.35;
-    color: #0c4a6e;
+    color: #111111;
     letter-spacing: -0.01em;
 }
 h3, .h3, .admin-card-header h3 {
@@ -105,14 +105,14 @@ h3, .h3, .admin-card-header h3 {
     font-size: 1.12rem;
     font-weight: 700;
     line-height: 1.4;
-    color: #0c4a6e;
+    color: #111111;
 }
 h4, .h4 {
     font-family: var(--font-heading);
     font-size: 0.98rem;
     font-weight: 700;
     line-height: 1.45;
-    color: #0c4a6e;
+    color: #111111;
 }
 h5, .h5 {
     font-family: var(--font-heading);
@@ -148,7 +148,7 @@ td {
 /* ==================== SIDEBAR ==================== */
 .admin-sidebar {
     width: var(--sidebar-width);
-    background: #f0f7ff;
+    background: #fff7ed;
     color: var(--admin-sidebar-text);
     display: flex;
     flex-direction: column;
@@ -158,8 +158,8 @@ td {
     left: 0;
     z-index: 100;
     transition: width 0.25s ease, transform 0.25s ease;
-    border-right: 1px solid #bae6fd;
-    box-shadow: 4px 0 24px rgba(14, 165, 233, 0.08);
+    border-right: 1px solid #fed7aa;
+    box-shadow: 4px 0 24px rgba(251, 146, 60, 0.08);
 }
 
 .admin-sidebar .brand-area {
@@ -167,7 +167,7 @@ td {
     display: flex;
     align-items: center;
     padding: 0 20px;
-    border-bottom: 1px solid #dbeafe;
+    border-bottom: 1px solid #e5e7eb;
     gap: 12px;
 }
 
@@ -181,13 +181,13 @@ td {
 }
 .brand-badge.instructor {
     background: #ffffff;
-    color: #0284c7;
-    border: 1px solid #dbeafe;
+    color: #fb923c;
+    border: 1px solid #e5e7eb;
 }
 .brand-badge.admin {
     background: #ffffff;
-    color: #0284c7;
-    border: 1px solid #dbeafe;
+    color: #fb923c;
+    border: 1px solid #e5e7eb;
 }
 
 .admin-nav {
@@ -231,13 +231,13 @@ td {
 
 .admin-nav a:hover {
     background-color: var(--admin-sidebar-hover);
-    color: #0c4a6e;
+    color: #111111;
     transform: translateX(3px);
 }
 
 .admin-nav a.active {
-    background: #f0f7ff;
-    color: #0c4a6e;
+    background: #fff7ed;
+    color: #111111;
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
@@ -280,16 +280,16 @@ td {
 .admin-nav-submenu a {
     padding: 7px 12px;
     font-size: 0.83rem;
-    color: #0369a1;
+    color: #f97316;
     border-radius: 8px;
 }
 .admin-nav-submenu a:hover {
-    color: #0c4a6e;
-    background: rgba(14, 165, 233, 0.1);
+    color: #111111;
+    background: rgba(251, 146, 60, 0.1);
     transform: none;
 }
 .admin-nav-submenu a.active {
-    color: #0284c7;
+    color: #fb923c;
     background: #ffffff;
     font-weight: 700;
     box-shadow: none;
@@ -303,7 +303,7 @@ td {
     padding: 6px;
     border-radius: 12px;
     margin-bottom: 24px;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     overflow-x: auto;
     white-space: nowrap;
     -webkit-overflow-scrolling: touch;
@@ -322,12 +322,12 @@ td {
     flex-shrink: 0;
 }
 .practice-hub-tab:hover {
-    color: #0c4a6e;
-    background: #dbeafe;
+    color: #111111;
+    background: #e5e7eb;
 }
 .practice-hub-tab.active {
     background: #ffffff;
-    color: #0ea5e9;
+    color: #fb923c;
     font-weight: 700;
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
@@ -335,7 +335,7 @@ td {
 /* Sidebar Footer */
 .sidebar-footer {
     padding: 16px;
-    border-top: 1px solid #bae6fd;
+    border-top: 1px solid #fed7aa;
     background: rgba(255, 255, 255, 0.55);
 }
 
@@ -349,8 +349,8 @@ td {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: #f0f7ff;
-    color: #0c4a6e;
+    background: #fff7ed;
+    color: #111111;
     display: grid;
     place-items: center;
     font-weight: 700;
@@ -413,7 +413,7 @@ td {
 .topbar-search input:focus {
     border-color: var(--primary);
     background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
 }
 
 .topbar-search .search-icon {
@@ -478,15 +478,15 @@ td {
 }
 
 .btn-primary {
-    background: #f0f7ff;
-    color: #0c4a6e !important;
+    background: #fff7ed;
+    color: #111111 !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     font-weight: 700;
 }
 .btn-primary:hover {
-    background: #f0f7ff;
-    color: #075985 !important;
+    background: #fff7ed;
+    color: #ea580c !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     transform: translateY(-1px);
 }
@@ -545,13 +545,13 @@ td {
     flex-shrink: 0;
 }
 .stat-icon.emerald, .stat-icon.primary {
-    background: #f0f7ff;
-    color: #0ea5e9;
+    background: #fff7ed;
+    color: #fb923c;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 .stat-icon.blue {
-    background: linear-gradient(135deg, #eff6ff, #dbeafe);
-    color: #2563eb;
+    background: linear-gradient(135deg, #eff6ff, #e5e7eb);
+    color: #111111;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
 }
 .stat-icon.amber {
@@ -573,7 +573,7 @@ td {
 .stat-info h3 {
     font-size: 1.75rem;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     margin: 0;
     line-height: 1.25;
     letter-spacing: -0.5px;
@@ -593,7 +593,7 @@ td {
     margin-top: 5px;
     font-weight: 600;
 }
-.trend.up { color: #0ea5e9; }
+.trend.up { color: #fb923c; }
 .trend.down { color: #dc2626; }
 
 /* ==================== PANELS & CARDS ==================== */
@@ -623,7 +623,7 @@ td {
 .admin-card-header h2, .admin-card-header h3 {
     font-size: 1.05rem;
     font-weight: 800;
-    color: #0c4a6e;
+    color: #111111;
     margin: 0;
     display: inline-flex;
     align-items: center;
@@ -648,7 +648,7 @@ td {
 }
 
 .data-table th {
-    background: #f0f7ff;
+    background: #fff7ed;
     padding: 13px 18px;
     font-weight: 700;
     color: #2b5b7c;
@@ -667,7 +667,7 @@ td {
 }
 
 .data-table tr:hover td {
-    background-color: rgba(56, 189, 248, 0.03);
+    background-color: rgba(251, 146, 60, 0.03);
 }
 
 /* ==================== STATUS BADGES ==================== */
@@ -702,14 +702,14 @@ td {
     font-weight: 700;
 }
 .badge-status.role-instructor {
-    background: #e0f2fe;
-    color: #0369a1;
-    border: 1px solid #dbeafe;
+    background: #ffedd5;
+    color: #f97316;
+    border: 1px solid #e5e7eb;
 }
 .badge-status.role-student {
     background: #edf6ff;
     color: #2b5b7c;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
 }
 
 /* ==================== ACTION BUTTONS ==================== */
@@ -739,9 +739,9 @@ td {
     background: var(--primary-pale);
 }
 .btn-action.edit:hover, .action-btn.btn-edit:hover {
-    color: #0c4a6e;
-    border-color: #0284c7;
-    background: #bae6fd;
+    color: #111111;
+    border-color: #fb923c;
+    background: #fed7aa;
 }
 .btn-action.danger, .action-btn.btn-delete {
     color: #dc2626;
@@ -754,14 +754,14 @@ td {
     background: #dc2626;
 }
 .btn-action.success, .action-btn.btn-unlock {
-    color: #0284c7;
+    color: #fb923c;
     border-color: var(--primary-border);
     background: var(--primary-pale);
 }
 .btn-action.success:hover, .action-btn.btn-unlock:hover {
-    color: #0c4a6e;
-    border-color: #0284c7;
-    background: #bae6fd;
+    color: #111111;
+    border-color: #fb923c;
+    background: #fed7aa;
 }
 .action-btn.btn-lock {
     background: #fff7ed;
@@ -796,13 +796,13 @@ td {
 
 .filter-bar input:focus, .filter-bar select:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
 }
 
 .tab-filter-btn {
     padding: 8px 16px;
     border-radius: 8px;
-    border: 1px solid #dbeafe;
+    border: 1px solid #e5e7eb;
     background: #ffffff;
     color: #2b5b7c;
     font-size: 0.85rem;
@@ -811,9 +811,9 @@ td {
     transition: all 0.15s ease;
 }
 .tab-filter-btn.active {
-    background: #f0f7ff;
-    color: #0c4a6e;
-    border-color: #0284c7;
+    background: #fff7ed;
+    color: #111111;
+    border-color: #fb923c;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
@@ -827,7 +827,7 @@ td {
 }
 
 .curriculum-module-header {
-    background: #f0f7ff;
+    background: #fff7ed;
     padding: 14px 18px;
     display: flex;
     align-items: center;
@@ -859,7 +859,7 @@ td {
     border-radius: 4px;
     font-weight: 600;
 }
-.lesson-type-tag.video { background: #e0f2fe; color: #0369a1; }
+.lesson-type-tag.video { background: #ffedd5; color: #f97316; }
 .lesson-type-tag.quiz { background: #fef3c7; color: #92400e; }
 .lesson-type-tag.code { background: #f3e8ff; color: #6b21a8; }
 .lesson-type-tag.doc { background: #edf6ff; color: #2b5b7c; }
@@ -883,8 +883,8 @@ td {
 }
 
 .code-editor-box {
-    background: #0c4a6e;
-    color: #dbeafe;
+    background: #111111;
+    color: #e5e7eb;
     font-family: 'Consolas', 'Monaco', monospace;
     font-size: 0.88rem;
     padding: 14px;

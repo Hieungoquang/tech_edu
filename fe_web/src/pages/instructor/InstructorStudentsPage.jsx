@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -209,14 +209,14 @@ export default function InstructorStudentsPage() {
                       <td style={{ minWidth: 190 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: 4 }}>
                           <span>{row.completedLessons ?? 0}/{row.totalLessons ?? 0} bài</span>
-                          <b style={{ color: pct >= 80 ? '#0ea5e9' : '#0c4a6e' }}>{pct}%</b>
+                          <b style={{ color: pct >= 80 ? '#fb923c' : '#111111' }}>{pct}%</b>
                         </div>
                         <div style={{ height: 7, borderRadius: 99, background: '#e2e8f0', overflow: 'hidden' }}>
                           <div
                             style={{
                               width: `${pct}%`,
                               height: '100%',
-                              background: pct >= 100 ? '#10b981' : '#0284c7',
+                              background: pct >= 100 ? '#10b981' : '#fb923c',
                               borderRadius: 99,
                               transition: 'width 0.3s ease',
                             }}

@@ -1,0 +1,45 @@
+# Security
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+
+# Node / ReactJS / Expo
+node_modules/
+dist/
+.expo/
+web-build/
+
+# Spring Boot / Java
+.gradle/
+target/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime uploaded & generated user data
+uploads/
+backend/uploads/
+ai-rag-service/generated_exercises/
+
+# Logs
+*.log

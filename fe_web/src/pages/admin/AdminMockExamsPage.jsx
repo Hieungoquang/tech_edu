@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
@@ -105,7 +105,7 @@ export default function AdminMockExamsPage() {
     <AdminLayout title="Quản lý Đề thi thử (Mock Exams)">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#0c4a6e' }}>Quản lý Bộ đề Thi thử & Cuộc thi</h1>
+          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>Quản lý Bộ đề Thi thử & Cuộc thi</h1>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
             Tạo đề thi từ ngân hàng câu hỏi ngẫu nhiên, dán văn bản hoặc quản lý câu hỏi chi tiết.
           </p>
@@ -122,21 +122,21 @@ export default function AdminMockExamsPage() {
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 20 }}>
-        <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0284c7' }}>{stats.totalExams}</div>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fb923c' }}>{stats.totalExams}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Tổng bộ đề thi</div>
         </div>
-        <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
           <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#16a34a' }}>{stats.activeCount}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Đã xuất bản</div>
         </div>
-        <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
           <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#d97706' }}>{stats.hiddenCount}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Bản nháp / Ẩn</div>
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 18 }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 18 }}>
         <div style={{ marginBottom: 16 }}>
           <input
             type="text"
@@ -166,7 +166,7 @@ export default function AdminMockExamsPage() {
                 {filtered.map((ex) => (
                   <tr key={ex.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '10px 8px' }}>
-                      <div style={{ fontWeight: 700, color: '#0c4a6e' }}>
+                      <div style={{ fontWeight: 700, color: '#111111' }}>
                         {ex.title}
                         {ex.isContest && (
                           <span style={{ marginLeft: 6, padding: '2px 7px', borderRadius: 999, background: '#fef3c7', color: '#b45309', fontSize: '0.7rem' }}>
@@ -177,7 +177,7 @@ export default function AdminMockExamsPage() {
                       <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{ex.type} · Tạo bởi {ex.createdBy}</div>
                     </td>
                     <td style={{ padding: '10px 8px' }}>{ex.category}</td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#0284c7' }}>{ex.totalQuestions ?? 0}</td>
+                    <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#fb923c' }}>{ex.totalQuestions ?? 0}</td>
                     <td style={{ padding: '10px 8px', textAlign: 'center' }}>{ex.durationMinutes} phút</td>
                     <td style={{ padding: '10px 8px' }}>
                       <span
@@ -227,7 +227,7 @@ export default function AdminMockExamsPage() {
           onClick={() => setModalOpen(false)}
         >
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 16px', color: '#0c4a6e' }}>Tạo Đề thi thử Mới</h3>
+            <h3 style={{ margin: '0 0 16px', color: '#111111' }}>Tạo Đề thi thử Mới</h3>
             <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, marginBottom: 4 }}>Tên đề thi *</label>

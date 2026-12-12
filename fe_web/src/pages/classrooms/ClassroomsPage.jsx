@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -33,13 +33,6 @@ export default function ClassroomsPage() {
   const [platform, setPlatform] = useState('ALL');
   const [subject, setSubject] = useState('');
   const [search, setSearch] = useState('');
-
-  // Join by code modal
-  const [joinModalOpen, setJoinModalOpen] = useState(false);
-  const [joinCode, setJoinCode] = useState('');
-  const [joinTargetId, setJoinTargetId] = useState(null);
-  const [joinTargetTitle, setJoinTargetTitle] = useState('');
-  const [joining, setJoining] = useState(false);
 
   const loadClassrooms = useCallback(async () => {
     setLoading(true);
@@ -79,11 +72,22 @@ export default function ClassroomsPage() {
     });
   }, [classrooms, tab, platform, subject, search]);
 
-  const openJoinByCodeModal = (cls = null) => {
-    setJoinTargetId(cls ? cls.id : null);
-    setJoinTargetTitle(cls ? cls.title : '');
-    setJoinCode('');
-    setJoinModalOpen(true);
+  const [joining, setJoining] = useState(false);
+  const [requestingId, setRequestingId] = useState(null);
+
+  const handleRequestJoin = async (cls) => {
+    setRequestingId(cls.id);
+    try {
+      const res = await api.post(`/api/web/classrooms/${cls.id}/request-join`);
+      toast.success(res.data?.message || 'Đã gửi yêu cầu tham gia lớp học! Vui lòng chờ giảng viên duyệt.');
+      setClassrooms((prev) =>
+        prev.map((item) => (item.id === cls.id ? { ...item, pendingRequest: true } : item))
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể gửi yêu cầu tham gia lớp học.');
+    } finally {
+      setRequestingId(null);
+    }
   };
 
   const handleQuickJoin = async (cls) => {
@@ -91,15 +95,15 @@ export default function ClassroomsPage() {
       toast.error('Phòng học này hiện đang bị khóa bởi Quản trị viên.');
       return;
     }
-    if (cls.meetingCode && !isInstructor) {
-      openJoinByCodeModal(cls);
+    const canEnter = Boolean(isAdmin || cls.canEnter || cls.canModify || cls.isAttended || !cls.isPrivate);
+    if (!canEnter) {
+      await handleRequestJoin(cls);
       return;
     }
     setJoining(true);
     try {
       const res = await api.post('/api/web/classrooms/join', {
         classroomId: cls.id,
-        code: cls.meetingCode || '',
       });
       toast.success(res.data?.message || 'Tham gia lớp học thành công!');
       if (res.data?.meetingUrl) {
@@ -111,30 +115,6 @@ export default function ClassroomsPage() {
       if (err.response?.data?.courseId) {
         navigate(`/courses/${err.response.data.courseId}`);
       }
-    } finally {
-      setJoining(false);
-    }
-  };
-
-  const handleJoinModalSubmit = async (e) => {
-    e.preventDefault();
-    if (!joinCode.trim() && !joinTargetId) {
-      toast.warning('Vui lòng nhập mã lớp học!');
-      return;
-    }
-    setJoining(true);
-    try {
-      const res = await api.post('/api/web/classrooms/join', {
-        classroomId: joinTargetId,
-        code: joinCode.trim(),
-      });
-      toast.success(res.data?.message || 'Tham gia lớp học thành công!');
-      setJoinModalOpen(false);
-      if (res.data?.classroomId) {
-        navigate(`/classrooms/${res.data.classroomId}`);
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Mã lớp học không hợp lệ hoặc không thể tham gia.');
     } finally {
       setJoining(false);
     }
@@ -170,68 +150,6 @@ export default function ClassroomsPage() {
     <MainLayout>
       <div className="section" style={{ padding: '28px 0 56px', background: '#f8fafc', minHeight: '80vh' }}>
         <div className="container" style={{ maxWidth: 1220, margin: '0 auto', padding: '0 16px' }}>
-          {/* Hero Banner */}
-          <div
-            style={{
-              background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
-              border: '1px solid #bae6fd',
-              borderRadius: 20,
-              padding: '26px 28px',
-              marginBottom: 22,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 20,
-              boxShadow: '0 4px 16px rgba(12, 74, 110, 0.05)',
-            }}
-          >
-            <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid #bae6fd', padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, color: '#0284c7', marginBottom: 10 }}>
-                <i className="fa-solid fa-video" /> Phòng học trực tuyến tương tác
-              </div>
-              <h1 style={{ margin: '0 0 8px', fontSize: '1.75rem', fontWeight: 800, color: '#0c4a6e' }}>
-                Lớp học trực tuyến TechEdu
-              </h1>
-              <p style={{ margin: 0, color: '#334155', fontSize: 14.5, maxWidth: 580 }}>
-                Tham gia lớp học qua Google Meet &amp; Microsoft Teams, nhận tài liệu, nộp bài tập và trao đổi trực tiếp cùng giảng viên.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <div
-                onClick={() => setTab('ALL')}
-                style={{ cursor: 'pointer', background: '#fff', border: tab === 'ALL' ? '2px solid #0284c7' : '1px solid #dbeafe', borderRadius: 14, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}
-              >
-                <i className="fa-solid fa-chalkboard-user" style={{ color: '#0284c7', fontSize: 18 }} />
-                <div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: '#0c4a6e', lineHeight: 1.1 }}>{stats.totalCount}</div>
-                  <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Tổng lớp</div>
-                </div>
-              </div>
-              <div
-                onClick={() => setTab('LIVE')}
-                style={{ cursor: 'pointer', background: '#fff', border: tab === 'LIVE' ? '2px solid #dc2626' : '1px solid #fecaca', borderRadius: 14, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}
-              >
-                <i className="fa-solid fa-tower-broadcast" style={{ color: '#dc2626', fontSize: 18 }} />
-                <div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: '#dc2626', lineHeight: 1.1 }}>{stats.liveCount}</div>
-                  <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Đang LIVE</div>
-                </div>
-              </div>
-              <div
-                onClick={() => setTab('UPCOMING')}
-                style={{ cursor: 'pointer', background: '#fff', border: tab === 'UPCOMING' ? '2px solid #d97706' : '1px solid #fde68a', borderRadius: 14, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}
-              >
-                <i className="fa-regular fa-calendar-check" style={{ color: '#d97706', fontSize: 18 }} />
-                <div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: '#b45309', lineHeight: 1.1 }}>{stats.upcomingCount}</div>
-                  <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Sắp tới</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Quick Tabs + Actions */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -252,8 +170,8 @@ export default function ClassroomsPage() {
                     fontSize: 13,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    border: tab === item.key ? '1.5px solid #0284c7' : '1.5px solid #dbeafe',
-                    background: tab === item.key ? '#0284c7' : '#fff',
+                    border: tab === item.key ? '1.5px solid #fb923c' : '1.5px solid #e5e7eb',
+                    background: tab === item.key ? '#fb923c' : '#fff',
                     color: tab === item.key ? '#fff' : '#1e4e68',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -263,7 +181,7 @@ export default function ClassroomsPage() {
                   {item.icon && <i className={item.icon} />}
                   <span>{item.label}</span>
                   {item.count !== undefined && (
-                    <span style={{ background: tab === item.key ? 'rgba(255,255,255,0.22)' : '#e0f2fe', color: tab === item.key ? '#fff' : '#0369a1', fontSize: 11, padding: '1px 7px', borderRadius: 999 }}>
+                    <span style={{ background: tab === item.key ? 'rgba(255,255,255,0.22)' : '#ffedd5', color: tab === item.key ? '#fff' : '#f97316', fontSize: 11, padding: '1px 7px', borderRadius: 999 }}>
                       {item.count}
                     </span>
                   )}
@@ -272,14 +190,6 @@ export default function ClassroomsPage() {
             </div>
 
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => openJoinByCodeModal(null)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 10, padding: '8px 14px', fontWeight: 700 }}
-              >
-                <i className="fa-solid fa-key" /> Tham gia bằng mã
-              </button>
               {isInstructor && (
                 <>
                   <Link to={manageUrl} className="btn btn-outline btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 10, padding: '8px 14px', fontWeight: 700 }}>
@@ -303,7 +213,7 @@ export default function ClassroomsPage() {
               background: '#fff',
               padding: '14px 18px',
               borderRadius: 14,
-              border: '1px solid #dbeafe',
+              border: '1px solid #e5e7eb',
               marginBottom: 22,
             }}
           >
@@ -313,7 +223,7 @@ export default function ClassroomsPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm tên lớp, giảng viên, mã phòng, khóa học..."
+                placeholder="Tìm tên lớp, giảng viên, khóa học..."
                 style={{ width: '100%', height: 40, padding: '8px 12px 8px 36px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 14, boxSizing: 'border-box' }}
               />
             </div>
@@ -321,7 +231,7 @@ export default function ClassroomsPage() {
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              style={{ height: 40, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, background: '#fff', color: '#0c4a6e' }}
+              style={{ height: 40, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, background: '#fff', color: '#111111' }}
             >
               <option value="">Tất cả môn học</option>
               {categories.map((cat) => (
@@ -332,7 +242,7 @@ export default function ClassroomsPage() {
             <select
               value={platform}
               onChange={(e) => setPlatform(e.target.value)}
-              style={{ height: 40, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, background: '#fff', color: '#0c4a6e' }}
+              style={{ height: 40, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, background: '#fff', color: '#111111' }}
             >
               <option value="ALL">Tất cả nền tảng</option>
               <option value="GOOGLE_MEET">Google Meet ({stats.meetCount})</option>
@@ -343,19 +253,16 @@ export default function ClassroomsPage() {
           {/* Classrooms Grid */}
           {loading ? (
             <div style={{ textAlign: 'center', padding: 60, color: '#64748b' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#0284c7' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#fb923c' }} />
               <div>Đang tải danh sách lớp học...</div>
             </div>
           ) : filteredClassrooms.length === 0 ? (
             <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 16, padding: '56px 20px', textAlign: 'center' }}>
-              <div style={{ fontSize: 44, marginBottom: 10, color: '#0284c7' }}><i className="fa-solid fa-graduation-cap" /></div>
-              <h3 style={{ margin: '0 0 6px', color: '#0c4a6e' }}>Chưa tìm thấy lớp học phù hợp</h3>
-              <p style={{ margin: '0 0 18px', color: '#64748b', fontSize: 14 }}>
-                Thử thay đổi bộ lọc hoặc sử dụng mã lớp do giảng viên cung cấp để tham gia.
+              <div style={{ fontSize: 44, marginBottom: 10, color: '#fb923c' }}><i className="fa-solid fa-graduation-cap" /></div>
+              <h3 style={{ margin: '0 0 6px', color: '#111111' }}>Chưa tìm thấy lớp học phù hợp</h3>
+              <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
+                Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm để xem các lớp học khác.
               </p>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => openJoinByCodeModal(null)}>
-                <i className="fa-solid fa-key" /> Nhập mã tham gia lớp
-              </button>
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 18 }}>
@@ -364,7 +271,7 @@ export default function ClassroomsPage() {
                   key={cls.id}
                   style={{
                     background: '#fff',
-                    border: '1px solid #dbeafe',
+                    border: '1px solid #e5e7eb',
                     borderRadius: 16,
                     overflow: 'hidden',
                     display: 'flex',
@@ -376,8 +283,8 @@ export default function ClassroomsPage() {
                   <div
                     style={{
                       padding: '12px 16px',
-                      background: cls.platform === 'MS_TEAMS' ? 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)' : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
-                      borderBottom: '1px solid #dbeafe',
+                      background: cls.platform === 'MS_TEAMS' ? 'linear-gradient(135deg, #ffedd5 0%, #e0e7ff 100%)' : 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+                      borderBottom: '1px solid #e5e7eb',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -391,7 +298,7 @@ export default function ClassroomsPage() {
                         gap: 6,
                         fontSize: 12,
                         fontWeight: 700,
-                        color: cls.platform === 'MS_TEAMS' ? '#4338ca' : '#0284c7',
+                        color: cls.platform === 'MS_TEAMS' ? '#4338ca' : '#fb923c',
                       }}
                     >
                       <i className={cls.platform === 'MS_TEAMS' ? 'fa-solid fa-users-rectangle' : 'fa-solid fa-video'} />
@@ -407,11 +314,25 @@ export default function ClassroomsPage() {
                     </div>
                   </div>
 
+                  {/* Cover Image (if provided) */}
+                  {cls.thumbnailUrl && (
+                    <div style={{ width: '100%', height: 150, background: '#f8fafc', borderBottom: '1px solid #e5e7eb', overflow: 'hidden' }}>
+                      <img
+                        src={cls.thumbnailUrl}
+                        alt={cls.title}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        onError={(e) => {
+                          e.currentTarget.parentElement.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+
                   {/* Card Body */}
                   <div style={{ padding: '16px 18px', flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {cls.subject && (
-                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#f0f7ff', color: '#0369a1', border: '1px solid #dbeafe', padding: '2px 8px', borderRadius: 6 }}>
+                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff7ed', color: '#f97316', border: '1px solid #e5e7eb', padding: '2px 8px', borderRadius: 6 }}>
                           {cls.subject}
                         </span>
                       )}
@@ -421,14 +342,24 @@ export default function ClassroomsPage() {
                           {cls.courseTitle}
                         </span>
                       )}
+                      {cls.isPrivate && (
+                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', padding: '2px 8px', borderRadius: 6 }}>
+                          <i className="fa-solid fa-lock" style={{ marginRight: 4 }} /> Riêng tư
+                        </span>
+                      )}
                       {cls.isAttended && (
                         <span style={{ fontSize: 11.5, fontWeight: 700, background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: 6 }}>
                           <i className="fa-solid fa-check" /> Đã tham gia
                         </span>
                       )}
+                      {!cls.isAttended && cls.pendingRequest && (
+                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: 6 }}>
+                          <i className="fa-regular fa-clock" /> Chờ duyệt
+                        </span>
+                      )}
                     </div>
 
-                    <Link to={`/classrooms/${cls.id}`} style={{ textDecoration: 'none', color: '#0c4a6e' }}>
+                    <Link to={`/classrooms/${cls.id}`} style={{ textDecoration: 'none', color: '#111111' }}>
                       <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 800, lineHeight: 1.4 }}>{cls.title}</h3>
                     </Link>
 
@@ -440,19 +371,13 @@ export default function ClassroomsPage() {
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 13, color: '#334155', marginTop: 'auto', paddingTop: 6 }}>
                       <div>
-                        <i className="fa-solid fa-chalkboard-user" style={{ width: 18, color: '#0284c7' }} />
+                        <i className="fa-solid fa-chalkboard-user" style={{ width: 18, color: '#fb923c' }} />
                         Giảng viên: <strong>{cls.instructorName}</strong>
                       </div>
                       <div>
-                        <i className="fa-regular fa-clock" style={{ width: 18, color: '#0284c7' }} />
+                        <i className="fa-regular fa-clock" style={{ width: 18, color: '#fb923c' }} />
                         {cls.scheduleText || (cls.startTime ? formatDateTime(cls.startTime) : 'Theo lịch trực tuyến')}
                       </div>
-                      {cls.meetingCode && (
-                        <div>
-                          <i className="fa-solid fa-key" style={{ width: 18, color: '#0284c7' }} />
-                          Mã phòng: <code style={{ background: '#f1f5f9', padding: '1px 6px', borderRadius: 4, fontWeight: 700 }}>{cls.meetingCode}</code>
-                        </div>
-                      )}
                     </div>
 
                     {/* Mini stats */}
@@ -466,22 +391,57 @@ export default function ClassroomsPage() {
 
                   {/* Card Footer */}
                   <div style={{ padding: '12px 16px', background: '#f8fafc', borderTop: '1px solid #e2e8f0', display: 'flex', gap: 8 }}>
-                    <Link
-                      to={`/classrooms/${cls.id}`}
-                      className="btn btn-outline btn-sm"
-                      style={{ flex: 1, textAlign: 'center', borderRadius: 10, fontWeight: 700, padding: '8px 10px' }}
-                    >
-                      <i className="fa-solid fa-door-open" /> Chi tiết lớp
-                    </Link>
-                    <button
-                      type="button"
-                      disabled={joining || cls.isLocked}
-                      onClick={() => handleQuickJoin(cls)}
-                      className="btn btn-primary btn-sm"
-                      style={{ flex: 1, borderRadius: 10, fontWeight: 700, padding: '8px 10px' }}
-                    >
-                      <i className="fa-solid fa-video" /> Vào phòng
-                    </button>
+                    {cls.isPrivate && !cls.canEnter && !isAdmin && !cls.canModify && !cls.isAttended ? (
+                      cls.pendingRequest ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="btn btn-sm"
+                          style={{
+                            flex: 1,
+                            borderRadius: 10,
+                            fontWeight: 700,
+                            padding: '8px 10px',
+                            background: '#fffbeb',
+                            color: '#b45309',
+                            border: '1px solid #fde68a',
+                            cursor: 'not-allowed',
+                          }}
+                        >
+                          <i className="fa-regular fa-clock" /> Đang chờ giảng viên duyệt
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={requestingId === cls.id || cls.isLocked}
+                          onClick={() => handleRequestJoin(cls)}
+                          className="btn btn-primary btn-sm"
+                          style={{ flex: 1, borderRadius: 10, fontWeight: 700, padding: '8px 10px' }}
+                        >
+                          <i className={`fa-solid ${requestingId === cls.id ? 'fa-spinner fa-spin' : 'fa-user-plus'}`} />{' '}
+                          {requestingId === cls.id ? 'Đang gửi yêu cầu...' : 'Yêu cầu tham gia lớp học'}
+                        </button>
+                      )
+                    ) : (
+                      <>
+                        <Link
+                          to={`/classrooms/${cls.id}`}
+                          className="btn btn-outline btn-sm"
+                          style={{ flex: 1, textAlign: 'center', borderRadius: 10, fontWeight: 700, padding: '8px 10px' }}
+                        >
+                          <i className="fa-solid fa-door-open" /> Chi tiết lớp
+                        </Link>
+                        <button
+                          type="button"
+                          disabled={joining || cls.isLocked}
+                          onClick={() => handleQuickJoin(cls)}
+                          className="btn btn-primary btn-sm"
+                          style={{ flex: 1, borderRadius: 10, fontWeight: 700, padding: '8px 10px' }}
+                        >
+                          <i className="fa-solid fa-video" /> Vào phòng
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
@@ -489,55 +449,6 @@ export default function ClassroomsPage() {
           )}
         </div>
       </div>
-
-      {/* Join by Code Modal */}
-      {joinModalOpen && (
-        <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(3px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
-          onClick={() => setJoinModalOpen(false)}
-        >
-          <div
-            style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 440, overflow: 'hidden', boxShadow: '0 24px 48px rgba(15,23,42,0.22)', border: '1px solid #dbeafe' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ padding: '16px 20px', background: '#f0f7ff', borderBottom: '1px solid #dbeafe', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#0c4a6e' }}>
-                <i className="fa-solid fa-key" style={{ color: '#0284c7', marginRight: 8 }} />
-                {joinTargetTitle ? 'Nhập mật khẩu phòng học' : 'Tham gia lớp học bằng mã'}
-              </h3>
-              <button type="button" onClick={() => setJoinModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#64748b' }}>
-                &times;
-              </button>
-            </div>
-            <form onSubmit={handleJoinModalSubmit} style={{ padding: 20 }}>
-              {joinTargetTitle && (
-                <div style={{ marginBottom: 12, padding: '10px 12px', background: '#f8fafc', borderRadius: 10, fontSize: 13.5, color: '#0c4a6e', border: '1px solid #e2e8f0' }}>
-                  Lớp học: <strong>{joinTargetTitle}</strong>
-                </div>
-              )}
-              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>
-                Mã lớp học / Mật khẩu phòng <span style={{ color: '#ef4444' }}>*</span>
-              </label>
-              <input
-                type="text"
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
-                autoFocus
-                required
-                style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 14, boxSizing: 'border-box', marginBottom: 16 }}
-              />
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setJoinModalOpen(false)}>
-                  Hủy
-                </button>
-                <button type="submit" className="btn btn-primary btn-sm" disabled={joining}>
-                  {joining ? 'Đang kiểm tra...' : 'Tham gia ngay'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </MainLayout>
   );
 }

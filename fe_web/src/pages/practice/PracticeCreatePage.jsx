@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -61,7 +61,7 @@ export default function PracticeCreatePage() {
         <main className="section" style={{ paddingTop: 40 }}>
           <div className="container" style={{ maxWidth: 640, textAlign: 'center' }}>
             <div className="card" style={{ padding: 36 }}>
-              <h2 style={{ color: '#0c4a6e' }}>Không có quyền truy cập</h2>
+              <h2 style={{ color: '#111111' }}>Không có quyền truy cập</h2>
               <p style={{ color: '#527a9a' }}>Chỉ Giảng viên hoặc Quản trị viên mới có thể tạo câu hỏi trắc nghiệm.</p>
               <Link to="/practice" className="btn btn-primary">Quay lại Luyện tập</Link>
             </div>

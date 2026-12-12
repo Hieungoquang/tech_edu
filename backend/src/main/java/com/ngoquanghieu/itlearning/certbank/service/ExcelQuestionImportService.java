@@ -35,7 +35,7 @@ public class ExcelQuestionImportService {
     private BankQuestionRepository questionRepository;
 
     @Autowired
-    private com.ngoquanghieu.itlearning.service.QuizFileParserService quizFileParserService;
+    private com.ngoquanghieu.itlearning.practice.service.QuizFileParserService quizFileParserService;
 
     public record ImportedQuestionRow(
             int rowNum,
@@ -84,7 +84,7 @@ public class ExcelQuestionImportService {
 
     public ImportPreviewResult previewDocument(MultipartFile file, Long defaultSubjectId) {
         try {
-            List<com.ngoquanghieu.itlearning.entity.Question> parsedQuestions = quizFileParserService.parseFile(file, 0L);
+            List<com.ngoquanghieu.itlearning.practice.entity.Question> parsedQuestions = quizFileParserService.parseFile(file, 0L);
             if (parsedQuestions == null || parsedQuestions.isEmpty()) {
                 return new ImportPreviewResult(false, 0, 0, 0, List.of(),
                         "Không thể nhận diện câu hỏi từ tệp. Đảm bảo cấu trúc câu hỏi có dạng 'Câu 1:... A. B. C. D. Đáp án:...'");
@@ -95,7 +95,7 @@ public class ExcelQuestionImportService {
             int validCount = 0;
             int errorCount = 0;
 
-            for (com.ngoquanghieu.itlearning.entity.Question q : parsedQuestions) {
+            for (com.ngoquanghieu.itlearning.practice.entity.Question q : parsedQuestions) {
                 rowIdx++;
                 String content = q.getQuestionText() != null ? q.getQuestionText().trim() : "";
                 String a = q.getOptionA() != null ? q.getOptionA().trim() : "";
@@ -106,9 +106,11 @@ public class ExcelQuestionImportService {
                 String exp = q.getExplanation() != null ? q.getExplanation().trim() : "";
 
                 String err = validateQuestionFields(content, a, b, ans);
+                String topicName = (q.getCategory() != null && !q.getCategory().isBlank())
+                        ? q.getCategory().trim() : "Tổng hợp";
 
                 ImportedQuestionRow rowItem = new ImportedQuestionRow(
-                        rowIdx, content, a, b, c, d, ans, "Tổng hợp", "Dễ", exp, err
+                        rowIdx, content, a, b, c, d, ans, topicName, "Dễ", exp, err
                 );
                 rowList.add(rowItem);
                 if (err == null) validCount++;
@@ -368,11 +370,12 @@ public class ExcelQuestionImportService {
         if (cleaned.equals("3")) return "C";
         if (cleaned.equals("4")) return "D";
 
-        // Nếu khớp chính xác với nội dung của 1 trong 4 đáp án
-        if (optA != null && !optA.isBlank() && cleaned.equalsIgnoreCase(optA.trim())) return "A";
-        if (optB != null && !optB.isBlank() && cleaned.equalsIgnoreCase(optB.trim())) return "B";
-        if (optC != null && !optC.isBlank() && cleaned.equalsIgnoreCase(optC.trim())) return "C";
-        if (optD != null && !optD.isBlank() && cleaned.equalsIgnoreCase(optD.trim())) return "D";
+        // Nếu khớp với nội dung của 1 trong 4 đáp án (bỏ khoảng trắng thừa & dấu chấm/phẩy cuối câu)
+        String normClean = stripTrailingPunct(cleaned);
+        if (optA != null && !optA.isBlank() && (cleaned.equalsIgnoreCase(optA.trim()) || normClean.equalsIgnoreCase(stripTrailingPunct(optA)))) return "A";
+        if (optB != null && !optB.isBlank() && (cleaned.equalsIgnoreCase(optB.trim()) || normClean.equalsIgnoreCase(stripTrailingPunct(optB)))) return "B";
+        if (optC != null && !optC.isBlank() && (cleaned.equalsIgnoreCase(optC.trim()) || normClean.equalsIgnoreCase(stripTrailingPunct(optC)))) return "C";
+        if (optD != null && !optD.isBlank() && (cleaned.equalsIgnoreCase(optD.trim()) || normClean.equalsIgnoreCase(stripTrailingPunct(optD)))) return "D";
 
         // Lọc các ký tự A, B, C, D (hỗ trợ cả câu nhiều đáp án như "A, C" hoặc "AB")
         String lettersOnly = cleaned.toUpperCase().replaceAll("[\\s,;.\\-()/|]+", "");
@@ -393,6 +396,11 @@ public class ExcelQuestionImportService {
         }
 
         return cleaned.toUpperCase();
+    }
+
+    private String stripTrailingPunct(String s) {
+        if (s == null) return "";
+        return s.trim().replaceAll("\\s+", " ").replaceAll("[.,;:!?]+$", "").trim();
     }
 
     private String normalizeDifficultyLabel(String rawDiff) {
@@ -448,12 +456,14 @@ public class ExcelQuestionImportService {
             q.setCreatedAt(LocalDateTime.now());
 
             // Options
+            String normalizedAns = normalizeAnswer(r.answer(), r.optionA(), r.optionB(), r.optionC(), r.optionD());
             String[] arr = {r.optionA(), r.optionB(), r.optionC(), r.optionD()};
             for (int i = 0; i < 4; i++) {
                 String text = arr[i];
                 if (text != null && !text.isBlank()) {
                     char letter = (char) ('A' + i);
-                    boolean isCorrect = r.answer().contains(String.valueOf(letter));
+                    boolean isCorrect = (normalizedAns != null && normalizedAns.contains(String.valueOf(letter)))
+                            || (r.answer() != null && stripTrailingPunct(r.answer()).equalsIgnoreCase(stripTrailingPunct(text)));
                     QuestionOption opt = new QuestionOption(text.trim(), isCorrect, i);
                     q.addOption(opt);
                 }

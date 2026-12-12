@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -109,7 +109,7 @@ export default function AdminCommunityModerationPage() {
     <AdminLayout title="Kiểm duyệt Diễn đàn Cộng đồng">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#0c4a6e' }}>Diễn đàn Thảo luận & Kiểm duyệt</h1>
+          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>Diễn đàn Thảo luận & Kiểm duyệt</h1>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
             Ghim thông báo, đăng mẹo học tập, ẩn hoặc xóa bài viết/bình luận vi phạm.
           </p>
@@ -121,21 +121,21 @@ export default function AdminCommunityModerationPage() {
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 20 }}>
-        <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0284c7' }}>{stats.totalPosts}</div>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fb923c' }}>{stats.totalPosts}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Tổng bài thảo luận</div>
         </div>
-        <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
           <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#d97706' }}>{stats.pinnedCount}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Đang ghim nổi bật</div>
         </div>
-        <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
           <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#dc2626' }}>{stats.hiddenCount}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Đang bị ẩn</div>
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 18 }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 18 }}>
         <div style={{ marginBottom: 16 }}>
           <input
             type="text"
@@ -155,7 +155,7 @@ export default function AdminCommunityModerationPage() {
                 key={post.id}
                 style={{
                   border: '1px solid #e2e8f0',
-                  borderLeft: post.isPinned ? '4px solid #f59e0b' : post.isHidden ? '4px solid #ef4444' : '4px solid #0ea5e9',
+                  borderLeft: post.isPinned ? '4px solid #f59e0b' : post.isHidden ? '4px solid #ef4444' : '4px solid #fb923c',
                   borderRadius: 12,
                   padding: 16,
                   background: post.isHidden ? '#fef2f2' : '#fff',
@@ -174,14 +174,14 @@ export default function AdminCommunityModerationPage() {
                           Đang ẩn
                         </span>
                       )}
-                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#e0f2fe', color: '#0369a1', fontSize: '0.72rem', fontWeight: 700 }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#ffedd5', color: '#f97316', fontSize: '0.72rem', fontWeight: 700 }}>
                         {post.category || 'Thảo luận'}
                       </span>
                       <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
                         bởi <b>{post.authorName}</b> ({post.authorRole})
                       </span>
                     </div>
-                    <h4 style={{ margin: '0 0 6px', color: '#0c4a6e', fontSize: '1rem' }}>{post.title}</h4>
+                    <h4 style={{ margin: '0 0 6px', color: '#111111', fontSize: '1rem' }}>{post.title}</h4>
                     <p style={{ margin: 0, color: '#334155', fontSize: '0.88rem', whiteSpace: 'pre-line' }}>{post.content}</p>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
@@ -215,7 +215,7 @@ export default function AdminCommunityModerationPage() {
                         {post.comments.map((cm) => (
                           <div key={cm.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', padding: '8px 12px', borderRadius: 8 }}>
                             <div>
-                              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0c4a6e' }}>
+                              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#111111' }}>
                                 {cm.authorName} <span style={{ fontWeight: 400, color: '#64748b' }}>({cm.authorRole})</span>
                               </div>
                               <div style={{ fontSize: '0.85rem', color: '#334155' }}>{cm.content}</div>
@@ -253,7 +253,7 @@ export default function AdminCommunityModerationPage() {
           onClick={() => setModalOpen(false)}
         >
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 520, padding: 24 }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 16px', color: '#0c4a6e' }}>Đăng Mẹo học tập / Thông báo Cộng đồng</h3>
+            <h3 style={{ margin: '0 0 16px', color: '#111111' }}>Đăng Mẹo học tập / Thông báo Cộng đồng</h3>
             <form onSubmit={handleCreatePost} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, marginBottom: 4 }}>Tiêu đề *</label>

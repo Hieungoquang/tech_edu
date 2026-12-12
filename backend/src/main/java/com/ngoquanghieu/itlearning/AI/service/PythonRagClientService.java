@@ -3,11 +3,10 @@ package com.ngoquanghieu.itlearning.AI.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ngoquanghieu.itlearning.AI.dto.*;
-import com.ngoquanghieu.itlearning.entity.MockExam;
-import com.ngoquanghieu.itlearning.entity.Question;
-import com.ngoquanghieu.itlearning.repository.MockExamRepository;
-import com.ngoquanghieu.itlearning.repository.QuestionRepository;
+import com.ngoquanghieu.itlearning.exam.entity.MockExam;
+import com.ngoquanghieu.itlearning.practice.entity.Question;
+import com.ngoquanghieu.itlearning.exam.repository.MockExamRepository;
+import com.ngoquanghieu.itlearning.practice.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +18,15 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import com.ngoquanghieu.itlearning.AI.dto.AiChatRequest;
+import com.ngoquanghieu.itlearning.AI.dto.AiChatResponse;
+import com.ngoquanghieu.itlearning.AI.dto.AiQuizRequest;
+import com.ngoquanghieu.itlearning.AI.dto.ExplainErrorRequest;
+import com.ngoquanghieu.itlearning.AI.dto.GeneratedQuestionDto;
+import com.ngoquanghieu.itlearning.AI.dto.ProactiveTipRequest;
+import com.ngoquanghieu.itlearning.AI.dto.ProactiveTipResponse;
+import com.ngoquanghieu.itlearning.AI.dto.SaveGeneratedQuizRequest;
+import com.ngoquanghieu.itlearning.AI.dto.SourceCitation;
 import java.util.*;
 
 /**
@@ -38,6 +46,7 @@ public class PythonRagClientService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
@@ -125,6 +134,116 @@ public class PythonRagClientService {
             log.warn("Failed calling Python RAG /api/rag/explain-error: {}", e.getMessage());
         }
         return "⚠️ Không thể kết nối Python RAG Service tại " + pythonBaseUrl + " để giải thích câu hỏi.";
+    }
+
+    public Map<String, Object> gradeOfficeSubmissionWithAi(
+            String assignmentTitle,
+            String assignmentDescription,
+            String assignmentAttachmentText,
+            String fileType,
+            String studentFileName,
+            String studentExtractedContent,
+            List<String> poiDetails,
+            List<String> poiWarnings,
+            double poiScaledScore,
+            double maxScore) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("aiUsed", false);
+        try {
+            StringBuilder prompt = new StringBuilder();
+            prompt.append("Bạn là giảng viên Tin học văn phòng (Word/Excel/PowerPoint). ");
+            prompt.append("Hãy chấm điểm bài nộp của học viên dựa trên KẾT QUẢ BÓC TÁCH APACHE POI và NỘI DUNG THỰC TẾ dưới đây.\n\n");
+            prompt.append("=== ĐỀ BÀI ===\n");
+            prompt.append("- Tiêu đề: ").append(assignmentTitle != null ? assignmentTitle : "Bài tập thực hành").append("\n");
+            if (assignmentDescription != null && !assignmentDescription.isBlank()) {
+                prompt.append("- Mô tả yêu cầu: ").append(assignmentDescription.trim()).append("\n");
+            }
+            if (assignmentAttachmentText != null && !assignmentAttachmentText.isBlank()) {
+                prompt.append("- Nội dung file đề bài đính kèm:\n").append(assignmentAttachmentText.trim()).append("\n");
+            }
+            prompt.append("- Thang điểm tối đa: ").append(maxScore).append("\n\n");
+
+            prompt.append("=== KẾT QUẢ PHÂN TÍCH APACHE POI ===\n");
+            prompt.append("- Loại file: ").append(fileType).append(" (").append(studentFileName).append(")\n");
+            prompt.append("- Điểm sơ bộ Apache POI: ").append(poiScaledScore).append("/").append(maxScore).append("\n");
+            if (poiDetails != null && !poiDetails.isEmpty()) {
+                prompt.append("- Chi tiết cấu trúc: ").append(String.join("; ", poiDetails)).append("\n");
+            }
+            if (poiWarnings != null && !poiWarnings.isEmpty()) {
+                prompt.append("- Cảnh báo kỹ thuật: ").append(String.join("; ", poiWarnings)).append("\n");
+            }
+
+            if (studentExtractedContent != null && !studentExtractedContent.isBlank()) {
+                prompt.append("\n=== NỘI DUNG BÀI LÀM HỌC VIÊN (TRÍCH XUẤT BẰNG APACHE POI) ===\n");
+                prompt.append(studentExtractedContent.trim()).append("\n");
+            }
+
+            prompt.append("\n=== YÊU CẦU TRẢ LỜI ===\n");
+            prompt.append("CHỈ trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm giải thích ngoài JSON) theo mẫu:\n");
+            prompt.append("{\"score\": 8.5, \"feedback\": \"Nhận xét tổng quan ngắn gọn 2-3 câu bằng tiếng Việt\", \"strengths\": [\"Điểm làm tốt 1\"], \"improvements\": [\"Điểm cần sửa/bổ sung 1\"]}\n");
+            prompt.append("Lưu ý: score phải nằm trong khoảng 0 đến ").append(maxScore).append(" (làm tròn 0.5 hoặc 0.1).");
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("question", prompt.toString());
+
+            String json = postJson("/api/rag/ask", body, 45);
+            if (json == null || json.isBlank()) {
+                result.put("reason", "AI service không phản hồi");
+                return result;
+            }
+
+            JsonNode root = objectMapper.readTree(json);
+            String answer = root.path("answer").asText("").trim();
+            if (answer.isEmpty()) {
+                result.put("reason", "AI trả về nội dung rỗng");
+                return result;
+            }
+
+            int startIdx = answer.indexOf('{');
+            int endIdx = answer.lastIndexOf('}');
+            if (startIdx < 0 || endIdx <= startIdx) {
+                result.put("reason", "AI không trả về định dạng JSON");
+                return result;
+            }
+
+            String jsonSlice = answer.substring(startIdx, endIdx + 1);
+            JsonNode parsed = objectMapper.readTree(jsonSlice);
+            if (!parsed.has("score")) {
+                result.put("reason", "Thiếu trường score trong JSON của AI");
+                return result;
+            }
+
+            double aiScore = parsed.path("score").asDouble(poiScaledScore);
+            aiScore = Math.max(0.0, Math.min(maxScore, aiScore));
+            aiScore = Math.round(aiScore * 10.0) / 10.0;
+
+            String aiFeedback = parsed.path("feedback").asText("").trim();
+            List<String> strengths = new ArrayList<>();
+            if (parsed.path("strengths").isArray()) {
+                for (JsonNode s : parsed.path("strengths")) {
+                    String txt = s.asText("").trim();
+                    if (!txt.isEmpty()) strengths.add(txt);
+                }
+            }
+            List<String> improvements = new ArrayList<>();
+            if (parsed.path("improvements").isArray()) {
+                for (JsonNode imp : parsed.path("improvements")) {
+                    String txt = imp.asText("").trim();
+                    if (!txt.isEmpty()) improvements.add(txt);
+                }
+            }
+
+            result.put("aiUsed", true);
+            result.put("score", aiScore);
+            result.put("feedback", aiFeedback);
+            result.put("strengths", strengths);
+            result.put("improvements", improvements);
+            return result;
+        } catch (Exception e) {
+            log.warn("AI hybrid grading fallback to pure Apache POI: {}", e.getMessage());
+            result.put("reason", e.getMessage());
+            return result;
+        }
     }
 
     public ProactiveTipResponse generateProactiveTip(ProactiveTipRequest request) {
@@ -302,15 +421,88 @@ public class PythonRagClientService {
         return Map.of("success", false, "message", "Không thể kết nối Python RAG Service tại " + pythonBaseUrl);
     }
 
+    public Map<String, Object> analyzePracticalExam(byte[] fileBytes, String filename, String subjectCode) {
+        try {
+            String boundary = "----TechEduBoundary" + System.currentTimeMillis();
+            byte[] multipart = buildAnalyzeMultipart(boundary, fileBytes, filename, subjectCode);
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint("/api/rag/analyze-practical-exam")))
+                    .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                    .timeout(Duration.ofSeconds(90))
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(multipart))
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(java.nio.charset.StandardCharsets.UTF_8));
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                return objectMapper.readValue(resp.body(), new TypeReference<Map<String, Object>>() {});
+            }
+            return Map.of("success", false, "error", "Python AI Service trả về HTTP " + resp.statusCode());
+        } catch (Exception e) {
+            log.warn("analyzePracticalExam failed: {}", e.getMessage());
+            return Map.of("success", false, "error", "Không thể kết nối Python AI Service: " + e.getMessage());
+        }
+    }
+
+    public Map<String, Object> gradePracticalOffice(String subjectCode, byte[] fileBytes, List<Map<String, Object>> criteria) {
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("subjectCode", subjectCode);
+            payload.put("fileBase64", Base64.getEncoder().encodeToString(fileBytes));
+            payload.put("criteria", criteria);
+            String json = postJson("/api/rag/grade-practical-office", payload, 45);
+            if (json != null) {
+                return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            }
+        } catch (Exception e) {
+            log.debug("gradePracticalOffice fallback to Java POI: {}", e.getMessage());
+        }
+        return Map.of("success", false);
+    }
+
+    public Map<String, String> explainPracticalErrors(String subjectCode, List<Map<String, Object>> failedItems) {
+        if (failedItems == null || failedItems.isEmpty()) return Map.of();
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("subjectCode", subjectCode);
+            payload.put("failedItems", failedItems);
+            String json = postJson("/api/rag/explain-practical-errors", payload, 25);
+            if (json != null) {
+                JsonNode root = objectMapper.readTree(json);
+                JsonNode guidesNode = root.path("guides");
+                if (guidesNode.isObject()) {
+                    Map<String, String> out = new LinkedHashMap<>();
+                    guidesNode.fields().forEachRemaining(e -> out.put(e.getKey(), e.getValue().asText("")));
+                    return out;
+                }
+            }
+        } catch (Exception e) {
+            log.debug("explainPracticalErrors skipped: {}", e.getMessage());
+        }
+        return Map.of();
+    }
+
+    private byte[] buildAnalyzeMultipart(String boundary, byte[] fileBytes, String filename, String subjectCode) throws Exception {
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        java.nio.charset.Charset utf8 = java.nio.charset.StandardCharsets.UTF_8;
+        String safeName = (filename != null && !filename.isBlank()) ? filename.replace("\"", "_") : "exam.pdf";
+        baos.write(("--" + boundary + "\r\n").getBytes(utf8));
+        baos.write(("Content-Disposition: form-data; name=\"subjectCode\"\r\n\r\n" + (subjectCode != null ? subjectCode : "WORD") + "\r\n").getBytes(utf8));
+        baos.write(("--" + boundary + "\r\n").getBytes(utf8));
+        baos.write(("Content-Disposition: form-data; name=\"file\"; filename=\"" + safeName + "\"\r\n").getBytes(utf8));
+        baos.write(("Content-Type: application/octet-stream\r\n\r\n").getBytes(utf8));
+        baos.write(fileBytes);
+        baos.write(("\r\n--" + boundary + "--\r\n").getBytes(utf8));
+        return baos.toByteArray();
+    }
+
     private String postJson(String path, Object payload, int timeoutSec) throws Exception {
         String jsonBody = objectMapper.writeValueAsString(payload);
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint(path)))
-                .header("Content-Type", "application/json")
+                .header("Content-Type", "application/json; charset=UTF-8")
                 .timeout(Duration.ofSeconds(timeoutSec))
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody, java.nio.charset.StandardCharsets.UTF_8))
                 .build();
-        HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(java.nio.charset.StandardCharsets.UTF_8));
         if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
             return resp.body();
         }

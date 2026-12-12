@@ -45,12 +45,38 @@ public class PracticalTask {
     private String templateFile;
     private String templateFileName;
 
+    /** Đường dẫn lưu file bài làm mẫu đối chiếu (KHÔNG hiển thị cho học viên). */
+    private String referenceFile;
+    private String referenceFileName;
+
+    /** Khóa học liên kết (tùy chọn). */
+    private Long courseId;
+
     /** Thời gian gợi ý (phút). */
     @Column(nullable = false)
     private Integer duration = 30;
 
+    /** Số lượt làm bài tối đa (null = không giới hạn). */
+    private Integer maxAttempts;
+
+    /** Thời gian mở và đóng bài thực hành (null = luôn mở). */
+    private LocalDateTime openAt;
+    private LocalDateTime closeAt;
+
+    /** Phương thức chấm: AUTO, HYBRID, MANUAL. */
+    @Column(length = 20)
+    private String gradingMethod = CertConstants.GRADING_METHOD_HYBRID;
+
+    /** Đã xác nhận bộ tiêu chí chấm điểm hay chưa. */
+    private Boolean criteriaConfirmed = false;
+
+    /** Phiên bản bộ tiêu chí (tăng khi cập nhật để bảo toàn snapshot bài nộp cũ). */
+    private Integer criteriaVersion = 1;
+
+    private LocalDateTime aiAnalyzedAt;
+
     @Column(nullable = false)
-    private Double maxScore = 100.0;
+    private Double maxScore = 10.0;
 
     private Long createdBy;
 
@@ -63,6 +89,10 @@ public class PracticalTask {
 
     @Column(nullable = false, length = 20)
     private String status = CertConstants.CONTENT_ACTIVE;
+
+    /** Phạm vi sử dụng: PRACTICE (Trang Luyện tập) hoặc ASSESSMENT (Đánh giá năng lực). */
+    @Column(name = "usage_scope", length = 24)
+    private String usageScope = "PRACTICE";
 
     @OneToMany(mappedBy = "practicalTask", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("orderIndex ASC")

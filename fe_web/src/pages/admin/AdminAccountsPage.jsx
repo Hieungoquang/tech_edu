@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -138,7 +138,7 @@ export default function AdminAccountsPage() {
     <AdminLayout title="Quản lý Tài khoản & Phân quyền">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#0c4a6e' }}>Quản lý Tài khoản Hệ thống</h1>
+          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>Quản lý Tài khoản Hệ thống</h1>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
             Quản lý Học viên, Giảng viên và Quản trị viên, phân quyền và bảo mật tài khoản.
           </p>
@@ -151,12 +151,12 @@ export default function AdminAccountsPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 20 }}>
         {[
-          { label: 'Tổng tài khoản', value: stats.totalUsers, color: '#0284c7' },
-          { label: 'Học viên', value: stats.studentCount, color: '#0ea5e9' },
+          { label: 'Tổng tài khoản', value: stats.totalUsers, color: '#fb923c' },
+          { label: 'Học viên', value: stats.studentCount, color: '#fb923c' },
           { label: 'Giảng viên', value: stats.instructorCount, color: '#6366f1' },
           { label: 'Quản trị viên', value: stats.adminCount, color: '#dc2626' },
         ].map((s, idx) => (
-          <div key={idx} style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
+          <div key={idx} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
             <div style={{ fontSize: '1.5rem', fontWeight: 800, color: s.color }}>{s.value}</div>
             <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>{s.label}</div>
           </div>
@@ -164,7 +164,7 @@ export default function AdminAccountsPage() {
       </div>
 
       {/* Filters */}
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 18 }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 18 }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <input
             type="text"
@@ -215,7 +215,7 @@ export default function AdminAccountsPage() {
                   <tr key={acc.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '10px 8px', color: '#64748b' }}>#{acc.id}</td>
                     <td style={{ padding: '10px 8px' }}>
-                      <div style={{ fontWeight: 700, color: '#0c4a6e' }}>{acc.fullName}</div>
+                      <div style={{ fontWeight: 700, color: '#111111' }}>{acc.fullName}</div>
                       <div style={{ fontSize: '0.78rem', color: '#64748b' }}>@{acc.userName}</div>
                     </td>
                     <td style={{ padding: '10px 8px' }}>{acc.email}</td>
@@ -226,8 +226,8 @@ export default function AdminAccountsPage() {
                           borderRadius: 999,
                           fontSize: '0.75rem',
                           fontWeight: 700,
-                          background: acc.role === 'ADMIN' ? '#fee2e2' : acc.role === 'INSTRUCTOR' ? '#e0e7ff' : '#e0f2fe',
-                          color: acc.role === 'ADMIN' ? '#b91c1c' : acc.role === 'INSTRUCTOR' ? '#4338ca' : '#0369a1',
+                          background: acc.role === 'ADMIN' ? '#fee2e2' : acc.role === 'INSTRUCTOR' ? '#e0e7ff' : '#ffedd5',
+                          color: acc.role === 'ADMIN' ? '#b91c1c' : acc.role === 'INSTRUCTOR' ? '#4338ca' : '#f97316',
                         }}
                       >
                         {acc.role}
@@ -295,7 +295,7 @@ export default function AdminAccountsPage() {
             style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 480, padding: 24, boxShadow: '0 20px 40px rgba(15,23,42,0.2)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ margin: '0 0 16px', color: '#0c4a6e' }}>
+            <h3 style={{ margin: '0 0 16px', color: '#111111' }}>
               {editingId ? 'Cập nhật Tài khoản' : 'Tạo Tài khoản Mới'}
             </h3>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

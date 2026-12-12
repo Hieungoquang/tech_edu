@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
@@ -53,8 +53,11 @@ export default function InstructorCoursesPage() {
     const q = search.trim().toLowerCase();
     return courses.filter((c) => {
       if (q && !(c.title || '').toLowerCase().includes(q) && !(c.category || '').toLowerCase().includes(q)) return false;
-      const st = c.isActive ? 'ACTIVE' : 'HIDDEN';
-      if (statusFilter && st !== statusFilter) return false;
+      const ap = (c.approvalStatus || 'APPROVED').toUpperCase();
+      if (statusFilter === 'PENDING' && ap !== 'PENDING') return false;
+      if (statusFilter === 'REJECTED' && ap !== 'REJECTED') return false;
+      if (statusFilter === 'ACTIVE' && !(ap === 'APPROVED' && c.isActive)) return false;
+      if (statusFilter === 'HIDDEN' && !(ap === 'APPROVED' && !c.isActive)) return false;
       if (categoryFilter && (c.category || '').toLowerCase() !== categoryFilter.toLowerCase()) return false;
       return true;
     });
@@ -138,7 +141,9 @@ export default function InstructorCoursesPage() {
         />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">Tất cả trạng thái</option>
+          <option value="PENDING">Chờ duyệt</option>
           <option value="ACTIVE">Đã xuất bản</option>
+          <option value="REJECTED">Bị từ chối</option>
           <option value="HIDDEN">Đang ẩn</option>
         </select>
         <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
@@ -220,7 +225,20 @@ export default function InstructorCoursesPage() {
                     <td>{`${c.totalLessons ?? 0} bài`}</td>
                     <td><b>{c.enrolledCount ?? 0}</b> học viên</td>
                     <td>
-                      {c.isActive ? (
+                      {((c.approvalStatus || 'APPROVED').toUpperCase() === 'PENDING') ? (
+                        <span className="badge-status pending"><i className="fa-solid fa-clock" /> Chờ kiểm duyệt</span>
+                      ) : ((c.approvalStatus || 'APPROVED').toUpperCase() === 'REJECTED') ? (
+                        <div>
+                          <span className="badge-status" style={{ background: '#fee2e2', color: '#dc2626' }}>
+                            <i className="fa-solid fa-circle-xmark" /> Bị từ chối
+                          </span>
+                          {c.rejectionReason && (
+                            <div style={{ fontSize: '0.73rem', color: '#dc2626', marginTop: 4, maxWidth: 190 }}>
+                              {c.rejectionReason}
+                            </div>
+                          )}
+                        </div>
+                      ) : c.isActive ? (
                         <span className="badge-status published"><i className="fa-solid fa-circle-check" /> Đã xuất bản</span>
                       ) : (
                         <span className="badge-status pending"><i className="fa-solid fa-lock" /> Đang ẩn</span>
@@ -338,18 +356,23 @@ export default function InstructorCoursesPage() {
                   />
                 </div>
 
-                {modalMode === 'edit' && (
+                {modalMode === 'create' ? (
+                  <div style={{ padding: '10px 12px', borderRadius: 10, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', fontSize: '0.82rem' }}>
+                    <i className="fa-solid fa-shield-halved" style={{ marginRight: 6 }} />
+                    Khóa học mới tạo sẽ chuyển sang trạng thái <b>Chờ kiểm duyệt</b> để Quản trị viên phê duyệt trước khi hiển thị cho học viên.
+                  </div>
+                ) : (
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={form.isActive}
                       onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                     />
-                    Công khai khóa học (hiển thị cho học viên)
+                    Công khai khóa học (áp dụng khi đã được Quản trị viên duyệt)
                   </label>
                 )}
               </div>
-              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalMode(null)}>Hủy</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang lưu...' : modalMode === 'edit' ? 'Lưu thay đổi' : 'Lưu khóa học'}

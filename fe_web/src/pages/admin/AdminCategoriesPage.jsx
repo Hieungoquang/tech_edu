@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -101,7 +101,7 @@ export default function AdminCategoriesPage() {
   return (
     <AdminLayout title="Quản lý Danh mục & Tags">
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#0c4a6e' }}>Danh mục Chuyên môn & Thẻ phân loại (Tags)</h1>
+        <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>Danh mục Chuyên môn & Thẻ phân loại (Tags)</h1>
         <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
           Quản lý cấu trúc danh mục khóa học, lớp học trực tuyến và hệ thống thẻ nhãn.
         </p>
@@ -113,8 +113,8 @@ export default function AdminCategoriesPage() {
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20, alignItems: 'start' }}>
           {/* Left: Categories */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20 }}>
-              <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>
+            <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20 }}>
+              <h3 style={{ margin: '0 0 14px', color: '#111111' }}>
                 {editingCatId ? 'Chỉnh sửa Danh mục' : 'Thêm Danh mục Mới'}
               </h3>
               <form onSubmit={handleSaveCategory} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -168,8 +168,8 @@ export default function AdminCategoriesPage() {
               </form>
             </div>
 
-            <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20 }}>
-              <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>Danh sách Danh mục ({categories.length})</h3>
+            <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20 }}>
+              <h3 style={{ margin: '0 0 14px', color: '#111111' }}>Danh sách Danh mục ({categories.length})</h3>
               <div style={{ overflowX: 'auto' }}>
                 <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
@@ -185,17 +185,17 @@ export default function AdminCategoriesPage() {
                       <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '10px 8px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#e0f2fe', color: '#0284c7', display: 'grid', placeItems: 'center' }}>
+                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#ffedd5', color: '#fb923c', display: 'grid', placeItems: 'center' }}>
                               <i className={`fa-solid ${c.icon || 'fa-folder'}`} />
                             </span>
                             <div>
-                              <div style={{ fontWeight: 700, color: '#0c4a6e' }}>{c.name}</div>
+                              <div style={{ fontWeight: 700, color: '#111111' }}>{c.name}</div>
                               {c.description && <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{c.description}</div>}
                             </div>
                           </div>
                         </td>
                         <td style={{ padding: '10px 8px', fontFamily: 'monospace', fontSize: '0.82rem' }}>{c.slug}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#0284c7' }}>{c.courseCount ?? 0}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#fb923c' }}>{c.courseCount ?? 0}</td>
                         <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => handleEditCategory(c)} style={{ marginRight: 6 }}>
                             <i className="fa-solid fa-pen" />
@@ -213,8 +213,8 @@ export default function AdminCategoriesPage() {
           </div>
 
           {/* Right: Tags */}
-          <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20 }}>
-            <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>Thẻ phân loại (Tags)</h3>
+          <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20 }}>
+            <h3 style={{ margin: '0 0 14px', color: '#111111' }}>Thẻ phân loại (Tags)</h3>
             <form onSubmit={handleCreateTag} style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
               <input
                 type="text"

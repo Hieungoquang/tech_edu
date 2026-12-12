@@ -1,8 +1,8 @@
 package com.ngoquanghieu.itlearning;
 
-import com.ngoquanghieu.itlearning.controller.AuthController;
-import com.ngoquanghieu.itlearning.entity.User;
-import com.ngoquanghieu.itlearning.repository.UserRepository;
+import com.ngoquanghieu.itlearning.auth.controller.AuthController;
+import com.ngoquanghieu.itlearning.auth.entity.User;
+import com.ngoquanghieu.itlearning.auth.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,8 +58,7 @@ public class AuthControllerTest {
                         .param("role", "student")
                         .param("agree", "true"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/auth/login"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(redirectedUrlPattern("/?auth=login*"));
 
         // Verify user in DB
         assertTrue(userRepository.findByEmailIgnoreCase("testuser@example.com").isPresent());
@@ -82,7 +81,7 @@ public class AuthControllerTest {
         // 3. Logout
         mockMvc.perform(get("/auth/logout").session(session))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/auth/login"));
+                .andExpect(redirectedUrl("/"));
 
         assertTrue(session.isInvalid());
     }
@@ -96,9 +95,8 @@ public class AuthControllerTest {
                         .param("confirmPassword", "PasswordMismatch")
                         .param("role", "student")
                         .param("agree", "true"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("auth/register"))
-                .andExpect(model().attributeExists("error"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/?auth=register*"));
     }
 
     @Test
@@ -106,8 +104,8 @@ public class AuthControllerTest {
         mockMvc.perform(post("/auth/login")
                         .param("email", "nonexistent@example.com")
                         .param("password", "WrongPassword123"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("auth/login"))
-                .andExpect(model().attributeExists("error"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/auth/login"))
+                .andExpect(flash().attributeExists("error"));
     }
 }

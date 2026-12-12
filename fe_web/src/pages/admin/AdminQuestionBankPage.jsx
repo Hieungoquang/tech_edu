@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -139,7 +139,7 @@ export default function AdminQuestionBankPage() {
     <AdminLayout title="Ngân hàng Câu hỏi (Question Bank)">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#0c4a6e' }}>Ngân hàng Câu hỏi Trắc nghiệm</h1>
+          <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>Ngân hàng Câu hỏi Trắc nghiệm</h1>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
             Kho câu hỏi dùng chung cho các đề thi thử, luyện tập và sinh đề ma trận ngẫu nhiên.
           </p>
@@ -157,12 +157,12 @@ export default function AdminQuestionBankPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14, marginBottom: 20 }}>
         {[
-          { label: 'Tổng câu hỏi', value: stats.totalQuestions, color: '#0284c7' },
+          { label: 'Tổng câu hỏi', value: stats.totalQuestions, color: '#fb923c' },
           { label: 'Mức độ Dễ', value: stats.easyCount, color: '#16a34a' },
           { label: 'Mức độ Trung bình', value: stats.mediumCount, color: '#d97706' },
           { label: 'Mức độ Khó', value: stats.hardCount, color: '#dc2626' },
         ].map((s, idx) => (
-          <div key={idx} style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 12, padding: 16 }}>
+          <div key={idx} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
             <div style={{ fontSize: '1.45rem', fontWeight: 800, color: s.color }}>{s.value}</div>
             <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>{s.label}</div>
           </div>
@@ -170,7 +170,7 @@ export default function AdminQuestionBankPage() {
       </div>
 
       {/* Filters & List */}
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 18 }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 18 }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <input
             type="text"
@@ -210,7 +210,7 @@ export default function AdminQuestionBankPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#e0f2fe', color: '#0369a1', fontSize: '0.72rem', fontWeight: 700 }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#ffedd5', color: '#f97316', fontSize: '0.72rem', fontWeight: 700 }}>
                         {q.category}
                       </span>
                       <span
@@ -227,7 +227,7 @@ export default function AdminQuestionBankPage() {
                       </span>
                       <span style={{ fontSize: '0.74rem', color: '#64748b' }}>#{q.id}</span>
                     </div>
-                    <div style={{ fontWeight: 700, color: '#0c4a6e', marginBottom: 8 }}>{q.questionText}</div>
+                    <div style={{ fontWeight: 700, color: '#111111', marginBottom: 8 }}>{q.questionText}</div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 6, fontSize: '0.84rem' }}>
                       {['A', 'B', 'C', 'D'].map((opt) => {
                         const val = q[`option${opt}`];
@@ -276,7 +276,7 @@ export default function AdminQuestionBankPage() {
           onClick={() => setModalOpen(false)}
         >
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>
+            <h3 style={{ margin: '0 0 14px', color: '#111111' }}>
               {editingId ? 'Chỉnh sửa Câu hỏi' : 'Thêm Câu hỏi vào Ngân hàng'}
             </h3>
             {!editingId && (

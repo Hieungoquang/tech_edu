@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+﻿import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './AiChatWidget.css';
@@ -8,27 +8,286 @@ const CLIPPY_SRC = '/images/clippy.webp';
 const STORAGE_KEY = 'techedu_ai_chat_v2';
 const TIPS_KEY = 'techedu_ai_tips_enabled';
 const SHOWN_TIPS_KEY = 'techedu_ai_tips_shown';
+const WELCOMED_KEY = 'techedu_clippy_welcomed';
+const ONBOARDING_DONE_PREFIX = 'techedu_onboarding_done_';
+const JUST_REGISTERED_KEY = 'techedu_just_registered_email';
+const WAKE_WORD_KEY = 'techedu_hey_clippy_enabled';
 
-const WELCOME = {
-  role: 'assistant',
-  text:
-    'Xin chào! Mình là **Clippy** – trợ lý học tập AI của TechEdu.\n\nMình có thể giúp bạn:\n- Giải thích kiến thức bài học, Word/Excel/PowerPoint, lập trình\n- Phân tích câu làm sai trong bài thi\n- Gợi ý mẹo ôn thi chứng chỉ MOS, IC3\n\nBạn cần hỗ trợ gì nào?',
-};
+const WAKE_WORD_REGEX = /(?:hey|hây|hê|ê|ok|okay|này)?\s*(?:clippy|clip\s*py|clip\s*bi|clip\s*pi|cờ\s*líp\s*pi|clip)(?:\s+ơi)?[\s,.:!?-]*/i;
+
+function extractWakeWordCommand(transcript) {
+  const raw = String(transcript || '').trim();
+  if (!raw) return null;
+  const match = raw.match(WAKE_WORD_REGEX);
+  if (!match) return null;
+  const after = raw.slice(match.index + match[0].length).trim();
+  return { matched: true, command: after };
+}
+
+function playWakeChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(740, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1046, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.19);
+  } catch {
+    /* ignore audio restriction */
+  }
+}
+
+function getOnboardingSteps(displayName, role) {
+  if (role === 'INSTRUCTOR') {
+    return [
+      {
+        title: `Chào mừng giảng viên ${displayName}!`,
+        text: 'Mình là **Clippy**, trợ lý AI của TechEdu. Hãy xem nhanh 3 bước làm quen với Cổng Giảng viên nhé!',
+        ctaLabel: 'Mở Bảng điều khiển',
+        ctaTo: '/instructor/dashboard',
+      },
+      {
+        title: 'Quản lý khóa học & bài giảng',
+        text: 'Tạo khóa học, thêm bài giảng video/tài liệu/thực hành và cấu hình nguồn tri thức **RAG** để AI hỗ trợ học viên chính xác hơn.',
+        ctaLabel: 'Quản lý khóa học',
+        ctaTo: '/instructor/courses',
+      },
+      {
+        title: 'Lớp trực tuyến & chấm bài',
+        text: 'Tạo phòng **Google Meet** nhanh chóng, chấm bài thực hành Office và giải đáp câu hỏi học viên ngay trên hệ thống.',
+        ctaLabel: 'Quản lý lớp trực tuyến',
+        ctaTo: '/instructor/classrooms',
+      },
+    ];
+  }
+  return [
+    {
+      title: `Chào mừng ${displayName} đến với TechEdu!`,
+      text: 'Chúc mừng bạn đã tham gia hệ thống học & luyện thi CNTT! Mình là **Clippy** – trợ lý AI sẽ hướng dẫn bạn làm quen trong 4 bước ngắn.',
+      ctaLabel: null,
+      ctaTo: null,
+    },
+    {
+      title: '1. Học khóa học & bài giảng',
+      text: 'Vào mục **Học tập** để chọn khóa Word, Excel, PowerPoint hoặc CNTT cơ bản. Trong mỗi bài học có video, tài liệu PDF, ghi chú cá nhân và bài thực hành.',
+      ctaLabel: 'Xem khóa học',
+      ctaTo: '/courses',
+    },
+    {
+      title: '2. Luyện tập kiến thức & Đánh giá năng lực',
+      text: 'Vào **Luyện tập** để tự chọn môn, chủ đề, độ khó hoặc ôn lại các câu từng sai. Sang **Đánh giá năng lực** để đo lường chuẩn đầu ra trên thang điểm 10 kèm AI phân tích.',
+      ctaLabel: 'Mở Đánh giá năng lực',
+      ctaTo: '/assessments',
+    },
+    {
+      title: '3. Hỏi Clippy AI & Nhận chứng chỉ',
+      text: 'Gặp bài khó hay lỗi công thức Excel/Word, hãy bấm vào **biểu tượng Clippy** ở góc phải để hỏi mình 24/7. Hoàn thành khóa học để nhận **Chứng chỉ số có mã QR**!',
+      ctaLabel: 'Bắt đầu học ngay',
+      ctaTo: '/courses',
+    },
+  ];
+}
+
+function buildWelcomeMessage() {
+  return {
+    role: 'assistant',
+    isWelcome: true,
+    createdAt: new Date().toISOString(),
+    text: `**Xin chào! 👋**\nMình là Clippy, trợ giảng AI của TechEdu. Mình có thể giúp bạn giải thích bài học, luyện tập và ôn thi Tin học văn phòng. Bạn muốn học gì hôm nay?`,
+  };
+}
+
+const SUGGESTION_CARDS = [
+  {
+    label: 'Lộ trình học tập',
+    icon: 'fa-solid fa-graduation-cap',
+    prompt: 'Nên bắt đầu học từ khóa nào?',
+  },
+  {
+    label: 'Giải thích bài học',
+    icon: 'fa-regular fa-file-lines',
+    prompt: 'Giải thích kiến thức trọng tâm của bài học này',
+  },
+  {
+    label: 'Đánh giá năng lực',
+    icon: 'fa-regular fa-clipboard',
+    prompt: 'Lộ trình ôn tập và nâng cao kết quả Đánh giá năng lực CNTT',
+  },
+  {
+    label: 'Mẹo và thủ thuật',
+    icon: 'fa-regular fa-lightbulb',
+    prompt: 'Chia sẻ các mẹo và phím tắt Tin học văn phòng hay dùng',
+  },
+];
+
+function formatMsgTime(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+}
+
+function parseExerciseCard(rawText) {
+  const text = String(rawText || '');
+  const match = text.match(/\[EXERCISE_CARD:(\{[\s\S]*?\})\]/);
+  if (!match) return { cleanText: text, exercise: null };
+  try {
+    const exercise = JSON.parse(match[1]);
+    const cleanText = text.replace(match[0], '').trim();
+    return { cleanText, exercise };
+  } catch {
+    return { cleanText: text, exercise: null };
+  }
+}
+
+function getSuggestedTasks(role) {
+  if (role === 'ADMIN') {
+    return [
+      { label: 'Bảng điều khiển Admin', icon: 'fa-gauge-high', to: '/admin/dashboard' },
+      { label: 'Duyệt khóa học', icon: 'fa-circle-check', to: '/admin/courses/moderation' },
+      { label: 'Quản lý tài khoản', icon: 'fa-users-gear', to: '/admin/accounts' },
+      { label: 'Thống kê hệ thống', icon: 'fa-chart-line', to: '/admin/analytics' },
+    ];
+  }
+  if (role === 'INSTRUCTOR') {
+    return [
+      { label: 'Bảng điều khiển', icon: 'fa-chalkboard-user', to: '/instructor/dashboard' },
+      { label: 'Quản lý khóa học', icon: 'fa-book-open', to: '/instructor/courses' },
+      { label: 'Chấm bài học viên', icon: 'fa-pen-to-square', to: '/instructor/grading' },
+      { label: 'Hỏi đáp học viên', icon: 'fa-comments', to: '/instructor/qna' },
+    ];
+  }
+  return [
+    { label: 'Học khóa học', icon: 'fa-graduation-cap', to: '/courses' },
+    { label: 'Luyện tập kiến thức', icon: 'fa-list-check', to: '/practice' },
+    { label: 'Đánh giá năng lực', icon: 'fa-award', to: '/assessments' },
+    { label: 'Xem tiến độ học tập', icon: 'fa-chart-pie', to: '/progress' },
+  ];
+}
 
 const PAGE_PROMPTS = {
   LESSON: ['Tóm tắt kiến thức trọng tâm của bài này', 'Cho mình một bài tập thực hành ngắn', 'Giải thích lại phần khó nhất của bài'],
-  PRACTICE: ['Mẹo làm bài trắc nghiệm hiệu quả', 'Hàm VLOOKUP và XLOOKUP khác nhau thế nào?', 'Cách học gõ 10 ngón nhanh'],
-  EXAM: ['Các mẹo quan trọng khi làm bài thi là gì?', 'Cách phân bổ thời gian khi thi thử', 'Ôn thi MOS Word cần tập trung gì?'],
+  COURSES: ['Nên bắt đầu học từ khóa nào?', 'Lộ trình nâng cao năng lực CNTT', 'So sánh Word, Excel và PowerPoint'],
+  PRACTICE: ['Mẹo làm bài trắc nghiệm hiệu quả', 'Hàm VLOOKUP và XLOOKUP khác nhau thế nào?', 'Các phím tắt Excel hay dùng'],
+  TYPING: ['Cách đặt ngón tay chuẩn 10 ngón', 'Mẹo tăng tốc độ gõ lên 60 WPM', 'Cách giảm tỷ lệ gõ sai'],
+  EXAM: ['Chiến lược phân bổ thời gian làm bài đánh giá', 'Các lỗi hay mất điểm khi làm bài Office', 'Ôn tập Word và Excel cần tập trung gì?'],
   CLASSROOM: ['Cách chuẩn bị trước buổi học trực tuyến', 'Gợi ý cách ghi chú hiệu quả'],
-  HOME: ['Nên bắt đầu học từ khóa nào?', 'Lộ trình ôn thi chứng chỉ MOS', 'Các phím tắt Excel hay dùng'],
+  COMMUNITY: ['Giải thích nhanh lỗi #N/A trong Excel', 'Mẹo tạo mục lục tự động trong Word'],
+  CERTIFICATES: ['Điều kiện để được cấp chứng chỉ là gì?', 'Cách thêm chứng chỉ vào CV'],
+  PROGRESS: ['Lập kế hoạch ôn tập 7 ngày hiệu quả', 'Cách cải thiện các chủ đề còn yếu'],
+  INSTRUCTOR: ['Gợi ý 5 câu hỏi đánh giá năng lực Excel cơ bản', 'Gợi ý rubric chấm bài thực hành Word'],
+  ADMIN: ['Kiểm tra cấu trúc ngân hàng câu hỏi', 'Cách tối ưu tài liệu cho RAG'],
+  HOME: ['Nên bắt đầu học từ khóa nào?', 'Lộ trình nâng cao năng lực CNTT', 'Các phím tắt Excel hay dùng'],
 };
 
 function detectPageType(pathname) {
-  if (/^\/(courses\/\d+|lessons\/)/.test(pathname)) return 'LESSON';
-  if (/^\/(exam|certbank\/student)/.test(pathname)) return 'EXAM';
+  if (/^\/(courses\/lesson|courses\/\d+|lessons\/\d+)/.test(pathname)) return 'LESSON';
+  if (/^\/courses/.test(pathname)) return 'COURSES';
+  if (/^\/practice\/typing/.test(pathname)) return 'TYPING';
+  if (/^\/(assessments|exam|certbank\/student)/.test(pathname)) return 'EXAM';
   if (/^\/(practice|challenges|flashcards)/.test(pathname)) return 'PRACTICE';
   if (/^\/classrooms/.test(pathname)) return 'CLASSROOM';
+  if (/^\/community/.test(pathname)) return 'COMMUNITY';
+  if (/^\/certificates/.test(pathname)) return 'CERTIFICATES';
+  if (/^\/progress/.test(pathname)) return 'PROGRESS';
+  if (/^\/instructor/.test(pathname)) return 'INSTRUCTOR';
+  if (/^\/admin/.test(pathname)) return 'ADMIN';
   return 'HOME';
+}
+
+function isActiveExamRoom(pathname) {
+  return (
+    /^\/assessments\/room\//.test(pathname) ||
+    /^\/exam\/\d+\/room/.test(pathname) ||
+    /^\/certbank\/student\/room\//.test(pathname)
+  );
+}
+
+function getPageBubble(pageType, displayName, role, contextTitle) {
+  switch (pageType) {
+    case 'LESSON':
+      return {
+        text: `Đang học **${contextTitle || 'bài giảng này'}** phải không? Mình có thể tóm tắt nhanh hoặc giải thích phần khó giúp bạn!`,
+        prompts: ['Tóm tắt kiến thức trọng tâm bài này', 'Cho mình 1 ví dụ thực hành nhanh'],
+        tasks: [],
+      };
+    case 'COURSES':
+      return {
+        text: 'Bạn đang chọn khóa học? Mình có thể gợi ý lộ trình học **Word, Excel, PowerPoint** phù hợp với trình độ của bạn!',
+        prompts: ['Nên bắt đầu học từ khóa nào?', 'Lộ trình ôn thi chứng chỉ CNTT'],
+        tasks: [],
+      };
+    case 'PRACTICE':
+      return {
+        text: 'Sẵn sàng **luyện tập** chưa? Mình có thể gợi ý mẹo làm trắc nghiệm nhanh hoặc giải thích công thức Excel/Word cho bạn!',
+        prompts: ['Mẹo phân biệt VLOOKUP và XLOOKUP', 'Mẹo làm trắc nghiệm nhanh & chính xác'],
+        tasks: [{ label: 'Phòng gõ 10 ngón', icon: 'fa-keyboard', to: '/practice/typing' }],
+      };
+    case 'TYPING':
+      return {
+        text: 'Mẹo gõ **10 ngón**: đặt 2 ngón trỏ lên phím **F** và **J**, ưu tiên độ chính xác trên 95% trước khi tăng tốc độ WPM!',
+        prompts: ['Cách đặt ngón tay chuẩn 10 ngón', 'Mẹo tăng tốc độ lên 60 WPM'],
+        tasks: [],
+      };
+    case 'EXAM':
+      return {
+        text: 'Chuẩn bị làm **bài đánh giá năng lực**? Khi đang làm bài AI sẽ tạm ẩn — bạn có thể ôn nhanh các mẹo quan trọng trước khi bắt đầu!',
+        prompts: ['Phân bổ thời gian làm bài hợp lý', 'Lỗi hay mất điểm khi làm bài Office'],
+        tasks: [],
+      };
+    case 'CLASSROOM':
+      return {
+        text: 'Bạn đang xem **Lớp học trực tuyến**! Mình có thể giúp bạn chuẩn bị câu hỏi hoặc tóm tắt kiến thức trước giờ học.',
+        prompts: ['Cách ghi chú hiệu quả khi học online', 'Chuẩn bị gì trước buổi thực hành?'],
+        tasks: [],
+      };
+    case 'COMMUNITY':
+      return {
+        text: 'Đang xem **Diễn đàn thảo luận**? Có thắc mắc về Excel, Word hay bài tập cứ hỏi mình để nhận giải đáp ngay nhé!',
+        prompts: ['Giải thích lỗi #N/A trong Excel', 'Mẹo tạo mục lục tự động trong Word'],
+        tasks: [],
+      };
+    case 'CERTIFICATES':
+      return {
+        text: 'Đây là **Hồ sơ chứng chỉ số** của bạn! Muốn xem cách đạt thêm chứng chỉ mới hoặc đưa chứng chỉ vào CV không?',
+        prompts: ['Điều kiện được cấp chứng chỉ là gì?', 'Cách thêm chứng chỉ vào CV'],
+        tasks: [{ label: 'Luyện thi chứng chỉ', icon: 'fa-file-signature', to: '/practice' }],
+      };
+    case 'PROGRESS':
+      return {
+        text: 'Cùng xem **tiến độ học tập** nhé! Mình có thể lập kế hoạch ôn tập 20 phút/ngày để bạn cải thiện các chủ đề còn yếu.',
+        prompts: ['Lập kế hoạch ôn tập 7 ngày', 'Cách cải thiện chủ đề còn yếu'],
+        tasks: [{ label: 'Luyện tập ngay', icon: 'fa-list-check', to: '/practice' }],
+      };
+    case 'INSTRUCTOR':
+      return {
+        text: `Chào giảng viên **${displayName}**! Mình có thể gợi ý câu hỏi trắc nghiệm, đề cương bài giảng hoặc tiêu chí chấm thực hành.`,
+        prompts: ['Gợi ý 5 câu trắc nghiệm Excel', 'Gợi ý rubric chấm bài Word'],
+        tasks: [],
+      };
+    case 'ADMIN':
+      return {
+        text: `Chào quản trị viên **${displayName}**! Hôm nay bạn muốn kiểm tra mục nào của hệ thống?`,
+        prompts: [],
+        tasks: [
+          { label: 'Ngân hàng câu hỏi', icon: 'fa-database', to: '/admin/question-bank' },
+          { label: 'Thống kê hệ thống', icon: 'fa-chart-line', to: '/admin/analytics' },
+        ],
+      };
+    default:
+      return {
+        text: `Chào **${displayName}**! Hôm nay bạn muốn bắt đầu với công việc nào?`,
+        prompts: [],
+        tasks: getSuggestedTasks(role),
+      };
+  }
 }
 
 /* ---------- Lightweight safe Markdown renderer (no innerHTML) ---------- */
@@ -116,7 +375,7 @@ function renderTextBlock(block, key) {
   return nodes;
 }
 
-function Markdown({ text }) {
+export function Markdown({ text }) {
   const parts = String(text || '').split(/```/);
   return (
     <>
@@ -139,7 +398,9 @@ function Markdown({ text }) {
 /* ------------------------------ Widget ------------------------------ */
 export default function AiChatWidget({ lessonId = null, courseId = null, contextTitle = '' }) {
   const location = useLocation();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const displayName = user?.fullName || user?.userName || 'bạn';
   const pageType = detectPageType(location.pathname);
 
   const [open, setOpen] = useState(false);
@@ -151,7 +412,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     } catch {
       /* ignore */
     }
-    return [WELCOME];
+    return [buildWelcomeMessage(displayName)];
   });
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -162,11 +423,116 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   const [quickPrompts, setQuickPrompts] = useState(PAGE_PROMPTS[pageType]);
   const [tipsEnabled, setTipsEnabled] = useState(() => localStorage.getItem(TIPS_KEY) !== 'false');
   const [copiedIdx, setCopiedIdx] = useState(null);
+  const [feedbackMap, setFeedbackMap] = useState({});
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(null); // null | 0..N-1
+  const [gradingExerciseId, setGradingExerciseId] = useState(null);
+  const [activeExercise, setActiveExercise] = useState(null);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+  const [wakeWordEnabled, setWakeWordEnabled] = useState(() => localStorage.getItem(WAKE_WORD_KEY) !== 'false');
+  const [wakeListening, setWakeListening] = useState(false);
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const pendingExerciseRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const wakeRecognitionRef = useRef(null);
+  const voiceBaseRef = useRef('');
+  const voiceFinalTextRef = useRef('');
+  const voiceAutoSubmittedRef = useRef(false);
+  const askRef = useRef(null);
   const openRef = useRef(open);
   openRef.current = open;
+  const bubbleRef = useRef(bubble);
+  bubbleRef.current = bubble;
+
+  const onboardingSteps = useMemo(
+    () => getOnboardingSteps(displayName, user?.role),
+    [displayName, user?.role]
+  );
+
+  const userKey = user ? String(user.id || user.email || displayName) : '';
+
+  const finishOnboarding = useCallback(() => {
+    setOnboardingStep(null);
+    if (!userKey) return;
+    try {
+      localStorage.setItem(`${ONBOARDING_DONE_PREFIX}${userKey}`, 'true');
+      localStorage.removeItem(JUST_REGISTERED_KEY);
+      sessionStorage.setItem(WELCOMED_KEY, userKey);
+    } catch {
+      /* ignore */
+    }
+  }, [userKey]);
+
+  // Reset widget state on logout; show first-time onboarding guide OR returning-user greeting bubble
+  useEffect(() => {
+    if (!user) {
+      setOpen(false);
+      setBubble(null);
+      setOnboardingStep(null);
+      return undefined;
+    }
+
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.role === 'assistant') {
+        return [buildWelcomeMessage(displayName)];
+      }
+      return prev;
+    });
+
+    let justRegistered = false;
+    let onboardingDone = false;
+    let alreadyWelcomed = false;
+    try {
+      const regEmail = (localStorage.getItem(JUST_REGISTERED_KEY) || '').toLowerCase();
+      if (regEmail && user.email && regEmail === user.email.toLowerCase()) {
+        justRegistered = true;
+      }
+      onboardingDone = localStorage.getItem(`${ONBOARDING_DONE_PREFIX}${userKey}`) === 'true';
+      alreadyWelcomed = sessionStorage.getItem(WELCOMED_KEY) === userKey;
+    } catch {
+      /* ignore */
+    }
+
+    // First-time user (just registered or never completed onboarding on this browser)
+    if (justRegistered || !onboardingDone) {
+      const showTimer = setTimeout(() => {
+        if (openRef.current) return;
+        setBubble(null);
+        setOnboardingStep(0);
+      }, 450);
+      return () => clearTimeout(showTimer);
+    }
+
+    if (alreadyWelcomed) return undefined;
+
+    let hideTimer;
+    const showTimer = setTimeout(() => {
+      if (openRef.current) return;
+      try {
+        sessionStorage.setItem(WELCOMED_KEY, userKey);
+      } catch {
+        /* ignore */
+      }
+      setBubble({
+        isWelcome: true,
+        text: `Chào mừng **${displayName}** quay trở lại, hôm nay bạn làm gì?`,
+        tasks: getSuggestedTasks(user.role),
+        prompts: [],
+      });
+      hideTimer = setTimeout(() => {
+        setBubble((curr) => (curr?.isWelcome ? null : curr));
+      }, 20000);
+    }, 400);
+
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+    };
+  }, [user, userKey, displayName]);
 
   // Persist chat history for the browser session
   useEffect(() => {
@@ -191,7 +557,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
   // Check Python RAG service status when panel opens
   useEffect(() => {
-    if (!open || status.checked) return;
+    if (!user || !open || status.checked) return;
     api
       .get('/api/ai/status')
       .then((res) => {
@@ -200,7 +566,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
         setStatus({ checked: true, online, message: d.message || '' });
       })
       .catch(() => setStatus({ checked: true, online: false, message: 'Không kết nối được dịch vụ AI.' }));
-  }, [open, status.checked]);
+  }, [user, open, status.checked]);
 
   useEffect(() => {
     if (open) {
@@ -214,12 +580,21 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     const onKey = (e) => {
       if (e.key === 'Escape' && openRef.current) setOpen(false);
     };
+    const onOpenClippy = () => {
+      setOpen(true);
+      setBubble(null);
+      setOnboardingStep(null);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('app:open-clippy', onOpenClippy);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('app:open-clippy', onOpenClippy);
+    };
   }, []);
 
   const pushAssistant = useCallback((msg) => {
-    setMessages((prev) => [...prev, { role: 'assistant', ...msg }]);
+    setMessages((prev) => [...prev, { role: 'assistant', createdAt: new Date().toISOString(), ...msg }]);
     if (!openRef.current) setUnread((u) => u + 1);
   }, []);
 
@@ -228,7 +603,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     async (question) => {
       const text = String(question || '').trim();
       if (!text || loading) return;
-      setMessages((prev) => [...prev, { role: 'user', text }]);
+      setMessages((prev) => [...prev, { role: 'user', text, createdAt: new Date().toISOString() }]);
       setInput('');
       setLoading(true);
       try {
@@ -242,7 +617,16 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
         if (d.success === false && !d.answer) {
           pushAssistant({ text: d.errorMessage || 'Mình chưa trả lời được câu này, bạn thử hỏi lại nhé.', error: true });
         } else {
-          pushAssistant({ text: d.answer || 'Mình chưa có câu trả lời phù hợp.', sources: d.sources || [] });
+          const parsed = parseExerciseCard(d.answer || 'Mình chưa có câu trả lời phù hợp.');
+          const exerciseObj = d.exercise || parsed.exercise || null;
+          if (exerciseObj) {
+            setActiveExercise(exerciseObj);
+          }
+          pushAssistant({
+            text: parsed.cleanText,
+            sources: d.sources || [],
+            exercise: exerciseObj,
+          });
         }
       } catch (err) {
         pushAssistant({
@@ -254,6 +638,65 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       }
     },
     [loading, contextMode, courseId, lessonId, pushAssistant]
+  );
+
+  /* ---------- Submit & Grade Practice Exercise ---------- */
+  const triggerSubmitForExercise = useCallback((exercise) => {
+    if (!exercise || gradingExerciseId) return;
+    pendingExerciseRef.current = exercise;
+    if (fileInputRef.current) {
+      fileInputRef.current.accept = exercise.acceptedTypes || '.docx,.xlsx,.pptx,.pdf,.txt';
+      fileInputRef.current.value = '';
+      fileInputRef.current.click();
+    }
+  }, [gradingExerciseId]);
+
+  const handleFilePicked = useCallback(
+    async (e) => {
+      const file = e.target.files?.[0];
+      const exercise = pendingExerciseRef.current || activeExercise;
+      if (!file || !exercise) return;
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'user',
+          text: `📎 Đã nộp bài thực hành: **${file.name}**`,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+      setGradingExerciseId(exercise.id);
+      setLoading(true);
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch(`/api/rag/exercise/${encodeURIComponent(exercise.id)}/grade`, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok || data.success === false) {
+          pushAssistant({
+            text: data.error || 'Không thể chấm bài lúc này. Bạn hãy thử nộp lại nhé.',
+            error: true,
+          });
+        } else {
+          pushAssistant({
+            text: data.summary || 'Đã hoàn tất chấm bài thực hành của bạn!',
+            gradeResult: { ...data, exercise },
+          });
+        }
+      } catch {
+        pushAssistant({
+          text: 'Lỗi kết nối khi tải bài lên để chấm điểm. Vui lòng kiểm tra Python RAG Service và thử lại.',
+          error: true,
+        });
+      } finally {
+        setGradingExerciseId(null);
+        setLoading(false);
+      }
+    },
+    [activeExercise, pushAssistant]
   );
 
   /* ---------- Explain a wrong answer ---------- */
@@ -299,8 +742,8 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
   /* ---------- Proactive tips per page ---------- */
   useEffect(() => {
-    if (!tipsEnabled) return undefined;
-    const pageKey = `${location.pathname}`;
+    if (!user || !tipsEnabled || onboardingStep !== null || isActiveExamRoom(location.pathname)) return undefined;
+    const pageKey = `${pageType}:${location.pathname}`;
     let shown = [];
     try {
       shown = JSON.parse(sessionStorage.getItem(SHOWN_TIPS_KEY) || '[]');
@@ -312,36 +755,50 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     let cancelled = false;
     let hideTimer;
     const timer = setTimeout(async () => {
-      if (openRef.current) return;
-      try {
-        const res = await api.post('/api/ai/proactive-tip', {
-          lessonId,
-          courseId,
-          pageType,
-          contextTitle: contextTitle || document.title,
-          studentName: user?.fullName || null,
-        });
-        const d = res.data || {};
-        const text = d.speechBubble || d.tip;
-        if (cancelled || !text || openRef.current) return;
-        setBubble({ text, prompts: (d.quickPrompts || []).slice(0, 2) });
-        if (Array.isArray(d.quickPrompts) && d.quickPrompts.length) {
-          setQuickPrompts(d.quickPrompts.slice(0, 4));
+      if (openRef.current || bubbleRef.current?.isWelcome) return;
+
+      const localBubble = getPageBubble(pageType, displayName, user.role, contextTitle);
+
+      // Only query RAG proactive-tip on LESSON pages where lessonId/courseId provides rich context
+      if (pageType === 'LESSON' && (lessonId || courseId)) {
+        try {
+          const res = await api.post('/api/ai/proactive-tip', {
+            lessonId,
+            courseId,
+            pageType,
+            contextTitle: contextTitle || document.title,
+            studentName: displayName,
+          });
+          const d = res.data || {};
+          const text = d.speechBubble || d.tip;
+          const isGeneric = !text || text.trim().toLowerCase() === 'cần mình giúp gì không?';
+          if (!cancelled && !openRef.current && !bubbleRef.current?.isWelcome && !isGeneric) {
+            setBubble({ text, tasks: [], prompts: (d.quickPrompts || localBubble.prompts).slice(0, 2) });
+            if (Array.isArray(d.quickPrompts) && d.quickPrompts.length) {
+              setQuickPrompts(d.quickPrompts.slice(0, 4));
+            }
+            sessionStorage.setItem(SHOWN_TIPS_KEY, JSON.stringify([...shown, pageKey].slice(-40)));
+            hideTimer = setTimeout(() => setBubble(null), 14000);
+            return;
+          }
+        } catch {
+          /* fallback to local tailored bubble */
         }
-        sessionStorage.setItem(SHOWN_TIPS_KEY, JSON.stringify([...shown, pageKey].slice(-40)));
-        hideTimer = setTimeout(() => setBubble(null), 14000);
-      } catch {
-        /* AI service offline – stay silent */
       }
-    }, 3500);
+
+      if (cancelled || openRef.current || bubbleRef.current?.isWelcome) return;
+      setBubble(localBubble);
+      sessionStorage.setItem(SHOWN_TIPS_KEY, JSON.stringify([...shown, pageKey].slice(-40)));
+      hideTimer = setTimeout(() => setBubble(null), 14000);
+    }, 2500);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
       clearTimeout(hideTimer);
-      setBubble(null);
+      setBubble((curr) => (curr?.isWelcome ? curr : null));
     };
-  }, [location.pathname, lessonId, courseId, pageType, contextTitle, tipsEnabled, user?.fullName]);
+  }, [user, displayName, location.pathname, lessonId, courseId, pageType, contextTitle, tipsEnabled, onboardingStep]);
 
   const toggleTips = () => {
     const next = !tipsEnabled;
@@ -351,7 +808,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   };
 
   const clearChat = () => {
-    setMessages([WELCOME]);
+    setMessages([buildWelcomeMessage(displayName)]);
     sessionStorage.removeItem(STORAGE_KEY);
   };
 
@@ -365,52 +822,380 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     }
   };
 
+  askRef.current = ask;
+
+  const stopVoiceInput = useCallback(() => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
+    setListening(false);
+  }, []);
+
+  const startCommandListening = useCallback((initialBase = '') => {
+    setVoiceError('');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError('Trình duyệt của bạn chưa hỗ trợ nhập liệu bằng giọng nói (hãy dùng Chrome hoặc Edge).');
+      return;
+    }
+
+    // Tạm dừng wake-word listener để tránh xung đột micro
+    try {
+      wakeRecognitionRef.current?.abort();
+    } catch {
+      /* ignore */
+    }
+    setWakeListening(false);
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'vi-VN';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      voiceBaseRef.current = String(initialBase || '').trim();
+      voiceFinalTextRef.current = '';
+      voiceAutoSubmittedRef.current = false;
+
+      recognition.onstart = () => {
+        setListening(true);
+        setVoiceError('');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          transcript += event.results[i][0]?.transcript || '';
+        }
+        const combined = [voiceBaseRef.current, transcript.trim()].filter(Boolean).join(' ');
+        voiceFinalTextRef.current = combined;
+        setInput(combined);
+      };
+
+      recognition.onerror = (event) => {
+        const code = event?.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setVoiceError('Bạn chưa cấp quyền truy cập Micro cho trình duyệt.');
+        } else if (code === 'no-speech') {
+          setVoiceError('Không nghe thấy giọng nói. Bạn thử nói gần micro hơn nhé.');
+        } else if (code !== 'aborted') {
+          setVoiceError('Không thể nhận diện giọng nói lúc này.');
+        }
+        setListening(false);
+      };
+
+      recognition.onend = () => {
+        setListening(false);
+        const textToSend = (voiceFinalTextRef.current || '').trim();
+        if (textToSend && !voiceAutoSubmittedRef.current) {
+          voiceAutoSubmittedRef.current = true;
+          voiceFinalTextRef.current = '';
+          askRef.current?.(textToSend);
+        } else {
+          inputRef.current?.focus();
+        }
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setVoiceError('Không thể khởi động micro. Vui lòng thử lại.');
+      setListening(false);
+    }
+  }, []);
+
+  const toggleVoiceInput = useCallback(() => {
+    if (listening) {
+      stopVoiceInput();
+      return;
+    }
+    startCommandListening(input);
+  }, [listening, input, stopVoiceInput, startCommandListening]);
+
+  const toggleWakeWord = useCallback(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!wakeWordEnabled && !SpeechRecognition) {
+      setVoiceError('Trình duyệt chưa hỗ trợ Web Speech API (hãy dùng Chrome hoặc Edge).');
+      return;
+    }
+    const next = !wakeWordEnabled;
+    setWakeWordEnabled(next);
+    try {
+      localStorage.setItem(WAKE_WORD_KEY, String(next));
+    } catch {
+      /* ignore */
+    }
+    if (!next) {
+      try {
+        wakeRecognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
+      setWakeListening(false);
+    }
+  }, [wakeWordEnabled]);
+
+  // Chế độ lắng nghe nền lệnh đánh thức "Hey Clippy" (hoạt động cả khi khung chat đang đóng)
+  useEffect(() => {
+    if (!user || !wakeWordEnabled || listening || isActiveExamRoom(location.pathname)) {
+      try {
+        wakeRecognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
+      setWakeListening(false);
+      return undefined;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return undefined;
+
+    let cancelled = false;
+    let restartTimer = null;
+    let interimTriggerTimer = null;
+    let needsGesture = false;
+
+    const triggerWake = (rec, commandText) => {
+      try { rec.abort(); } catch { /* ignore */ }
+      clearTimeout(interimTriggerTimer);
+      playWakeChime();
+      setOpen(true);
+      setBubble(null);
+      setOnboardingStep(null);
+      const cleanCmd = (commandText || '').trim();
+      if (cleanCmd.length >= 2) {
+        setTimeout(() => askRef.current?.(cleanCmd), 120);
+      } else {
+        setTimeout(() => startCommandListening(''), 220);
+      }
+    };
+
+    const startWakeListener = () => {
+      if (cancelled) return;
+      try {
+        const rec = new SpeechRecognition();
+        rec.lang = 'vi-VN';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        let triggeredInSession = false;
+
+        rec.onstart = () => {
+          needsGesture = false;
+          if (!cancelled) setWakeListening(true);
+        };
+
+        rec.onresult = (event) => {
+          if (cancelled || triggeredInSession) return;
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const res = event.results[i];
+            const text = (res[0]?.transcript || '').trim();
+            const parsed = extractWakeWordCommand(text);
+            if (!parsed) continue;
+
+            if (res.isFinal) {
+              triggeredInSession = true;
+              triggerWake(rec, parsed.command);
+              return;
+            }
+
+            // Nếu đã nghe rõ "Hey Clippy" ở kết quả tạm, chờ nhẹ 1.1s xem có nói tiếp câu hỏi không rồi kích hoạt luôn
+            clearTimeout(interimTriggerTimer);
+            const capturedCmd = parsed.command;
+            interimTriggerTimer = setTimeout(() => {
+              if (cancelled || triggeredInSession) return;
+              triggeredInSession = true;
+              triggerWake(rec, capturedCmd);
+            }, capturedCmd.length >= 2 ? 1200 : 850);
+          }
+        };
+
+        rec.onerror = (event) => {
+          const code = event?.error;
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            needsGesture = true;
+            setWakeListening(false);
+            return;
+          }
+          setWakeListening(false);
+        };
+
+        rec.onend = () => {
+          setWakeListening(false);
+          if (!cancelled && !triggeredInSession && !needsGesture) {
+            restartTimer = setTimeout(startWakeListener, 450);
+          }
+        };
+
+        wakeRecognitionRef.current = rec;
+        rec.start();
+      } catch {
+        needsGesture = true;
+        setWakeListening(false);
+      }
+    };
+
+    const onFirstUserGesture = () => {
+      if (!cancelled && !wakeRecognitionRef.current) {
+        startWakeListener();
+      } else if (!cancelled && needsGesture) {
+        needsGesture = false;
+        startWakeListener();
+      }
+    };
+
+    window.addEventListener('pointerdown', onFirstUserGesture, { passive: true });
+    window.addEventListener('keydown', onFirstUserGesture, { passive: true });
+    startWakeListener();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(restartTimer);
+      clearTimeout(interimTriggerTimer);
+      window.removeEventListener('pointerdown', onFirstUserGesture);
+      window.removeEventListener('keydown', onFirstUserGesture);
+      try {
+        wakeRecognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
+      wakeRecognitionRef.current = null;
+      setWakeListening(false);
+    };
+  }, [user, wakeWordEnabled, listening, location.pathname, startCommandListening]);
+
+  useEffect(() => {
+    if (!open && listening) {
+      stopVoiceInput();
+    }
+  }, [open, listening, stopVoiceInput]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.abort();
+        wakeRecognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
+    };
+  }, []);
+
   const onSubmit = (e) => {
     e.preventDefault();
+    voiceAutoSubmittedRef.current = true;
+    if (listening) stopVoiceInput();
     ask(input);
   };
 
   const onKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
+      voiceAutoSubmittedRef.current = true;
+      if (listening) stopVoiceInput();
       ask(input);
     }
   };
 
   const statusLabel = useMemo(() => {
-    if (!status.checked) return { color: '#fde68a', text: 'Đang kiểm tra kết nối...' };
+    if (!status.checked) return { color: '#f59e0b', text: 'Đang kết nối...' };
     return status.online
-      ? { color: '#4ade80', text: 'Đang trực tuyến • Hỏi đáp 24/7' }
-      : { color: '#fca5a5', text: 'AI đang ngoại tuyến' };
+      ? { color: '#22c55e', text: 'Sẵn sàng hỗ trợ' }
+      : { color: '#ef4444', text: 'AI đang ngoại tuyến' };
   }, [status]);
+
+  const regenerateAt = (assistantIdx) => {
+    for (let i = assistantIdx - 1; i >= 0; i -= 1) {
+      if (messages[i]?.role === 'user' && messages[i]?.text) {
+        ask(messages[i].text);
+        return;
+      }
+    }
+  };
+
+  if (authLoading || !user || isActiveExamRoom(location.pathname)) return null;
 
   return (
     <>
       {open && (
-        <div className={`clippy-panel${expanded ? ' is-expanded' : ''}`} role="dialog" aria-label="Trợ lý AI Clippy">
+        <div className={`clippy-panel${expanded ? ' is-expanded' : ''}`} role="dialog" aria-label="Clippy AI">
+          {/* Header */}
           <div className="clippy-header">
             <div className="clippy-header-avatar">
               <img src={CLIPPY_SRC} alt="Clippy" />
             </div>
             <div className="clippy-header-title">
-              <strong>Clippy – Trợ lý AI TechEdu</strong>
-              <span title={status.message}>
+              <strong>Clippy AI</strong>
+              <span className="clippy-header-subtitle">Trợ giảng thông minh · TechEdu</span>
+              <span
+                className="clippy-header-status"
+                title={status.message}
+                style={{ color: status.checked && !status.online ? '#dc2626' : '#16a34a' }}
+              >
                 <i className="clippy-status-dot" style={{ background: statusLabel.color }} />
                 {statusLabel.text}
               </span>
             </div>
-            <button type="button" className="clippy-header-btn" onClick={toggleTips} title={tipsEnabled ? 'Tắt gợi ý tự động' : 'Bật gợi ý tự động'}>
-              <i className={`fa-solid ${tipsEnabled ? 'fa-lightbulb' : 'fa-power-off'}`} />
-            </button>
-            <button type="button" className="clippy-header-btn" onClick={clearChat} title="Cuộc trò chuyện mới">
-              <i className="fa-solid fa-rotate-left" />
-            </button>
-            <button type="button" className="clippy-header-btn" onClick={() => setExpanded((x) => !x)} title={expanded ? 'Thu nhỏ' : 'Mở rộng'}>
-              <i className={`fa-solid ${expanded ? 'fa-compress' : 'fa-expand'}`} />
-            </button>
-            <button type="button" className="clippy-header-btn" onClick={() => setOpen(false)} title="Đóng">
-              <i className="fa-solid fa-xmark" />
-            </button>
+            <div className="clippy-header-actions">
+              <button type="button" className="clippy-header-btn" onClick={clearChat} title="Cuộc trò chuyện mới">
+                <i className="fa-regular fa-pen-to-square" />
+              </button>
+              <button type="button" className="clippy-header-btn" onClick={() => setExpanded((x) => !x)} title={expanded ? 'Thu nhỏ' : 'Mở rộng'}>
+                <i className={`fa-solid ${expanded ? 'fa-down-left-and-up-right-to-center' : 'fa-up-right-and-down-left-from-center'}`} />
+              </button>
+              <button
+                type="button"
+                className="clippy-header-btn"
+                onClick={() => setMoreMenuOpen((v) => !v)}
+                title="Tùy chọn khác"
+              >
+                <i className="fa-solid fa-ellipsis" />
+              </button>
+              <button type="button" className="clippy-header-btn" onClick={() => setOpen(false)} title="Đóng">
+                <i className="fa-solid fa-xmark" />
+              </button>
+            </div>
+
+            {moreMenuOpen && (
+              <div className="clippy-more-menu" role="menu">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    setOpen(false);
+                    setBubble(null);
+                    setOnboardingStep(0);
+                  }}
+                >
+                  <i className="fa-regular fa-circle-question" style={{ color: '#f97316' }} />
+                  Hướng dẫn người mới
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    toggleWakeWord();
+                  }}
+                >
+                  <i className="fa-solid fa-microphone-lines" style={{ color: wakeWordEnabled ? '#16a34a' : '#f97316' }} />
+                  {wakeWordEnabled ? 'Tắt gọi "Hey Clippy"' : 'Bật gọi "Hey Clippy"'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    toggleTips();
+                  }}
+                >
+                  <i className={`fa-solid ${tipsEnabled ? 'fa-lightbulb' : 'fa-power-off'}`} style={{ color: '#f97316' }} />
+                  {tipsEnabled ? 'Tắt gợi ý tự động' : 'Bật gợi ý tự động'}
+                </button>
+              </div>
+            )}
           </div>
 
           {(courseId || lessonId) && (
@@ -432,7 +1217,10 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
             </div>
           )}
 
-          <div className="clippy-messages">
+          {/* Chat Body */}
+          <div className="clippy-messages" onClick={() => moreMenuOpen && setMoreMenuOpen(false)}>
+            <div className="clippy-date-divider">Hôm nay</div>
+
             {messages.map((m, idx) => (
               <div key={idx} className={`clippy-msg-row ${m.role}`}>
                 {m.role === 'assistant' && (
@@ -440,33 +1228,288 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     <img src={CLIPPY_SRC} alt="" />
                   </div>
                 )}
-                <div className={`clippy-msg ${m.role}${m.error ? ' error' : ''}`}>
-                  {m.role === 'assistant' ? <Markdown text={m.text} /> : m.text}
+                <div className="clippy-msg-col">
+                  <div className={`clippy-msg ${m.role}${m.error ? ' error' : ''}`}>
+                    {m.role === 'assistant' ? <Markdown text={m.text} /> : <Markdown text={m.text} />}
 
-                  {m.role === 'assistant' && Array.isArray(m.sources) && m.sources.length > 0 && (
-                    <details className="clippy-sources">
-                      <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#0369a1' }}>
-                        <i className="fa-solid fa-book-bookmark" /> Nguồn tham khảo ({m.sources.length})
-                      </summary>
-                      {m.sources.map((s, si) => (
-                        <div key={si} className="clippy-source-item">
-                          <strong>{s.sourceTitle || 'Tài liệu'}</strong>
-                          {s.pageNumber ? ` • Trang ${s.pageNumber}` : ''}
-                          {typeof s.similarityScore === 'number' && s.similarityScore > 0 && (
-                            <span style={{ color: '#16a34a', fontWeight: 600 }}> • {Math.round(s.similarityScore * 100)}% khớp</span>
-                          )}
-                          {s.snippet && <div style={{ marginTop: 3, color: '#64748b' }}>{s.snippet.length > 180 ? `${s.snippet.slice(0, 180)}…` : s.snippet}</div>}
+                    {m.role === 'assistant' && m.exercise && (
+                      <div
+                        style={{
+                          marginTop: 10,
+                          padding: '12px 13px',
+                          borderRadius: 12,
+                          background: '#fff7ed',
+                          border: '1px solid #fed7aa',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13, color: '#9a3412' }}>
+                            <i className="fa-solid fa-file-pdf" style={{ color: '#ea580c', fontSize: 16 }} />
+                            <span>Phiếu bài tập PDF</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                            {m.exercise.difficulty && (
+                              <span
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 700,
+                                  padding: '2px 7px',
+                                  borderRadius: 999,
+                                  background: '#fef3c7',
+                                  color: '#92400e',
+                                }}
+                              >
+                                {m.exercise.difficulty}
+                              </span>
+                            )}
+                            {m.exercise.software && (
+                              <span
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 700,
+                                  padding: '2px 7px',
+                                  borderRadius: 999,
+                                  background: '#ffedd5',
+                                  color: '#c2410c',
+                                }}
+                              >
+                                {m.exercise.software}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      ))}
-                    </details>
-                  )}
+                        {m.exercise.exerciseType && (
+                          <div style={{ fontSize: 11.5, color: '#9a3412', fontWeight: 600, marginBottom: 4 }}>
+                            Dạng bài: {m.exercise.exerciseType}
+                          </div>
+                        )}
+                        <div style={{ fontSize: 12.5, color: '#431407', marginBottom: 10, lineHeight: 1.4 }}>
+                          {m.exercise.title}
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                          <a
+                            href={m.exercise.pdfUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            download
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              padding: '7px 11px',
+                              borderRadius: 8,
+                              background: '#f97316',
+                              color: '#ffffff',
+                              fontSize: 12,
+                              fontWeight: 700,
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <i className="fa-solid fa-download" /> Tải đề PDF
+                          </a>
+                          <button
+                            type="button"
+                            disabled={loading || gradingExerciseId === m.exercise.id}
+                            onClick={() => triggerSubmitForExercise(m.exercise)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              padding: '7px 11px',
+                              borderRadius: 8,
+                              background: '#16a34a',
+                              color: '#ffffff',
+                              border: 'none',
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: loading ? 'not-allowed' : 'pointer',
+                              opacity: loading ? 0.65 : 1,
+                            }}
+                          >
+                            <i className={`fa-solid ${gradingExerciseId === m.exercise.id ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`} />
+                            {gradingExerciseId === m.exercise.id ? 'Đang chấm...' : 'Nộp bài'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => ask('Tạo một đề bài tập thực hành khác mới lạ hơn cho bài học này')}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              background: '#ffffff',
+                              color: '#9a3412',
+                              border: '1px solid #fdba74',
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: loading ? 'not-allowed' : 'pointer',
+                              opacity: loading ? 0.65 : 1,
+                            }}
+                            title="Sinh một đề bài thực hành mới với tình huống khác"
+                          >
+                            <i className="fa-solid fa-shuffle" /> Đề khác
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
-                  {m.role === 'assistant' && idx > 0 && !m.error && (
+                    {m.role === 'assistant' && m.gradeResult && (
+                      <div
+                        style={{
+                          marginTop: 10,
+                          padding: '12px 13px',
+                          borderRadius: 12,
+                          background: '#f8fafc',
+                          border: '1px solid #cbd5e1',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>
+                            <i className="fa-solid fa-award" style={{ color: '#f97316', marginRight: 5 }} />
+                            Kết quả chấm bài AI
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              fontWeight: 800,
+                              padding: '3px 10px',
+                              borderRadius: 999,
+                              background:
+                                m.gradeResult.score >= 8
+                                  ? '#dcfce7'
+                                  : m.gradeResult.score >= 5
+                                  ? '#fef3c7'
+                                  : '#fee2e2',
+                              color:
+                                m.gradeResult.score >= 8
+                                  ? '#15803d'
+                                  : m.gradeResult.score >= 5
+                                  ? '#b45309'
+                                  : '#b91c1c',
+                            }}
+                          >
+                            {m.gradeResult.score} / {m.gradeResult.maxScore || 10} điểm
+                          </span>
+                        </div>
+
+                        {Array.isArray(m.gradeResult.criteriaResults) && m.gradeResult.criteriaResults.length > 0 && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 }}>
+                            {m.gradeResult.criteriaResults.map((cr, ci) => (
+                              <div
+                                key={ci}
+                                style={{
+                                  fontSize: 12,
+                                  padding: '6px 8px',
+                                  borderRadius: 8,
+                                  background: '#ffffff',
+                                  border: '1px solid #e2e8f0',
+                                }}
+                              >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 700, color: '#1e293b' }}>
+                                  <span>{cr.criterion}</span>
+                                  <span style={{ color: '#f97316', whiteSpace: 'nowrap' }}>
+                                    {cr.earned}/{cr.max}đ
+                                  </span>
+                                </div>
+                                {cr.comment && <div style={{ color: '#475569', marginTop: 2 }}>{cr.comment}</div>}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {Array.isArray(m.gradeResult.strengths) && m.gradeResult.strengths.length > 0 && (
+                          <div style={{ fontSize: 12, color: '#15803d', marginBottom: 6 }}>
+                            <strong>Điểm tốt:</strong> {m.gradeResult.strengths.join('; ')}
+                          </div>
+                        )}
+
+                        {Array.isArray(m.gradeResult.improvements) && m.gradeResult.improvements.length > 0 && (
+                          <div style={{ fontSize: 12, color: '#b45309', marginBottom: 8 }}>
+                            <strong>Cần cải thiện:</strong> {m.gradeResult.improvements.join('; ')}
+                          </div>
+                        )}
+
+                        {m.gradeResult.exercise && (
+                          <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => triggerSubmitForExercise(m.gradeResult.exercise)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              padding: '6px 11px',
+                              borderRadius: 8,
+                              background: '#ffffff',
+                              color: '#0f172a',
+                              border: '1px solid #cbd5e1',
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: loading ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            <i className="fa-solid fa-rotate-right" /> Nộp lại bài làm
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {m.role === 'assistant' && Array.isArray(m.sources) && m.sources.length > 0 && (
+                      <details className="clippy-sources">
+                        <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#f97316' }}>
+                          <i className="fa-solid fa-book-bookmark" /> Nguồn tham khảo ({m.sources.length})
+                        </summary>
+                        {m.sources.map((s, si) => (
+                          <div key={si} className="clippy-source-item">
+                            <strong>{s.sourceTitle || 'Tài liệu'}</strong>
+                            {s.pageNumber ? ` • Trang ${s.pageNumber}` : ''}
+                            {typeof s.similarityScore === 'number' && s.similarityScore > 0 && (
+                              <span style={{ color: '#16a34a', fontWeight: 600 }}> • {Math.round(s.similarityScore * 100)}% khớp</span>
+                            )}
+                            {s.snippet && <div style={{ marginTop: 3, color: '#64748b' }}>{s.snippet.length > 180 ? `${s.snippet.slice(0, 180)}…` : s.snippet}</div>}
+                          </div>
+                        ))}
+                      </details>
+                    )}
+                  </div>
+
+                  {m.role === 'assistant' && !m.isWelcome && !m.error && (
                     <div className="clippy-msg-tools">
-                      <button type="button" onClick={() => copyText(m.text, idx)}>
-                        <i className={`fa-solid ${copiedIdx === idx ? 'fa-check' : 'fa-copy'}`} />
-                        {copiedIdx === idx ? 'Đã sao chép' : 'Sao chép'}
+                      <button
+                        type="button"
+                        onClick={() => copyText(m.text, idx)}
+                        title={copiedIdx === idx ? 'Đã sao chép' : 'Sao chép'}
+                        className={copiedIdx === idx ? 'active' : ''}
+                      >
+                        <i className={`fa-${copiedIdx === idx ? 'solid fa-check' : 'regular fa-copy'}`} />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setFeedbackMap((prev) => ({ ...prev, [idx]: prev[idx] === 'up' ? null : 'up' }))}
+                        title="Hữu ích"
+                        className={feedbackMap[idx] === 'up' ? 'active' : ''}
+                      >
+                        <i className={`fa-${feedbackMap[idx] === 'up' ? 'solid' : 'regular'} fa-thumbs-up`} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFeedbackMap((prev) => ({ ...prev, [idx]: prev[idx] === 'down' ? null : 'down' }))}
+                        title="Chưa hữu ích"
+                        className={feedbackMap[idx] === 'down' ? 'active' : ''}
+                      >
+                        <i className={`fa-${feedbackMap[idx] === 'down' ? 'solid' : 'regular'} fa-thumbs-down`} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => regenerateAt(idx)}
+                        title="Tạo lại câu trả lời"
+                      >
+                        <i className="fa-solid fa-rotate" />
+                      </button>
+                      <span className="clippy-msg-time">{formatMsgTime(m.createdAt)}</span>
                     </div>
                   )}
                 </div>
@@ -478,54 +1521,310 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 <div className="clippy-msg-avatar">
                   <img src={CLIPPY_SRC} alt="" />
                 </div>
-                <div className="clippy-msg assistant">
-                  <span className="clippy-typing">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
+                <div className="clippy-msg-col">
+                  <div className="clippy-msg assistant">
+                    <span className="clippy-typing">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
             <div ref={endRef} />
           </div>
 
-          {quickPrompts?.length > 0 && (
-            <div className="clippy-chips">
-              {quickPrompts.map((p) => (
-                <button key={p} type="button" disabled={loading} onClick={() => ask(p)}>
-                  <i className="fa-solid fa-wand-magic-sparkles" /> {p}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Bottom: Suggestion Grid (shown only before conversation starts) + Unified Input Box */}
+          <div className="clippy-bottom">
+            {messages.length <= 1 && (
+              <>
+                <div className="clippy-suggest-label">Câu hỏi gợi ý</div>
+                <div className="clippy-suggest-grid">
+                  {SUGGESTION_CARDS.map((card) => (
+                    <button
+                      key={card.label}
+                      type="button"
+                      className="clippy-suggest-btn"
+                      disabled={loading}
+                      onClick={() => ask(card.prompt)}
+                    >
+                      <i className={card.icon} />
+                      <span>{card.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
-          <form className="clippy-input" onSubmit={onSubmit}>
-            <textarea
-              ref={inputRef}
-              rows={1}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              placeholder="Hỏi Clippy bất cứ điều gì..."
-            />
-            <button type="submit" className="clippy-send-btn" disabled={loading || !input.trim()} title="Gửi (Enter)">
-              <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
-            </button>
-          </form>
-          <div className="clippy-footer-note">AI có thể sai sót – hãy đối chiếu với giáo trình chính thức.</div>
+            <form className="clippy-input-box" onSubmit={onSubmit}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".docx,.xlsx,.pptx,.pdf,.txt"
+                style={{ display: 'none' }}
+                onChange={handleFilePicked}
+              />
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  if (voiceError) setVoiceError('');
+                }}
+                onKeyDown={onKeyDown}
+                placeholder={listening ? 'Đang nghe... hãy nói câu hỏi của bạn' : 'Hỏi Clippy về bài học của bạn...'}
+              />
+              <div className="clippy-input-bar">
+                <div className="clippy-input-icons">
+                  <button
+                    type="button"
+                    className="clippy-input-icon-btn"
+                    title={activeExercise ? `Nộp bài tập: ${activeExercise.title}` : 'Tạo bài tập thực hành PDF'}
+                    onClick={() => {
+                      if (activeExercise) {
+                        triggerSubmitForExercise(activeExercise);
+                      } else {
+                        ask('Tạo bài tập thực hành cho bài học này');
+                      }
+                    }}
+                  >
+                    <i className="fa-solid fa-paperclip" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`clippy-input-icon-btn${listening ? ' is-listening' : ''}`}
+                    title={listening ? 'Dừng ghi âm giọng nói' : 'Nhập liệu bằng giọng nói (Tiếng Việt)'}
+                    aria-label="Nhập liệu bằng giọng nói"
+                    onClick={toggleVoiceInput}
+                  >
+                    <i className={`fa-solid ${listening ? 'fa-stop' : 'fa-microphone'}`} />
+                  </button>
+                  <button
+                    type="button"
+                    className="clippy-input-icon-btn"
+                    title="Gợi ý câu hỏi mẫu"
+                    onClick={() => {
+                      const nextPrompt = quickPrompts?.[0] || 'Nên bắt đầu học từ khóa nào?';
+                      setInput(nextPrompt);
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    <i className="fa-regular fa-image" />
+                  </button>
+                </div>
+                <button type="submit" className="clippy-send-btn" disabled={loading || !input.trim()} title="Gửi (Enter)">
+                  <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
+                </button>
+              </div>
+              {listening && (
+                <div className="clippy-voice-hint" style={{ color: '#dc2626', fontWeight: 600 }}>
+                  <i className="fa-solid fa-wave-square" /> Đang nghe... Nói xong sẽ tự động gửi câu hỏi!
+                </div>
+              )}
+              {!listening && wakeListening && (
+                <div className="clippy-voice-hint" style={{ color: '#16a34a', fontWeight: 600 }}>
+                  <i className="fa-solid fa-microphone-lines" /> Đang chờ lệnh &ldquo;Hey Clippy&rdquo;...
+                </div>
+              )}
+              {!listening && voiceError && (
+                <div className="clippy-voice-hint" style={{ color: '#dc2626' }}>
+                  <i className="fa-solid fa-circle-exclamation" /> {voiceError}
+                </div>
+              )}
+            </form>
+            <div className="clippy-footer-note">AI có thể sai sót. Hãy đối chiếu với giáo trình chính thức.</div>
+          </div>
         </div>
       )}
 
       <div className="clippy-launcher">
-        {!open && bubble && (
+        {!open && onboardingStep !== null && onboardingSteps[onboardingStep] && (
+          <div className="clippy-bubble" style={{ maxWidth: 345, padding: '14px 16px' }}>
+            <button
+              type="button"
+              className="clippy-bubble-close"
+              onClick={finishOnboarding}
+              title="Bỏ qua hướng dẫn"
+            >
+              <i className="fa-solid fa-xmark" />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 800,
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  background: '#fef08a',
+                  color: '#854d0e',
+                }}
+              >
+                HƯỚNG DẪN NGƯỜI MỚI • {onboardingStep + 1}/{onboardingSteps.length}
+              </span>
+            </div>
+
+            <div style={{ fontWeight: 800, fontSize: 14.5, color: '#111111', marginBottom: 6 }}>
+              {onboardingSteps[onboardingStep].title}
+            </div>
+
+            <div style={{ fontSize: 13.2, color: '#3f3a1e', lineHeight: 1.5 }}>
+              <Markdown text={onboardingSteps[onboardingStep].text} />
+            </div>
+
+            {onboardingSteps[onboardingStep].ctaTo && (
+              <div style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = onboardingSteps[onboardingStep].ctaTo;
+                    if (onboardingStep === onboardingSteps.length - 1) {
+                      finishOnboarding();
+                    }
+                    navigate(target);
+                  }}
+                  style={{
+                    border: '1px solid #fb923c',
+                    background: '#fff7ed',
+                    color: '#f97316',
+                    borderRadius: 999,
+                    padding: '5px 12px',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ marginRight: 5, fontSize: 11 }} />
+                  {onboardingSteps[onboardingStep].ctaLabel}
+                </button>
+              </div>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                marginTop: 12,
+                paddingTop: 10,
+                borderTop: '1px solid #f3e096',
+              }}
+            >
+              <div style={{ display: 'flex', gap: 5 }}>
+                {onboardingSteps.map((_, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      width: idx === onboardingStep ? 16 : 6,
+                      height: 6,
+                      borderRadius: 999,
+                      background: idx === onboardingStep ? '#fb923c' : '#e5cf7b',
+                      transition: 'all 0.2s ease',
+                    }}
+                  />
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', gap: 6 }}>
+                {onboardingStep > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setOnboardingStep((s) => Math.max(0, s - 1))}
+                    style={{
+                      border: '1px solid #e9c95a',
+                      background: '#fff',
+                      color: '#6b5a12',
+                      borderRadius: 8,
+                      padding: '4px 10px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Trước
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={finishOnboarding}
+                    style={{
+                      border: 'none',
+                      background: 'transparent',
+                      color: '#8a7a3a',
+                      padding: '4px 8px',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Bỏ qua
+                  </button>
+                )}
+
+                {onboardingStep < onboardingSteps.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setOnboardingStep((s) => s + 1)}
+                    style={{
+                      border: 'none',
+                      background: '#fb923c',
+                      color: '#fff',
+                      borderRadius: 8,
+                      padding: '5px 12px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Tiếp theo →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={finishOnboarding}
+                    style={{
+                      border: 'none',
+                      background: '#16a34a',
+                      color: '#fff',
+                      borderRadius: 8,
+                      padding: '5px 12px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Hoàn tất ✓
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!open && onboardingStep === null && bubble && (
           <div className="clippy-bubble">
             <button type="button" className="clippy-bubble-close" onClick={() => setBubble(null)} title="Ẩn">
               <i className="fa-solid fa-xmark" />
             </button>
             <Markdown text={bubble.text} />
             <div className="clippy-bubble-actions">
-              {bubble.prompts.map((p) => (
+              {(bubble.tasks || []).map((t) => (
+                <button
+                  key={t.to}
+                  type="button"
+                  onClick={() => {
+                    setBubble(null);
+                    navigate(t.to);
+                  }}
+                >
+                  <i className={`fa-solid ${t.icon}`} />
+                  {t.label}
+                </button>
+              ))}
+              {(bubble.prompts || []).map((p) => (
                 <button
                   key={p}
                   type="button"
@@ -538,21 +1837,58 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 </button>
               ))}
               <button type="button" onClick={() => setOpen(true)}>
-                Trò chuyện
+                <i className="fa-solid fa-comments" />
+                Trò chuyện với AI
               </button>
             </div>
           </div>
         )}
-        <button
-          type="button"
-          className={`clippy-mascot-btn${loading ? ' is-thinking' : ''}`}
-          onClick={() => setOpen((o) => !o)}
-          title={open ? 'Đóng trợ lý AI' : 'Hỏi Clippy – Trợ lý AI'}
-          aria-label="Trợ lý AI Clippy"
-        >
-          <img src={CLIPPY_SRC} alt="Clippy" draggable={false} />
-          {!open && unread > 0 && <span className="clippy-badge">{unread}</span>}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {!open && (
+            <button
+              type="button"
+              onClick={toggleWakeWord}
+              title={
+                wakeListening
+                  ? 'Đang lắng nghe lệnh "Hey Clippy" (bấm để tắt)'
+                  : wakeWordEnabled
+                  ? 'Bấm để kích hoạt micro nghe "Hey Clippy"'
+                  : 'Bấm để bật gọi rảnh tay "Hey Clippy"'
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 11px',
+                borderRadius: 999,
+                border: wakeListening ? '1px solid #86efac' : '1px solid #fed7aa',
+                background: wakeListening ? '#f0fdf4' : '#ffffff',
+                color: wakeListening ? '#15803d' : '#9a3412',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 4px 14px rgba(15, 23, 42, 0.1)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <i
+                className={`fa-solid ${wakeListening ? 'fa-microphone-lines' : 'fa-microphone-slash'}`}
+                style={{ color: wakeListening ? '#16a34a' : '#f97316' }}
+              />
+              <span>{wakeListening ? '"Hey Clippy"' : 'Bật "Hey Clippy"'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={`clippy-mascot-btn${loading ? ' is-thinking' : ''}`}
+            onClick={() => setOpen((o) => !o)}
+            title={open ? 'Đóng trợ lý AI' : 'Hỏi Clippy – Trợ lý AI'}
+            aria-label="Trợ lý AI Clippy"
+          >
+            <img src={CLIPPY_SRC} alt="Clippy" draggable={false} />
+            {!open && unread > 0 && <span className="clippy-badge">{unread}</span>}
+          </button>
+        </div>
       </div>
     </>
   );

@@ -1,12 +1,11 @@
 package com.ngoquanghieu.itlearning;
 
-import com.ngoquanghieu.itlearning.entity.Rubric;
-import com.ngoquanghieu.itlearning.entity.RubricCriteria;
-import com.ngoquanghieu.itlearning.grader.DocumentGrader;
-import com.ngoquanghieu.itlearning.grader.ExcelGrader;
-import com.ngoquanghieu.itlearning.grader.PowerPointGrader;
-import com.ngoquanghieu.itlearning.grader.WordGrader;
-import com.ngoquanghieu.itlearning.service.RubricService;
+import com.ngoquanghieu.itlearning.practice.entity.RubricCriteria;
+import com.ngoquanghieu.itlearning.practice.grader.DocumentGrader;
+import com.ngoquanghieu.itlearning.practice.grader.ExcelGrader;
+import com.ngoquanghieu.itlearning.practice.grader.PowerPointGrader;
+import com.ngoquanghieu.itlearning.practice.grader.WordGrader;
+import com.ngoquanghieu.itlearning.practice.service.RubricService;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;

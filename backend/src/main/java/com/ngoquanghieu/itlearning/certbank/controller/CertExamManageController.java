@@ -1,8 +1,6 @@
 package com.ngoquanghieu.itlearning.certbank.controller;
 
 import com.ngoquanghieu.itlearning.certbank.CertConstants;
-import com.ngoquanghieu.itlearning.certbank.entity.*;
-import com.ngoquanghieu.itlearning.certbank.repository.*;
 import com.ngoquanghieu.itlearning.certbank.service.CertUser;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +15,22 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.ngoquanghieu.itlearning.certbank.entity.BankQuestion;
+import com.ngoquanghieu.itlearning.certbank.entity.CertExam;
+import com.ngoquanghieu.itlearning.certbank.entity.ExamAttempt;
+import com.ngoquanghieu.itlearning.certbank.entity.ExamPracticalTask;
+import com.ngoquanghieu.itlearning.certbank.entity.ExamQuestion;
+import com.ngoquanghieu.itlearning.certbank.entity.GradingCriteria;
+import com.ngoquanghieu.itlearning.certbank.entity.PracticalTask;
+import com.ngoquanghieu.itlearning.certbank.entity.QuestionOption;
+import com.ngoquanghieu.itlearning.certbank.entity.Subject;
+import com.ngoquanghieu.itlearning.certbank.repository.BankQuestionRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.CertExamRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.ExamAttemptRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.ExamPracticalTaskRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.ExamQuestionRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.PracticalTaskRepository;
+import com.ngoquanghieu.itlearning.certbank.repository.SubjectRepository;
 
 @Controller
 @RequestMapping("/certbank/exams")
@@ -168,8 +182,8 @@ public class CertExamManageController {
             exam.setExamFormat(examFormat);
             exam.setDescription(description != null ? description.trim() : "");
             exam.setDurationMinutes(durationMinutes != null && durationMinutes > 0 ? durationMinutes : 45);
-            exam.setPassScore(passScore != null && passScore > 0 ? passScore : 700.0);
-            exam.setMcqTotalScore(CertConstants.FORMAT_PRACTICE_ONLY.equals(examFormat) ? 0.0 : (mcqTotalScore != null ? mcqTotalScore : 400.0));
+            exam.setPassScore(passScore != null && passScore >= 0 ? java.math.BigDecimal.valueOf(passScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_PASS_SCORE);
+            exam.setMcqTotalScore(CertConstants.FORMAT_PRACTICE_ONLY.equals(examFormat) ? java.math.BigDecimal.ZERO.setScale(2, java.math.RoundingMode.HALF_UP) : (mcqTotalScore != null ? java.math.BigDecimal.valueOf(mcqTotalScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_COMBINED_THEORY));
             exam.setQuestionMode(CertConstants.MODE_MANUAL);
             exam.setStatus(CertConstants.EXAM_PUBLISHED);
             exam.setCreatedBy(user.id());
@@ -280,7 +294,7 @@ public class CertExamManageController {
                     ExamPracticalTask ept = new ExamPracticalTask();
                     ept.setExam(exam);
                     ept.setTask(task);
-                    ept.setExamScore(task.getMaxScore());
+                    ept.setExamScore(task.getMaxScore() != null ? java.math.BigDecimal.valueOf(task.getMaxScore()).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_COMBINED_PRACTICAL);
                     ept.setOrderIndex(1);
                     examPracticalTaskRepository.save(ept);
                     savedTasks++;
@@ -325,8 +339,8 @@ public class CertExamManageController {
             exam.setExamFormat(examFormat);
             exam.setDescription(description);
             exam.setDurationMinutes(durationMinutes);
-            exam.setPassScore(passScore);
-            exam.setMcqTotalScore(CertConstants.FORMAT_PRACTICE_ONLY.equals(examFormat) ? 0.0 : mcqTotalScore);
+            exam.setPassScore(passScore != null ? java.math.BigDecimal.valueOf(passScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_PASS_SCORE);
+            exam.setMcqTotalScore(CertConstants.FORMAT_PRACTICE_ONLY.equals(examFormat) ? java.math.BigDecimal.ZERO.setScale(2, java.math.RoundingMode.HALF_UP) : (mcqTotalScore != null ? java.math.BigDecimal.valueOf(mcqTotalScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_COMBINED_THEORY));
             exam.setQuestionMode(questionMode);
 
             if (CertConstants.MODE_RANDOM.equals(questionMode)) {
@@ -411,8 +425,8 @@ public class CertExamManageController {
             exam.setExamFormat(examFormat);
             exam.setDescription(description);
             exam.setDurationMinutes(durationMinutes);
-            exam.setPassScore(passScore);
-            exam.setMcqTotalScore(CertConstants.FORMAT_PRACTICE_ONLY.equals(examFormat) ? 0.0 : mcqTotalScore);
+            exam.setPassScore(passScore != null ? java.math.BigDecimal.valueOf(passScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_PASS_SCORE);
+            exam.setMcqTotalScore(CertConstants.FORMAT_PRACTICE_ONLY.equals(examFormat) ? java.math.BigDecimal.ZERO.setScale(2, java.math.RoundingMode.HALF_UP) : (mcqTotalScore != null ? java.math.BigDecimal.valueOf(mcqTotalScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_COMBINED_THEORY));
             exam.setQuestionMode(questionMode);
 
             if (CertConstants.MODE_RANDOM.equals(questionMode)) {
@@ -554,7 +568,7 @@ public class CertExamManageController {
                 ExamPracticalTask et = new ExamPracticalTask();
                 et.setExam(exam);
                 et.setTask(task);
-                et.setExamScore(examScore);
+                et.setExamScore(examScore != null ? java.math.BigDecimal.valueOf(examScore).setScale(2, java.math.RoundingMode.HALF_UP) : CertConstants.DEFAULT_COMBINED_PRACTICAL);
                 et.setOrderIndex(exam.getExamTasks().size() + 1);
                 examPracticalTaskRepository.save(et);
             });
@@ -625,12 +639,12 @@ public class CertExamManageController {
         double passRate = totalAttempts > 0 ? (passedCount * 100.0 / totalAttempts) : 0.0;
         double avgScore = attempts.stream()
                 .filter(a -> a.getTotalScore() != null)
-                .mapToDouble(ExamAttempt::getTotalScore)
+                .mapToDouble(a -> a.getTotalScore().doubleValue())
                 .average()
                 .orElse(0.0);
         double maxScoreAchieved = attempts.stream()
                 .filter(a -> a.getTotalScore() != null)
-                .mapToDouble(ExamAttempt::getTotalScore)
+                .mapToDouble(a -> a.getTotalScore().doubleValue())
                 .max()
                 .orElse(0.0);
 
@@ -639,8 +653,8 @@ public class CertExamManageController {
         model.addAttribute("totalAttempts", totalAttempts);
         model.addAttribute("passedCount", passedCount);
         model.addAttribute("passRate", Math.round(passRate * 10.0) / 10.0);
-        model.addAttribute("avgScore", Math.round(avgScore * 10.0) / 10.0);
-        model.addAttribute("maxScoreAchieved", Math.round(maxScoreAchieved * 10.0) / 10.0);
+        model.addAttribute("avgScore", Math.round(avgScore * 100.0) / 100.0);
+        model.addAttribute("maxScoreAchieved", Math.round(maxScoreAchieved * 100.0) / 100.0);
         model.addAttribute("user", user);
         model.addAttribute("activeNav", "cert-exams");
         model.addAttribute("pageTitle", "Kết quả làm bài: " + exam.getTitle() + " | TechEdu");

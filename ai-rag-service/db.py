@@ -82,6 +82,21 @@ def fetch_all_lessons() -> List[Dict[str, Any]]:
             return [dict(r) for r in cur.fetchall()]
 
 
+def fetch_courses_summary() -> List[Dict[str, Any]]:
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT c.id, c.title, c.category, c.level, c.description,
+                       (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lesson_count
+                FROM courses c
+                WHERE COALESCE(UPPER(c.approval_status), 'APPROVED') <> 'REJECTED'
+                ORDER BY c.id ASC
+                """
+            )
+            return [dict(r) for r in cur.fetchall()]
+
+
 def fetch_document(document_id: int) -> Optional[Dict[str, Any]]:
     with get_conn() as conn:
         with conn.cursor() as cur:
@@ -97,9 +112,41 @@ def fetch_all_documents() -> List[Dict[str, Any]]:
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT id, title, file_name, file_path, file_type, description FROM documents WHERE COALESCE(LOWER(file_type), '') <> 'folder' ORDER BY id ASC"
+                """
+                SELECT d.id, d.title, d.file_name, d.file_path, d.file_type, d.description
+                FROM documents d
+                WHERE COALESCE(LOWER(d.file_type), '') <> 'folder'
+                  AND COALESCE(UPPER(d.visibility), 'PUBLIC') = 'PUBLIC'
+                  AND (d.parent_id IS NULL OR EXISTS (SELECT 1 FROM documents p WHERE p.id = d.parent_id))
+                ORDER BY d.id ASC
+                """
             )
             return [dict(r) for r in cur.fetchall()]
+
+
+def cleanup_stale_chunks() -> int:
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                DELETE FROM document_chunks c
+                WHERE (
+                    c.document_id IS NOT NULL
+                    AND NOT EXISTS (
+                        SELECT 1 FROM documents d
+                        WHERE d.id = c.document_id
+                          AND COALESCE(LOWER(d.file_type), '') <> 'folder'
+                          AND COALESCE(UPPER(d.visibility), 'PUBLIC') = 'PUBLIC'
+                          AND (d.parent_id IS NULL OR EXISTS (SELECT 1 FROM documents p WHERE p.id = d.parent_id))
+                    )
+                )
+                OR (
+                    c.lesson_id IS NOT NULL
+                    AND NOT EXISTS (SELECT 1 FROM lessons l WHERE l.id = c.lesson_id)
+                )
+                """
+            )
+            return cur.rowcount or 0
 
 
 def delete_lesson_chunks(lesson_id: int):
@@ -141,17 +188,29 @@ def insert_chunks(rows: List[Dict[str, Any]]):
 
 
 def fetch_chunks(course_id: Optional[int] = None, lesson_id: Optional[int] = None) -> List[Dict[str, Any]]:
+    valid_filter = """
+        (
+            c.document_id IS NULL
+            OR EXISTS (
+                SELECT 1 FROM documents d
+                WHERE d.id = c.document_id
+                  AND COALESCE(LOWER(d.file_type), '') <> 'folder'
+                  AND COALESCE(UPPER(d.visibility), 'PUBLIC') = 'PUBLIC'
+                  AND (d.parent_id IS NULL OR EXISTS (SELECT 1 FROM documents p WHERE p.id = d.parent_id))
+            )
+        )
+    """
     with get_conn() as conn:
         with conn.cursor() as cur:
             if lesson_id is not None:
-                cur.execute("SELECT * FROM document_chunks WHERE lesson_id = %s", (lesson_id,))
+                cur.execute(f"SELECT c.* FROM document_chunks c WHERE c.lesson_id = %s AND {valid_filter}", (lesson_id,))
                 rows = [dict(r) for r in cur.fetchall()]
                 if rows:
                     return rows
             if course_id is not None:
-                cur.execute("SELECT * FROM document_chunks WHERE course_id = %s", (course_id,))
+                cur.execute(f"SELECT c.* FROM document_chunks c WHERE c.course_id = %s AND {valid_filter}", (course_id,))
                 rows = [dict(r) for r in cur.fetchall()]
                 if rows:
                     return rows
-            cur.execute("SELECT * FROM document_chunks")
+            cur.execute(f"SELECT c.* FROM document_chunks c WHERE {valid_filter}")
             return [dict(r) for r in cur.fetchall()]

@@ -1,6 +1,10 @@
 package com.ngoquanghieu.itlearning.service;
 
+import com.ngoquanghieu.itlearning.competency.repository.StudentCompetencyProfileRepository;
 import com.ngoquanghieu.itlearning.entity.*;
+import com.ngoquanghieu.itlearning.entity.entity.LearningPath;
+import com.ngoquanghieu.itlearning.entity.entity.LearningPathStage;
+import com.ngoquanghieu.itlearning.mistake.repository.StudentMistakeRepository;
 import com.ngoquanghieu.itlearning.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,6 +46,18 @@ public class GamificationService {
 
     @Autowired
     private NotificationService notificationService;
+
+    @Autowired(required = false)
+    private LearningPathRepository learningPathRepository;
+
+    @Autowired(required = false)
+    private LearningPathStageRepository learningPathStageRepository;
+
+    @Autowired(required = false)
+    private StudentMistakeRepository studentMistakeRepository;
+
+    @Autowired(required = false)
+    private StudentCompetencyProfileRepository competencyProfileRepository;
 
     // =============================
     // XP CONSTANTS
@@ -105,7 +121,17 @@ public class GamificationService {
 
         // --- Khám phá ---
         new BadgeDef("FIRST_ENROLL",    "Nhà khám phá",          "Đăng ký khóa học đầu tiên",                       "🧭", "#65a30d", "Khám phá", 10),
-        new BadgeDef("ENROLL_3",        "Ham học hỏi",            "Đăng ký 3 khóa học trở lên",                      "📚", "#0d9488", "Khám phá", 30)
+        new BadgeDef("ENROLL_3",        "Ham học hỏi",            "Đăng ký 3 khóa học trở lên",                      "📚", "#0d9488", "Khám phá", 30),
+
+        // --- Lộ trình học tập ---
+        new BadgeDef("PATH_STAGE_1",    "Đúng hướng",             "Hoàn thành một chặng trong lộ trình học tập",     "🗺️", "#ea580c", "Lộ trình học tập", 50),
+
+        // --- Khắc phục lỗi sai ---
+        new BadgeDef("MISTAKE_FIRST_FIXED", "Học từ lỗi sai",     "Khắc phục thành công lỗi sai đầu tiên",           "🛠️", "#2563eb", "Khắc phục lỗi sai", 40),
+        new BadgeDef("MISTAKE_10_FIXED",    "Vượt qua thử thách", "Khắc phục thành công 10 lỗi sai",                 "🛡️", "#7c3aed", "Khắc phục lỗi sai", 120),
+
+        // --- Phát triển năng lực ---
+        new BadgeDef("COMPETENCY_MASTER",   "Làm chủ kiến thức",  "Đạt ngưỡng thành thạo ở một kỹ năng năng lực",    "⭐", "#16a34a", "Phát triển năng lực", 100)
     );
 
     // =============================
@@ -139,8 +165,7 @@ public class GamificationService {
         return userXpLogRepository.findByUserIdOrderByCreatedAtDesc(userId);
     }
 
-    /** Get the learning streak for a user */
-    public int calculateStreak(Long userId) {
+    private Set<LocalDate> collectActiveDates(Long userId) {
         Set<LocalDate> activeDates = new HashSet<>();
 
         List<LessonCompletion> completions = lessonCompletionRepository.findByUserId(userId);
@@ -156,7 +181,12 @@ public class GamificationService {
                 activeDates.add(er.getCompletedAt().toLocalDate());
             }
         }
+        return activeDates;
+    }
 
+    /** Get the learning streak for a user */
+    public int calculateStreak(Long userId) {
+        Set<LocalDate> activeDates = collectActiveDates(userId);
         if (activeDates.isEmpty()) return 0;
 
         LocalDate today = LocalDate.now();
@@ -178,13 +208,56 @@ public class GamificationService {
         return streak;
     }
 
-    /** Get the full badge catalog with user unlock status */
+    /** Get the longest learning streak ever achieved by the user */
+    public int calculateLongestStreak(Long userId) {
+        Set<LocalDate> activeDates = collectActiveDates(userId);
+        if (activeDates.isEmpty()) return 0;
+        List<LocalDate> sorted = new ArrayList<>(activeDates);
+        Collections.sort(sorted);
+
+        int longest = 1;
+        int current = 1;
+        for (int i = 1; i < sorted.size(); i++) {
+            if (sorted.get(i - 1).plusDays(1).equals(sorted.get(i))) {
+                current++;
+                if (current > longest) longest = current;
+            } else {
+                current = 1;
+            }
+        }
+        return longest;
+    }
+
+    /** Get the full badge catalog with user unlock status & real progress */
     public List<Map<String, Object>> getBadgeCatalog(Long userId) {
         Set<String> earnedCodes = new HashSet<>();
         List<UserBadge> userBadges = userBadgeRepository.findByUserId(userId);
         for (UserBadge ub : userBadges) {
             earnedCodes.add(ub.getBadgeCode());
         }
+
+        long lessonCount = lessonCompletionRepository.findByUserId(userId).size();
+        List<Enrollment> enrollments = enrollmentRepository.findByUserId(userId);
+        long enrollCount = enrollments.size();
+        long completedCourses = 0;
+        for (Enrollment e : enrollments) {
+            List<Lesson> courseLessons = lessonRepository.findByCourseIdOrderByOrderIndex(e.getCourseId());
+            List<LessonCompletion> userCompletions = lessonCompletionRepository.findByUserIdAndCourseId(userId, e.getCourseId());
+            if (!courseLessons.isEmpty() && userCompletions.size() >= courseLessons.size()) {
+                completedCourses++;
+            }
+        }
+        List<ExamResult> exams = examResultRepository.findByUserId(userId);
+        long examCount = exams.size();
+        long passedExamCount = exams.stream()
+                .filter(er -> Boolean.TRUE.equals(er.getIsPassed()))
+                .map(ExamResult::getExamId)
+                .distinct()
+                .count();
+        int bestStreak = Math.max(calculateStreak(userId), calculateLongestStreak(userId));
+        long completedStages = countCompletedStages(userId);
+        long resolvedMistakes = countResolvedMistakes(userId);
+        long proficientSkills = countProficientSkills(userId);
 
         List<Map<String, Object>> catalog = new ArrayList<>();
         for (BadgeDef def : ALL_BADGES) {
@@ -196,10 +269,21 @@ public class GamificationService {
             item.put("color", def.color);
             item.put("category", def.category);
             item.put("xpReward", def.xpReward);
-            item.put("earned", earnedCodes.contains(def.code));
+            boolean isEarned = earnedCodes.contains(def.code);
+            item.put("earned", isEarned);
 
-            // Find earned timestamp if earned
-            if (earnedCodes.contains(def.code)) {
+            long[] prog = resolveBadgeProgress(def.code, lessonCount, completedCourses, examCount, passedExamCount,
+                    bestStreak, enrollCount, completedStages, resolvedMistakes, proficientSkills, isEarned);
+            if (prog != null) {
+                long cur = Math.min(prog[0], prog[1]);
+                long tgt = prog[1];
+                int pct = tgt > 0 ? (int) Math.min(100, Math.round(cur * 100.0 / tgt)) : 0;
+                item.put("currentValue", cur);
+                item.put("targetValue", tgt);
+                item.put("progressPercent", pct);
+            }
+
+            if (isEarned) {
                 for (UserBadge ub : userBadges) {
                     if (ub.getBadgeCode().equals(def.code)) {
                         item.put("earnedAt", ub.getEarnedAt());
@@ -210,6 +294,56 @@ public class GamificationService {
             catalog.add(item);
         }
         return catalog;
+    }
+
+    private long[] resolveBadgeProgress(String code, long lessons, long courses, long exams, long passedExams,
+                                        int bestStreak, long enrolls, long stages, long resolvedMistakes,
+                                        long proficientSkills, boolean earned) {
+        return switch (code) {
+            case "FIRST_LESSON" -> new long[]{lessons, 1};
+            case "LESSON_10" -> new long[]{lessons, 10};
+            case "LESSON_25" -> new long[]{lessons, 25};
+            case "LESSON_50" -> new long[]{lessons, 50};
+            case "COURSE_COMPLETE" -> new long[]{courses, 1};
+            case "FIRST_EXAM" -> new long[]{exams, 1};
+            case "EXAM_PASS" -> new long[]{passedExams, 1};
+            case "EXAM_5_PASS" -> new long[]{passedExams, 5};
+            case "EXAM_PERFECT" -> new long[]{earned ? 1 : 0, 1};
+            case "STREAK_3" -> new long[]{bestStreak, 3};
+            case "STREAK_7" -> new long[]{bestStreak, 7};
+            case "STREAK_14" -> new long[]{bestStreak, 14};
+            case "STREAK_30" -> new long[]{bestStreak, 30};
+            case "FIRST_ENROLL" -> new long[]{enrolls, 1};
+            case "ENROLL_3" -> new long[]{enrolls, 3};
+            case "PATH_STAGE_1" -> new long[]{stages, 1};
+            case "MISTAKE_FIRST_FIXED" -> new long[]{resolvedMistakes, 1};
+            case "MISTAKE_10_FIXED" -> new long[]{resolvedMistakes, 10};
+            case "COMPETENCY_MASTER" -> new long[]{proficientSkills, 1};
+            default -> null;
+        };
+    }
+
+    private long countCompletedStages(Long userId) {
+        if (learningPathRepository == null || learningPathStageRepository == null) return 0;
+        return learningPathRepository.findFirstByUserIdOrderByUpdatedAtDesc(userId)
+                .map(p -> learningPathStageRepository.findByPathIdOrderByStageOrderAsc(p.getId()).stream()
+                        .filter(st -> "COMPLETED".equalsIgnoreCase(st.getStatus()))
+                        .count())
+                .orElse(0L);
+    }
+
+    private long countResolvedMistakes(Long userId) {
+        if (studentMistakeRepository == null) return 0;
+        return studentMistakeRepository.findByUserIdOrderByLastOccurredAtDesc(userId).stream()
+                .filter(m -> "RESOLVED".equalsIgnoreCase(m.getStatus()))
+                .count();
+    }
+
+    private long countProficientSkills(Long userId) {
+        if (competencyProfileRepository == null) return 0;
+        return competencyProfileRepository.findByUserId(userId)
+                .map(p -> p.getProficientOrAboveCount() != null ? p.getProficientOrAboveCount().longValue() : 0L)
+                .orElse(0L);
     }
 
     /** Get XP leaderboard with user info */
@@ -518,6 +652,21 @@ public class GamificationService {
 
         // Streak badges
         checkStreakBadges(userId, newBadgeCodes);
+
+        // Learning Path, Mistake Notebook & Competency badges
+        if (countCompletedStages(userId) >= 1 && awardBadge(userId, "PATH_STAGE_1")) {
+            newBadgeCodes.add("PATH_STAGE_1");
+        }
+        long resolvedMistakes = countResolvedMistakes(userId);
+        if (resolvedMistakes >= 1 && awardBadge(userId, "MISTAKE_FIRST_FIXED")) {
+            newBadgeCodes.add("MISTAKE_FIRST_FIXED");
+        }
+        if (resolvedMistakes >= 10 && awardBadge(userId, "MISTAKE_10_FIXED")) {
+            newBadgeCodes.add("MISTAKE_10_FIXED");
+        }
+        if (countProficientSkills(userId) >= 1 && awardBadge(userId, "COMPETENCY_MASTER")) {
+            newBadgeCodes.add("COMPETENCY_MASTER");
+        }
 
         return newBadgeCodes;
     }

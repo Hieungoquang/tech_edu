@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
@@ -183,16 +183,16 @@ export default function ChallengeSolvePage() {
     <MainLayout hideFooter hideAi>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 42%) minmax(0, 58%)', height: 'calc(100vh - 68px)', overflow: 'hidden', background: '#1e1f29' }}>
         {/* Left Pane: Problem Description */}
-        <div style={{ background: '#fff', borderRight: '1px solid #dbeafe', display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'auto' }}>
+        <div style={{ background: '#fff', borderRight: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'auto' }}>
           <div style={{ padding: '18px 22px', borderBottom: '1px solid #edf6ff' }}>
             <div style={{ marginBottom: 8 }}>
-              <Link to="/practice?tab=challenges" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#2563eb', fontWeight: 600, textDecoration: 'none', fontSize: 13 }}>
+              <Link to="/practice?tab=challenges" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#111111', fontWeight: 600, textDecoration: 'none', fontSize: 13 }}>
                 <i className="fa-solid fa-arrow-left" /> Quay lại Luyện tập
               </Link>
             </div>
-            <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#0c4a6e', margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#111111', margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span>{challenge.title}</span>
-              {isSolved && <i className="fa-solid fa-circle-check" style={{ color: '#0ea5e9', fontSize: '1.2rem' }} title="Đã hoàn thành" />}
+              {isSolved && <i className="fa-solid fa-circle-check" style={{ color: '#fb923c', fontSize: '1.2rem' }} title="Đã hoàn thành" />}
             </h1>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <span
@@ -201,8 +201,8 @@ export default function ChallengeSolvePage() {
                   borderRadius: 99,
                   fontSize: 12,
                   fontWeight: 700,
-                  background: challenge.difficulty === 'EASY' ? '#f0f7ff' : challenge.difficulty === 'MEDIUM' ? '#fffbeb' : '#fee2e2',
-                  color: challenge.difficulty === 'EASY' ? '#0284c7' : challenge.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
+                  background: challenge.difficulty === 'EASY' ? '#fff7ed' : challenge.difficulty === 'MEDIUM' ? '#fffbeb' : '#fee2e2',
+                  color: challenge.difficulty === 'EASY' ? '#fb923c' : challenge.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
                 }}
               >
                 {challenge.difficulty === 'EASY' ? 'Dễ' : challenge.difficulty === 'MEDIUM' ? 'Trung bình' : 'Khó'}
@@ -223,7 +223,7 @@ export default function ChallengeSolvePage() {
             {challenge.inputFormat && (
               <>
                 <div style={{ fontSize: 12.5, fontWeight: 700, textTransform: 'uppercase', color: '#527a9a', margin: '16px 0 6px' }}>Định dạng Input</div>
-                <div style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 8, padding: '10px 14px', whiteSpace: 'pre-wrap', fontSize: 13.5 }}>
+                <div style={{ background: '#fff7ed', border: '1px solid #e5e7eb', borderRadius: 8, padding: '10px 14px', whiteSpace: 'pre-wrap', fontSize: 13.5 }}>
                   {challenge.inputFormat}
                 </div>
               </>
@@ -232,7 +232,7 @@ export default function ChallengeSolvePage() {
             {challenge.outputFormat && (
               <>
                 <div style={{ fontSize: 12.5, fontWeight: 700, textTransform: 'uppercase', color: '#527a9a', margin: '16px 0 6px' }}>Định dạng Output</div>
-                <div style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 8, padding: '10px 14px', whiteSpace: 'pre-wrap', fontSize: 13.5 }}>
+                <div style={{ background: '#fff7ed', border: '1px solid #e5e7eb', borderRadius: 8, padding: '10px 14px', whiteSpace: 'pre-wrap', fontSize: 13.5 }}>
                   {challenge.outputFormat}
                 </div>
               </>
@@ -241,7 +241,7 @@ export default function ChallengeSolvePage() {
             {challenge.constraintsText && (
               <>
                 <div style={{ fontSize: 12.5, fontWeight: 700, textTransform: 'uppercase', color: '#527a9a', margin: '16px 0 6px' }}>Ràng buộc</div>
-                <div style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 8, padding: '10px 14px', whiteSpace: 'pre-wrap', fontSize: 13.5 }}>
+                <div style={{ background: '#fff7ed', border: '1px solid #e5e7eb', borderRadius: 8, padding: '10px 14px', whiteSpace: 'pre-wrap', fontSize: 13.5 }}>
                   {challenge.constraintsText}
                 </div>
               </>
@@ -254,11 +254,11 @@ export default function ChallengeSolvePage() {
                 </div>
                 {publicTests.map((tc, idx) => (
                   <div key={tc.id || idx} style={{ background: '#edf6ff', borderRadius: 8, padding: 12, marginBottom: 12, fontFamily: 'Consolas, monospace', fontSize: 13 }}>
-                    <div style={{ fontWeight: 700, color: '#0369a1', marginBottom: 4 }}>Ví dụ #{idx + 1}</div>
+                    <div style={{ fontWeight: 700, color: '#f97316', marginBottom: 4 }}>Ví dụ #{idx + 1}</div>
                     <div style={{ fontWeight: 600, color: '#2b5b7c', fontSize: 12 }}>Input:</div>
-                    <pre style={{ margin: '2px 0 8px', whiteSpace: 'pre-wrap', color: '#0c4a6e' }}>{tc.input || '(trống)'}</pre>
+                    <pre style={{ margin: '2px 0 8px', whiteSpace: 'pre-wrap', color: '#111111' }}>{tc.input || '(trống)'}</pre>
                     <div style={{ fontWeight: 600, color: '#2b5b7c', fontSize: 12 }}>Output:</div>
-                    <pre style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap', color: '#0c4a6e' }}>{tc.expectedOutput || '(trống)'}</pre>
+                    <pre style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap', color: '#111111' }}>{tc.expectedOutput || '(trống)'}</pre>
                   </div>
                 ))}
               </>
@@ -306,7 +306,7 @@ export default function ChallengeSolvePage() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={running || submitting}
-                style={{ background: '#38bdf8', color: '#0c4a6e', border: 'none', padding: '7px 18px', borderRadius: 6, fontWeight: 800, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ background: '#fdba74', color: '#111111', border: 'none', padding: '7px 18px', borderRadius: 6, fontWeight: 800, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <i className={`fa-solid ${submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
                 {submitting ? 'Đang chấm...' : 'Nộp bài'}
@@ -356,7 +356,7 @@ export default function ChallengeSolvePage() {
                     color: consoleTab === t.key ? '#f8f8f2' : '#94a3b8',
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: `2px solid ${consoleTab === t.key ? '#38bdf8' : 'transparent'}`,
+                    borderBottom: `2px solid ${consoleTab === t.key ? '#fdba74' : 'transparent'}`,
                     cursor: 'pointer',
                     fontWeight: consoleTab === t.key ? 700 : 500,
                   }}
@@ -380,7 +380,7 @@ export default function ChallengeSolvePage() {
                         <span>Passed: <b>{judgeResult.passed}/{judgeResult.total}</b></span>
                       )}
                       {judgeResult.score > 0 && (
-                        <span>Điểm: <b style={{ color: '#38bdf8' }}>{judgeResult.score}</b></span>
+                        <span>Điểm: <b style={{ color: '#fdba74' }}>{judgeResult.score}</b></span>
                       )}
                       <span>Max time: <b>{judgeResult.maxRuntimeMs}ms</b></span>
                     </div>
@@ -466,7 +466,7 @@ export default function ChallengeSolvePage() {
                           <td style={{ padding: '6px 8px' }}>{s.language}</td>
                           <td style={{ padding: '6px 8px', color: s.status === 'ACCEPTED' ? '#6ee7b7' : '#fca5a5', fontWeight: 700 }}>{s.status}</td>
                           <td style={{ padding: '6px 8px' }}>{s.passedCount}/{s.totalCount}</td>
-                          <td style={{ padding: '6px 8px', color: '#38bdf8', fontWeight: 700 }}>{s.score}</td>
+                          <td style={{ padding: '6px 8px', color: '#fdba74', fontWeight: 700 }}>{s.score}</td>
                         </tr>
                       ))}
                     </tbody>

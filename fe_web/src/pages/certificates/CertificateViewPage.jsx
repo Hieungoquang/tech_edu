@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -79,9 +79,9 @@ export default function CertificateViewPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f0f7ff', color: '#0c4a6e' }}>
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#fff7ed', color: '#111111' }}>
         <div style={{ textAlign: 'center' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#0ea5e9' }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#fb923c' }} />
           <p>Đang tải chứng chỉ số...</p>
         </div>
       </div>
@@ -90,9 +90,9 @@ export default function CertificateViewPage() {
 
   if (!cert) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f0f7ff', padding: 20 }}>
-        <div style={{ background: '#fff', padding: 36, borderRadius: 16, textAlign: 'center', maxWidth: 460, border: '1px solid #dbeafe' }}>
-          <h2 style={{ color: '#0c4a6e', marginTop: 0 }}>Không tìm thấy chứng chỉ</h2>
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#fff7ed', padding: 20 }}>
+        <div style={{ background: '#fff', padding: 36, borderRadius: 16, textAlign: 'center', maxWidth: 460, border: '1px solid #e5e7eb' }}>
+          <h2 style={{ color: '#111111', marginTop: 0 }}>Không tìm thấy chứng chỉ</h2>
           <p style={{ color: '#527a9a' }}>Mã chứng chỉ "{lookup}" không tồn tại trên hệ thống.</p>
           <Link to="/certificates" className="btn btn-primary" style={{ textDecoration: 'none' }}>
             Quay lại Chứng chỉ của tôi
@@ -111,7 +111,7 @@ export default function CertificateViewPage() {
             <i className="fa-solid fa-arrow-left" /> Chứng chỉ của tôi
           </Link>
           <span style={{ color: '#527a9a', fontSize: 13 }}>
-            Mã số: <b style={{ color: '#38bdf8', fontFamily: 'monospace' }}>{cert.certificateCode}</b>
+            Mã số: <b style={{ color: '#fdba74', fontFamily: 'monospace' }}>{cert.certificateCode}</b>
           </span>
         </div>
 
@@ -124,7 +124,7 @@ export default function CertificateViewPage() {
             {copied ? 'Đã sao chép link!' : 'Sao chép link xác thực'}
           </button>
           <Link to={`/certificates/verify/${cert.certificateCode}`} className="btn-cert-action btn-cert-secondary">
-            <i className="fa-solid fa-shield-halved" style={{ color: '#0284c7' }} /> Kiểm tra xác thực QR
+            <i className="fa-solid fa-shield-halved" style={{ color: '#fb923c' }} /> Kiểm tra xác thực QR
           </Link>
         </div>
       </div>
@@ -166,11 +166,11 @@ export default function CertificateViewPage() {
 
               <div className="cert-meta-badges">
                 <div className="cert-meta-badge">
-                  <i className="fa-solid fa-folder-open" style={{ color: '#0ea5e9' }} />
+                  <i className="fa-solid fa-folder-open" style={{ color: '#fb923c' }} />
                   <span>Chuyên đề: {cert.courseCategory}</span>
                 </div>
                 <div className="cert-meta-badge">
-                  <i className="fa-solid fa-layer-group" style={{ color: '#2563eb' }} />
+                  <i className="fa-solid fa-layer-group" style={{ color: '#111111' }} />
                   <span>Cấp độ: {cert.courseLevel}</span>
                 </div>
                 <div className="cert-meta-badge highlight">
@@ -178,7 +178,7 @@ export default function CertificateViewPage() {
                   <span>Xếp loại: {cert.grade}</span>
                 </div>
                 <div className="cert-meta-badge">
-                  <i className="fa-solid fa-circle-check" style={{ color: '#0284c7' }} />
+                  <i className="fa-solid fa-circle-check" style={{ color: '#fb923c' }} />
                   <span>
                     Tiến độ: {cert.completedLessonsCount}/{cert.totalLessonsCount} bài học (100%)
                   </span>
@@ -190,8 +190,8 @@ export default function CertificateViewPage() {
                   <div className="cert-sign-role">HỘI ĐỒNG ĐÀO TẠO TECHEDU</div>
                   <div className="cert-sign-date">Ngày cấp: {formatDate(cert.issueDate)}</div>
                   <svg className="cert-signature-img" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20,40 Q40,10 65,35 T110,25 T155,45 T180,20" fill="none" stroke="#0c4a6e" strokeWidth="2.5" strokeLinecap="round" />
-                    <path d="M45,30 Q90,50 140,25" fill="none" stroke="#0c4a6e" strokeWidth="1.8" strokeLinecap="round" />
+                    <path d="M20,40 Q40,10 65,35 T110,25 T155,45 T180,20" fill="none" stroke="#111111" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d="M45,30 Q90,50 140,25" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
                   </svg>
                   <div className="cert-sign-name">{cert.issuerName}</div>
                 </div>

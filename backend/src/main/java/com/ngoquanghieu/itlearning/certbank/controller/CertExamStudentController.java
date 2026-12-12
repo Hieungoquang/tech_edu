@@ -1,9 +1,7 @@
 package com.ngoquanghieu.itlearning.certbank.controller;
 
-import com.ngoquanghieu.itlearning.certbank.CertConstants;
 import com.ngoquanghieu.itlearning.certbank.entity.CertExam;
 import com.ngoquanghieu.itlearning.certbank.entity.ExamAttempt;
-import com.ngoquanghieu.itlearning.certbank.entity.Subject;
 import com.ngoquanghieu.itlearning.certbank.repository.CertExamRepository;
 import com.ngoquanghieu.itlearning.certbank.repository.ExamAttemptRepository;
 import com.ngoquanghieu.itlearning.certbank.repository.SubjectRepository;

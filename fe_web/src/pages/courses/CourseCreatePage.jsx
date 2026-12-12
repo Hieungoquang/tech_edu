@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import api from '../../api/client';
@@ -78,7 +78,7 @@ export default function CourseCreatePage() {
         <div className="container" style={{ maxWidth: 760 }}>
           <div className="card" style={{ padding: '36px 32px' }}>
             <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 20px' }}>
-              <i className="fa-solid fa-folder-plus" style={{ color: '#0ea5e9', marginRight: 8 }} />
+              <i className="fa-solid fa-folder-plus" style={{ color: '#fb923c', marginRight: 8 }} />
               Đăng khóa học mới
             </h2>
 

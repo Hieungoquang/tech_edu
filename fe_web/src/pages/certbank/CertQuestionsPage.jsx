@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -34,6 +34,14 @@ export default function CertQuestionsPage() {
   // Bulk select
   const [selectedIds, setSelectedIds] = useState([]);
 
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+
+  // Row action menu & detail modal
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [detailQuestion, setDetailQuestion] = useState(null);
+
   // Create / Edit modal
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -56,6 +64,7 @@ export default function CertQuestionsPage() {
   const [importPreview, setImportPreview] = useState(null);
   const [importFileName, setImportFileName] = useState('');
   const [importTargetSubId, setImportTargetSubId] = useState('');
+  const [importNewSubjectName, setImportNewSubjectName] = useState('');
   const [importing, setImporting] = useState(false);
 
   const loadQuestions = useCallback(async (overrideSubId) => {
@@ -77,6 +86,7 @@ export default function CertQuestionsPage() {
       }
       setTopics(res.data.topics || []);
       setQuestions(res.data.questions || []);
+      setCurrentPage(1);
       setStats(res.data.stats || { totalSubjectCount: 0, easyCount: 0, mediumCount: 0, hardCount: 0 });
       setSelectedIds([]);
     } catch (err) {
@@ -89,6 +99,13 @@ export default function CertQuestionsPage() {
   useEffect(() => {
     loadQuestions();
   }, [loadQuestions]);
+
+  useEffect(() => {
+    if (openMenuId === null) return undefined;
+    const handleOutside = () => setOpenMenuId(null);
+    document.addEventListener('click', handleOutside);
+    return () => document.removeEventListener('click', handleOutside);
+  }, [openMenuId]);
 
   const handleSubjectTab = (subId) => {
     setActiveSubjectId(String(subId));
@@ -119,6 +136,23 @@ export default function CertQuestionsPage() {
       topicId: q.topicId ? String(q.topicId) : '',
       newTopicName: '',
       content: q.content || '',
+      type: q.type || 'SINGLE_CHOICE',
+      difficulty: q.difficulty || 'EASY',
+      score: q.score ?? 10,
+      explanation: q.explanation || '',
+      options: (q.options && q.options.length >= 2)
+        ? q.options.map((o) => ({ content: o.content || '', isCorrect: !!o.isCorrect }))
+        : DEFAULT_OPTIONS.map((o) => ({ ...o })),
+    });
+    setShowModal(true);
+  };
+
+  const openDuplicate = (q) => {
+    setEditingId(null);
+    setForm({
+      topicId: q.topicId ? String(q.topicId) : '',
+      newTopicName: '',
+      content: `${q.content || ''} (Bản sao)`,
       type: q.type || 'SINGLE_CHOICE',
       difficulty: q.difficulty || 'EASY',
       score: q.score ?? 10,
@@ -203,6 +237,16 @@ export default function CertQuestionsPage() {
 
   const handleImportPreview = async (e) => {
     e.preventDefault();
+    const isNewSubject = importTargetSubId === '__NEW__' || subjects.length === 0;
+    const targetSubId = isNewSubject ? '' : (importTargetSubId || activeSubjectId);
+    if (!isNewSubject && !targetSubId) {
+      toast.warning('Vui lòng chọn Môn học đích trước khi phân tích tệp.');
+      return;
+    }
+    if (isNewSubject && !importNewSubjectName.trim()) {
+      toast.warning('Vui lòng nhập tên môn học mới trước khi phân tích tệp.');
+      return;
+    }
     if (!importFile) {
       toast.warning('Vui lòng chọn tệp để import.');
       return;
@@ -211,15 +255,20 @@ export default function CertQuestionsPage() {
     try {
       const fd = new FormData();
       fd.append('file', importFile);
-      fd.append('subjectId', importTargetSubId || activeSubjectId);
+      if (targetSubId) fd.append('subjectId', targetSubId);
+      if (isNewSubject && importNewSubjectName.trim()) fd.append('newSubjectName', importNewSubjectName.trim());
       fd.append('directCommit', String(importDirect));
       const res = await api.post('/api/web/certbank/questions/import/preview', fd);
+      if (res.data?.subjectId) {
+        setImportTargetSubId(String(res.data.subjectId));
+      }
       if (res.data.directCommitted) {
         toast.success(res.data.message || 'Import trực tiếp thành công!');
         setShowImport(false);
         setImportFile(null);
         setImportPreview(null);
-        loadQuestions();
+        setImportNewSubjectName('');
+        loadQuestions(res.data?.subjectId || targetSubId);
       } else {
         setImportPreview(res.data.preview);
         setImportFileName(res.data.fileName || importFile.name);
@@ -264,8 +313,8 @@ export default function CertQuestionsPage() {
     <Layout title="Ngân hàng Câu hỏi Trắc nghiệm">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 22, color: '#0c4a6e' }}>
-            <i className="fa-solid fa-layer-group" style={{ color: '#0ea5e9', marginRight: 8 }} />
+          <h2 style={{ margin: 0, fontSize: 22, color: '#111111' }}>
+            <i className="fa-solid fa-layer-group" style={{ color: '#fb923c', marginRight: 8 }} />
             Ngân hàng Câu hỏi Trắc nghiệm
           </h2>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: 14 }}>
@@ -308,9 +357,9 @@ export default function CertQuestionsPage() {
               style={{
                 padding: '9px 18px',
                 borderRadius: 10,
-                border: active ? '1.5px solid #0284c7' : '1px solid #cbd5e1',
-                background: active ? '#e0f2fe' : '#fff',
-                color: active ? '#0369a1' : '#334155',
+                border: active ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
+                background: active ? '#ffedd5' : '#fff',
+                color: active ? '#f97316' : '#334155',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
@@ -323,9 +372,9 @@ export default function CertQuestionsPage() {
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
-        <div style={{ background: '#fff', padding: 14, borderRadius: 10, border: '1px solid #dbeafe' }}>
+        <div style={{ background: '#fff', padding: 14, borderRadius: 10, border: '1px solid #e5e7eb' }}>
           <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>TỔNG CÂU HỎI</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: '#0c4a6e' }}>{stats.totalSubjectCount}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: '#111111' }}>{stats.totalSubjectCount}</div>
         </div>
         <div style={{ background: '#fff', padding: 14, borderRadius: 10, border: '1px solid #bbf7d0' }}>
           <div style={{ fontSize: 12, color: '#15803d', fontWeight: 700 }}>DỄ</div>
@@ -373,9 +422,9 @@ export default function CertQuestionsPage() {
       </div>
 
       {/* Questions Table */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #dbeafe', overflowX: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 820, textAlign: 'left', fontSize: 14 }}>
-          <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #dbeafe' }}>
+          <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
             <tr>
               <th style={{ padding: '10px 14px', width: 40 }}>
                 <input type="checkbox" checked={selectedIds.length > 0 && selectedIds.length === questions.filter((q) => q.canModify).length} onChange={toggleSelectAll} />
@@ -393,7 +442,10 @@ export default function CertQuestionsPage() {
             ) : questions.length === 0 ? (
               <tr><td colSpan={6} style={{ padding: 32, textAlign: 'center', color: '#64748b' }}>Chưa có câu hỏi nào.</td></tr>
             ) : (
-              questions.map((q) => (
+              (() => {
+                const startIdx = (Math.min(currentPage, Math.max(1, Math.ceil(questions.length / pageSize))) - 1) * pageSize;
+                return questions.slice(startIdx, startIdx + pageSize);
+              })().map((q) => (
                 <tr key={q.id} style={{ borderBottom: '1px solid #edf6ff', verticalAlign: 'top' }}>
                   <td style={{ padding: '12px 14px' }}>
                     {q.canModify && (
@@ -405,7 +457,7 @@ export default function CertQuestionsPage() {
                     )}
                   </td>
                   <td style={{ padding: '12px 14px' }}>
-                    <div style={{ fontWeight: 700, color: '#0c4a6e', marginBottom: 6 }}>{q.content}</div>
+                    <div style={{ fontWeight: 700, color: '#111111', marginBottom: 6 }}>{q.content}</div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 4, fontSize: 13 }}>
                       {(q.options || []).map((o) => (
                         <div key={o.id} style={{ color: o.isCorrect ? '#047857' : '#475569', fontWeight: o.isCorrect ? 700 : 400 }}>
@@ -421,18 +473,70 @@ export default function CertQuestionsPage() {
                     </span>
                     <div style={{ fontSize: 11, color: '#64748b' }}>{q.typeLabel}</div>
                   </td>
-                  <td style={{ padding: '12px 14px', fontWeight: 800, color: '#0284c7' }}>{q.correctLetters}</td>
-                  <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                    {q.canModify && (
-                      <div style={{ display: 'inline-flex', gap: 6 }}>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => openEdit(q)} title="Sửa">
-                          <i className="fa-solid fa-pen" />
-                        </button>
-                        <button type="button" className="btn btn-outline btn-sm" style={{ color: '#ef4444', borderColor: '#fecaca' }} onClick={() => handleDelete(q)} title="Xóa">
-                          <i className="fa-solid fa-trash" />
-                        </button>
-                      </div>
-                    )}
+                  <td style={{ padding: '12px 14px', fontWeight: 800, color: '#fb923c' }}>{q.correctLetters}</td>
+                  <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap', position: 'relative' }}>
+                    <div style={{ display: 'inline-block', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        title="Thao tác"
+                        onClick={() => setOpenMenuId((prev) => (prev === q.id ? null : q.id))}
+                        style={{ minWidth: 34, padding: '4px 9px' }}
+                      >
+                        <i className="fa-solid fa-ellipsis-vertical" />
+                      </button>
+                      {openMenuId === q.id && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            right: 0,
+                            top: 'calc(100% + 4px)',
+                            minWidth: 175,
+                            background: '#fff',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: 10,
+                            boxShadow: '0 10px 25px rgba(15, 23, 42, 0.12)',
+                            zIndex: 50,
+                            padding: 6,
+                            textAlign: 'left',
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => { setDetailQuestion(q); setOpenMenuId(null); }}
+                            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: 'none', background: 'transparent', borderRadius: 7, cursor: 'pointer', fontSize: 13, color: '#0f172a' }}
+                          >
+                            <i className="fa-regular fa-eye" style={{ width: 14, color: '#2563eb' }} /> Xem chi tiết
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { openDuplicate(q); setOpenMenuId(null); }}
+                            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: 'none', background: 'transparent', borderRadius: 7, cursor: 'pointer', fontSize: 13, color: '#0f172a' }}
+                          >
+                            <i className="fa-regular fa-copy" style={{ width: 14, color: '#7c3aed' }} /> Nhân bản câu hỏi
+                          </button>
+                          {q.canModify && (
+                            <>
+                              <div style={{ height: 1, background: '#f1f5f9', margin: '4px 0' }} />
+                              <button
+                                type="button"
+                                onClick={() => { openEdit(q); setOpenMenuId(null); }}
+                                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: 'none', background: 'transparent', borderRadius: 7, cursor: 'pointer', fontSize: 13, color: '#0f172a' }}
+                              >
+                                <i className="fa-solid fa-pen" style={{ width: 14, color: '#ea580c' }} /> Chỉnh sửa
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => { setOpenMenuId(null); handleDelete(q); }}
+                                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: 'none', background: 'transparent', borderRadius: 7, cursor: 'pointer', fontSize: 13, color: '#dc2626' }}
+                              >
+                                <i className="fa-solid fa-trash" style={{ width: 14 }} /> Xóa câu hỏi
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -440,6 +544,125 @@ export default function CertQuestionsPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Bar */}
+      {!loading && questions.length > 0 && (() => {
+        const totalPages = Math.max(1, Math.ceil(questions.length / pageSize));
+        const safePage = Math.min(currentPage, totalPages);
+        const startItem = (safePage - 1) * pageSize + 1;
+        const endItem = Math.min(safePage * pageSize, questions.length);
+
+        const pageNumbers = [];
+        for (let p = 1; p <= totalPages; p += 1) {
+          if (p === 1 || p === totalPages || Math.abs(p - safePage) <= 2) {
+            pageNumbers.push(p);
+          } else if (pageNumbers[pageNumbers.length - 1] !== '...') {
+            pageNumbers.push('...');
+          }
+        }
+
+        return (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginTop: 14, padding: '10px 14px', background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', fontSize: 13.5 }}>
+            <div style={{ color: '#475569' }}>
+              Hiển thị <b>{startItem}–{endItem}</b> trong tổng số <b>{questions.length}</b> câu hỏi
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <select
+                value={pageSize}
+                onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
+                style={{ padding: '5px 8px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13 }}
+              >
+                <option value={10}>10 / trang</option>
+                <option value={15}>15 / trang</option>
+                <option value={25}>25 / trang</option>
+                <option value={50}>50 / trang</option>
+              </select>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage(safePage - 1)}
+              >
+                <i className="fa-solid fa-chevron-left" />
+              </button>
+              {pageNumbers.map((p, i) => (
+                p === '...' ? (
+                  <span key={`dots-${i}`} style={{ padding: '0 4px', color: '#64748b' }}>...</span>
+                ) : (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`btn btn-sm ${p === safePage ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setCurrentPage(p)}
+                  >
+                    {p}
+                  </button>
+                )
+              ))}
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage(safePage + 1)}
+              >
+                <i className="fa-solid fa-chevron-right" />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Question Detail Modal */}
+      {detailQuestion && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          onClick={() => setDetailQuestion(null)}
+        >
+          <div style={{ background: '#fff', borderRadius: 14, width: '100%', maxWidth: 620, maxHeight: '88vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h3 style={{ margin: 0 }}>Chi tiết câu hỏi #{detailQuestion.id}</h3>
+              <button type="button" onClick={() => setDetailQuestion(null)} style={{ border: 'none', background: 'none', fontSize: 22, cursor: 'pointer' }}>&times;</button>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12, fontSize: 12.5 }}>
+              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#eff6ff', color: '#1d4ed8', fontWeight: 700 }}>{detailQuestion.topicName || 'Chung'}</span>
+              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f1f5f9', color: '#475569', fontWeight: 700 }}>{detailQuestion.difficultyLabel}</span>
+              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#fff7ed', color: '#c2410c', fontWeight: 700 }}>{detailQuestion.typeLabel}</span>
+            </div>
+            <div style={{ fontWeight: 700, fontSize: 15.5, color: '#0f172a', marginBottom: 14, lineHeight: 1.5 }}>{detailQuestion.content}</div>
+            <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
+              {(detailQuestion.options || []).map((o) => (
+                <div
+                  key={o.id}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    border: o.isCorrect ? '1px solid #86efac' : '1px solid #e2e8f0',
+                    background: o.isCorrect ? '#ecfdf5' : '#f8fafc',
+                    color: o.isCorrect ? '#065f46' : '#334155',
+                    fontWeight: o.isCorrect ? 700 : 400,
+                    fontSize: 14,
+                  }}
+                >
+                  {o.letter}. {o.content}
+                </div>
+              ))}
+            </div>
+            {detailQuestion.explanation && (
+              <div style={{ padding: 12, borderRadius: 8, background: '#fffbeb', border: '1px solid #fde68a', fontSize: 13.5, color: '#92400e', marginBottom: 14 }}>
+                <strong>Giải thích:</strong> {detailQuestion.explanation}
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn btn-outline" onClick={() => setDetailQuestion(null)}>Đóng</button>
+              {detailQuestion.canModify && (
+                <button type="button" className="btn btn-primary" onClick={() => { const q = detailQuestion; setDetailQuestion(null); openEdit(q); }}>
+                  Chỉnh sửa
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create / Edit Question Modal */}
       {showModal && (
@@ -555,7 +778,7 @@ export default function CertQuestionsPage() {
           <div style={{ background: '#fff', borderRadius: 14, width: '100%', maxWidth: importPreview ? 900 : 520, maxHeight: '90vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h3 style={{ margin: 0 }}>
-                <i className="fa-solid fa-file-import" style={{ color: '#0ea5e9', marginRight: 8 }} />
+                <i className="fa-solid fa-file-import" style={{ color: '#fb923c', marginRight: 8 }} />
                 {importPreview ? `Xem trước Import: ${importFileName}` : 'Import Câu hỏi từ File'}
               </h3>
               <button type="button" onClick={() => setShowImport(false)} style={{ border: 'none', background: 'none', fontSize: 22, cursor: 'pointer' }}>&times;</button>
@@ -565,9 +788,26 @@ export default function CertQuestionsPage() {
               <form onSubmit={handleImportPreview}>
                 <div style={{ marginBottom: 12 }}>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Môn học đích</label>
-                  <select value={importTargetSubId} onChange={(e) => setImportTargetSubId(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}>
-                    {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
+                  {subjects.length > 0 && (
+                    <select
+                      value={importTargetSubId || ''}
+                      onChange={(e) => setImportTargetSubId(e.target.value)}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', marginBottom: importTargetSubId === '__NEW__' ? 8 : 0 }}
+                    >
+                      <option value="">-- Chọn môn học --</option>
+                      {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      <option value="__NEW__">+ Nhập tên môn học mới...</option>
+                    </select>
+                  )}
+                  {(subjects.length === 0 || importTargetSubId === '__NEW__') && (
+                    <input
+                      type="text"
+                      value={importNewSubjectName}
+                      onChange={(e) => setImportNewSubjectName(e.target.value)}
+                      placeholder="Nhập tên môn học (VD: Tin học cơ bản)"
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                    />
+                  )}
                 </div>
                 <div style={{ marginBottom: 12 }}>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Chọn tệp (.xlsx, .xls, .csv, .docx, .pdf, .txt)</label>
@@ -608,17 +848,53 @@ export default function CertQuestionsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {(importPreview.rows || []).map((r) => (
-                        <tr key={r.rowNum} style={{ borderBottom: '1px solid #f1f5f9', background: r.hasError ? '#fef2f2' : '#fff' }}>
-                          <td style={{ padding: 8 }}>{r.rowNum}</td>
-                          <td style={{ padding: 8 }}>{r.content}</td>
-                          <td style={{ padding: 8, fontWeight: 700 }}>{r.answer}</td>
-                          <td style={{ padding: 8 }}>{r.difficultyStr}</td>
-                          <td style={{ padding: 8, color: r.hasError ? '#dc2626' : '#059669', fontWeight: 600 }}>
-                            {r.hasError ? r.error : 'Hợp lệ'}
-                          </td>
-                        </tr>
-                      ))}
+                      {(importPreview.rows || []).map((r) => {
+                        const optList = [
+                          { key: 'A', val: r.optionA },
+                          { key: 'B', val: r.optionB },
+                          { key: 'C', val: r.optionC },
+                          { key: 'D', val: r.optionD },
+                        ].filter((o) => o.val && o.val.trim());
+                        const ansUpper = String(r.answer || '').toUpperCase();
+                        const correctTexts = optList
+                          .filter((o) => ansUpper.includes(o.key))
+                          .map((o) => `${o.key}. ${o.val}`);
+                        return (
+                          <tr key={r.rowNum} style={{ borderBottom: '1px solid #f1f5f9', background: r.hasError ? '#fef2f2' : '#fff', verticalAlign: 'top' }}>
+                            <td style={{ padding: 8 }}>{r.rowNum}</td>
+                            <td style={{ padding: 8 }}>
+                              <div style={{ fontWeight: 600, color: '#0f172a', marginBottom: 4 }}>{r.content}</div>
+                              {optList.length > 0 && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 12, color: '#475569' }}>
+                                  {optList.map((o) => {
+                                    const isRight = ansUpper.includes(o.key);
+                                    return (
+                                      <div
+                                        key={o.key}
+                                        style={{
+                                          color: isRight ? '#15803d' : '#475569',
+                                          fontWeight: isRight ? 700 : 400,
+                                        }}
+                                      >
+                                        {o.key}. {o.val} {isRight ? '✓' : ''}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ padding: 8, minWidth: 160 }}>
+                              <div style={{ fontWeight: 700, color: '#15803d', fontSize: 12.5 }}>
+                                {correctTexts.length > 0 ? correctTexts.join(' | ') : (r.answer || '—')}
+                              </div>
+                            </td>
+                            <td style={{ padding: 8 }}>{r.difficultyStr}</td>
+                            <td style={{ padding: 8, color: r.hasError ? '#dc2626' : '#059669', fontWeight: 600 }}>
+                              {r.hasError ? r.error : 'Hợp lệ'}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

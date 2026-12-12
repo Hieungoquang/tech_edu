@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -13,7 +13,7 @@ function formatDateTime(val) {
 function roleLabel(role) {
   const r = String(role || '').toUpperCase();
   if (r === 'ADMIN') return { text: 'Quản trị viên', bg: '#fef2f2', color: '#dc2626' };
-  if (r === 'INSTRUCTOR') return { text: 'Giảng viên', bg: '#e0f2fe', color: '#0369a1' };
+  if (r === 'INSTRUCTOR') return { text: 'Giảng viên', bg: '#ffedd5', color: '#f97316' };
   return { text: 'Học viên', bg: '#f1f5f9', color: '#475569' };
 }
 
@@ -182,7 +182,7 @@ export default function InstructorQnaPage() {
                           <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 8px', borderRadius: 99, background: badge.bg, color: badge.color }}>
                             {badge.text}
                           </span>
-                          <span style={{ fontSize: '0.76rem', background: '#edf6ff', color: '#0369a1', padding: '2px 8px', borderRadius: 6 }}>
+                          <span style={{ fontSize: '0.76rem', background: '#edf6ff', color: '#f97316', padding: '2px 8px', borderRadius: 6 }}>
                             <i className="fa-solid fa-video" style={{ marginRight: 4 }} />
                             {q.classroomTitle}
                           </span>
@@ -206,15 +206,15 @@ export default function InstructorQnaPage() {
 
                   {/* Replies */}
                   {replies.length > 0 && (
-                    <div style={{ marginTop: 14, marginLeft: 24, paddingLeft: 14, borderLeft: '3px solid #bae6fd', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ marginTop: 14, marginLeft: 24, paddingLeft: 14, borderLeft: '3px solid #fed7aa', display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {replies.map((r) => {
                         const rAuthor = r.userFullName || r.userName || 'Giảng viên';
                         const rBadge = roleLabel(r.userRole);
                         return (
-                          <div key={r.id} style={{ background: '#f0f9ff', padding: '10px 14px', borderRadius: 8 }}>
+                          <div key={r.id} style={{ background: '#fff7ed', padding: '10px 14px', borderRadius: 8 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                <b style={{ fontSize: '0.85rem', color: '#0c4a6e' }}>{rAuthor}</b>
+                                <b style={{ fontSize: '0.85rem', color: '#111111' }}>{rAuthor}</b>
                                 <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '1px 7px', borderRadius: 99, background: rBadge.bg, color: rBadge.color }}>
                                   {rBadge.text}
                                 </span>

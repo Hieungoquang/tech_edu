@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import InstructorLayout from '../../layouts/InstructorLayout';
 import api from '../../api/client';
@@ -227,7 +227,7 @@ export default function InstructorGradingPage() {
                             href={sub.submissionUrl}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: '#0284c7', fontWeight: 600, fontSize: '0.84rem', textDecoration: 'none' }}
+                            style={{ color: '#fb923c', fontWeight: 600, fontSize: '0.84rem', textDecoration: 'none' }}
                           >
                             <i className="fa-solid fa-paperclip" style={{ marginRight: 4 }} />
                             {sub.fileName || 'Xem bài nộp'}
@@ -293,7 +293,7 @@ export default function InstructorGradingPage() {
                   {selectedSub.submissionUrl && (
                     <div style={{ gridColumn: '1 / -1', marginTop: 4 }}>
                       <span style={{ color: 'var(--muted)' }}>Bài nộp: </span>
-                      <a href={selectedSub.submissionUrl} target="_blank" rel="noreferrer" style={{ color: '#0284c7', fontWeight: 600 }}>
+                      <a href={selectedSub.submissionUrl} target="_blank" rel="noreferrer" style={{ color: '#fb923c', fontWeight: 600 }}>
                         <i className="fa-solid fa-arrow-up-right-from-square" style={{ marginRight: 4 }} />
                         {selectedSub.fileName || selectedSub.submissionUrl}
                       </a>
@@ -343,7 +343,7 @@ export default function InstructorGradingPage() {
                   </div>
                 )}
               </div>
-              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={closeGradeModal}>Đóng</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   <i className="fa-solid fa-paper-plane" /> {saving ? 'Đang lưu...' : 'Lưu điểm & Thông báo'}

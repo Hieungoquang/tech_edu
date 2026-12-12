@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -110,7 +109,7 @@ public class CertPracticalBankController {
 
             if (templateFile != null && !templateFile.isEmpty()) {
                 String allowed = CertConstants.allowedSubmissionExtension(subject.getCode());
-                Set<String> exts = allowed != null ? Set.of(allowed) : Set.of(".docx", ".xlsx", ".pptx");
+                Set<String> exts = allowed != null ? Set.of(allowed, ".pdf") : Set.of(".docx", ".xlsx", ".pptx", ".pdf");
                 String path = fileStorageService.store(templateFile, "templates", exts);
                 task.setTemplateFile(path);
                 task.setTemplateFileName(templateFile.getOriginalFilename());
@@ -229,7 +228,7 @@ public class CertPracticalBankController {
             if (templateFile != null && !templateFile.isEmpty()) {
                 String oldTemplate = task.getTemplateFile();
                 String allowed = CertConstants.allowedSubmissionExtension(task.getSubject().getCode());
-                Set<String> exts = allowed != null ? Set.of(allowed) : Set.of(".docx", ".xlsx", ".pptx");
+                Set<String> exts = allowed != null ? Set.of(allowed, ".pdf") : Set.of(".docx", ".xlsx", ".pptx", ".pdf");
                 String path = fileStorageService.store(templateFile, "templates", exts);
                 task.setTemplateFile(path);
                 task.setTemplateFileName(templateFile.getOriginalFilename());

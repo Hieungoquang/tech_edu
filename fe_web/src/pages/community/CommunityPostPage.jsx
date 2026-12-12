@@ -1,10 +1,13 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import { canEditPost, canDeletePost, canEditComment, canDeleteComment } from '../../utils/permissions';
+import DiscussionEditor from '../../components/community/DiscussionEditor';
+import '../../styles/community.css';
 
 function formatDateTime(dt) {
   if (!dt) return '';
@@ -24,7 +27,7 @@ function getRoleBadge(role) {
     return { label: 'Quản trị viên', bg: '#fef2f2', color: '#dc2626', border: '#fecaca' };
   }
   if (role === 'INSTRUCTOR') {
-    return { label: 'Giảng viên', bg: '#eff6ff', color: '#0284c7', border: '#bae6fd' };
+    return { label: 'Giảng viên', bg: '#eff6ff', color: '#fb923c', border: '#fed7aa' };
   }
   return { label: 'Học viên', bg: '#f1f5f9', color: '#475569', border: '#e2e8f0' };
 }
@@ -66,7 +69,7 @@ function renderInlineFormatting(text, keyPrefix = 'in') {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: '#0284c7', textDecoration: 'underline', fontWeight: 600 }}
+          style={{ color: '#fb923c', textDecoration: 'underline', fontWeight: 600 }}
         >
           {linkMatch[1]}
         </a>
@@ -116,21 +119,21 @@ function RichPostContent({ content }) {
               }
               if (trimmed.startsWith('### ')) {
                 return (
-                  <h4 key={k} style={{ margin: '14px 0 6px', fontSize: 16.5, fontWeight: 800, color: '#0c4a6e' }}>
+                  <h4 key={k} style={{ margin: '14px 0 6px', fontSize: 16.5, fontWeight: 800, color: '#111111' }}>
                     {renderInlineFormatting(trimmed.slice(4), k)}
                   </h4>
                 );
               }
               if (trimmed.startsWith('## ')) {
                 return (
-                  <h3 key={k} style={{ margin: '16px 0 8px', fontSize: 18, fontWeight: 800, color: '#0c4a6e' }}>
+                  <h3 key={k} style={{ margin: '16px 0 8px', fontSize: 18, fontWeight: 800, color: '#111111' }}>
                     {renderInlineFormatting(trimmed.slice(3), k)}
                   </h3>
                 );
               }
               if (trimmed.startsWith('# ')) {
                 return (
-                  <h2 key={k} style={{ margin: '18px 0 8px', fontSize: 20, fontWeight: 800, color: '#0c4a6e' }}>
+                  <h2 key={k} style={{ margin: '18px 0 8px', fontSize: 20, fontWeight: 800, color: '#111111' }}>
                     {renderInlineFormatting(trimmed.slice(2), k)}
                   </h2>
                 );
@@ -142,8 +145,8 @@ function RichPostContent({ content }) {
                     style={{
                       margin: '10px 0',
                       padding: '8px 14px',
-                      borderLeft: '4px solid #38bdf8',
-                      background: '#f0f9ff',
+                      borderLeft: '4px solid #fdba74',
+                      background: '#fff7ed',
                       borderRadius: '0 8px 8px 0',
                       color: '#334155',
                     }}
@@ -155,7 +158,7 @@ function RichPostContent({ content }) {
               if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
                 return (
                   <div key={k} style={{ display: 'flex', gap: 8, paddingLeft: 8, margin: '4px 0' }}>
-                    <span style={{ color: '#0284c7', fontWeight: 800 }}>•</span>
+                    <span style={{ color: '#fb923c', fontWeight: 800 }}>•</span>
                     <span>{renderInlineFormatting(trimmed.slice(2), k)}</span>
                   </div>
                 );
@@ -164,7 +167,7 @@ function RichPostContent({ content }) {
               if (orderedMatch) {
                 return (
                   <div key={k} style={{ display: 'flex', gap: 8, paddingLeft: 8, margin: '4px 0' }}>
-                    <span style={{ color: '#0284c7', fontWeight: 700 }}>{orderedMatch[1]}.</span>
+                    <span style={{ color: '#fb923c', fontWeight: 700 }}>{orderedMatch[1]}.</span>
                     <span>{renderInlineFormatting(orderedMatch[2], k)}</span>
                   </div>
                 );
@@ -200,6 +203,18 @@ export default function CommunityPostPage() {
   const [commentText, setCommentText] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
   const [liking, setLiking] = useState(false);
+
+  // Reply & Edit comment state
+  const [replyingToId, setReplyingToId] = useState(null);
+  const [replyText, setReplyText] = useState('');
+  const [submittingReply, setSubmittingReply] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editingCommentText, setEditingCommentText] = useState('');
+  const [savingCommentEdit, setSavingCommentEdit] = useState(false);
+
+  // Unified Edit Post Modal
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [savingPostEdit, setSavingPostEdit] = useState(false);
 
   const loadPostDetail = useCallback(async () => {
     if (!resolvedId) return;
@@ -253,6 +268,23 @@ export default function CommunityPostPage() {
     }
   };
 
+  const handleSavePostEdit = async (payload) => {
+    if (!post) return;
+    setSavingPostEdit(true);
+    try {
+      const res = await api.put(`/api/web/community/posts/${post.id}`, payload);
+      if (res.data?.post) {
+        setPost((prev) => ({ ...prev, ...res.data.post }));
+      }
+      setEditModalOpen(false);
+      toast.success(res.data?.message || 'Cập nhật bài viết thành công!');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể cập nhật bài viết.');
+    } finally {
+      setSavingPostEdit(false);
+    }
+  };
+
   const handleDeletePost = async () => {
     if (!post) return;
     const ok = await dialog.confirm(
@@ -301,13 +333,70 @@ export default function CommunityPostPage() {
     if (!ok) return;
     try {
       const res = await api.delete(`/api/web/community/comments/${comment.id}`);
-      setComments((prev) => prev.filter((c) => c.id !== comment.id));
+      setComments((prev) => prev.filter((c) => c.id !== comment.id && c.parentId !== comment.id));
       if (res.data?.commentCount !== undefined) {
         setPost((prev) => (prev ? { ...prev, commentCount: res.data.commentCount } : prev));
       }
       toast.success(res.data?.message || 'Đã xóa bình luận!');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Không thể xóa bình luận.');
+    }
+  };
+
+  const handleReplyComment = async (parentId) => {
+    if (!replyText.trim()) {
+      toast.warning('Vui lòng nhập nội dung phản hồi!');
+      return;
+    }
+    setSubmittingReply(true);
+    try {
+      const res = await api.post(`/api/web/community/posts/${post.id}/comments`, {
+        content: replyText.trim(),
+        parentId,
+      });
+      const created = res.data?.comment;
+      if (created) {
+        setComments((prev) => [...prev, created]);
+      }
+      if (res.data?.commentCount !== undefined) {
+        setPost((prev) => (prev ? { ...prev, commentCount: res.data.commentCount } : prev));
+      }
+      setReplyText('');
+      setReplyingToId(null);
+      toast.success(res.data?.message || 'Đã gửi phản hồi!');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể gửi phản hồi.');
+    } finally {
+      setSubmittingReply(false);
+    }
+  };
+
+  const startEditComment = (comment) => {
+    setEditingCommentId(comment.id);
+    setEditingCommentText(comment.content || '');
+  };
+
+  const handleSaveCommentEdit = async (comment) => {
+    if (!editingCommentText.trim()) {
+      toast.warning('Nội dung bình luận không được để trống!');
+      return;
+    }
+    setSavingCommentEdit(true);
+    try {
+      const res = await api.put(`/api/web/community/comments/${comment.id}`, {
+        content: editingCommentText.trim(),
+      });
+      const updated = res.data?.comment;
+      if (updated) {
+        setComments((prev) => prev.map((c) => (c.id === comment.id ? { ...c, ...updated } : c)));
+      }
+      setEditingCommentId(null);
+      setEditingCommentText('');
+      toast.success(res.data?.message || 'Đã cập nhật bình luận!');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể cập nhật bình luận.');
+    } finally {
+      setSavingCommentEdit(false);
     }
   };
 
@@ -332,7 +421,7 @@ export default function CommunityPostPage() {
                 alignItems: 'center',
                 gap: 8,
                 textDecoration: 'none',
-                color: '#0284c7',
+                color: '#fb923c',
                 fontWeight: 700,
                 fontSize: 14,
               }}
@@ -343,12 +432,12 @@ export default function CommunityPostPage() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: 64, color: '#64748b' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#0284c7' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#fb923c' }} />
               <div>Đang tải nội dung bài viết...</div>
             </div>
           ) : !post ? (
-            <div style={{ background: '#fff', borderRadius: 16, padding: 48, textAlign: 'center', border: '1px solid #dbeafe' }}>
-              <h3 style={{ color: '#0c4a6e' }}>Không tìm thấy bài viết</h3>
+            <div style={{ background: '#fff', borderRadius: 16, padding: 48, textAlign: 'center', border: '1px solid #e5e7eb' }}>
+              <h3 style={{ color: '#111111' }}>Không tìm thấy bài viết</h3>
               <Link to="/community" className="btn btn-primary btn-sm">
                 Về diễn đàn
               </Link>
@@ -362,7 +451,7 @@ export default function CommunityPostPage() {
                   style={{
                     background: '#fff',
                     borderRadius: 18,
-                    border: post.isPinned ? '1.5px solid #fbbf24' : '1px solid #dbeafe',
+                    border: post.isPinned ? '1.5px solid #fbbf24' : '1px solid #e5e7eb',
                     padding: '24px 26px',
                     boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
                   }}
@@ -401,9 +490,9 @@ export default function CommunityPostPage() {
                         style={{
                           fontSize: 12.5,
                           fontWeight: 700,
-                          background: '#f0f7ff',
-                          color: '#0369a1',
-                          border: '1px solid #dbeafe',
+                          background: '#fff7ed',
+                          color: '#f97316',
+                          border: '1px solid #e5e7eb',
                           padding: '4px 12px',
                           borderRadius: 999,
                         }}
@@ -431,46 +520,47 @@ export default function CommunityPostPage() {
                           <i className="fa-solid fa-thumbtack" /> {post.isPinned ? 'Bỏ ghim' : 'Ghim bài'}
                         </button>
                       )}
-                      {canEdit && (
-                        <>
-                          <Link
-                            to={`/community/post/${post.id}/edit`}
-                            style={{
-                              padding: '6px 12px',
-                              borderRadius: 9,
-                              fontSize: 12.5,
-                              fontWeight: 700,
-                              textDecoration: 'none',
-                              border: '1px solid #bae6fd',
-                              background: '#f0f9ff',
-                              color: '#0284c7',
-                            }}
-                          >
-                            <i className="fa-regular fa-pen-to-square" /> Chỉnh sửa
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={handleDeletePost}
-                            style={{
-                              padding: '6px 12px',
-                              borderRadius: 9,
-                              fontSize: 12.5,
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              border: '1px solid #fecaca',
-                              background: '#fef2f2',
-                              color: '#dc2626',
-                            }}
-                          >
-                            <i className="fa-regular fa-trash-can" /> Xóa bài
-                          </button>
-                        </>
+                      {canEdit && canEditPost(user, post) && (
+                        <button
+                          type="button"
+                          onClick={() => setEditModalOpen(true)}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 9,
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            border: '1px solid #fed7aa',
+                            background: '#fff7ed',
+                            color: '#f97316',
+                          }}
+                        >
+                          <i className="fa-regular fa-pen-to-square" /> Chỉnh sửa
+                        </button>
+                      )}
+                      {canEdit && canDeletePost(user, post) && (
+                        <button
+                          type="button"
+                          onClick={handleDeletePost}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 9,
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            border: '1px solid #fecaca',
+                            background: '#fef2f2',
+                            color: '#dc2626',
+                          }}
+                        >
+                          <i className="fa-regular fa-trash-can" /> Xóa bài
+                        </button>
                       )}
                     </div>
                   </div>
 
                   {/* Title */}
-                  <h1 style={{ margin: '0 0 16px', fontSize: '1.65rem', fontWeight: 800, color: '#0c4a6e', lineHeight: 1.35 }}>
+                  <h1 style={{ margin: '0 0 16px', fontSize: '1.65rem', fontWeight: 800, color: '#111111', lineHeight: 1.35 }}>
                     {post.title}
                   </h1>
 
@@ -493,7 +583,7 @@ export default function CommunityPostPage() {
                             width: 42,
                             height: 42,
                             borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
+                            background: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
                             color: '#fff',
                             fontWeight: 800,
                             fontSize: 16,
@@ -632,13 +722,13 @@ export default function CommunityPostPage() {
                   style={{
                     background: '#fff',
                     borderRadius: 18,
-                    border: '1px solid #dbeafe',
+                    border: '1px solid #e5e7eb',
                     padding: '22px 26px',
                     boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
                   }}
                 >
-                  <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 800, color: '#0c4a6e' }}>
-                    <i className="fa-regular fa-comments" style={{ color: '#0284c7', marginRight: 8 }} />
+                  <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 800, color: '#111111' }}>
+                    <i className="fa-regular fa-comments" style={{ color: '#fb923c', marginRight: 8 }} />
                     Bình luận ({comments.length})
                   </h2>
 
@@ -650,7 +740,7 @@ export default function CommunityPostPage() {
                           width: 38,
                           height: 38,
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)',
+                          background: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
                           color: '#fff',
                           fontWeight: 800,
                           fontSize: 15,
@@ -720,106 +810,258 @@ export default function CommunityPostPage() {
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      {comments.map((c) => {
-                        const roleBadge = getRoleBadge(c.authorRole);
-                        return (
-                          <div
-                            key={c.id}
-                            style={{
-                              display: 'flex',
-                              gap: 12,
-                              padding: '14px 16px',
-                              background: '#f8fafc',
-                              borderRadius: 14,
-                              border: '1px solid #e2e8f0',
-                            }}
-                          >
+                      {(() => {
+                        const topComments = comments.filter((c) => !c.parentId);
+                        const repliesByParent = comments.reduce((acc, c) => {
+                          if (c.parentId) {
+                            if (!acc[c.parentId]) acc[c.parentId] = [];
+                            acc[c.parentId].push(c);
+                          }
+                          return acc;
+                        }, {});
+
+                        const renderCommentItem = (c, isReply = false) => {
+                          const roleBadge = getRoleBadge(c.authorRole);
+                          const allowEdit = canEditComment(user, c);
+                          const allowDelete = canDeleteComment(user, c);
+                          const isEditing = editingCommentId === c.id;
+                          const childReplies = isReply ? [] : (repliesByParent[c.id] || []);
+
+                          return (
                             <div
+                              key={c.id}
                               style={{
-                                width: 36,
-                                height: 36,
-                                borderRadius: '50%',
-                                background: c.authorRole === 'ADMIN'
-                                  ? 'linear-gradient(135deg, #f87171, #dc2626)'
-                                  : c.authorRole === 'INSTRUCTOR'
-                                  ? 'linear-gradient(135deg, #38bdf8, #0284c7)'
-                                  : 'linear-gradient(135deg, #94a3b8, #64748b)',
-                                color: '#fff',
-                                fontWeight: 800,
-                                fontSize: 14,
                                 display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
+                                flexDirection: 'column',
+                                gap: 10,
+                                marginLeft: isReply ? 36 : 0,
                               }}
                             >
-                              {(c.authorName || 'U').charAt(0).toUpperCase()}
-                            </div>
-                            <div style={{ flex: 1, minWidth: 0 }}>
                               <div
                                 style={{
                                   display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  flexWrap: 'wrap',
-                                  gap: 8,
-                                  marginBottom: 6,
+                                  gap: 12,
+                                  padding: isReply ? '12px 14px' : '14px 16px',
+                                  background: isReply ? '#ffffff' : '#f8fafc',
+                                  borderRadius: 14,
+                                  border: '1px solid #e2e8f0',
                                 }}
                               >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                  <strong style={{ fontSize: 14, color: '#0c4a6e' }}>{c.authorName}</strong>
-                                  <span
-                                    style={{
-                                      fontSize: 10.5,
-                                      fontWeight: 700,
-                                      padding: '2px 7px',
-                                      borderRadius: 999,
-                                      background: roleBadge.bg,
-                                      color: roleBadge.color,
-                                      border: `1px solid ${roleBadge.border}`,
-                                    }}
-                                  >
-                                    {roleBadge.label}
-                                  </span>
-                                  <span style={{ fontSize: 12, color: '#64748b' }}>
-                                    {formatDateTime(c.createdAt)}
-                                  </span>
+                                <div
+                                  style={{
+                                    width: isReply ? 30 : 36,
+                                    height: isReply ? 30 : 36,
+                                    borderRadius: '50%',
+                                    background: c.authorRole === 'ADMIN'
+                                      ? 'linear-gradient(135deg, #f87171, #dc2626)'
+                                      : c.authorRole === 'INSTRUCTOR'
+                                      ? 'linear-gradient(135deg, #fdba74, #fb923c)'
+                                      : 'linear-gradient(135deg, #94a3b8, #64748b)',
+                                    color: '#fff',
+                                    fontWeight: 800,
+                                    fontSize: isReply ? 12 : 14,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {(c.authorName || 'U').charAt(0).toUpperCase()}
                                 </div>
-
-                                {c.canDelete && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteComment(c)}
-                                    title="Xóa bình luận"
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  <div
                                     style={{
-                                      background: 'none',
-                                      border: 'none',
-                                      color: '#ef4444',
-                                      cursor: 'pointer',
-                                      fontSize: 12.5,
-                                      fontWeight: 600,
-                                      padding: '2px 6px',
+                                      display: 'flex',
+                                      justifyContent: 'space-between',
+                                      alignItems: 'center',
+                                      flexWrap: 'wrap',
+                                      gap: 8,
+                                      marginBottom: 6,
                                     }}
                                   >
-                                    <i className="fa-regular fa-trash-can" /> Xóa
-                                  </button>
-                                )}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                      <strong style={{ fontSize: 14, color: '#111111' }}>{c.authorName}</strong>
+                                      <span
+                                        style={{
+                                          fontSize: 10.5,
+                                          fontWeight: 700,
+                                          padding: '2px 7px',
+                                          borderRadius: 999,
+                                          background: roleBadge.bg,
+                                          color: roleBadge.color,
+                                          border: `1px solid ${roleBadge.border}`,
+                                        }}
+                                      >
+                                        {roleBadge.label}
+                                      </span>
+                                      <span style={{ fontSize: 12, color: '#64748b' }}>
+                                        {formatDateTime(c.createdAt)}
+                                        {c.updatedAt ? ' (đã chỉnh sửa)' : ''}
+                                      </span>
+                                    </div>
+
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                      {!isReply && user && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setReplyingToId(replyingToId === c.id ? null : c.id);
+                                            setReplyText('');
+                                          }}
+                                          style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            color: '#475569',
+                                            cursor: 'pointer',
+                                            fontSize: 12.5,
+                                            fontWeight: 600,
+                                            padding: '2px 6px',
+                                          }}
+                                        >
+                                          <i className="fa-solid fa-reply" /> Trả lời
+                                        </button>
+                                      )}
+                                      {allowEdit && !isEditing && (
+                                        <button
+                                          type="button"
+                                          onClick={() => startEditComment(c)}
+                                          title="Chỉnh sửa bình luận"
+                                          style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            color: '#ea580c',
+                                            cursor: 'pointer',
+                                            fontSize: 12.5,
+                                            fontWeight: 600,
+                                            padding: '2px 6px',
+                                          }}
+                                        >
+                                          <i className="fa-regular fa-pen-to-square" /> Sửa
+                                        </button>
+                                      )}
+                                      {allowDelete && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteComment(c)}
+                                          title="Xóa bình luận"
+                                          style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            color: '#ef4444',
+                                            cursor: 'pointer',
+                                            fontSize: 12.5,
+                                            fontWeight: 600,
+                                            padding: '2px 6px',
+                                          }}
+                                        >
+                                          <i className="fa-regular fa-trash-can" /> Xóa
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {isEditing ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                      <textarea
+                                        value={editingCommentText}
+                                        onChange={(e) => setEditingCommentText(e.target.value)}
+                                        rows={3}
+                                        style={{
+                                          width: '100%',
+                                          padding: '8px 10px',
+                                          borderRadius: 10,
+                                          border: '1px solid #cbd5e1',
+                                          fontSize: 13.5,
+                                          resize: 'vertical',
+                                        }}
+                                      />
+                                      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setEditingCommentId(null);
+                                            setEditingCommentText('');
+                                          }}
+                                          className="btn btn-outline btn-sm"
+                                        >
+                                          Hủy
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={savingCommentEdit}
+                                          onClick={() => handleSaveCommentEdit(c)}
+                                          className="btn btn-primary btn-sm"
+                                        >
+                                          {savingCommentEdit ? 'Đang lưu...' : 'Lưu thay đổi'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div
+                                      style={{
+                                        fontSize: 14,
+                                        color: '#1e293b',
+                                        lineHeight: 1.6,
+                                        whiteSpace: 'pre-wrap',
+                                        wordBreak: 'break-word',
+                                      }}
+                                    >
+                                      {c.content}
+                                    </div>
+                                  )}
+
+                                  {replyingToId === c.id && !isReply && (
+                                    <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                      <textarea
+                                        value={replyText}
+                                        onChange={(e) => setReplyText(e.target.value)}
+                                        rows={2}
+                                        placeholder={`Phản hồi ${c.authorName}...`}
+                                        style={{
+                                          width: '100%',
+                                          padding: '8px 10px',
+                                          borderRadius: 10,
+                                          border: '1px solid #cbd5e1',
+                                          fontSize: 13.5,
+                                          resize: 'vertical',
+                                        }}
+                                      />
+                                      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setReplyingToId(null);
+                                            setReplyText('');
+                                          }}
+                                          className="btn btn-outline btn-sm"
+                                        >
+                                          Hủy
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={submittingReply}
+                                          onClick={() => handleReplyComment(c.id)}
+                                          className="btn btn-primary btn-sm"
+                                        >
+                                          {submittingReply ? 'Đang gửi...' : 'Gửi phản hồi'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                              <div
-                                style={{
-                                  fontSize: 14,
-                                  color: '#1e293b',
-                                  lineHeight: 1.6,
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                {c.content}
-                              </div>
+
+                              {childReplies.length > 0 && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                  {childReplies.map((r) => renderCommentItem(r, true))}
+                                </div>
+                              )}
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        };
+
+                        return topComments.map((c) => renderCommentItem(c, false));
+                      })()}
                     </div>
                   )}
                 </section>
@@ -832,13 +1074,13 @@ export default function CommunityPostPage() {
                   style={{
                     background: '#fff',
                     borderRadius: 16,
-                    border: '1px solid #dbeafe',
+                    border: '1px solid #e5e7eb',
                     padding: 18,
                     boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
                   }}
                 >
-                  <h3 style={{ margin: '0 0 12px', fontSize: 15.5, fontWeight: 800, color: '#0c4a6e' }}>
-                    <i className="fa-solid fa-layer-group" style={{ color: '#0284c7', marginRight: 8 }} />
+                  <h3 style={{ margin: '0 0 12px', fontSize: 15.5, fontWeight: 800, color: '#111111' }}>
+                    <i className="fa-solid fa-layer-group" style={{ color: '#fb923c', marginRight: 8 }} />
                     Bài viết cùng chuyên mục
                   </h3>
                   {relatedPosts.length === 0 ? (
@@ -864,7 +1106,7 @@ export default function CommunityPostPage() {
                             style={{
                               fontSize: 13.5,
                               fontWeight: 700,
-                              color: '#0c4a6e',
+                              color: '#111111',
                               lineHeight: 1.4,
                               marginBottom: 4,
                             }}
@@ -888,13 +1130,13 @@ export default function CommunityPostPage() {
                 {/* Quick CTA */}
                 <div
                   style={{
-                    background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+                    background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
                     borderRadius: 16,
-                    border: '1px solid #bae6fd',
+                    border: '1px solid #fed7aa',
                     padding: 18,
                   }}
                 >
-                  <h4 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: '#0c4a6e' }}>
+                  <h4 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: '#111111' }}>
                     Bạn có câu hỏi khác?
                   </h4>
                   <p style={{ margin: '0 0 12px', fontSize: 13, color: '#334155', lineHeight: 1.5 }}>
@@ -913,6 +1155,15 @@ export default function CommunityPostPage() {
           )}
         </div>
       </div>
+      <DiscussionEditor
+        open={editModalOpen}
+        mode="edit"
+        initialPost={post}
+        submitting={savingPostEdit}
+        onClose={() => setEditModalOpen(false)}
+        onSubmit={handleSavePostEdit}
+        confirmDiscard={dialog.confirm}
+      />
     </MainLayout>
   );
 }

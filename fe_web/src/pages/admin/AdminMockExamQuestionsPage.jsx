@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AdminLayout from '../../layouts/AdminLayout';
 import api from '../../api/client';
@@ -114,10 +114,10 @@ export default function AdminMockExamQuestionsPage() {
     <AdminLayout title={`Câu hỏi Đề thi${exam ? ` - ${exam.title}` : ''}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#0284c7', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#fb923c', fontWeight: 600, textDecoration: 'none' }}>
             <i className="fa-solid fa-arrow-left" /> Quay lại danh sách Đề thi
           </Link>
-          <h1 style={{ margin: '6px 0 0', fontSize: '1.4rem', color: '#0c4a6e' }}>
+          <h1 style={{ margin: '6px 0 0', fontSize: '1.4rem', color: '#111111' }}>
             {exam ? exam.title : 'Quản lý Câu hỏi Đề thi'}
           </h1>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.88rem' }}>
@@ -135,7 +135,7 @@ export default function AdminMockExamQuestionsPage() {
       </div>
 
       {/* Add Question Panel */}
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20, marginBottom: 20 }}>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20, marginBottom: 20 }}>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           {[
             { key: 'single', label: 'Thêm từng câu', icon: 'fa-plus' },
@@ -220,8 +220,8 @@ export default function AdminMockExamQuestionsPage() {
       </div>
 
       {/* Question List */}
-      <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: 20 }}>
-        <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>Danh sách Câu hỏi ({questions.length})</h3>
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20 }}>
+        <h3 style={{ margin: '0 0 14px', color: '#111111' }}>Danh sách Câu hỏi ({questions.length})</h3>
         {loading ? (
           <div style={{ textAlign: 'center', padding: 32, color: '#64748b' }}>Đang tải câu hỏi...</div>
         ) : (
@@ -230,7 +230,7 @@ export default function AdminMockExamQuestionsPage() {
               <div key={q.id} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, color: '#0c4a6e', marginBottom: 8 }}>
+                    <div style={{ fontWeight: 700, color: '#111111', marginBottom: 8 }}>
                       Câu {idx + 1}: {q.questionText}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 6, fontSize: '0.86rem' }}>
@@ -256,7 +256,7 @@ export default function AdminMockExamQuestionsPage() {
                       })}
                     </div>
                     {q.explanation && (
-                      <div style={{ marginTop: 8, fontSize: '0.8rem', color: '#0369a1', background: '#f0f9ff', padding: '6px 10px', borderRadius: 8 }}>
+                      <div style={{ marginTop: 8, fontSize: '0.8rem', color: '#f97316', background: '#fff7ed', padding: '6px 10px', borderRadius: 8 }}>
                         <b>Giải thích:</b> {q.explanation}
                       </div>
                     )}

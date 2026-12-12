@@ -1,15 +1,16 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import { canModifyCourse } from '../../utils/permissions';
 
 function getCourseTheme(category = '') {
   const lower = (category || '').toLowerCase();
   if (lower.includes('word')) {
-    return { bg: '#eff6ff', border: '#dbeafe', icon: '/images/courses/word-icon.svg' };
+    return { bg: '#eff6ff', border: '#e5e7eb', icon: '/images/courses/word-icon.svg' };
   }
   if (lower.includes('excel')) {
     return { bg: '#ecfdf5', border: '#d1fae5', icon: '/images/courses/excel-icon.svg' };
@@ -17,7 +18,7 @@ function getCourseTheme(category = '') {
   if (lower.includes('powerpoint') || lower.includes('ppt')) {
     return { bg: '#fff7ed', border: '#ffedd5', icon: '/images/courses/powerpoint-icon.svg' };
   }
-  return { bg: '#f0f7ff', border: '#dbeafe', icon: '/images/courses/cntt-icon.svg' };
+  return { bg: '#fff7ed', border: '#e5e7eb', icon: '/images/courses/cntt-icon.svg' };
 }
 
 export default function CoursesPage() {
@@ -252,7 +253,7 @@ export default function CoursesPage() {
           {/* Course Grid */}
           {loading ? (
             <div style={{ padding: '64px 20px', textAlign: 'center', color: 'var(--muted)' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#0ea5e9', marginBottom: 10 }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c', marginBottom: 10 }} />
               <p>Đang tải danh sách khóa học...</p>
             </div>
           ) : courses.length === 0 ? (
@@ -266,7 +267,7 @@ export default function CoursesPage() {
                 borderRadius: 16,
               }}
             >
-              <div style={{ fontSize: 52, marginBottom: 12, color: '#0284c7' }}>
+              <div style={{ fontSize: 52, marginBottom: 12, color: '#fb923c' }}>
                 <i className="fa-solid fa-book-open" />
               </div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
@@ -381,7 +382,7 @@ export default function CoursesPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span className="badge">{c.level || 'Cơ bản'}</span>
                         <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
-                          <i className="fa-regular fa-file-lines" style={{ marginRight: 4, color: '#0284c7' }} />
+                          <i className="fa-regular fa-file-lines" style={{ marginRight: 4, color: '#fb923c' }} />
                           {c.totalLessons || 0} bài học
                         </span>
                       </div>
@@ -391,16 +392,16 @@ export default function CoursesPage() {
 
                       {c.enrolled && (
                         <div style={{ marginTop: 10 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#0369a1', fontWeight: 700, marginBottom: 4 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#f97316', fontWeight: 700, marginBottom: 4 }}>
                             <span>Đã đăng ký</span>
                             <span>{c.progressPercent || 0}%</span>
                           </div>
-                          <div style={{ height: 6, background: '#dbeafe', borderRadius: 4, overflow: 'hidden' }}>
+                          <div style={{ height: 6, background: '#e5e7eb', borderRadius: 4, overflow: 'hidden' }}>
                             <div
                               style={{
                                 width: `${c.progressPercent || 0}%`,
                                 height: '100%',
-                                background: 'linear-gradient(90deg, #38bdf8, #0ea5e9)',
+                                background: 'linear-gradient(90deg, #fdba74, #fb923c)',
                                 borderRadius: 4,
                               }}
                             />
@@ -422,14 +423,14 @@ export default function CoursesPage() {
                           <i className="fa-solid fa-users" style={{ marginRight: 4, color: '#94a3b8' }} />
                           {c.enrolledCount || 0} học viên
                         </span>
-                        <b style={{ color: '#0284c7' }}>
+                        <b style={{ color: '#fb923c' }}>
                           {c.enrolled ? 'Tiếp tục học' : 'Xem chi tiết'}{' '}
                           <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
                         </b>
                       </div>
                     </div>
 
-                    {isInstructor && (
+                    {isInstructor && canModifyCourse(user, c) && (
                       <div
                         onClick={(e) => e.stopPropagation()}
                         style={{
@@ -438,7 +439,7 @@ export default function CoursesPage() {
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          background: '#f0f7ff',
+                          background: '#fff7ed',
                           borderRadius: '0 0 12px 12px',
                         }}
                       >
@@ -515,7 +516,7 @@ export default function CoursesPage() {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: '#f0f7ff', borderBottom: '1px solid #93c5fd', padding: '28px 24px 22px', position: 'relative' }}>
+            <div style={{ background: '#fff7ed', borderBottom: '1px solid #93c5fd', padding: '28px 24px 22px', position: 'relative' }}>
               <button
                 type="button"
                 onClick={closePreview}
@@ -524,8 +525,8 @@ export default function CoursesPage() {
                   top: 16,
                   right: 16,
                   background: 'rgba(255,255,255,0.85)',
-                  border: '1px solid #dbeafe',
-                  color: '#0c4a6e',
+                  border: '1px solid #e5e7eb',
+                  color: '#111111',
                   width: 32,
                   height: 32,
                   borderRadius: '50%',
@@ -536,11 +537,11 @@ export default function CoursesPage() {
               </button>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <span className="badge">{previewCourse.level || 'Cơ bản'}</span>
-                <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: '#0369a1' }}>
+                <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: '#f97316' }}>
                   {previewCourse.category || 'KHÓA HỌC'}
                 </span>
               </div>
-              <h2 style={{ fontSize: 21, fontWeight: 800, color: '#0c4a6e', margin: '4px 0 0', lineHeight: 1.35 }}>
+              <h2 style={{ fontSize: 21, fontWeight: 800, color: '#111111', margin: '4px 0 0', lineHeight: 1.35 }}>
                 {previewCourse.title}
               </h2>
             </div>
@@ -551,7 +552,7 @@ export default function CoursesPage() {
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, 1fr)',
                   gap: 10,
-                  background: '#f0f7ff',
+                  background: '#fff7ed',
                   border: '1px solid var(--line)',
                   borderRadius: 12,
                   padding: 12,
@@ -567,7 +568,7 @@ export default function CoursesPage() {
                 </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 3 }}>
-                    <i className="fa-solid fa-users" style={{ color: '#0284c7' }} /> Học viên
+                    <i className="fa-solid fa-users" style={{ color: '#fb923c' }} /> Học viên
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>
                     {previewCourse.enrolledCount || 0} học viên
@@ -575,7 +576,7 @@ export default function CoursesPage() {
                 </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 3 }}>
-                    <i className="fa-solid fa-user-tie" style={{ color: '#0ea5e9' }} /> Giảng viên
+                    <i className="fa-solid fa-user-tie" style={{ color: '#fb923c' }} /> Giảng viên
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {previewCourse.instructor || 'Admin'}
@@ -625,7 +626,7 @@ export default function CoursesPage() {
             style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 420, padding: 24, boxShadow: '0 20px 40px rgba(15,23,42,0.2)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ margin: '0 0 8px', color: '#0c4a6e', fontSize: 18 }}>
+            <h3 style={{ margin: '0 0 8px', color: '#111111', fontSize: 18 }}>
               <i className="fa-solid fa-lock" style={{ color: '#f59e0b', marginRight: 8 }} />
               Khóa học yêu cầu mật khẩu
             </h3>
@@ -682,7 +683,7 @@ export default function CoursesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ padding: '16px 22px', borderBottom: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: 17, color: '#0c4a6e' }}>Chỉnh sửa khóa học</h3>
+              <h3 style={{ margin: 0, fontSize: 17, color: '#111111' }}>Chỉnh sửa khóa học</h3>
               <button type="button" onClick={() => setEditCourse(null)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}>
                 <i className="fa-solid fa-xmark" />
               </button>
@@ -741,7 +742,7 @@ export default function CoursesPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-outline" onClick={() => setEditCourse(null)}>
                   Hủy
                 </button>

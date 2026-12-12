@@ -35,9 +35,23 @@ public class BankQuestion {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
-    /** SINGLE_CHOICE / MULTIPLE_CHOICE / TRUE_FALSE */
+    /** SINGLE_CHOICE / MULTIPLE_CHOICE / TRUE_FALSE / FILL_IN_BLANK / MATCHING */
     @Column(nullable = false, length = 30)
     private String type = CertConstants.SINGLE_CHOICE;
+
+    /** Đáp án đúng dạng văn bản cho FILL_IN_BLANK (nhiều đáp án chấp nhận phân tách bởi dấu '|'). */
+    @Column(columnDefinition = "TEXT")
+    private String correctTextAnswer;
+
+    /** Các cặp ghép cho MATCHING (JSON array: [{"left":"...", "right":"..."}]). */
+    @Column(columnDefinition = "TEXT")
+    private String matchingPairsJson;
+
+    /** Đánh dấu câu hỏi được sinh bởi AI. */
+    private Boolean aiGenerated = false;
+
+    /** Đánh dấu giảng viên đã kiểm tra và xác nhận câu hỏi AI trước khi xuất bản. */
+    private Boolean aiVerified = true;
 
     /** EASY / MEDIUM / HARD */
     @Column(nullable = false, length = 20)

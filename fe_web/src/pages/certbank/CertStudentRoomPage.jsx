@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
@@ -155,9 +155,9 @@ export default function CertStudentRoomPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f7ff', color: '#0c4a6e' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff7ed', color: '#111111' }}>
         <div style={{ textAlign: 'center' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: '#0ea5e9' }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: '#fb923c' }} />
           <div style={{ marginTop: 12, fontWeight: 600 }}>Đang chuẩn bị phòng thi...</div>
         </div>
       </div>
@@ -168,7 +168,7 @@ export default function CertStudentRoomPage() {
   const isWarningTime = remaining !== null && remaining <= 300;
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f0f7ff', color: '#0c4a6e' }}>
+    <div style={{ minHeight: '100vh', background: '#fff7ed', color: '#111111' }}>
       {/* Sticky Header */}
       <header
         style={{
@@ -176,7 +176,7 @@ export default function CertStudentRoomPage() {
           top: 0,
           zIndex: 1000,
           background: '#fff',
-          borderBottom: '1px solid #dbeafe',
+          borderBottom: '1px solid #e5e7eb',
           boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
           minHeight: 66,
           display: 'flex',
@@ -195,7 +195,7 @@ export default function CertStudentRoomPage() {
             <i className="fa-solid fa-arrow-left" /> Thoát
           </Link>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 800, fontSize: 15, color: '#0c4a6e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 380 }}>
+            <div style={{ fontWeight: 800, fontSize: 15, color: '#111111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 380 }}>
               {exam?.title}
             </div>
             <div style={{ fontSize: 12, color: '#527a9a' }}>
@@ -210,9 +210,9 @@ export default function CertStudentRoomPage() {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              background: isWarningTime ? '#fff1f2' : '#f0f7ff',
-              border: `1.5px solid ${isWarningTime ? '#fca5a5' : '#bae6fd'}`,
-              color: isWarningTime ? '#e11d48' : '#0369a1',
+              background: isWarningTime ? '#fff1f2' : '#fff7ed',
+              border: `1.5px solid ${isWarningTime ? '#fca5a5' : '#fed7aa'}`,
+              color: isWarningTime ? '#e11d48' : '#f97316',
               padding: '6px 16px',
               borderRadius: 30,
               fontFamily: 'monospace',
@@ -230,9 +230,9 @@ export default function CertStudentRoomPage() {
               fontWeight: 600,
               padding: '4px 10px',
               borderRadius: 20,
-              background: saveState === 'error' ? '#fef2f2' : '#f0f9ff',
-              color: saveState === 'error' ? '#dc2626' : '#0284c7',
-              border: '1px solid #dbeafe',
+              background: saveState === 'error' ? '#fef2f2' : '#fff7ed',
+              color: saveState === 'error' ? '#dc2626' : '#fb923c',
+              border: '1px solid #e5e7eb',
             }}
           >
             {saveState === 'saving' ? 'Đang lưu...' : saveState === 'error' ? 'Lỗi lưu!' : (<><i className="fa-solid fa-circle-check" style={{ color: '#16a34a', marginRight: 4 }} />Đã lưu tự động</>)}
@@ -246,7 +246,7 @@ export default function CertStudentRoomPage() {
               padding: '9px 20px',
               borderRadius: 10,
               border: 'none',
-              background: '#0ea5e9',
+              background: '#fb923c',
               color: '#fff',
               fontWeight: 800,
               fontSize: 14,
@@ -276,14 +276,14 @@ export default function CertStudentRoomPage() {
                     style={{
                       background: '#fff',
                       borderRadius: 14,
-                      border: ans.answered ? '1.5px solid #7dd3fc' : '1px solid #dbeafe',
+                      border: ans.answered ? '1.5px solid #fed7aa' : '1px solid #e5e7eb',
                       padding: 20,
                       marginBottom: 14,
                       scrollMarginTop: 84,
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <span style={{ fontWeight: 800, fontSize: 14, color: '#0284c7' }}>
+                      <span style={{ fontWeight: 800, fontSize: 14, color: '#fb923c' }}>
                         Câu {ans.orderIndex}
                       </span>
                       <span style={{ fontSize: 12, color: '#64748b' }}>
@@ -305,8 +305,8 @@ export default function CertStudentRoomPage() {
                               gap: 10,
                               padding: '10px 14px',
                               borderRadius: 10,
-                              border: selected ? '1.5px solid #0ea5e9' : '1px solid #e2e8f0',
-                              background: selected ? '#f0f9ff' : '#fff',
+                              border: selected ? '1.5px solid #fb923c' : '1px solid #e2e8f0',
+                              background: selected ? '#fff7ed' : '#fff',
                               cursor: 'pointer',
                               fontSize: 14,
                             }}
@@ -317,7 +317,7 @@ export default function CertStudentRoomPage() {
                               checked={selected}
                               onChange={() => handleSelectOption(ans, opt.id)}
                             />
-                            <b style={{ color: '#0369a1' }}>{opt.letter}.</b>
+                            <b style={{ color: '#f97316' }}>{opt.letter}.</b>
                             <span>{opt.content}</span>
                           </label>
                         );
@@ -341,14 +341,14 @@ export default function CertStudentRoomPage() {
                   style={{
                     background: '#fff',
                     borderRadius: 14,
-                    border: sub.hasFile ? '1.5px solid #c4b5fd' : '1px solid #dbeafe',
+                    border: sub.hasFile ? '1.5px solid #c4b5fd' : '1px solid #e5e7eb',
                     padding: 22,
                     marginBottom: 16,
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: 17, color: '#0c4a6e' }}>
+                      <h3 style={{ margin: 0, fontSize: 17, color: '#111111' }}>
                         Bài thực hành {idx + 1}: {sub.taskTitle}
                       </h3>
                       {sub.taskDescription && (
@@ -433,8 +433,8 @@ export default function CertStudentRoomPage() {
         </div>
 
         {/* Right Navigator Panel */}
-        <aside style={{ position: 'sticky', top: 86, background: '#fff', borderRadius: 14, border: '1px solid #dbeafe', padding: 18 }}>
-          <h4 style={{ margin: '0 0 12px', fontSize: 14, color: '#0c4a6e' }}>Bảng điều hướng bài thi</h4>
+        <aside style={{ position: 'sticky', top: 86, background: '#fff', borderRadius: 14, border: '1px solid #e5e7eb', padding: 18 }}>
+          <h4 style={{ margin: '0 0 12px', fontSize: 14, color: '#111111' }}>Bảng điều hướng bài thi</h4>
           {answers.length > 0 && (
             <>
               <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>
@@ -449,8 +449,8 @@ export default function CertStudentRoomPage() {
                     style={{
                       height: 36,
                       borderRadius: 8,
-                      border: ans.answered ? '1.5px solid #0ea5e9' : '1px solid #cbd5e1',
-                      background: ans.answered ? '#0ea5e9' : '#fff',
+                      border: ans.answered ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
+                      background: ans.answered ? '#fb923c' : '#fff',
                       color: ans.answered ? '#fff' : '#334155',
                       fontWeight: 700,
                       fontSize: 13,
@@ -483,7 +483,7 @@ export default function CertStudentRoomPage() {
             type="button"
             disabled={submitting}
             onClick={handleManualSubmit}
-            style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: 'none', background: '#0ea5e9', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}
+            style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: 'none', background: '#fb923c', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}
           >
             <i className="fa-solid fa-check-double" /> Nộp bài & Chấm điểm
           </button>

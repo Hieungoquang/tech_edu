@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -41,20 +42,59 @@ public class ExamAttempt {
 
     private LocalDateTime submittedAt;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private String status = CertConstants.ATTEMPT_IN_PROGRESS;
 
+    private Integer examVersion = 1;
+
+    private LocalDateTime theoryStartedAt;
+    private LocalDateTime theoryDeadlineAt;
+    private LocalDateTime theorySubmittedAt;
+
+    private LocalDateTime practicalStartedAt;
+    private LocalDateTime practicalDeadlineAt;
+    private LocalDateTime practicalSubmittedAt;
+
+    /** Điểm lý thuyết quy đổi về thang 10. */
+    @Column(precision = 6, scale = 2)
+    private BigDecimal theoryScore10 = BigDecimal.ZERO;
+
+    /** Điểm thực hành quy đổi về thang 10. */
+    @Column(precision = 6, scale = 2)
+    private BigDecimal practicalScore10 = BigDecimal.ZERO;
+
+    /** Điểm trung bình tham khảo = (theoryScore10 + practicalScore10) / 2. */
+    @Column(precision = 6, scale = 2)
+    private BigDecimal referenceAverageScore = BigDecimal.ZERO;
+
+    /** Kết quả đánh giá: PASSED, FAILED, PENDING_REVIEW, INCOMPLETE. */
+    @Column(length = 24)
+    private String evaluationResult = CertConstants.EVAL_INCOMPLETE;
+
     /** true nếu hệ thống tự nộp do hết giờ. */
-    @Column(nullable = false)
     private Boolean autoSubmitted = false;
 
-    private Double mcqScore = 0.0;
-    private Double mcqMaxScore = 0.0;
-    private Double practicalScore = 0.0;
-    private Double practicalMaxScore = 0.0;
-    private Double totalScore = 0.0;
-    private Double maxScore = 0.0;
-    private Double passScore = 0.0;
+    @Column(precision = 6, scale = 2)
+    private BigDecimal mcqScore = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal mcqMaxScore = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal practicalScore = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal practicalMaxScore = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal totalScore = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal maxScore = BigDecimal.ZERO;
+
+    @Column(precision = 6, scale = 2)
+    private BigDecimal passScore;
+
     private Boolean passed = false;
 
     private Integer correctCount = 0;
@@ -69,7 +109,26 @@ public class ExamAttempt {
     private List<TaskSubmission> submissions = new ArrayList<>();
 
     public boolean isInProgress() {
-        return CertConstants.ATTEMPT_IN_PROGRESS.equals(status);
+        return CertConstants.ATTEMPT_IN_PROGRESS.equals(status)
+                || CertConstants.ATTEMPT_THEORY_IN_PROGRESS.equals(status)
+                || CertConstants.ATTEMPT_THEORY_SUBMITTED.equals(status)
+                || CertConstants.ATTEMPT_PRACTICAL_IN_PROGRESS.equals(status);
+    }
+
+    public boolean isTheoryPhase() {
+        return CertConstants.ATTEMPT_IN_PROGRESS.equals(status)
+                || CertConstants.ATTEMPT_THEORY_IN_PROGRESS.equals(status);
+    }
+
+    public boolean isPracticalPhase() {
+        return CertConstants.ATTEMPT_PRACTICAL_IN_PROGRESS.equals(status);
+    }
+
+    public boolean isFinished() {
+        return CertConstants.ATTEMPT_GRADED.equals(status)
+                || CertConstants.ATTEMPT_COMPLETED.equals(status)
+                || CertConstants.ATTEMPT_NEEDS_REVIEW.equals(status)
+                || CertConstants.ATTEMPT_PRACTICAL_SUBMITTED.equals(status);
     }
 
     public String getStatusLabel() {
@@ -93,7 +152,11 @@ public class ExamAttempt {
     }
 
     public long getRemainingSeconds() {
-        long s = Duration.between(LocalDateTime.now(), deadlineAt).getSeconds();
+        LocalDateTime activeDeadline = deadlineAt;
+        if (isTheoryPhase() && theoryDeadlineAt != null) activeDeadline = theoryDeadlineAt;
+        else if (isPracticalPhase() && practicalDeadlineAt != null) activeDeadline = practicalDeadlineAt;
+        if (activeDeadline == null) return 0;
+        long s = Duration.between(LocalDateTime.now(), activeDeadline).getSeconds();
         return Math.max(0, s);
     }
 }

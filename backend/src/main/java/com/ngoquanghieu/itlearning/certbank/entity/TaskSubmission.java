@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,9 +31,9 @@ public class TaskSubmission {
     @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
     private PracticalTask task;
 
-    /** Điểm tối đa của bài trong đề tại thời điểm thi. */
-    @Column(nullable = false)
-    private Double examScore = 0.0;
+    /** Điểm tối đa của bài trong đề tại thời điểm thi (thang 10). */
+    @Column(nullable = false, precision = 6, scale = 2)
+    private BigDecimal examScore = BigDecimal.ZERO;
 
     private String originalFileName;
     private String storedPath;
@@ -40,14 +41,32 @@ public class TaskSubmission {
     private LocalDateTime uploadedAt;
 
     /** Điểm theo tiêu chí (thang maxScore của bài thực hành). */
-    private Double rawScore = 0.0;
-    private Double rawMaxScore = 0.0;
+    @Column(precision = 8, scale = 2)
+    private BigDecimal rawScore = BigDecimal.ZERO;
 
-    /** Điểm sau quy đổi theo thang điểm của đề. */
-    private Double scaledScore = 0.0;
+    @Column(precision = 8, scale = 2)
+    private BigDecimal rawMaxScore = BigDecimal.ZERO;
+
+    /** Điểm sau quy đổi theo thang điểm 10 của đề. */
+    @Column(precision = 6, scale = 2)
+    private BigDecimal scaledScore = BigDecimal.ZERO;
 
     @Column(nullable = false)
     private Boolean graded = false;
+
+    /** Trạng thái chấm: AUTO_GRADED, PENDING_REVIEW, PUBLISHED. */
+    @Column(length = 24)
+    private String gradingStatus = "AUTO_GRADED";
+
+    private Integer criteriaVersion;
+
+    private Integer needsReviewCount = 0;
+
+    private LocalDateTime publishedAt;
+
+    private Integer regradeCount = 0;
+
+    private LocalDateTime lastRegradedAt;
 
     @Column(columnDefinition = "TEXT")
     private String gradingSummary;

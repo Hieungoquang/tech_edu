@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Bài thực hành được đưa vào đề thi, kèm số điểm của bài trong đề. */
+import java.math.BigDecimal;
+
+/** Bài thực hành được đưa vào đề thi, kèm số điểm của bài trong đề (thang 10). */
 @Entity
 @Table(name = "exam_practical_tasks",
         uniqueConstraints = @UniqueConstraint(columnNames = {"exam_id", "practical_task_id"}))
@@ -30,7 +32,11 @@ public class ExamPracticalTask {
     @Column(nullable = false)
     private Integer orderIndex = 0;
 
-    /** Điểm tối đa của bài này trong đề (vd: 600). Điểm tiêu chí được quy đổi theo tỉ lệ. */
-    @Column(nullable = false)
-    private Double examScore = 600.0;
+    /** Điểm tối đa của bài này trong đề (thang 10, vd: 6.00). Điểm tiêu chí được quy đổi theo tỉ lệ. */
+    @Column(nullable = false, precision = 6, scale = 2)
+    private BigDecimal examScore = new BigDecimal("6.00");
+
+    /** Tên phần thi (nếu đề chia nhiều phần). */
+    @Column(length = 120)
+    private String sectionName;
 }

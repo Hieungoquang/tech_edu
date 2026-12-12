@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import MainLayout from '../../layouts/MainLayout';
+import { formatScore10 } from '../../utils/scoreFormat';
 
 export default function CertStudentIndexPage() {
   const toast = useToast();
@@ -47,7 +48,7 @@ export default function CertStudentIndexPage() {
         {/* Hero */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)',
+            background: 'linear-gradient(135deg, #fb923c 0%, #f97316 100%)',
             borderRadius: 18,
             padding: '32px 28px',
             color: '#fff',
@@ -58,11 +59,11 @@ export default function CertStudentIndexPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
             <div>
               <span style={{ display: 'inline-block', background: 'rgba(255,255,255,0.2)', padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
-                PHÒNG THI MÔ PHỎNG CHỨNG CHỈ
+                LUYỆN TẬP &amp; THI THỬ TIN HỌC CƠ BẢN (THANG ĐIỂM 10)
               </span>
-              <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800 }}>Thi thử Chứng chỉ Tin học (MOS / CNTT)</h1>
+              <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800 }}>Phòng Luyện tập &amp; Thi thử Tin học cơ bản</h1>
               <p style={{ margin: '8px 0 0', opacity: 0.92, fontSize: 15, maxWidth: 640 }}>
-                Trải nghiệm phòng thi chuẩn kết hợp Trắc nghiệm lý thuyết và Thực hành Word, Excel, PowerPoint chấm điểm tự động từng tiêu chí.
+                Trải nghiệm phòng thi chuẩn kết hợp Trắc nghiệm lý thuyết và Thực hành Word, Excel, PowerPoint chấm điểm tự động trên thang điểm 10.
               </p>
             </div>
             <input
@@ -90,9 +91,9 @@ export default function CertStudentIndexPage() {
             style={{
               padding: '9px 18px',
               borderRadius: 24,
-              border: !subjectId ? '1.5px solid #0284c7' : '1px solid #cbd5e1',
-              background: !subjectId ? '#e0f2fe' : '#fff',
-              color: !subjectId ? '#0369a1' : '#334155',
+              border: !subjectId ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
+              background: !subjectId ? '#ffedd5' : '#fff',
+              color: !subjectId ? '#f97316' : '#334155',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -109,9 +110,9 @@ export default function CertStudentIndexPage() {
                 style={{
                   padding: '9px 18px',
                   borderRadius: 24,
-                  border: active ? '1.5px solid #0284c7' : '1px solid #cbd5e1',
-                  background: active ? '#e0f2fe' : '#fff',
-                  color: active ? '#0369a1' : '#334155',
+                  border: active ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
+                  background: active ? '#ffedd5' : '#fff',
+                  color: active ? '#f97316' : '#334155',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -129,7 +130,7 @@ export default function CertStudentIndexPage() {
             <div style={{ marginTop: 10 }}>Đang tải danh sách đề thi...</div>
           </div>
         ) : exams.length === 0 ? (
-          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #dbeafe', padding: 48, textAlign: 'center', color: '#64748b' }}>
+          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e5e7eb', padding: 48, textAlign: 'center', color: '#64748b' }}>
             Hiện chưa có đề thi nào được xuất bản trong mục này.
           </div>
         ) : (
@@ -140,7 +141,7 @@ export default function CertStudentIndexPage() {
                 style={{
                   background: '#fff',
                   borderRadius: 14,
-                  border: '1px solid #dbeafe',
+                  border: '1px solid #e5e7eb',
                   padding: 20,
                   display: 'flex',
                   flexDirection: 'column',
@@ -150,22 +151,30 @@ export default function CertStudentIndexPage() {
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#0369a1', background: '#e0f2fe', padding: '4px 10px', borderRadius: 20 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#f97316', background: '#ffedd5', padding: '4px 10px', borderRadius: 20 }}>
                       {exam.subjectName}
                     </span>
                     <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>{exam.formatLabel}</span>
                   </div>
-                  <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: '#0c4a6e', lineHeight: 1.35 }}>
+                  <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: '#111111', lineHeight: 1.35 }}>
                     {exam.title}
                   </h3>
                   <div style={{ fontSize: 13, color: '#527a9a', marginBottom: 12 }}>
                     {exam.certificate}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13, color: '#334155', background: '#f8fafc', padding: 12, borderRadius: 10, marginBottom: 14 }}>
-                    <div><i className="fa-regular fa-clock" style={{ color: '#0ea5e9', marginRight: 6 }} />{exam.durationMinutes} phút</div>
-                    <div><i className="fa-solid fa-bullseye" style={{ color: '#0ea5e9', marginRight: 6 }} />Đạt: {exam.passScore}/{exam.totalScore}</div>
+                    <div>
+                      <i className="fa-regular fa-clock" style={{ color: '#f97316', marginRight: 6 }} />
+                      {exam.enableTimeLimit === false ? 'Không giới hạn' : `${exam.durationMinutes} phút`}
+                    </div>
+                    <div>
+                      <i className="fa-solid fa-bullseye" style={{ color: '#f97316', marginRight: 6 }} />
+                      {exam.passScore !== null && exam.passScore !== undefined
+                        ? `Điểm đạt: ${formatScore10(exam.passScore)} / 10`
+                        : 'Thang điểm 10'}
+                    </div>
                     {!exam.practiceOnly && (
-                      <div><i className="fa-solid fa-list-check" style={{ color: '#2563eb', marginRight: 6 }} />{exam.questionCount} câu TN</div>
+                      <div><i className="fa-solid fa-list-check" style={{ color: '#111111', marginRight: 6 }} />{exam.questionCount} câu TN</div>
                     )}
                     {!exam.theoryOnly && (
                       <div><i className="fa-solid fa-laptop-code" style={{ color: '#7c3aed', marginRight: 6 }} />{exam.taskCount} bài TH</div>
@@ -173,7 +182,7 @@ export default function CertStudentIndexPage() {
                   </div>
                   {exam.myBestScore !== null && exam.myBestScore !== undefined && (
                     <div style={{ fontSize: 12, fontWeight: 700, color: exam.myPassed ? '#059669' : '#d97706', marginBottom: 10 }}>
-                      <i className={exam.myPassed ? 'fa-solid fa-circle-check' : 'fa-solid fa-medal'} /> Điểm cao nhất của bạn: {exam.myBestScore} / {exam.totalScore}
+                      <i className={exam.myPassed ? 'fa-solid fa-circle-check' : 'fa-solid fa-medal'} /> Điểm cao nhất của bạn: {formatScore10(exam.myBestScore)} / 10
                     </div>
                   )}
                 </div>

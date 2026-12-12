@@ -1,583 +1,648 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+﻿import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '../../components/dashboard/DashboardUI';
+import '../../components/dashboard/dashboard.css';
 
-const EXAM_FILTERS = [
-  { key: 'all', label: 'Tất cả đề thi' },
-  { key: 'Tin học cơ bản', label: 'Tin học cơ bản' },
-  { key: 'Tin học nâng cao', label: 'Tin học nâng cao' },
-  { key: 'Word', label: 'MS Word' },
-  { key: 'Excel', label: 'MS Excel' },
-  { key: 'PowerPoint', label: 'MS PowerPoint' },
-];
+const SKILL_META = {
+  WORD: {
+    icon: 'fa-file-word',
+    color: '#2563EB',
+    bg: '#EFF6FF',
+    border: '#BFDBFE',
+    short: 'Word',
+  },
+  EXCEL: {
+    icon: 'fa-file-excel',
+    color: '#16A34A',
+    bg: '#ECFDF5',
+    border: '#BBF7D0',
+    short: 'Excel',
+  },
+  POWERPOINT: {
+    icon: 'fa-file-powerpoint',
+    color: '#EA580C',
+    bg: '#FFF7ED',
+    border: '#FED7AA',
+    short: 'PowerPoint',
+  },
+  TYPING: {
+    icon: 'fa-keyboard',
+    color: '#7C3AED',
+    bg: '#F5F3FF',
+    border: '#DDD6FE',
+    short: 'Gõ phím',
+  },
+};
+
+function SkillIcon({ skillKey, size = 26 }) {
+  if (skillKey === 'WORD') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="9" y="3" width="20" height="26" rx="2.5" fill="#41A5EE" />
+        <path d="M9 9.5H29V16H9V9.5Z" fill="#2B7CD3" />
+        <path d="M9 16H29V22.5H9V16Z" fill="#185ABD" />
+        <path d="M9 22.5H29V26.5C29 27.88 27.88 29 26.5 29H11.5C10.12 29 9 27.88 9 26.5V22.5Z" fill="#103F91" />
+        <rect x="2" y="7" width="16" height="18" rx="2.5" fill="#185ABD" />
+        <path d="M5.6 11.5H7.45L9.05 18.2L10.8 11.5H12.45L14.2 18.2L15.8 11.5H17.55L15.05 20.5H13.3L11.6 14.1L9.9 20.5H8.15L5.6 11.5Z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  if (skillKey === 'EXCEL') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="9" y="3" width="20" height="26" rx="2.5" fill="#33C481" />
+        <path d="M19 3H26.5C27.88 3 29 4.12 29 5.5V9.5H19V3Z" fill="#21A366" />
+        <path d="M9 9.5H19V16H9V9.5Z" fill="#21A366" />
+        <path d="M19 9.5H29V16H19V9.5Z" fill="#107C41" />
+        <path d="M9 16H19V22.5H9V16Z" fill="#185C37" />
+        <path d="M19 16H29V22.5H19V16Z" fill="#107C41" />
+        <path d="M9 22.5H29V26.5C29 27.88 27.88 29 26.5 29H11.5C10.12 29 9 27.88 9 26.5V22.5Z" fill="#185C37" />
+        <rect x="2" y="7" width="16" height="18" rx="2.5" fill="#107C41" />
+        <path d="M6.2 11.5H8.35L10.05 14.65L11.8 11.5H13.85L11.15 16L13.95 20.5H11.8L10.0 17.25L8.2 20.5H6.1L8.9 16L6.2 11.5Z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  if (skillKey === 'POWERPOINT') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="19" cy="16" r="11" fill="#ED6C47" />
+        <path d="M19 5C25.075 5 30 9.925 30 16H19V5Z" fill="#FF8F6B" />
+        <path d="M19 16H30C30 22.075 25.075 27 19 27C12.925 27 8 22.075 8 16H19Z" fill="#D35230" />
+        <rect x="2" y="7" width="16" height="18" rx="2.5" fill="#C43E1C" />
+        <path d="M6.6 11.5H10.45C12.45 11.5 13.75 12.65 13.75 14.45C13.75 16.3 12.4 17.45 10.35 17.45H8.45V20.5H6.6V11.5ZM8.45 13.05V15.9H10.1C11.2 15.9 11.85 15.35 11.85 14.45C11.85 13.55 11.2 13.05 10.1 13.05H8.45Z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="2" y="7" width="28" height="18" rx="3.5" fill="#7C3AED" />
+      <rect x="4" y="9" width="24" height="14" rx="2" fill="#EDE9FE" />
+      <rect x="6" y="11" width="3" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="10.2" y="11" width="3" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="14.4" y="11" width="3" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="18.6" y="11" width="3" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="22.8" y="11" width="3.2" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="6" y="14.6" width="4" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="11.2" y="14.6" width="3" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="15.4" y="14.6" width="3" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="19.6" y="14.6" width="6.4" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="6" y="18.2" width="3.2" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="10.4" y="18.2" width="11.2" height="2.4" rx="0.6" fill="#7C3AED" />
+      <rect x="22.8" y="18.2" width="3.2" height="2.4" rx="0.6" fill="#7C3AED" />
+    </svg>
+  );
+}
 
 export default function PracticePage() {
-  const { isInstructor } = useAuth();
+  const { user } = useAuth();
   const toast = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-  const initialTab = (() => {
-    const t = searchParams.get('tab');
-    if (t === 'challenges' || t === 'code') return 'challenges';
-    if (t === 'typing') return 'typing';
-    return 'mockExams';
-  })();
-
-  const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState({
-    mockExams: [],
-    certExams: [],
-    certSubjects: [],
-    challenges: [],
-    courses: [],
-    totalQuestions: 0,
-    solvedCount: 0,
-    totalCount: 0,
-    userStats: {},
+  const [error, setError] = useState(null);
+  const [hub, setHub] = useState({
+    stats: { totalPracticed: 0, completedCount: 0, averageScore10: 0, bestTypingWpm: 0 },
+    skills: [],
+    tasks: [],
   });
 
-  // Exam filters
-  const [examFilter, setExamFilter] = useState('all');
-  const [examSearch, setExamSearch] = useState('');
+  // Filters
+  const [skillFilter, setSkillFilter] = useState('ALL');
+  const [difficultyFilter, setDifficultyFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
 
-  // Challenge filters
-  const [challengeSearch, setChallengeSearch] = useState('');
-  const [selectedCourseId, setSelectedCourseId] = useState(searchParams.get('courseId') || '');
-  const [selectedDifficulty, setSelectedDifficulty] = useState(searchParams.get('difficulty') || '');
+  // AI Smart Practice Modal
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [aiForm, setAiForm] = useState({
+    topic: 'Microsoft Word',
+    knowledge: '',
+    difficulty: 'Trung bình',
+    duration: '30 phút',
+    extraNotes: '',
+  });
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiResult, setAiResult] = useState(null);
 
-  useEffect(() => {
-    let mounted = true;
-    const fetchHub = async () => {
-      setLoading(true);
-      try {
-        const params = {};
-        if (selectedCourseId) params.courseId = selectedCourseId;
-        if (selectedDifficulty) params.difficulty = selectedDifficulty;
-        const res = await api.get('/api/web/practice', { params });
-        if (mounted && res.data?.success) {
-          setData(res.data);
-        }
-      } catch (err) {
-        toast.error(err.response?.data?.error || 'Không thể tải dữ liệu luyện tập.');
-      } finally {
-        if (mounted) setLoading(false);
+  const loadHub = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get('/api/web/practice/hub');
+      if (res.data?.success) {
+        setHub({
+          stats: res.data.stats || { totalPracticed: 0, completedCount: 0, averageScore10: 0, bestTypingWpm: 0 },
+          skills: res.data.skills || [],
+          tasks: res.data.tasks || [],
+        });
       }
-    };
-    fetchHub();
-    return () => { mounted = false; };
-  }, [selectedCourseId, selectedDifficulty]);
-
-  const switchTab = (tab) => {
-    setActiveTab(tab);
-    const next = new URLSearchParams(searchParams);
-    next.set('tab', tab);
-    setSearchParams(next, { replace: true });
+    } catch (err) {
+      const msg = err.response?.data?.error || 'Không thể tải dữ liệu Trung tâm luyện tập.';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const filteredCertExams = useMemo(() => {
-    const q = examSearch.trim().toLowerCase();
-    const flt = examFilter.toLowerCase();
-    return (data.certExams || []).filter((ce) => {
-      const title = (ce.title || '').toLowerCase();
-      const cat = (ce.certificate || '').toLowerCase();
-      const subj = (ce.subject?.name || '').toLowerCase();
-      const matchCat = examFilter === 'all' || cat.includes(flt) || subj.includes(flt) || title.includes(flt);
-      const matchSearch = !q || title.includes(q) || cat.includes(q) || subj.includes(q);
-      return matchCat && matchSearch;
-    });
-  }, [data.certExams, examFilter, examSearch]);
+  useEffect(() => {
+    loadHub();
+  }, []);
 
-  const filteredMockExams = useMemo(() => {
-    const q = examSearch.trim().toLowerCase();
-    const flt = examFilter.toLowerCase();
-    return (data.mockExams || []).filter((e) => {
-      const title = (e.title || '').toLowerCase();
-      const cat = (e.category || '').toLowerCase();
-      const matchCat = examFilter === 'all' || cat.includes(flt) || title.includes(flt);
-      const matchSearch = !q || title.includes(q) || cat.includes(q);
-      return matchCat && matchSearch;
+  const filteredTasks = useMemo(() => {
+    const kw = search.trim().toLowerCase();
+    return (hub.tasks || []).filter((t) => {
+      if (skillFilter !== 'ALL' && t.skill !== skillFilter) return false;
+      if (difficultyFilter !== 'ALL' && t.difficulty !== difficultyFilter) return false;
+      if (statusFilter === 'COMPLETED' && !t.completed) return false;
+      if (statusFilter === 'NOT_DONE' && t.completed) return false;
+      if (kw) {
+        const hay = `${t.title || ''} ${t.description || ''} ${t.subjectName || ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
     });
-  }, [data.mockExams, examFilter, examSearch]);
+  }, [hub.tasks, skillFilter, difficultyFilter, statusFilter, search]);
 
-  const filteredChallenges = useMemo(() => {
-    const q = challengeSearch.trim().toLowerCase();
-    return (data.challenges || []).filter((c) => {
-      if (!q) return true;
-      return (
-        (c.title || '').toLowerCase().includes(q) ||
-        (c.tags || '').toLowerCase().includes(q) ||
-        (c.courseTitle || '').toLowerCase().includes(q)
-      );
-    });
-  }, [data.challenges, challengeSearch]);
+  const handleAiGenerate = async (e) => {
+    e.preventDefault();
+    if (!aiForm.knowledge.trim()) {
+      toast.error('Vui lòng nhập nội dung kiến thức cần thực hành.');
+      return;
+    }
+    setAiGenerating(true);
+    setAiResult(null);
+    try {
+      const res = await api.post('/api/web/practice/ai/generate', aiForm);
+      setAiResult(res.data);
+      toast.success('AI đã tạo bài thực hành thành công!');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể tạo bài thực hành bằng AI.');
+    } finally {
+      setAiGenerating(false);
+    }
+  };
+
+  const { stats, skills } = hub;
 
   return (
     <MainLayout>
-      <main className="section" style={{ paddingTop: 24, minHeight: '80vh' }}>
-        <div className="container">
-          {/* Top Tabs & Quick Actions */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 22 }}>
-            <div style={{ display: 'flex', gap: 10, borderBottom: '2px solid var(--line, #dbeafe)', paddingBottom: 12, overflowX: 'auto' }}>
-              <button
-                type="button"
-                onClick={() => switchTab('mockExams')}
-                style={{
-                  background: activeTab === 'mockExams' ? '#f0f7ff' : '#fff',
-                  border: `1px solid ${activeTab === 'mockExams' ? '#0284c7' : '#dbeafe'}`,
-                  padding: '11px 20px',
-                  fontSize: 14.5,
-                  fontWeight: 700,
-                  color: activeTab === 'mockExams' ? '#0c4a6e' : '#2b5b7c',
-                  borderRadius: 10,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <i className="fa-solid fa-graduation-cap" />
-                <span>1. Đề Mô Phỏng (Đề thi thử)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => switchTab('challenges')}
-                style={{
-                  background: activeTab === 'challenges' ? '#f0f7ff' : '#fff',
-                  border: `1px solid ${activeTab === 'challenges' ? '#0284c7' : '#dbeafe'}`,
-                  padding: '11px 20px',
-                  fontSize: 14.5,
-                  fontWeight: 700,
-                  color: activeTab === 'challenges' ? '#0c4a6e' : '#2b5b7c',
-                  borderRadius: 10,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <i className="fa-solid fa-code" />
-                <span>2. Luyện Code</span>
-                <span className="badge" style={{ background: '#dbeafe', color: '#1e40af', fontSize: 11.5, padding: '2px 7px', borderRadius: 12 }}>
-                  {(data.challenges || []).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => switchTab('typing')}
-                style={{
-                  background: activeTab === 'typing' ? '#f0f7ff' : '#fff',
-                  border: `1px solid ${activeTab === 'typing' ? '#0284c7' : '#dbeafe'}`,
-                  padding: '11px 20px',
-                  fontSize: 14.5,
-                  fontWeight: 700,
-                  color: activeTab === 'typing' ? '#0c4a6e' : '#2b5b7c',
-                  borderRadius: 10,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <i className="fa-solid fa-keyboard" />
-                <span>3. Luyện Gõ 10 Ngón</span>
-              </button>
+      <div style={{ background: '#F3F7FA', minHeight: '82vh', padding: '24px 0 56px', fontFamily: 'var(--td-font)' }}>
+        <div className="container" style={{ maxWidth: 1240 }}>
+          {/* 1. Page Header */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
+            <div>
+              <h1 style={{ margin: '0 0 6px', fontSize: 26, fontWeight: 800, color: '#172B3A' }}>
+                Trung tâm luyện tập
+              </h1>
+              <p style={{ margin: 0, fontSize: 14.5, color: '#475569' }}>
+                Rèn luyện và nâng cao kỹ năng Tin học thông qua các bài tập thực hành.
+              </p>
             </div>
-
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <Link to="/practice/quiz" className="btn btn-outline" style={{ borderRadius: 10, fontSize: 13.5, padding: '9px 15px', background: '#fff' }}>
-                <i className="fa-solid fa-bolt" style={{ color: '#0ea5e9' }} /> Luyện trắc nghiệm ({data.totalQuestions || 0})
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link
+                to="/practice/wrong-questions"
+                className="btn btn-outline btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  borderColor: (stats.wrongQuestionCount || 0) > 0 ? '#F58B35' : undefined,
+                  color: (stats.wrongQuestionCount || 0) > 0 ? '#C2410C' : undefined,
+                  background: (stats.wrongQuestionCount || 0) > 0 ? '#FFF7ED' : undefined,
+                }}
+              >
+                <i className="fa-solid fa-rotate-left" />
+                Ôn tập câu sai
+                {(stats.wrongQuestionCount || 0) > 0 && (
+                  <span
+                    style={{
+                      background: '#EA580C',
+                      color: '#FFFFFF',
+                      borderRadius: 99,
+                      padding: '1px 7px',
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {stats.wrongQuestionCount}
+                  </span>
+                )}
               </Link>
-              <Link to="/practice/history" className="btn btn-outline" style={{ borderRadius: 10, fontSize: 13.5, padding: '9px 15px', background: '#fff' }}>
-                <i className="fa-solid fa-file-circle-check" /> Lịch sử thực hành
+              <Link to="/practice/history" className="btn btn-outline btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                <i className="fa-solid fa-clock-rotate-left" />
+                Lịch sử luyện tập
               </Link>
-              <Link to="/mock-exam/history" className="btn btn-outline" style={{ borderRadius: 10, fontSize: 13.5, padding: '9px 15px', background: '#fff' }}>
-                <i className="fa-solid fa-clock-rotate-left" /> Lịch sử thi thử
-              </Link>
-              {isInstructor && (
-                <>
-                  <Link to="/practice/create" className="btn btn-outline" style={{ borderRadius: 10, fontSize: 13.5, padding: '9px 15px', background: '#fff' }}>
-                    <i className="fa-solid fa-circle-plus" /> Thêm câu hỏi
-                  </Link>
-                  <Link to="/certbank/exams" className="btn btn-primary" style={{ borderRadius: 10, fontSize: 13.5, padding: '9px 16px', background: '#0ea5e9', borderColor: '#0ea5e9' }}>
-                    <i className="fa-solid fa-plus-circle" /> Quản lý đề thi
-                  </Link>
-                </>
+              {(user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN') && (
+                <Link to="/certbank/practical-tasks" className="btn btn-primary btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                  <i className="fa-solid fa-sliders" />
+                  Quản lý bài thực hành
+                </Link>
               )}
             </div>
           </div>
 
-          {loading ? (
-            <div style={{ textAlign: 'center', padding: 60, color: '#527a9a' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10 }} />
-              <div>Đang tải dữ liệu luyện tập...</div>
+          {/* 2. AI Smart Practice Banner */}
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #FFF4EB 0%, #FFE4CC 100%)',
+              border: '1px solid #FCD5B5',
+              borderRadius: 14,
+              padding: '18px 24px',
+              marginBottom: 22,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 16,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: '1 1 360px' }}>
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 12,
+                  background: '#F58B35',
+                  color: '#FFFFFF',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 22,
+                  flexShrink: 0,
+                  boxShadow: '0 6px 16px rgba(245, 139, 53, 0.28)',
+                }}
+              >
+                <i className="fa-solid fa-wand-magic-sparkles" />
+              </div>
+              <div>
+                <h2 style={{ margin: '0 0 4px', fontSize: 17.5, fontWeight: 800, color: '#172B3A' }}>
+                  Luyện tập thông minh cùng AI
+                </h2>
+                <p style={{ margin: 0, fontSize: 13.5, color: '#475569', lineHeight: 1.5 }}>
+                  Tự động tạo đề thực hành Word, Excel, PowerPoint kèm file PDF, chấm điểm thang 10, nhận xét chi tiết và đề xuất cải thiện.
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setAiResult(null);
+                setAiModalOpen(true);
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', background: '#F58B35', borderColor: '#F58B35' }}
+            >
+              <i className="fa-solid fa-sparkles" />
+              Tạo bài tập với AI
+            </button>
+          </div>
+
+          {loading ? (
+            <LoadingSkeleton cards={4} rows={5} />
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadHub} />
           ) : (
             <>
-              {/* TAB 1: MOCK EXAMS & CERT EXAMS */}
-              {activeTab === 'mockExams' && (
-                <div>
-                  <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 14, padding: '14px 18px', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#527a9a', marginRight: 4 }}>
-                        <i className="fa-solid fa-filter" /> Phân loại:
-                      </span>
-                      {EXAM_FILTERS.map((f) => {
-                        const isAct = examFilter === f.key;
-                        return (
-                          <button
-                            key={f.key}
-                            type="button"
-                            onClick={() => setExamFilter(f.key)}
-                            style={{
-                              borderRadius: 20,
-                              padding: '5px 14px',
-                              fontSize: 13,
-                              fontWeight: isAct ? 700 : 600,
-                              background: isAct ? '#0ea5e9' : '#edf6ff',
-                              color: isAct ? '#fff' : '#2b5b7c',
-                              border: isAct ? 'none' : '1px solid #cbd5e1',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {f.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div style={{ minWidth: 240, flex: 1, maxWidth: 320 }}>
-                      <input
-                        value={examSearch}
-                        onChange={(e) => setExamSearch(e.target.value)}
-                        placeholder="Tìm kiếm đề thi thử..."
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box' }}
-                      />
-                    </div>
-                  </div>
-
-                  {filteredCertExams.length === 0 && filteredMockExams.length === 0 ? (
-                    <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 14, border: '1px dashed var(--line, #dbeafe)' }}>
-                      <div style={{ fontSize: 48, marginBottom: 12, color: '#f59e0b' }}><i className="fa-solid fa-trophy" /></div>
-                      <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>Chưa có bộ đề thi thử phù hợp</h3>
-                      <p style={{ fontSize: 15, color: 'var(--muted)', maxWidth: 500, margin: '0 auto 20px' }}>
-                        Các bộ đề thi thử trắc nghiệm &amp; thực hành Office đang được cập nhật.
-                      </p>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 20, marginTop: 16 }}>
-                      {filteredCertExams.map((ce) => (
-                        <div
-                          key={`cert-${ce.id}`}
-                          style={{
-                            background: '#fff',
-                            border: '1px solid #dbeafe',
-                            borderRadius: 14,
-                            padding: 22,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
-                          }}
-                        >
-                          <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                              <span className="badge" style={{ background: '#e0f2fe', color: '#0369a1', fontSize: 11.5, padding: '3px 9px', borderRadius: 6, fontWeight: 700 }}>
-                                {ce.certificate || 'Tin học chuẩn'}
-                              </span>
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  padding: '3px 8px',
-                                  borderRadius: 12,
-                                  fontWeight: 700,
-                                  background: ce.theoryOnly ? '#dbeafe' : ce.practiceOnly ? '#f3e8ff' : '#f0f7ff',
-                                  color: ce.theoryOnly ? '#1e40af' : ce.practiceOnly ? '#6b21a8' : '#0369a1',
-                                }}
-                              >
-                                {ce.formatLabel || 'Kết hợp'}
-                              </span>
-                            </div>
-
-                            <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800, color: '#0c4a6e', lineHeight: 1.4 }}>
-                              <Link to={`/certbank/simulation/exam/${ce.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                                {ce.title}
-                              </Link>
-                            </h3>
-                            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#527a9a', lineHeight: 1.5 }}>
-                              {ce.description || 'Bộ đề thi thử mô phỏng kiến thức lý thuyết và kỹ năng thực hành.'}
-                            </p>
-                          </div>
-
-                          <div>
-                            <div style={{ background: '#f0f7ff', borderRadius: 10, padding: '10px 12px', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, color: '#2b5b7c', flexWrap: 'wrap', gap: 6 }}>
-                              <span><i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }} /> <b>{ce.durationMinutes} phút</b></span>
-                              <span><i className="fa-solid fa-list-check" style={{ color: '#0284c7' }} /> <b>{ce.questionCount} câu TN</b></span>
-                              {!ce.theoryOnly && (
-                                <span><i className="fa-solid fa-file-word" style={{ color: '#7c3aed' }} /> <b>{ce.taskCount} bài TH</b></span>
-                              )}
-                              <span><i className="fa-solid fa-bullseye" style={{ color: '#d97706' }} /> Đạt: <b>{ce.passScore}đ</b></span>
-                            </div>
-
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                              <Link to={`/certbank/simulation/exam/${ce.id}`} className="btn btn-outline" style={{ borderRadius: 8, padding: '8px 12px', fontSize: 13, whiteSpace: 'nowrap' }}>
-                                <i className="fa-solid fa-circle-info" /> Quy chế
-                              </Link>
-                              <Link to={`/certbank/simulation/exam/${ce.id}/start`} className="btn btn-primary" style={{ flex: 1, justifyContent: 'center', borderRadius: 8, padding: '8px 14px', fontSize: 13.5, background: '#0ea5e9', borderColor: '#0ea5e9' }}>
-                                Vào phòng thi <i className="fa-solid fa-arrow-right" />
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-
-                      {filteredMockExams.map((exam) => (
-                        <div
-                          key={`mock-${exam.id}`}
-                          style={{
-                            background: '#fff',
-                            border: '1px solid #dbeafe',
-                            borderRadius: 14,
-                            padding: 22,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
-                          }}
-                        >
-                          <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                              <span className="badge" style={{ background: '#f0f7ff', color: '#0369a1', fontSize: 11.5, padding: '3px 9px', borderRadius: 6, fontWeight: 700 }}>
-                                {exam.category || 'Microsoft Word'}
-                              </span>
-                              <span className="badge" style={{ background: '#edf6ff', color: '#2b5b7c', fontSize: 11, padding: '3px 8px', borderRadius: 12, fontWeight: 700 }}>
-                                {exam.type && exam.type !== 'Đề thi tải lên' ? exam.type : 'Trắc nghiệm'}
-                              </span>
-                            </div>
-
-                            <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800, color: '#0c4a6e', lineHeight: 1.4 }}>
-                              <Link to={`/mock-exam/info/${exam.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                                {exam.title}
-                              </Link>
-                            </h3>
-                            <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#527a9a', lineHeight: 1.5 }}>
-                              {exam.description && !exam.description.startsWith('Tải lên từ tập tin:')
-                                ? exam.description
-                                : 'Đề thi trắc nghiệm tổng hợp kiến thức có tính giờ và chấm điểm tự động.'}
-                            </p>
-                          </div>
-
-                          <div>
-                            <div style={{ background: '#f0f7ff', borderRadius: 10, padding: '10px 12px', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, color: '#2b5b7c' }}>
-                              <span><i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }} /> <b>{exam.durationMinutes || 60} phút</b></span>
-                              <span><i className="fa-solid fa-circle-question" style={{ color: '#0284c7' }} /> <b>{exam.totalQuestions || 0} câu</b></span>
-                              <span><i className="fa-solid fa-bullseye" style={{ color: '#d97706' }} /> Đạt: <b>{exam.passMark || 70}%</b></span>
-                            </div>
-
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                              <Link to={`/mock-exam/info/${exam.id}`} className="btn btn-outline" style={{ borderRadius: 8, padding: '8px 12px', fontSize: 13, whiteSpace: 'nowrap' }}>
-                                <i className="fa-solid fa-circle-info" /> Quy chế
-                              </Link>
-                              <Link to={`/mock-exam/${exam.id}/room`} className="btn btn-primary" style={{ flex: 1, justifyContent: 'center', borderRadius: 8, padding: '8px 14px', fontSize: 13.5 }}>
-                                Vào phòng thi <i className="fa-solid fa-arrow-right" />
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 2: CODING CHALLENGES */}
-              {activeTab === 'challenges' && (
-                <div>
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20, background: '#fff', padding: 14, borderRadius: 12, border: '1px solid #dbeafe' }}>
-                    <input
-                      value={challengeSearch}
-                      onChange={(e) => setChallengeSearch(e.target.value)}
-                      placeholder="Tìm thử thách lập trình..."
-                      style={{ flex: 1, minWidth: 200, padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13.5 }}
-                    />
-
-                    <select
-                      className="select"
-                      value={selectedCourseId}
-                      onChange={(e) => setSelectedCourseId(e.target.value)}
-                      style={{ minWidth: 180 }}
-                    >
-                      <option value="">Tất cả khóa học</option>
-                      {(data.courses || []).map((crs) => (
-                        <option key={crs.id} value={crs.id}>{crs.title}</option>
-                      ))}
-                    </select>
-
-                    <select
-                      className="select"
-                      value={selectedDifficulty}
-                      onChange={(e) => setSelectedDifficulty(e.target.value)}
-                      style={{ minWidth: 140 }}
-                    >
-                      <option value="">Tất cả độ khó</option>
-                      <option value="EASY">Dễ</option>
-                      <option value="MEDIUM">Trung bình</option>
-                      <option value="HARD">Khó</option>
-                    </select>
-
-                    <div style={{ display: 'flex', alignItems: 'center', fontSize: 13, color: '#0369a1', fontWeight: 700, padding: '0 8px' }}>
-                      Đã giải: {data.solvedCount || 0} / {data.totalCount || 0}
-                    </div>
-                  </div>
-
-                  {filteredChallenges.length === 0 ? (
-                    <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 14, border: '1px dashed var(--line, #dbeafe)' }}>
-                      <div style={{ fontSize: 48, marginBottom: 12, color: '#0284c7' }}><i className="fa-solid fa-laptop-code" /></div>
-                      <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>Không có thử thách lập trình nào</h3>
-                      <p style={{ fontSize: 15, color: 'var(--muted)', maxWidth: 500, margin: '0 auto' }}>
-                        Các bài tập thuật toán và lập trình sẽ sớm được cập nhật tại đây.
-                      </p>
-                    </div>
-                  ) : (
-                    filteredChallenges.map((c) => (
-                      <div
-                        key={c.id}
+              {/* 4. 4 Uniform Skill Group Cards */}
+              <div style={{ marginBottom: 26 }}>
+                <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 700, color: '#172B3A' }}>
+                  Nhóm kỹ năng luyện tập
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
+                  {skills.map((sk) => {
+                    const meta = SKILL_META[sk.key] || SKILL_META.WORD;
+                    const selected = skillFilter === sk.key;
+                    const isTyping = sk.key === 'TYPING';
+                    const pct = !isTyping && sk.totalTasks > 0
+                      ? Math.round((sk.completedTasks * 100) / sk.totalTasks)
+                      : 0;
+                    return (
+                      <button
+                        key={sk.key}
+                        type="button"
+                        onClick={() => {
+                          if (isTyping) {
+                            navigate('/practice/typing');
+                          } else {
+                            setSkillFilter((prev) => (prev === sk.key ? 'ALL' : sk.key));
+                          }
+                        }}
                         style={{
-                          background: '#fff',
-                          border: '1px solid #dbeafe',
+                          textAlign: 'left',
+                          background: '#FFFFFF',
+                          border: selected ? `2px solid #F58B35` : '1px solid #E2E8F0',
                           borderRadius: 12,
-                          padding: '16px 20px',
-                          marginBottom: 12,
+                          padding: 18,
+                          cursor: 'pointer',
                           display: 'flex',
+                          flexDirection: 'column',
                           justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 16,
-                          flexWrap: 'wrap',
+                          gap: 12,
+                          transition: 'all 0.16s ease',
+                          boxShadow: selected ? '0 8px 20px rgba(245,139,53,0.14)' : 'none',
                         }}
                       >
-                        <div style={{ flex: 1, minWidth: 260 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                            <span
-                              className="badge"
-                              style={{
-                                fontSize: 11,
-                                background: c.difficulty === 'EASY' ? '#e0f2fe' : c.difficulty === 'MEDIUM' ? '#fef3c7' : '#fee2e2',
-                                color: c.difficulty === 'EASY' ? '#0369a1' : c.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
-                                padding: '2px 8px',
-                                borderRadius: 6,
-                                fontWeight: 700,
-                              }}
-                            >
-                              {c.difficulty === 'EASY' ? 'Dễ' : c.difficulty === 'MEDIUM' ? 'Trung bình' : 'Khó'}
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                            <span style={{ width: 44, height: 44, borderRadius: 11, background: meta.bg, border: `1px solid ${meta.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <SkillIcon skillKey={sk.key} size={28} />
                             </span>
-                            {c.courseTitle && (
-                              <span style={{ fontSize: 12, color: '#0284c7', fontWeight: 600 }}>{c.courseTitle}</span>
-                            )}
-                            {c.solved && (
-                              <span style={{ fontSize: 12, color: '#0ea5e9', fontWeight: 700 }}>
-                                <i className="fa-solid fa-circle-check" /> Đã giải
+                            <span style={{ fontSize: 12, fontWeight: 700, color: selected ? '#F58B35' : '#64748B' }}>
+                              {isTyping ? `${sk.completedTasks} WPM` : `${sk.totalTasks} bài tập`}
+                            </span>
+                          </div>
+                          <div style={{ fontWeight: 700, fontSize: 15, color: '#172B3A', marginBottom: 5 }}>{sk.title}</div>
+                          <div style={{ fontSize: 12.5, color: '#64748B', lineHeight: 1.5 }}>{sk.description}</div>
+                        </div>
+
+                        {isTyping ? (
+                          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#7C3AED', display: 'flex', alignItems: 'center', gap: 6 }}>
+                            Mở phòng luyện gõ <i className="fa-solid fa-arrow-right" />
+                          </div>
+                        ) : (
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: '#64748B', marginBottom: 5 }}>
+                              <span>Hoàn thành: {sk.completedTasks}/{sk.totalTasks}</span>
+                              <span>{pct}%</span>
+                            </div>
+                            <div style={{ height: 6, borderRadius: 999, background: '#E2E8F0', overflow: 'hidden' }}>
+                              <div style={{ width: `${pct}%`, height: '100%', background: '#F58B35', borderRadius: 999 }} />
+                            </div>
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 5. Filter & Search Bar */}
+              <div className="td-card" style={{ marginBottom: 18, padding: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {[
+                      { key: 'ALL', label: 'Tất cả' },
+                      { key: 'WORD', label: 'Word' },
+                      { key: 'EXCEL', label: 'Excel' },
+                      { key: 'POWERPOINT', label: 'PowerPoint' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setSkillFilter(tab.key)}
+                        style={{
+                          padding: '7px 14px',
+                          borderRadius: 9,
+                          border: skillFilter === tab.key ? '1px solid #F58B35' : '1px solid #E2E8F0',
+                          background: skillFilter === tab.key ? '#FFF4EB' : '#FFFFFF',
+                          color: skillFilter === tab.key ? '#E0751F' : '#475569',
+                          fontWeight: 700,
+                          fontSize: 13,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', flex: '1 1 320px', justifyContent: 'flex-end' }}>
+                    <select
+                      value={difficultyFilter}
+                      onChange={(e) => setDifficultyFilter(e.target.value)}
+                      style={{ height: 36, padding: '0 10px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#fff', fontSize: 13 }}
+                    >
+                      <option value="ALL">Mọi mức độ khó</option>
+                      <option value="EASY">Cơ bản</option>
+                      <option value="MEDIUM">Trung bình</option>
+                      <option value="HARD">Nâng cao</option>
+                    </select>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      style={{ height: 36, padding: '0 10px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#fff', fontSize: 13 }}
+                    >
+                      <option value="ALL">Mọi trạng thái</option>
+                      <option value="NOT_DONE">Chưa hoàn thành</option>
+                      <option value="COMPLETED">Đã hoàn thành</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Tìm bài thực hành..."
+                      style={{ height: 36, padding: '0 12px', borderRadius: 8, border: '1px solid #E2E8F0', minWidth: 200, fontSize: 13 }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 6. Practical Exercise List */}
+              {filteredTasks.length === 0 ? (
+                <div className="td-card">
+                  <EmptyState
+                    icon="fa-folder-open"
+                    title="Chưa có bài thực hành phù hợp"
+                    description="Hãy thử đổi bộ lọc hoặc nhấn 'Tạo bài tập với AI' để tạo ngay một bài thực hành mới theo nhu cầu của bạn."
+                    action={
+                      <button type="button" className="btn btn-sm btn-primary" onClick={() => setAiModalOpen(true)}>
+                        <i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 6 }} />
+                        Tạo bài tập với AI
+                      </button>
+                    }
+                  />
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: 16 }}>
+                  {filteredTasks.map((task) => {
+                    const meta = SKILL_META[task.skill] || SKILL_META.WORD;
+                    return (
+                      <div key={task.id} className="td-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 999, background: meta.bg, color: meta.color, fontSize: 12, fontWeight: 700 }}>
+                              <SkillIcon skillKey={task.skill} size={15} /> {meta.short}
+                            </span>
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <StatusBadge tone={task.difficulty === 'HARD' ? 'error' : task.difficulty === 'MEDIUM' ? 'warning' : 'info'}>
+                                {task.difficultyLabel}
+                              </StatusBadge>
+                              {task.completed ? (
+                                <StatusBadge tone="success" icon="fa-check">Hoàn thành</StatusBadge>
+                              ) : (
+                                <StatusBadge tone="neutral">Chưa hoàn thành</StatusBadge>
+                              )}
+                            </div>
+                          </div>
+
+                          <h4 style={{ margin: '0 0 6px', fontSize: 15.5, fontWeight: 700, color: '#172B3A', lineHeight: 1.4 }}>
+                            {task.title}
+                          </h4>
+                          <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                            {task.description || 'Thực hành thao tác trực tiếp trên tệp tài liệu và nhận chấm điểm tự động thang 10.'}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12.5, color: '#64748B', padding: '10px 0', borderTop: '1px dashed #E2E8F0', marginBottom: 10 }}>
+                            <span><i className="fa-regular fa-clock" style={{ marginRight: 5 }} />{task.estimatedMinutes} phút</span>
+                            <span><i className="fa-solid fa-list-check" style={{ marginRight: 5 }} />{task.criteriaCount} tiêu chí</span>
+                            {task.bestScore10 !== null && task.bestScore10 !== undefined && (
+                              <span style={{ fontWeight: 700, color: '#16A34A' }}>
+                                Cao nhất: {Number(task.bestScore10).toFixed(1)}/10
                               </span>
                             )}
                           </div>
-                          <h4 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#0c4a6e' }}>
-                            <Link to={`/challenges/${c.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                              {c.title}
-                            </Link>
-                          </h4>
-                          <div style={{ fontSize: 12.5, color: '#527a9a', display: 'flex', gap: 14, alignItems: 'center' }}>
-                            <span><i className="fa-solid fa-coins" style={{ color: '#f59e0b' }} /> <strong>{c.points}</strong> điểm</span>
-                            <span><i className="fa-solid fa-users" /> {c.stats?.submissionCount || 0} lượt nộp</span>
-                            <span><i className="fa-solid fa-check-double" style={{ color: '#0ea5e9' }} /> AC: {c.stats?.acRate || 0}%</span>
-                          </div>
+                          <Link
+                            to={`/practice/tasks/${task.id}`}
+                            className={`btn btn-sm ${task.attempted ? 'btn-outline' : 'btn-primary'}`}
+                            style={{ width: '100%', justifyContent: 'center', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                          >
+                            <i className={`fa-solid ${task.attempted ? 'fa-rotate-right' : 'fa-play'}`} />
+                            {task.attempted ? 'Luyện tập lại' : 'Bắt đầu luyện tập'}
+                          </Link>
                         </div>
-
-                        <Link to={`/challenges/${c.id}`} className="btn btn-sm btn-primary" style={{ whiteSpace: 'nowrap', borderRadius: 8, padding: '8px 16px' }}>
-                          {c.solved ? (
-                            <>Làm lại <i className="fa-solid fa-rotate-right" style={{ fontSize: 11 }} /></>
-                          ) : (
-                            <>Giải bài <i className="fa-solid fa-arrow-right" style={{ fontSize: 11 }} /></>
-                          )}
-                        </Link>
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
-
-              {/* TAB 3: TYPING HUB */}
-              {activeTab === 'typing' && (
-                <div
-                  style={{
-                    background: '#f0f7ff',
-                    border: '1px solid #dbeafe',
-                    borderRadius: 20,
-                    padding: '36px 32px',
-                    color: '#0c4a6e',
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                    gap: 28,
-                    alignItems: 'center',
-                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.75)', color: '#0284c7', border: '1px solid #dbeafe', padding: '5px 14px', borderRadius: 20, fontSize: 12.5, fontWeight: 700, marginBottom: 14 }}>
-                      <i className="fa-solid fa-keyboard" /> CÔNG CỤ LUYỆN TẬP TIN HỌC VĂN PHÒNG
-                    </div>
-                    <h2 style={{ margin: '0 0 10px', fontSize: 26, fontWeight: 800, color: '#0c4a6e' }}>
-                      Thử thách Luyện Gõ 10 Ngón &amp; Soạn Thảo Chuẩn Thể Thức
-                    </h2>
-                    <p style={{ margin: '0 0 24px', fontSize: 15, color: '#0369a1', lineHeight: 1.6 }}>
-                      Rèn luyện tốc độ gõ phím (WPM), độ chính xác và chuẩn hóa thể thức văn bản hành chính theo Nghị định 30/2020/NĐ-CP. Có bảng xếp hạng vinh danh Top học viên hàng tuần.
-                    </p>
-                    {data.userStats?.bestTypingWpm > 0 && (
-                      <div style={{ marginBottom: 18, fontSize: 14, fontWeight: 700, color: '#0c4a6e' }}>
-                        Kỷ lục hiện tại của bạn: <span style={{ color: '#0284c7' }}>{data.userStats.bestTypingWpm} WPM</span> ({data.userStats.bestTypingAccuracy}% chính xác)
-                      </div>
-                    )}
-                    <Link
-                      to="/practice/typing"
-                      className="btn"
-                      style={{
-                        background: '#ffffff',
-                        color: '#0c4a6e',
-                        border: '1.5px solid #7dd3fc',
-                        fontSize: 15,
-                        fontWeight: 800,
-                        padding: '12px 28px',
-                        borderRadius: 12,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        textDecoration: 'none',
-                      }}
-                    >
-                      <i className="fa-solid fa-play" style={{ color: '#0284c7' }} /> BẮT ĐẦU LUYỆN GÕ PHÍM NGAY <i className="fa-solid fa-arrow-right" />
-                    </Link>
-                  </div>
-
-                  <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #dbeafe', height: 220, background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <img
-                      src="/images/courses/typing.jpg"
-                      alt="Luyện gõ phím 10 ngón"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  </div>
+                    );
+                  })}
                 </div>
               )}
             </>
           )}
         </div>
-      </main>
+      </div>
+
+      {/* AI Smart Practice Modal */}
+      {aiModalOpen && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 9995, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          onClick={() => setAiModalOpen(false)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 640, maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', border: '1px solid #E2E8F0' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ padding: '16px 22px', borderBottom: '1px solid #E2E8F0', background: '#FFF4EB', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#172B3A' }}>
+                  <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#F58B35', marginRight: 8 }} />
+                  Tạo bài tập thực hành với AI
+                </h3>
+                <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#475569' }}>
+                  AI sẽ sinh đề thực hành kèm tiêu chí chấm điểm và tệp đề bài PDF.
+                </p>
+              </div>
+              <button type="button" className="td-icon-btn" onClick={() => setAiModalOpen(false)}>
+                <i className="fa-solid fa-xmark" />
+              </button>
+            </div>
+
+            <div style={{ padding: 22, overflowY: 'auto' }}>
+              {!aiResult ? (
+                <form onSubmit={handleAiGenerate} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Chủ đề</label>
+                      <select
+                        value={aiForm.topic}
+                        onChange={(e) => setAiForm({ ...aiForm, topic: e.target.value })}
+                        style={{ width: '100%', height: 38, borderRadius: 8, border: '1px solid #E2E8F0', padding: '0 10px' }}
+                      >
+                        <option value="Microsoft Word">Microsoft Word</option>
+                        <option value="Microsoft Excel">Microsoft Excel</option>
+                        <option value="Microsoft PowerPoint">Microsoft PowerPoint</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Mức độ khó</label>
+                      <select
+                        value={aiForm.difficulty}
+                        onChange={(e) => setAiForm({ ...aiForm, difficulty: e.target.value })}
+                        style={{ width: '100%', height: 38, borderRadius: 8, border: '1px solid #E2E8F0', padding: '0 10px' }}
+                      >
+                        <option value="Cơ bản">Cơ bản</option>
+                        <option value="Trung bình">Trung bình</option>
+                        <option value="Nâng cao">Nâng cao</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Nội dung kiến thức *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="VD: Hàm VLOOKUP và biểu đồ cột, hoặc Trộn thư Mail Merge..."
+                        value={aiForm.knowledge}
+                        onChange={(e) => setAiForm({ ...aiForm, knowledge: e.target.value })}
+                        style={{ width: '100%', height: 38, borderRadius: 8, border: '1px solid #E2E8F0', padding: '0 12px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Thời gian thực hành</label>
+                      <select
+                        value={aiForm.duration}
+                        onChange={(e) => setAiForm({ ...aiForm, duration: e.target.value })}
+                        style={{ width: '100%', height: 38, borderRadius: 8, border: '1px solid #E2E8F0', padding: '0 10px' }}
+                      >
+                        <option value="15 phút">15 phút</option>
+                        <option value="30 phút">30 phút</option>
+                        <option value="45 phút">45 phút</option>
+                        <option value="60 phút">60 phút</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Yêu cầu bổ sung (tùy chọn)</label>
+                    <textarea
+                      rows={3}
+                      placeholder="VD: Tình huống thực tế quản lý doanh thu cửa hàng bán lẻ..."
+                      value={aiForm.extraNotes}
+                      onChange={(e) => setAiForm({ ...aiForm, extraNotes: e.target.value })}
+                      style={{ width: '100%', borderRadius: 8, border: '1px solid #E2E8F0', padding: 10 }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setAiModalOpen(false)}>Hủy</button>
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={aiGenerating}>
+                      {aiGenerating ? <><i className="fa-solid fa-spinner fa-spin" style={{ marginRight: 6 }} />Đang tạo đề...</> : 'Tạo bài tập ngay'}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={{ padding: 14, borderRadius: 10, background: '#ECFDF5', border: '1px solid #BBF7D0', color: '#166534', fontSize: 13.5, fontWeight: 600 }}>
+                    <i className="fa-solid fa-circle-check" style={{ marginRight: 6 }} />
+                    {aiResult.exerciseTitle}
+                  </div>
+                  <div style={{ whiteSpace: 'pre-wrap', fontSize: 13.5, color: '#172B3A', lineHeight: 1.6, background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0', maxHeight: 300, overflowY: 'auto' }}>
+                    {aiResult.answer}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                    {aiResult.pdfUrl ? (
+                      <a href={aiResult.pdfUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                        <i className="fa-solid fa-file-pdf" style={{ marginRight: 6 }} />
+                        Tải đề bài PDF
+                      </a>
+                    ) : <span />}
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setAiResult(null)}>Tạo đề khác</button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setAiModalOpen(false)}>Đóng</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </MainLayout>
   );
 }

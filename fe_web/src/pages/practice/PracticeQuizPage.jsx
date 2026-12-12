@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+﻿import React, { useEffect, useState, useMemo } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import MainLayout from '../../layouts/MainLayout';
+import { PRACTICE_SESSION_KEY } from '../../components/PracticeSetupModal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -9,15 +10,20 @@ const OPTIONS = ['A', 'B', 'C', 'D'];
 
 export default function PracticeQuizPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const isCustomSession = searchParams.get('custom') === '1' && !id;
   const { isInstructor } = useAuth();
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
   const [quizTitle, setQuizTitle] = useState('Luyện tập Trắc nghiệm Tin học');
   const [questions, setQuestions] = useState([]);
-  const [mode, setMode] = useState('instant'); // 'instant' | 'exam'
+  const [mode, setMode] = useState('instant'); // 'instant' | 'end'
+  const [enableAiExplain, setEnableAiExplain] = useState(true);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({}); // { [questionId]: 'A' }
+  const [flagged, setFlagged] = useState([]); // [questionId]
+  const [paused, setPaused] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [serverSummary, setServerSummary] = useState(null);
@@ -26,6 +32,26 @@ export default function PracticeQuizPage() {
     let mounted = true;
     const loadQuiz = async () => {
       setLoading(true);
+      if (isCustomSession) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(PRACTICE_SESSION_KEY) || 'null');
+          if (saved && Array.isArray(saved.questions) && saved.questions.length > 0) {
+            setQuizTitle(saved.quizTitle || 'Luyện tập Trắc nghiệm');
+            setQuestions(saved.questions);
+            setAnswers(saved.answers || {});
+            setFlagged(saved.flagged || []);
+            setCurrentIdx(saved.currentIdx || 0);
+            setElapsedSec(saved.elapsedSec || 0);
+            setMode(saved.config?.showAnswerImmediately === false ? 'end' : 'instant');
+            setEnableAiExplain(saved.config?.enableAiExplain !== false);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          /* fallback to API */
+        }
+      }
+
       try {
         const url = id ? `/api/web/practice/quiz/${id}` : '/api/web/practice/quiz';
         const res = await api.get(url);
@@ -40,14 +66,40 @@ export default function PracticeQuizPage() {
       }
     };
     loadQuiz();
-    return () => { mounted = false; };
-  }, [id]);
+    return () => {
+      mounted = false;
+    };
+  }, [id, isCustomSession, toast]);
 
+  // Auto-save custom session progress for recovery on reload (Section 7.3)
   useEffect(() => {
-    if (loading || submitted || questions.length === 0) return;
+    if (!isCustomSession || loading || questions.length === 0) return;
+    try {
+      const existing = JSON.parse(sessionStorage.getItem(PRACTICE_SESSION_KEY) || '{}');
+      sessionStorage.setItem(
+        PRACTICE_SESSION_KEY,
+        JSON.stringify({
+          ...existing,
+          quizTitle,
+          questions,
+          answers,
+          flagged,
+          currentIdx,
+          elapsedSec,
+          submitted,
+        })
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [isCustomSession, loading, quizTitle, questions, answers, flagged, currentIdx, elapsedSec, submitted]);
+
+  // Timer (supports Pause/Resume in Practice mode)
+  useEffect(() => {
+    if (loading || submitted || paused || questions.length === 0) return;
     const t = setInterval(() => setElapsedSec((s) => s + 1), 1000);
     return () => clearInterval(t);
-  }, [loading, submitted, questions.length]);
+  }, [loading, submitted, paused, questions.length]);
 
   const formatTime = (sec) => {
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
@@ -56,30 +108,82 @@ export default function PracticeQuizPage() {
   };
 
   const handleSelectOption = (q, opt) => {
-    if (submitted) return;
-    if (mode === 'instant' && answers[q.id]) return; // lock once answered in instant mode
+    if (submitted || paused) return;
+    if (mode === 'instant' && answers[q.id]) return;
     setAnswers((prev) => ({ ...prev, [q.id]: opt }));
+  };
+
+  const toggleFlag = (qId) => {
+    setFlagged((prev) => (prev.includes(qId) ? prev.filter((x) => x !== qId) : [...prev, qId]));
   };
 
   const handleFinishQuiz = async () => {
     setSubmitted(true);
+    setPaused(false);
+    if (isCustomSession) {
+      sessionStorage.removeItem(PRACTICE_SESSION_KEY);
+    }
     try {
       const url = id ? `/api/web/practice/quiz/${id}/submit` : '/api/web/practice/quiz/submit';
-      const res = await api.post(url, { answers });
+      const res = await api.post(url, {
+        answers,
+        questionIds: questions.map((q) => q.id),
+      });
       if (res.data?.success) {
         setServerSummary(res.data);
       }
     } catch {
-      // Fallback to client calculation
+      /* fallback to client calculation */
     }
   };
 
   const handleReset = () => {
     setAnswers({});
+    setFlagged([]);
     setSubmitted(false);
+    setPaused(false);
     setServerSummary(null);
     setCurrentIdx(0);
     setElapsedSec(0);
+  };
+
+  const handleRetryWrong = () => {
+    const wrongQuestions = questions.filter((q) => {
+      const c = answers[q.id];
+      return !c || !q.correctAnswer || c.toUpperCase() !== q.correctAnswer.toUpperCase();
+    });
+    if (wrongQuestions.length === 0) {
+      toast.info('Bạn đã trả lời đúng toàn bộ câu hỏi!');
+      return;
+    }
+    setQuizTitle(`Luyện lại ${wrongQuestions.length} câu làm sai`);
+    setQuestions(wrongQuestions);
+    setAnswers({});
+    setFlagged([]);
+    setSubmitted(false);
+    setPaused(false);
+    setServerSummary(null);
+    setCurrentIdx(0);
+    setElapsedSec(0);
+  };
+
+  const handleAiHint = (q) => {
+    if (typeof window.openAiTutor === 'function') {
+      window.openAiTutor(`Hãy gợi ý cách suy luận (không tiết lộ ngay đáp án) cho câu hỏi sau:\n"${q.questionText}"`);
+    } else {
+      toast.info('Hãy mở trợ lý Clippy AI ở góc dưới bên phải để nhận gợi ý.');
+    }
+  };
+
+  const handleAiExplain = (q, chosen) => {
+    const chosenText = chosen ? `${chosen}. ${q[`option${chosen}`] || ''}` : 'Chưa trả lời';
+    const correctKey = (q.correctAnswer || 'A').toUpperCase();
+    const correctText = `${correctKey}. ${q[`option${correctKey}`] || ''}`;
+    if (typeof window.explainQuestionWithAi === 'function') {
+      window.explainQuestionWithAi(q.questionText, `Đáp án đã chọn: ${chosenText}`, `Đáp án đúng: ${correctText}`, q.category || quizTitle);
+    } else if (typeof window.openAiTutor === 'function') {
+      window.openAiTutor(`Giải thích giúp mình vì sao đáp án đúng của câu "${q.questionText}" là ${correctText} (mình chọn ${chosenText}).`);
+    }
   };
 
   const answeredCount = Object.keys(answers).length;
@@ -87,361 +191,510 @@ export default function PracticeQuizPage() {
     const c = answers[q.id];
     return c && q.correctAnswer && c.toUpperCase() === q.correctAnswer.toUpperCase();
   }).length;
-  const wrongCount = answeredCount - correctCount;
+  const wrongCount = questions.filter((q) => {
+    const c = answers[q.id];
+    return c && (!q.correctAnswer || c.toUpperCase() !== q.correctAnswer.toUpperCase());
+  }).length;
+  const skippedCount = questions.length - answeredCount;
   const scorePercent = questions.length > 0 ? Math.round((correctCount * 100) / questions.length) : 0;
+
+  const topicBreakdown = useMemo(() => {
+    if (serverSummary?.topicBreakdown) return serverSummary.topicBreakdown;
+    const map = {};
+    questions.forEach((q) => {
+      const cat = q.category || 'Tin học cơ bản';
+      if (!map[cat]) map[cat] = { topic: cat, correct: 0, total: 0 };
+      map[cat].total++;
+      const c = answers[q.id];
+      if (c && q.correctAnswer && c.toUpperCase() === q.correctAnswer.toUpperCase()) {
+        map[cat].correct++;
+      }
+    });
+    return Object.values(map).map((t) => ({ ...t, percent: t.total ? Math.round((t.correct * 100) / t.total) : 0 }));
+  }, [serverSummary, questions, answers]);
 
   const currentQ = questions[currentIdx];
 
   return (
     <MainLayout>
-      <main className="section" style={{ paddingTop: 24, minHeight: '80vh' }}>
-        <div className="container">
+      <main className="section" style={{ paddingTop: 22, paddingBottom: 56, minHeight: '80vh' }}>
+        <div className="container" style={{ maxWidth: 1180 }}>
           {loading ? (
-            <div style={{ textAlign: 'center', padding: 60, color: '#527a9a' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10 }} />
-              <div>Đang tải bộ câu hỏi...</div>
+            <div style={{ textAlign: 'center', padding: 60, color: '#64748b' }}>
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c', marginBottom: 10 }} />
+              <div>Đang tải bộ câu hỏi luyện tập...</div>
             </div>
           ) : questions.length === 0 ? (
-            <div className="empty-placeholder" style={{ padding: '80px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1.5px dashed var(--line, #dbeafe)' }}>
-              <div style={{ fontSize: 48, marginBottom: 12, color: '#0284c7' }}><i className="fa-solid fa-circle-question" /></div>
-              <h2 style={{ fontSize: 26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>Hiện chưa có dữ liệu</h2>
-              <p style={{ fontSize: 16, color: 'var(--muted)', maxWidth: 520, margin: '0 auto 24px' }}>
-                Bộ câu hỏi trắc nghiệm sẽ hiển thị tại đây sau khi giảng viên hoặc quản trị viên đăng bài.
+            <div style={{ padding: '72px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1.5px dashed #cbd5e1' }}>
+              <div style={{ fontSize: 44, marginBottom: 12, color: '#fb923c' }}>
+                <i className="fa-solid fa-circle-question" />
+              </div>
+              <h2 style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>Chưa có câu hỏi nào</h2>
+              <p style={{ fontSize: 15, color: '#64748b', maxWidth: 500, margin: '0 auto 22px' }}>
+                Bạn có thể quay lại Trung tâm Luyện tập để cấu hình lại bộ lọc môn học hoặc độ khó.
               </p>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
                 {isInstructor && (
                   <Link to="/practice/create" className="btn btn-primary">+ Đăng câu hỏi mới</Link>
                 )}
-                <Link to="/practice" className="btn btn-outline"><i className="fa-solid fa-arrow-left" /> Quay lại danh sách luyện tập</Link>
+                <Link to="/practice" className="btn btn-outline">
+                  <i className="fa-solid fa-arrow-left" style={{ marginRight: 6 }} /> Quay lại Luyện tập
+                </Link>
               </div>
             </div>
-          ) : (
-            <>
-              {/* Top Bar */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, background: '#fff', border: '1px solid #dbeafe', borderRadius: 16, padding: '16px 22px', marginBottom: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Link to="/practice" className="btn btn-outline btn-sm" style={{ borderRadius: 10, fontWeight: 700 }}>
-                    <i className="fa-solid fa-arrow-left" /> Quay lại
-                  </Link>
+          ) : submitted ? (
+            /* ==================== RESULT SUMMARY & REVIEW ==================== */
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div
+                style={{
+                  background: '#fff',
+                  borderRadius: 18,
+                  border: '1px solid #e5e7eb',
+                  padding: '26px 28px',
+                  boxShadow: '0 8px 24px rgba(15, 23, 42, 0.05)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
                   <div>
-                    <h1 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: '#0c4a6e' }}>{quizTitle}</h1>
-                    <div style={{ fontSize: 12.5, color: '#527a9a' }}>Chọn trực tiếp vào đáp án A, B, C hoặc D để làm bài</div>
+                    <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: scorePercent >= 70 ? '#dcfce7' : '#fef2f2', color: scorePercent >= 70 ? '#15803d' : '#b91c1c' }}>
+                      {scorePercent >= 70 ? 'ĐẠT YÊU CẦU ✓' : 'CẦN ÔN TẬP THÊM'}
+                    </span>
+                    <h1 style={{ margin: '8px 0 4px', fontSize: 22, fontWeight: 800, color: '#0f172a' }}>{quizTitle}</h1>
+                    <div style={{ fontSize: 13.5, color: '#64748b' }}>
+                      Thời gian làm bài: <strong>{formatTime(elapsedSec)}</strong>
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: 38, fontWeight: 900, color: scorePercent >= 70 ? '#16a34a' : '#ef4444', lineHeight: 1 }}>
+                      {scorePercent}%
+                    </div>
+                    <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>
+                      {correctCount}/{questions.length} câu đúng
+                    </div>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 15, color: '#0284c7', background: '#f0f7ff', padding: '6px 12px', borderRadius: 10, border: '1px solid #dbeafe' }}>
-                    <i className="fa-regular fa-clock" /> {formatTime(elapsedSec)}
-                  </span>
-                  <div style={{ display: 'inline-flex', background: '#edf6ff', padding: 4, borderRadius: 10, gap: 4 }}>
-                    <button
-                      type="button"
-                      onClick={() => setMode('instant')}
-                      style={{
-                        border: 'none',
-                        background: mode === 'instant' ? '#fff' : 'transparent',
-                        color: mode === 'instant' ? '#0284c7' : '#527a9a',
-                        padding: '7px 14px',
-                        borderRadius: 8,
-                        fontSize: 13,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <i className="fa-solid fa-bolt" /> Biết kết quả ngay
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMode('exam')}
-                      style={{
-                        border: 'none',
-                        background: mode === 'exam' ? '#fff' : 'transparent',
-                        color: mode === 'exam' ? '#0284c7' : '#527a9a',
-                        padding: '7px 14px',
-                        borderRadius: 8,
-                        fontSize: 13,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <i className="fa-solid fa-clipboard-check" /> Làm hết rồi chấm
-                    </button>
+                {/* Stats Row */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
+                  <div style={{ padding: 14, borderRadius: 12, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#15803d' }}>Câu đúng</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: '#166534' }}>{correctCount}</div>
                   </div>
+                  <div style={{ padding: 14, borderRadius: 12, background: '#fef2f2', border: '1px solid #fecaca' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#b91c1c' }}>Câu sai</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: '#991b1b' }}>{wrongCount}</div>
+                  </div>
+                  <div style={{ padding: 14, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Bỏ trống</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: '#334155' }}>{skippedCount}</div>
+                  </div>
+                </div>
+
+                {/* Topic Breakdown */}
+                {topicBreakdown.length > 0 && (
+                  <div style={{ marginBottom: 20, padding: 16, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: '#111111', marginBottom: 10 }}>
+                      <i className="fa-solid fa-chart-bar" style={{ marginRight: 6 }} />
+                      Kết quả theo chủ đề
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {topicBreakdown.map((t) => (
+                        <div key={t.topic}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+                            <span>{t.topic}</span>
+                            <span style={{ color: t.percent >= 70 ? '#16a34a' : '#dc2626' }}>
+                              {t.correct}/{t.total} ({t.percent}%)
+                            </span>
+                          </div>
+                          <div style={{ height: 7, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
+                            <div style={{ width: `${t.percent}%`, height: '100%', background: t.percent >= 70 ? '#22c55e' : '#ef4444' }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {(wrongCount > 0 || skippedCount > 0) && (
+                    <button type="button" onClick={handleRetryWrong} className="btn btn-primary" style={{ background: '#dc2626', borderColor: '#dc2626' }}>
+                      <i className="fa-solid fa-rotate-right" style={{ marginRight: 6 }} />
+                      Luyện lại {wrongCount + skippedCount} câu chưa đúng
+                    </button>
+                  )}
+                  <button type="button" onClick={handleReset} className="btn btn-outline">
+                    <i className="fa-solid fa-redo" style={{ marginRight: 6 }} /> Làm lại toàn bộ
+                  </button>
+                  <Link to="/practice" className="btn btn-outline" style={{ textDecoration: 'none' }}>
+                    <i className="fa-solid fa-arrow-left" style={{ marginRight: 6 }} /> Về Trung tâm Luyện tập
+                  </Link>
                 </div>
               </div>
 
-              {/* Main 2-column grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, alignItems: 'start' }}>
-                <div>
-                  {/* Summary Banner when submitted */}
-                  {submitted && (
-                    <div style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 18, padding: '28px 24px', textAlign: 'center', marginBottom: 20 }}>
-                      <div style={{ fontSize: 44, marginBottom: 8 }}>
-                        {scorePercent >= 70 ? (
-                          <i className="fa-solid fa-trophy" style={{ color: '#f59e0b' }} />
-                        ) : (
-                          <i className="fa-solid fa-pen-to-square" style={{ color: '#0284c7' }} />
-                        )}
-                      </div>
-                      <h2 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 800, color: '#0c4a6e' }}>
-                        Kết quả luyện tập: {serverSummary?.score ?? scorePercent}%
-                      </h2>
-                      <p style={{ margin: '0 0 18px', color: '#527a9a', fontSize: 14.5 }}>
-                        Đúng <strong>{serverSummary?.correctAnswers ?? correctCount}/{serverSummary?.totalQuestions ?? questions.length}</strong> câu • Thời gian: <strong>{formatTime(elapsedSec)}</strong>
-                      </p>
-                      <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
-                        <button type="button" className="btn btn-primary" onClick={handleReset}>
-                          <i className="fa-solid fa-rotate-right" /> Làm lại bộ câu hỏi
-                        </button>
-                        <Link to="/practice" className="btn btn-outline">Về trang Luyện tập</Link>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Active Question Card */}
-                  {currentQ && (
-                    <section style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 18, padding: 28, boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 18, paddingBottom: 14, borderBottom: '1px solid #edf6ff' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span style={{ background: '#f0f7ff', color: '#0284c7', fontWeight: 800, fontSize: 13.5, padding: '5px 12px', borderRadius: 8, border: '1px solid #dbeafe' }}>
-                            Câu {currentIdx + 1} / {questions.length}
-                          </span>
-                          <span style={{ background: '#e0f2fe', color: '#0369a1', fontWeight: 700, fontSize: 12.5, padding: '4px 10px', borderRadius: 8 }}>
-                            {currentQ.category || 'Tin học'}
-                          </span>
-                          <span style={{ background: '#f0f7ff', color: '#2b5b7c', fontWeight: 600, fontSize: 12, padding: '4px 10px', borderRadius: 8, border: '1px solid #dbeafe' }}>
-                            {currentQ.difficultyLabel || 'Cơ bản'}
-                          </span>
+              {/* Detailed Review List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {questions.map((q, i) => {
+                  const chosen = answers[q.id];
+                  const correctKey = (q.correctAnswer || '').toUpperCase();
+                  const isCorrect = chosen && chosen.toUpperCase() === correctKey;
+                  return (
+                    <div
+                      key={q.id}
+                      style={{
+                        background: '#fff',
+                        borderRadius: 14,
+                        border: `1.5px solid ${isCorrect ? '#bbf7d0' : '#fecaca'}`,
+                        padding: 18,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
+                        <div style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>
+                          Câu {i + 1}: {q.questionText}
                         </div>
-                        <span style={{ fontSize: 12.5, color: '#527a9a', fontWeight: 600 }}>{currentQ.points || 1} điểm</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: isCorrect ? '#dcfce7' : '#fee2e2', color: isCorrect ? '#15803d' : '#b91c1c', flexShrink: 0 }}>
+                          {isCorrect ? 'Đúng ✓' : chosen ? 'Sai ✗' : 'Bỏ trống'}
+                        </span>
                       </div>
 
-                      <h3 style={{ fontSize: 18, fontWeight: 700, color: '#0c4a6e', lineHeight: 1.55, margin: '0 0 22px' }}>
-                        {currentQ.questionText}
-                      </h3>
-
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
                         {OPTIONS.map((opt) => {
-                          const text = currentQ[`option${opt}`];
+                          const text = q[`option${opt}`];
                           if (!text) return null;
-                          const userChoice = answers[currentQ.id];
-                          const reveal = submitted || (mode === 'instant' && Boolean(userChoice));
-                          const isSelected = userChoice === opt;
-                          const isCorrectOpt = currentQ.correctAnswer?.toUpperCase() === opt;
-
-                          let borderColor = '#dbeafe';
-                          let bg = '#ffffff';
-                          let circleBg = '#edf6ff';
-                          let circleColor = '#1e4e68';
-
-                          if (reveal) {
-                            if (isCorrectOpt) {
-                              borderColor = '#0284c7';
-                              bg = '#f0f9ff';
-                              circleBg = '#e0f2fe';
-                              circleColor = '#0369a1';
-                            } else if (isSelected && !isCorrectOpt) {
-                              borderColor = '#fda4af';
-                              bg = '#fff1f2';
-                              circleBg = '#ffe4e6';
-                              circleColor = '#9f1239';
-                            }
-                          } else if (isSelected) {
-                            borderColor = '#0284c7';
-                            bg = '#f0f7ff';
-                            circleBg = '#e0f2fe';
-                            circleColor = '#0369a1';
+                          const isOptCorrect = opt === correctKey;
+                          const isOptChosen = chosen && chosen.toUpperCase() === opt;
+                          let bg = '#f8fafc';
+                          let border = '#e2e8f0';
+                          if (isOptCorrect) {
+                            bg = '#ecfdf5';
+                            border = '#22c55e';
+                          } else if (isOptChosen) {
+                            bg = '#fef2f2';
+                            border = '#ef4444';
                           }
-
                           return (
-                            <div
-                              key={opt}
-                              onClick={() => handleSelectOption(currentQ, opt)}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 14,
-                                padding: '15px 18px',
-                                border: `2px solid ${borderColor}`,
-                                borderRadius: 14,
-                                background: bg,
-                                cursor: submitted ? 'default' : 'pointer',
-                                transition: 'all 0.18s ease',
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: 36,
-                                  height: 36,
-                                  borderRadius: '50%',
-                                  background: circleBg,
-                                  color: circleColor,
-                                  border: '2px solid #cbd5e1',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontWeight: 800,
-                                  fontSize: 14,
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {opt}
-                              </div>
-                              <div style={{ flex: 1, fontSize: 15, color: '#0c4a6e', fontWeight: isSelected || (reveal && isCorrectOpt) ? 600 : 500 }}>
-                                {text}
-                              </div>
-                              {reveal && isCorrectOpt && (
-                                <i className="fa-solid fa-circle-check" style={{ fontSize: 18, color: '#0284c7' }} />
-                              )}
-                              {reveal && isSelected && !isCorrectOpt && (
-                                <i className="fa-solid fa-circle-xmark" style={{ fontSize: 18, color: '#f43f5e' }} />
-                              )}
+                            <div key={opt} style={{ padding: '8px 12px', borderRadius: 8, background: bg, border: `1px solid ${border}`, fontSize: 13.5 }}>
+                              <strong>{opt}.</strong> {text}
+                              {isOptCorrect && <span style={{ marginLeft: 8, color: '#15803d', fontWeight: 700 }}>(Đáp án đúng)</span>}
+                              {isOptChosen && !isOptCorrect && <span style={{ marginLeft: 8, color: '#dc2626', fontWeight: 700 }}>(Bạn chọn)</span>}
                             </div>
                           );
                         })}
                       </div>
 
-                      {/* Explanation */}
-                      {(submitted || (mode === 'instant' && answers[currentQ.id])) && (
-                        <div
-                          style={{
-                            marginTop: 20,
-                            padding: '16px 20px',
-                            borderRadius: 12,
-                            background: answers[currentQ.id] === currentQ.correctAnswer ? '#f0f7ff' : '#fffbeb',
-                            border: `1px solid ${answers[currentQ.id] === currentQ.correctAnswer ? '#dbeafe' : '#fde68a'}`,
-                            color: answers[currentQ.id] === currentQ.correctAnswer ? '#0369a1' : '#92400e',
-                            fontSize: 14,
-                            lineHeight: 1.6,
-                          }}
-                        >
-                          <strong>
-                            {answers[currentQ.id] === currentQ.correctAnswer ? (
-                              <><i className="fa-solid fa-check" /> Chính xác!</>
-                            ) : (
-                              <><i className="fa-solid fa-xmark" /> Đáp án đúng là {currentQ.correctAnswer}.</>
-                            )}
-                          </strong>{' '}
-                          {currentQ.explanation || 'Hãy ôn lại kiến thức liên quan để ghi nhớ tốt hơn.'}
+                      {q.explanation && (
+                        <div style={{ padding: '10px 12px', borderRadius: 8, background: '#fff7ed', border: '1px solid #fed7aa', fontSize: 13, color: '#f97316', marginBottom: 8 }}>
+                          <strong>Giải thích:</strong> {q.explanation}
                         </div>
                       )}
 
-                      {/* Navigation */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginTop: 26, paddingTop: 20, borderTop: '1px solid #dbeafe' }}>
+                      {enableAiExplain && !isCorrect && (
+                        <button
+                          type="button"
+                          onClick={() => handleAiExplain(q, chosen)}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 8,
+                            border: '1px solid #fed7aa',
+                            background: '#fff7ed',
+                            color: '#fb923c',
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 6 }} />
+                          Hỏi Clippy AI giải thích chi tiết
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            /* ==================== ACTIVE PRACTICE RUNNER ==================== */
+            <div>
+              {/* Top Bar */}
+              <div
+                style={{
+                  background: '#fff',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 14,
+                  padding: '14px 18px',
+                  marginBottom: 18,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#fb923c', marginBottom: 2 }}>
+                    CHẾ ĐỘ LUYỆN TẬP • {mode === 'instant' ? 'Xem đáp án ngay' : 'Xem đáp án cuối bài'}
+                  </div>
+                  <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>{quizTitle}</h1>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#111111', background: '#fff7ed', padding: '6px 12px', borderRadius: 10, border: '1px solid #fed7aa' }}>
+                    <i className="fa-regular fa-clock" style={{ marginRight: 6 }} />
+                    {formatTime(elapsedSec)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPaused((p) => !p)}
+                    className="btn btn-sm btn-outline"
+                  >
+                    <i className={`fa-solid ${paused ? 'fa-play' : 'fa-pause'}`} style={{ marginRight: 5 }} />
+                    {paused ? 'Tiếp tục' : 'Tạm dừng'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleFinishQuiz}
+                    className="btn btn-sm btn-primary"
+                  >
+                    <i className="fa-solid fa-check-double" style={{ marginRight: 5 }} />
+                    Nộp bài ({answeredCount}/{questions.length})
+                  </button>
+                </div>
+              </div>
+
+              {paused ? (
+                <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e5e7eb', padding: '60px 24px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 40, color: '#fb923c', marginBottom: 12 }}>
+                    <i className="fa-solid fa-circle-pause" />
+                  </div>
+                  <h2 style={{ margin: '0 0 8px', color: '#0f172a' }}>Đã tạm dừng lượt luyện tập</h2>
+                  <p style={{ margin: '0 0 20px', color: '#64748b' }}>
+                    Tiến độ làm bài của bạn ({answeredCount}/{questions.length} câu) đã được giữ nguyên.
+                  </p>
+                  <button type="button" className="btn btn-primary" onClick={() => setPaused(false)}>
+                    <i className="fa-solid fa-play" style={{ marginRight: 6 }} /> Tiếp tục làm bài
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: 20, alignItems: 'start' }}>
+                  {/* Question Card */}
+                  {currentQ && (
+                    <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', padding: 24 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                        <span style={{ fontSize: 13, fontWeight: 800, color: '#fb923c', background: '#fff7ed', padding: '4px 11px', borderRadius: 999 }}>
+                          Câu {currentIdx + 1} / {questions.length}
+                          {currentQ.category ? ` • ${currentQ.category}` : ''}
+                        </span>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          {enableAiExplain && (
+                            <button
+                              type="button"
+                              onClick={() => handleAiHint(currentQ)}
+                              style={{ padding: '5px 11px', borderRadius: 8, border: '1px solid #fde68a', background: '#fffbeb', color: '#92400e', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              <i className="fa-solid fa-lightbulb" style={{ marginRight: 5 }} /> Gợi ý AI
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => toggleFlag(currentQ.id)}
+                            style={{
+                              padding: '5px 11px',
+                              borderRadius: 8,
+                              border: `1px solid ${flagged.includes(currentQ.id) ? '#f59e0b' : '#cbd5e1'}`,
+                              background: flagged.includes(currentQ.id) ? '#fef3c7' : '#fff',
+                              color: flagged.includes(currentQ.id) ? '#b45309' : '#475569',
+                              fontSize: 12.5,
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <i className="fa-solid fa-flag" style={{ marginRight: 5 }} />
+                            {flagged.includes(currentQ.id) ? 'Đã đánh dấu' : 'Xem lại sau'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <h2 style={{ margin: '0 0 18px', fontSize: 17.5, fontWeight: 700, color: '#0f172a', lineHeight: 1.55 }}>
+                        {currentQ.questionText}
+                      </h2>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {OPTIONS.map((opt) => {
+                          const text = currentQ[`option${opt}`];
+                          if (!text) return null;
+                          const chosen = answers[currentQ.id];
+                          const isSelected = chosen === opt;
+                          const showFeedback = mode === 'instant' && Boolean(chosen);
+                          const isRight = opt === (currentQ.correctAnswer || '').toUpperCase();
+
+                          let border = isSelected ? '#fb923c' : '#e2e8f0';
+                          let bg = isSelected ? '#fff7ed' : '#fff';
+                          if (showFeedback) {
+                            if (isRight) {
+                              border = '#22c55e';
+                              bg = '#ecfdf5';
+                            } else if (isSelected) {
+                              border = '#ef4444';
+                              bg = '#fef2f2';
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => handleSelectOption(currentQ, opt)}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 12,
+                                padding: '12px 15px',
+                                borderRadius: 12,
+                                border: `1.5px solid ${border}`,
+                                background: bg,
+                                textAlign: 'left',
+                                cursor: showFeedback ? 'default' : 'pointer',
+                                fontSize: 14.5,
+                                color: '#0f172a',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 8,
+                                  background: isSelected ? '#fb923c' : '#f1f5f9',
+                                  color: isSelected ? '#fff' : '#334155',
+                                  display: 'grid',
+                                  placeItems: 'center',
+                                  fontWeight: 800,
+                                  fontSize: 13,
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {opt}
+                              </span>
+                              <span style={{ flex: 1 }}>{text}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Instant feedback explanation + AI explain */}
+                      {mode === 'instant' && answers[currentQ.id] && (
+                        <div style={{ marginTop: 16, padding: 14, borderRadius: 12, background: '#f8fafc', border: '1px solid #e5e7eb' }}>
+                          <div style={{ fontWeight: 800, fontSize: 14, color: answers[currentQ.id] === (currentQ.correctAnswer || '').toUpperCase() ? '#15803d' : '#dc2626', marginBottom: 6 }}>
+                            {answers[currentQ.id] === (currentQ.correctAnswer || '').toUpperCase()
+                              ? '✓ Chính xác!'
+                              : `✗ Chưa đúng — Đáp án đúng là ${currentQ.correctAnswer}`}
+                          </div>
+                          {currentQ.explanation && (
+                            <div style={{ fontSize: 13.5, color: '#334155', marginBottom: 8 }}>{currentQ.explanation}</div>
+                          )}
+                          {enableAiExplain && answers[currentQ.id] !== (currentQ.correctAnswer || '').toUpperCase() && (
+                            <button
+                              type="button"
+                              onClick={() => handleAiExplain(currentQ, answers[currentQ.id])}
+                              style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #fed7aa', background: '#fff', color: '#fb923c', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              <i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 5 }} />
+                              Nhờ Clippy AI giải thích câu này
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Prev / Next */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 22, paddingTop: 16, borderTop: '1px solid #e2e8f0' }}>
                         <button
                           type="button"
                           className="btn btn-outline"
                           disabled={currentIdx === 0}
                           onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                         >
-                          <i className="fa-solid fa-chevron-left" /> Câu trước
+                          <i className="fa-solid fa-arrow-left" style={{ marginRight: 6 }} /> Câu trước
                         </button>
-
                         {currentIdx < questions.length - 1 ? (
                           <button
                             type="button"
                             className="btn btn-primary"
                             onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
                           >
-                            Câu tiếp theo <i className="fa-solid fa-chevron-right" />
+                            Câu tiếp theo <i className="fa-solid fa-arrow-right" style={{ marginLeft: 6 }} />
                           </button>
                         ) : (
-                          !submitted && (
-                            <button type="button" className="btn btn-primary" onClick={handleFinishQuiz}>
-                              <i className="fa-solid fa-flag-checkered" /> Chấm điểm &amp; Xem kết quả
-                            </button>
-                          )
+                          <button type="button" className="btn btn-primary" onClick={handleFinishQuiz}>
+                            Hoàn thành &amp; Xem kết quả
+                          </button>
                         )}
                       </div>
-                    </section>
+                    </div>
                   )}
-                </div>
 
-                {/* Sidebar Palette */}
-                <aside style={{ background: '#fff', border: '1px solid #dbeafe', borderRadius: 18, padding: 22, position: 'sticky', top: 88 }}>
-                  <div style={{ fontWeight: 800, fontSize: 15, color: '#0c4a6e', marginBottom: 4 }}>
-                    <i className="fa-solid fa-grip" style={{ color: '#0ea5e9' }} /> Danh sách câu hỏi
-                  </div>
-                  <div style={{ fontSize: 12.5, color: '#527a9a' }}>
-                    Đã trả lời {answeredCount}/{questions.length} câu
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, margin: '14px 0' }}>
-                    <div style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
-                      <span style={{ fontSize: 17, fontWeight: 800, display: 'block', color: '#0284c7' }}>{answeredCount}</span>
-                      <span style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>Đã làm</span>
+                  {/* Question Navigator Sidebar */}
+                  <aside style={{ background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', padding: 18, position: 'sticky', top: 84 }}>
+                    <div style={{ fontWeight: 800, fontSize: 14.5, color: '#0f172a', marginBottom: 12 }}>
+                      Danh sách câu hỏi ({answeredCount}/{questions.length})
                     </div>
-                    <div style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
-                      <span style={{ fontSize: 17, fontWeight: 800, display: 'block', color: '#0ea5e9' }}>
-                        {submitted || mode === 'instant' ? correctCount : '-'}
-                      </span>
-                      <span style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>Đúng</span>
-                    </div>
-                    <div style={{ background: '#f0f7ff', border: '1px solid #dbeafe', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
-                      <span style={{ fontSize: 17, fontWeight: 800, display: 'block', color: '#f43f5e' }}>
-                        {submitted || mode === 'instant' ? wrongCount : '-'}
-                      </span>
-                      <span style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>Sai</span>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, marginTop: 12, maxHeight: 280, overflowY: 'auto' }}>
-                    {questions.map((q, idx) => {
-                      const ans = answers[q.id];
-                      const reveal = submitted || (mode === 'instant' && Boolean(ans));
-                      const isCorrect = ans && q.correctAnswer && ans.toUpperCase() === q.correctAnswer.toUpperCase();
-                      let bg = '#fff';
-                      let border = '#cbd5e1';
-                      let color = '#2b5b7c';
-
-                      if (reveal && ans) {
-                        if (isCorrect) {
-                          bg = '#e0f2fe'; border = '#0284c7'; color = '#0369a1';
-                        } else {
-                          bg = '#ffe4e6'; border = '#fda4af'; color = '#9f1239';
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+                      {questions.map((q, idx) => {
+                        const ans = answers[q.id];
+                        const isCur = idx === currentIdx;
+                        const isFlag = flagged.includes(q.id);
+                        let bg = '#f8fafc';
+                        let color = '#334155';
+                        let border = '#e2e8f0';
+                        if (ans) {
+                          if (mode === 'instant') {
+                            const ok = ans.toUpperCase() === (q.correctAnswer || '').toUpperCase();
+                            bg = ok ? '#dcfce7' : '#fee2e2';
+                            color = ok ? '#15803d' : '#b91c1c';
+                            border = ok ? '#86efac' : '#fca5a5';
+                          } else {
+                            bg = '#ffedd5';
+                            color = '#f97316';
+                            border = '#fed7aa';
+                          }
                         }
-                      } else if (ans) {
-                        bg = '#e0f2fe'; border = '#0284c7'; color = '#0369a1';
-                      }
-
-                      return (
-                        <button
-                          key={q.id}
-                          type="button"
-                          onClick={() => setCurrentIdx(idx)}
-                          style={{
-                            height: 38,
-                            borderRadius: 9,
-                            border: `1.5px solid ${border}`,
-                            background: bg,
-                            color,
-                            fontWeight: 700,
-                            fontSize: 13,
-                            cursor: 'pointer',
-                            outline: idx === currentIdx ? '2px solid #38bdf8' : 'none',
-                            outlineOffset: 1,
-                          }}
-                        >
-                          {idx + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {!submitted ? (
-                      <button type="button" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={handleFinishQuiz}>
-                        <i className="fa-solid fa-paper-plane" /> Nộp bài &amp; Chấm điểm
-                      </button>
-                    ) : (
-                      <button type="button" className="btn btn-outline" style={{ width: '100%', justifyContent: 'center' }} onClick={handleReset}>
-                        <i className="fa-solid fa-rotate-right" /> Làm lại
-                      </button>
-                    )}
-                  </div>
-                </aside>
-              </div>
-            </>
+                        if (isCur) border = '#111111';
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() => setCurrentIdx(idx)}
+                            style={{
+                              position: 'relative',
+                              height: 36,
+                              borderRadius: 8,
+                              border: `1.5px solid ${border}`,
+                              background: bg,
+                              color,
+                              fontWeight: 700,
+                              fontSize: 13,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {idx + 1}
+                            {isFlag && (
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  top: 2,
+                                  right: 2,
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: '50%',
+                                  background: '#f59e0b',
+                                }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </aside>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </main>

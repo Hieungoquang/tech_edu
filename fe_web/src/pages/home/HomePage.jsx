@@ -1,25 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { formatRelativeTime, getCategoryMeta } from '../../components/community/communityUtils';
 import api from '../../api/client';
-
-function formatDateTime(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function formatDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-}
+import './HomePage.css';
 
 function getCourseVisual(category) {
   const catLower = (category || '').toLowerCase();
@@ -32,8 +18,27 @@ function getCourseVisual(category) {
   if (catLower.includes('powerpoint') || catLower.includes('ppt')) {
     return { bg: '#fff7ed', border: '#ffedd5', icon: '/images/courses/powerpoint-icon.svg' };
   }
-  return { bg: '#f0f7ff', border: '#dbeafe', icon: '/images/courses/cntt-icon.svg' };
+  if (catLower.includes('code') || catLower.includes('lập trình') || catLower.includes('python') || catLower.includes('java')) {
+    return { bg: '#f8fafc', border: '#e2e8f0', icon: '/images/courses/code-icon.svg' };
+  }
+  return { bg: '#fff7ed', border: '#ffedd5', icon: '/images/courses/cntt-icon.svg' };
 }
+
+function getGreetingByHour() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Chào buổi sáng';
+  if (h < 18) return 'Chào buổi chiều';
+  return 'Chào buổi tối';
+}
+
+const QUICK_ACCESS_ITEMS = [
+  { label: 'Lớp học online', icon: 'fa-solid fa-video', to: '/classrooms' },
+  { label: 'Khóa học', icon: 'fa-solid fa-book-open', to: '/courses' },
+  { label: 'Luyện tập', icon: 'fa-solid fa-list-check', to: '/practice' },
+  { label: 'Lập trình', icon: 'fa-solid fa-code', to: '/coding' },
+  { label: 'Đánh giá năng lực', icon: 'fa-solid fa-clipboard-check', to: '/assessments' },
+  { label: 'Thảo luận', icon: 'fa-solid fa-comments', to: '/community' },
+];
 
 export default function HomePage() {
   const { user, loading: authLoading, refreshAuth } = useAuth();
@@ -42,8 +47,14 @@ export default function HomePage() {
 
   const [homeData, setHomeData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [homeError, setHomeError] = useState('');
   const [courseTab, setCourseTab] = useState('all');
   const [previewCourse, setPreviewCourse] = useState(null);
+
+  // Smart AI recommendations state
+  const [aiRec, setAiRec] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
 
   // Guest inline login form state
   const [loginEmail, setLoginEmail] = useState('');
@@ -53,21 +64,54 @@ export default function HomePage() {
 
   const loadHome = useCallback(async () => {
     setLoading(true);
+    setHomeError('');
     try {
       const res = await api.get('/api/web/home');
       setHomeData(res.data);
     } catch {
       setHomeData(null);
+      setHomeError('Không thể tải dữ liệu trang chủ. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
   }, []);
 
+  const loadAiRecommendations = useCallback(async () => {
+    if (!user) return;
+    setAiLoading(true);
+    setAiError('');
+    try {
+      const res = await api.get('/api/web/home/ai-recommendations');
+      setAiRec(res.data);
+    } catch {
+      setAiError('Chưa thể tải gợi ý học tập thông minh.');
+    } finally {
+      setAiLoading(false);
+    }
+  }, [user]);
+
   useEffect(() => {
     if (!authLoading) {
+      const role = String(user?.role || '').toUpperCase();
+      if (role === 'ADMIN') {
+        navigate('/admin/dashboard', { replace: true });
+        return;
+      }
+      if (role === 'INSTRUCTOR') {
+        navigate('/instructor/dashboard', { replace: true });
+        return;
+      }
       loadHome();
     }
-  }, [authLoading, user?.id, loadHome]);
+  }, [authLoading, user?.id, user?.role, navigate, loadHome]);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      loadAiRecommendations();
+    } else {
+      setAiRec(null);
+    }
+  }, [authLoading, user, loadAiRecommendations]);
 
   const handleInlineLogin = async (e) => {
     e.preventDefault();
@@ -87,7 +131,13 @@ export default function HomePage() {
         return;
       }
       toast.success(res.data?.message || 'Đăng nhập thành công!');
-      await refreshAuth();
+      const loggedInUser = (await refreshAuth()) || res.data?.user;
+      const role = String(loggedInUser?.role || '').toUpperCase();
+      if (role === 'ADMIN') {
+        navigate('/admin/dashboard', { replace: true });
+      } else if (role === 'INSTRUCTOR') {
+        navigate('/instructor/dashboard', { replace: true });
+      }
     } catch (err) {
       toast.error(err.response?.data?.error || 'Email hoặc mật khẩu không chính xác!');
     } finally {
@@ -102,523 +152,395 @@ export default function HomePage() {
     return true;
   });
 
-  const roleLabel =
-    user?.role === 'ADMIN'
-      ? 'Quản trị viên'
-      : user?.role === 'INSTRUCTOR'
-      ? 'Giảng viên'
-      : 'Học viên';
+  const continueLearning = homeData?.continueLearning || null;
+  const continueLink = continueLearning?.nextLessonId
+    ? `/lessons?lessonId=${continueLearning.nextLessonId}&courseId=${continueLearning.courseId}`
+    : continueLearning?.courseId
+    ? `/courses/lesson?courseId=${continueLearning.courseId}`
+    : '/courses';
 
-  const avatarInitial = (user?.fullName || user?.userName || 'U').charAt(0).toUpperCase();
+  const weeklyActivity = Array.isArray(homeData?.weeklyActivity) ? homeData.weeklyActivity : [];
+  const maxWeeklyTotal = Math.max(1, ...weeklyActivity.map((d) => Number(d.total || 0)));
+  const recentActivities = Array.isArray(homeData?.recentActivities) ? homeData.recentActivities : [];
+  const recentPosts = (Array.isArray(homeData?.communityPosts) ? homeData.communityPosts : []).slice(0, 3);
 
   return (
     <MainLayout>
-      <div style={{ paddingTop: 24 }}>
+      <div className={user ? 'stu-home-page' : ''} style={!user ? { paddingTop: 24 } : undefined}>
         <div className="container">
           {user ? (
-            /* ==================== LOGGED-IN DASHBOARD ==================== */
-            <div>
-              {/* Dashboard Hero Banner */}
-              <div className="cl-user-banner">
-                <div
-                  className="cl-welcome-bar"
-                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <span>
-                      Xin chào <strong>{user.fullName || user.userName}</strong>, Chúc bạn một ngày học tập hiệu quả!
-                    </span>
+            /* ==================== STUDENT LEARNING DASHBOARD ==================== */
+            <div className="stu-stack">
+              {homeError ? (
+                <div className="stu-error-box">
+                  <div style={{ fontWeight: 700, marginBottom: 8 }}>{homeError}</div>
+                  <button type="button" className="stu-btn-primary" onClick={loadHome}>
+                    <i className="fa-solid fa-rotate-right" /> Tải lại
+                  </button>
+                </div>
+              ) : null}
+
+              {/* 2. Welcome Hero (compact, no duplicate personal info) */}
+              <section className="stu-card stu-hero">
+                <div className="stu-hero-left">
+                  <div className="stu-hero-eyebrow">
+                    <span>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                     {homeData?.streak > 0 && (
-                      <span
-                        style={{
-                          background: '#ffedd5',
-                          border: '1px solid #fdba74',
-                          borderRadius: 20,
-                          padding: '2px 10px',
-                          fontSize: 12,
-                          fontWeight: 800,
-                          color: '#c2410c',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 5,
-                        }}
-                      >
-                        <i className="fa-solid fa-fire" style={{ color: '#ea580c' }} /> <span>{homeData.streak} ngày streak</span>
+                      <span className="stu-streak-pill">
+                        <i className="fa-solid fa-fire" style={{ color: '#ea580c' }} />
+                        {homeData.streak} ngày liên tiếp
                       </span>
                     )}
                   </div>
-                  <Link
-                    to="/courses"
-                    style={{
-                      background: '#ffffff',
-                      color: '#0c4a6e',
-                      border: '1px solid #dbeafe',
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      padding: '5px 14px',
-                      borderRadius: 12,
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      letterSpacing: '0.3px',
-                    }}
-                  >
-                    <span>Khám phá khóa học</span> <i className="fa-solid fa-arrow-right" style={{ fontSize: 11 }} />
-                  </Link>
+                  <h1 className="stu-hero-title">
+                    {getGreetingByHour()}, {user.fullName || user.userName}
+                  </h1>
+                  <p className="stu-hero-sub">
+                    {continueLearning
+                      ? `Bạn đang học khóa "${continueLearning.title}" (${continueLearning.progressPercent ?? 0}%). Tiếp tục hoàn thành mục tiêu hôm nay.`
+                      : 'Chọn một khóa học hoặc làm bài Đánh giá năng lực để bắt đầu lộ trình học tập cá nhân hóa.'}
+                  </p>
                 </div>
 
-                <div className="cl-user-hero-grid">
-                  {/* Left: Profile Widget */}
-                  <div className="cl-user-profile-card">
-                    <div className="cl-user-info">
-                      <div className="cl-user-avatar" style={{ overflow: 'hidden' }}>
-                        {user.avatarUrl ? (
-                          <img
-                            src={user.avatarUrl}
-                            alt="Avatar"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
-                          />
-                        ) : (
-                          <span>{avatarInitial}</span>
-                        )}
-                      </div>
-                      <div className="cl-user-details">
-                        <h3>{user.fullName || user.userName}</h3>
-                        <p>
-                          {(user.email || user.userName) + ' · ' + roleLabel}
-                        </p>
-                      </div>
+                <div className="stu-hero-actions">
+                  <Link to={continueLink} className="stu-btn-primary">
+                    <i className="fa-solid fa-play" style={{ fontSize: 12 }} />
+                    <span>Tiếp tục học</span>
+                  </Link>
+                  <Link to="/learning-path" className="stu-btn-outline">
+                    <i className="fa-solid fa-route" style={{ color: '#f97316' }} />
+                    <span>Lộ trình của tôi</span>
+                  </Link>
+                </div>
+              </section>
+
+              {/* 3. 4 Stat Cards */}
+              {loading ? (
+                <div className="stu-stats-grid">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="stu-card stu-stat-card">
+                      <div className="stu-skeleton" style={{ height: 18, width: '60%' }} />
+                      <div className="stu-skeleton" style={{ height: 28, width: '40%' }} />
+                      <div className="stu-skeleton" style={{ height: 14, width: '70%' }} />
                     </div>
-                    <div className="cl-xp-bar-wrap">
-                      <div className="cl-xp-bar-bg">
-                        <div className="cl-xp-bar-fill" style={{ width: `${homeData?.xpPercent ?? 5}%` }} />
-                      </div>
-                      <div
-                        className="cl-xp-text"
-                        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5 }}
-                      >
-                        <span>{homeData?.levelProgress ?? 0}/200 XP</span>
-                        <span style={{ color: '#0284c7', fontWeight: 800 }}>
-                          Cấp {homeData?.userLevel ?? 1} ({homeData?.userXp ?? 0} XP)
-                        </span>
-                      </div>
+                  ))}
+                </div>
+              ) : (
+                <section className="stu-stats-grid">
+                  <Link to="/courses" className="stu-card stu-stat-card">
+                    <div className="stu-stat-top">
+                      <span className="stu-stat-label">Khóa học đang học</span>
+                      <span className="stu-stat-icon" style={{ background: '#fff7ed', color: '#f97316' }}>
+                        <i className="fa-solid fa-book-open" />
+                      </span>
                     </div>
+                    <div className="stu-stat-value">{homeData?.enrolledCount ?? 0}</div>
+                    <div className="stu-stat-foot">
+                      {homeData?.completedCourseCount > 0
+                        ? `${homeData.completedCourseCount} khóa đã hoàn thành`
+                        : `${courses.length} khóa học khả dụng`}
+                    </div>
+                  </Link>
+
+                  <Link to="/progress" className="stu-card stu-stat-card">
+                    <div className="stu-stat-top">
+                      <span className="stu-stat-label">Bài học hoàn thành</span>
+                      <span className="stu-stat-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
+                        <i className="fa-solid fa-circle-check" />
+                      </span>
+                    </div>
+                    <div className="stu-stat-value">
+                      {homeData?.completedLessonsCount ?? 0}
+                      <span style={{ fontSize: 15, fontWeight: 600, color: '#94a3b8' }}>
+                        /{homeData?.enrolledTotalLessons ?? 0}
+                      </span>
+                    </div>
+                    <div className="stu-stat-foot">{homeData?.lessonCompletionPercent ?? 0}% tổng tiến độ</div>
+                  </Link>
+
+                  <Link to="/assessments" className="stu-card stu-stat-card">
+                    <div className="stu-stat-top">
+                      <span className="stu-stat-label">Đánh giá năng lực</span>
+                      <span className="stu-stat-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
+                        <i className="fa-solid fa-clipboard-check" />
+                      </span>
+                    </div>
+                    <div className="stu-stat-value">{homeData?.examCount ?? 0}</div>
+                    <div className="stu-stat-foot">
+                      {homeData?.examCount > 0
+                        ? `${homeData.passedExamsCount ?? 0} lượt đạt chuẩn`
+                        : `${homeData?.totalOpenExams ?? 0} bài đánh giá đang mở`}
+                    </div>
+                  </Link>
+
+                  <Link to="/progress/achievements" className="stu-card stu-stat-card">
+                    <div className="stu-stat-top">
+                      <span className="stu-stat-label">Thành tích học tập</span>
+                      <span className="stu-stat-icon" style={{ background: '#fffbeb', color: '#d97706' }}>
+                        <i className="fa-solid fa-trophy" />
+                      </span>
+                    </div>
+                    <div className="stu-stat-value">{homeData?.userXp ?? 0} XP</div>
+                    <div className="stu-stat-foot">
+                      Cấp {homeData?.userLevel ?? 1} · {homeData?.earnedBadgesCount ?? 0} huy hiệu
+                    </div>
+                  </Link>
+                </section>
+              )}
+
+              {/* 4. Continue Learning + 5. Quick Access */}
+              <section className="stu-main-split">
+                <div className="stu-card stu-panel">
+                  <div className="stu-panel-head">
+                    <h2 className="stu-panel-title">
+                      <i className="fa-solid fa-circle-play" style={{ color: '#f97316' }} />
+                      Tiếp tục học tập
+                    </h2>
+                    <Link to="/courses" className="stu-panel-link">Tất cả khóa học</Link>
                   </div>
 
-                  {/* Right: Stats Grid & Badges */}
-                  <div>
-                    <div className="cl-stats-row" style={{ gap: 14 }}>
-                      <div
-                        className="cl-stat-box"
-                        style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 12, padding: '14px 16px' }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <small style={{ margin: 0 }}>Khóa học tham gia</small>
-                          <span
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 8,
-                              background: '#f0f7ff',
-                              color: '#0284c7',
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontSize: 13,
-                            }}
-                          >
-                            <i className="fa-solid fa-book-open" />
-                          </span>
-                        </div>
-                        <b>
-                          <span className="cl-stat-num">{homeData?.enrolledCount ?? 0}</span>
-                          <span className="cl-stat-slash">/</span>
-                          <span className="cl-stat-den">{courses.length}</span>
-                        </b>
-                        {homeData?.completedCourseCount > 0 ? (
-                          <p style={{ color: '#0284c7' }}>
-                            <i className="fa-solid fa-graduation-cap" /> {homeData.completedCourseCount} hoàn thành
-                          </p>
-                        ) : (
-                          <p style={{ color: '#0369a1' }}>
-                            <i className="fa-regular fa-circle-play" /> Đang theo học
-                          </p>
-                        )}
-                      </div>
-
-                      <div
-                        className="cl-stat-box"
-                        style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 12, padding: '14px 16px' }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <small style={{ margin: 0 }}>Luyện tập bài học</small>
-                          <span
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 8,
-                              background: '#ecfdf5',
-                              color: '#059669',
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontSize: 13,
-                            }}
-                          >
-                            <i className="fa-solid fa-list-check" />
-                          </span>
-                        </div>
-                        <b>
-                          <span className="cl-stat-num">{homeData?.completedLessonsCount ?? 0}</span>
-                          <span className="cl-stat-slash">/</span>
-                          <span className="cl-stat-den">{homeData?.enrolledTotalLessons ?? 0}</span>
-                        </b>
-                        {homeData?.enrolledTotalLessons > 0 ? (
-                          <p style={{ color: '#059669' }}>
-                            <i className="fa-solid fa-circle-check" /> {homeData.lessonCompletionPercent}% tiến độ
-                          </p>
-                        ) : (
-                          <p style={{ color: '#0369a1' }}>Chưa có bài học</p>
-                        )}
-                      </div>
-
-                      <div
-                        className="cl-stat-box"
-                        style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 12, padding: '14px 16px' }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <small style={{ margin: 0 }}>Kết quả thi thử</small>
-                          <span
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 8,
-                              background: '#fffbeb',
-                              color: '#d97706',
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontSize: 13,
-                            }}
-                          >
-                            <i className="fa-solid fa-award" />
-                          </span>
-                        </div>
-                        <b>
-                          <span className="cl-stat-num">{homeData?.examCount ?? 0}</span>{' '}
-                          <span className="cl-stat-unit">lượt thi</span>
-                        </b>
-                        {homeData?.examCount > 0 ? (
-                          <p style={{ color: '#d97706' }}>
-                            <i className="fa-solid fa-trophy" /> {homeData.passedExamsCount ?? 0} bài đạt chuẩn
-                          </p>
-                        ) : (
-                          <p style={{ color: '#0369a1' }}>
-                            <Link to="/practice" style={{ color: '#0284c7', fontWeight: 700, textDecoration: 'none' }}>
-                              Làm bài thi thử <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                            </Link>
-                          </p>
-                        )}
-                      </div>
+                  {loading ? (
+                    <div className="stu-continue-box">
+                      <div className="stu-skeleton" style={{ height: 20, width: '70%' }} />
+                      <div className="stu-skeleton" style={{ height: 10, width: '100%' }} />
+                      <div className="stu-skeleton" style={{ height: 36, width: 130 }} />
                     </div>
+                  ) : continueLearning ? (
+                    <div className="stu-continue-box">
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#f97316', marginBottom: 4 }}>
+                          {continueLearning.category || 'Khóa học CNTT'}
+                        </div>
+                        <div style={{ fontSize: 16.5, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
+                          {continueLearning.title}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: '#475569', marginBottom: 6 }}>
+                          <span>{continueLearning.completedLessons ?? 0}/{continueLearning.totalLessons ?? 0} bài học</span>
+                          <strong style={{ color: '#0f172a' }}>{continueLearning.progressPercent ?? 0}%</strong>
+                        </div>
+                        <div className="stu-progress-track">
+                          <div className="stu-progress-fill" style={{ width: `${continueLearning.progressPercent ?? 0}%` }} />
+                        </div>
+                      </div>
 
-                    {/* Badges Row */}
-                    <div
-                      className="cl-badges-wrap"
-                      style={{
-                        background: 'rgba(255,255,255,0.75)',
-                        border: '1px solid #dbeafe',
-                        borderRadius: 12,
-                        padding: '12px 16px',
-                        marginTop: 14,
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                        <small style={{ marginBottom: 0, fontWeight: 700, color: '#0c4a6e' }}>
-                          Thành tích &amp; Huy hiệu đạt được
-                        </small>
-                        <Link
-                          to="/progress/achievements"
-                          style={{ fontSize: 12.5, fontWeight: 700, color: '#0284c7', textDecoration: 'none' }}
-                        >
-                          Xem tất cả ({homeData?.earnedBadgesCount ?? 0}) <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', paddingTop: 6 }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: 11.5, color: '#64748b' }}>Bài học tiếp theo</div>
+                          <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {continueLearning.nextLessonTitle || 'Mở nội dung khóa học'}
+                          </div>
+                        </div>
+                        <Link to={continueLink} className="stu-btn-primary" style={{ padding: '8px 16px', fontSize: 13.5 }}>
+                          Học tiếp <i className="fa-solid fa-arrow-right" style={{ fontSize: 11 }} />
                         </Link>
                       </div>
-                      <div className="cl-badge-list">
-                        {(homeData?.userBadges || []).slice(0, 6).map((ub) => (
-                          <div
-                            key={ub.id || ub.badgeCode}
-                            className="cl-badge-item"
-                            title={`${ub.badgeName}: ${ub.badgeDescription || ''}`}
-                            style={{ background: '#ffffff', borderColor: '#bae6fd', fontSize: 18 }}
-                          >
-                            <span>{ub.badgeIcon || <i className="fa-solid fa-award" style={{ color: '#0284c7' }} />}</span>
-                          </div>
-                        ))}
-                        {homeData?.streak > 0 && (
-                          <div
-                            className="cl-badge-item"
-                            title="Chuỗi ngày học liên tục"
-                            style={{ background: '#ffedd5', borderColor: '#fb923c', fontSize: 16 }}
-                          >
-                            <i className="fa-solid fa-fire" style={{ color: '#ea580c' }} />
-                          </div>
-                        )}
-                        {(!homeData?.userBadges || homeData.userBadges.length === 0) && (
-                          <div style={{ fontSize: 12, color: '#0369a1', display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <i className="fa-solid fa-bullseye" style={{ color: '#0284c7' }} />
-                            <span>Hoàn thành bài học để mở khóa huy hiệu đầu tiên!</span>
-                          </div>
-                        )}
-                      </div>
                     </div>
+                  ) : (
+                    <div className="stu-empty-box" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 10 }}>
+                      <div>Bạn chưa đăng ký khóa học nào.</div>
+                      <Link to="/courses" className="stu-btn-primary" style={{ padding: '8px 16px', fontSize: 13 }}>
+                        Khám phá khóa học
+                      </Link>
+                    </div>
+                  )}
+                </div>
+
+                {/* 5. Quick Access */}
+                <div className="stu-card stu-panel">
+                  <div className="stu-panel-head">
+                    <h2 className="stu-panel-title">
+                      <i className="fa-solid fa-bolt" style={{ color: '#f97316' }} />
+                      Truy cập nhanh
+                    </h2>
+                  </div>
+                  <div className="stu-quick-grid">
+                    {QUICK_ACCESS_ITEMS.map((item) => (
+                      <Link key={item.to} to={item.to} className="stu-quick-item">
+                        <span className="stu-quick-icon">
+                          <i className={item.icon} />
+                        </span>
+                        <span>{item.label}</span>
+                      </Link>
+                    ))}
                   </div>
                 </div>
-              </div>
+              </section>
 
-              {/* COURSES TABS & GRID */}
-              <section className="section" style={{ paddingTop: 0, paddingBottom: 36 }}>
-                <div className="cl-section-head-tabs">
-                  <div className="cl-tabs-group">
-                    <button
-                      type="button"
-                      className={`cl-tab-btn${courseTab === 'all' ? ' active' : ''}`}
-                      onClick={() => setCourseTab('all')}
-                    >
-                      Khóa học gợi ý ({courses.length})
-                    </button>
-                    <button
-                      type="button"
-                      className={`cl-tab-btn${courseTab === 'learning' ? ' active' : ''}`}
-                      onClick={() => setCourseTab('learning')}
-                    >
-                      Đang học ({homeData?.enrolledCount ?? 0})
-                    </button>
-                    <button
-                      type="button"
-                      className={`cl-tab-btn${courseTab === 'completed' ? ' active' : ''}`}
-                      onClick={() => setCourseTab('completed')}
-                    >
-                      Hoàn thành ({homeData?.completedCourseCount ?? 0})
+              {/* 6. Smart Learning Recommendations (LLM + RAG) */}
+              <section className="stu-card stu-ai-panel">
+                <div className="stu-panel-head">
+                  <h2 className="stu-panel-title">
+                    <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#f97316' }} />
+                    Gợi ý học tập thông minh
+                    {aiRec?.source === 'rag-llm' && (
+                      <span style={{ fontSize: 11, fontWeight: 700, background: '#fff7ed', color: '#ea580c', border: '1px solid #fed7aa', padding: '2px 8px', borderRadius: 999 }}>
+                        AI + RAG
+                      </span>
+                    )}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={loadAiRecommendations}
+                    disabled={aiLoading}
+                    className="stu-btn-outline"
+                    style={{ padding: '5px 12px', fontSize: 12.5, borderRadius: 10 }}
+                  >
+                    <i className={`fa-solid fa-rotate${aiLoading ? ' fa-spin' : ''}`} /> Làm mới
+                  </button>
+                </div>
+
+                {aiLoading ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="stu-skeleton" style={{ height: 54, width: '100%' }} />
+                    <div className="stu-ai-actions">
+                      {[0, 1, 2].map((i) => (
+                        <div key={i} className="stu-skeleton" style={{ height: 82 }} />
+                      ))}
+                    </div>
+                  </div>
+                ) : aiError ? (
+                  <div className="stu-error-box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, textAlign: 'left' }}>
+                    <span>{aiError}</span>
+                    <button type="button" className="stu-btn-outline" onClick={loadAiRecommendations} style={{ padding: '6px 12px', fontSize: 12.5 }}>
+                      Thử lại
                     </button>
                   </div>
-                  <Link to="/courses" className="text-link" style={{ fontWeight: 700, fontSize: 14 }}>
-                    Xem tất cả <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                  </Link>
+                ) : (
+                  <>
+                    <div className="stu-ai-summary">
+                      {aiRec?.summary || 'Hệ thống đang phân tích dữ liệu học tập thực tế của bạn.'}
+                    </div>
+                    {Array.isArray(aiRec?.actions) && aiRec.actions.length > 0 && (
+                      <div className="stu-ai-actions">
+                        {aiRec.actions.slice(0, 3).map((act, idx) => (
+                          <Link key={idx} to={act.to || '/courses'} className="stu-ai-action-card">
+                            <div>
+                              <span style={{ fontSize: 11, fontWeight: 700, color: '#f97316' }}>{act.tag || 'Đề xuất'}</span>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginTop: 4, lineHeight: 1.35 }}>
+                                {act.title}
+                              </div>
+                              <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 4, lineHeight: 1.4 }}>
+                                {act.description}
+                              </div>
+                            </div>
+                            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#f97316' }}>
+                              Thực hiện <i className="fa-solid fa-arrow-right" style={{ fontSize: 11 }} />
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+
+              {/* 7. Courses Section (uniform cards, no ALL-CAPS titles, enrolled progress) */}
+              <section className="stu-card stu-panel">
+                <div className="stu-courses-header">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                    <h2 className="stu-panel-title">
+                      <i className="fa-solid fa-layer-group" style={{ color: '#f97316' }} />
+                      Khóa học
+                    </h2>
+                    <div className="stu-tabs">
+                      <button type="button" className={`stu-tab-btn${courseTab === 'all' ? ' active' : ''}`} onClick={() => setCourseTab('all')}>
+                        Tất cả ({courses.length})
+                      </button>
+                      <button type="button" className={`stu-tab-btn${courseTab === 'learning' ? ' active' : ''}`} onClick={() => setCourseTab('learning')}>
+                        Đang học ({homeData?.enrolledCount ?? 0})
+                      </button>
+                      <button type="button" className={`stu-tab-btn${courseTab === 'completed' ? ' active' : ''}`} onClick={() => setCourseTab('completed')}>
+                        Hoàn thành ({homeData?.completedCourseCount ?? 0})
+                      </button>
+                    </div>
+                  </div>
+                  <Link to="/courses" className="stu-panel-link">Xem tất cả →</Link>
                 </div>
 
                 {loading ? (
-                  <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--muted)' }}>
-                    <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: 8 }} /> Đang tải dữ liệu...
+                  <div className="stu-courses-grid">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="stu-card stu-course-card" style={{ padding: 16, gap: 12 }}>
+                        <div className="stu-skeleton" style={{ height: 48, width: '100%' }} />
+                        <div className="stu-skeleton" style={{ height: 22, width: '80%' }} />
+                        <div className="stu-skeleton" style={{ height: 36, width: '100%' }} />
+                      </div>
+                    ))}
                   </div>
                 ) : filteredCourses.length === 0 ? (
-                  <div
-                    className="empty-placeholder"
-                    style={{
-                      padding: '52px 20px',
-                      textAlign: 'center',
-                      background: '#ffffff',
-                      border: '1px dashed var(--line)',
-                      borderRadius: 16,
-                    }}
-                  >
-                    <div className="empty-icon" style={{ fontSize: 44, marginBottom: 10, color: '#0284c7' }}>
-                      <i className="fa-solid fa-graduation-cap" />
-                    </div>
-                    <h3 style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink)', margin: '0 0 6px' }}>
-                      {courseTab === 'all' ? 'Hiện chưa có khóa học nào' : 'Chưa có khóa học trong mục này'}
-                    </h3>
-                    <p style={{ fontSize: 14, color: 'var(--muted)', maxWidth: 460, margin: '0 auto 16px' }}>
-                      Khám phá thư viện khóa học CNTT và Tin học văn phòng để bắt đầu hành trình học tập của bạn.
-                    </p>
-                    <Link to="/courses" className="btn btn-sm btn-primary">
-                      Khám phá khóa học
-                    </Link>
+                  <div className="stu-empty-box">
+                    <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>Chưa có khóa học trong mục này</div>
+                    <Link to="/courses" className="stu-panel-link">Khám phá thư viện khóa học →</Link>
                   </div>
                 ) : (
-                  <div className="grid-3 home-course-grid" style={{ gap: 22 }}>
-                    {filteredCourses.map((c) => {
+                  <div className="stu-courses-grid">
+                    {filteredCourses.slice(0, 6).map((c) => {
                       const vis = getCourseVisual(c.category);
                       const cleanDesc =
                         c.description && c.description.trim() && c.description.trim().toUpperCase() !== 'DEMO MÔ TẢ'
                           ? c.description
-                          : 'Hệ thống bài giảng lý thuyết trọng tâm kết hợp bài tập thực hành chuẩn kỹ năng CNTT.';
+                          : 'Bài giảng trọng tâm kết hợp thực hành chuẩn kỹ năng CNTT.';
                       return (
                         <div
                           key={c.id}
-                          className="course-card cl-course-item"
-                          style={{
-                            position: 'relative',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            background: '#ffffff',
-                            borderRadius: 14,
-                            border: '1px solid var(--line)',
-                            overflow: 'hidden',
-                            boxShadow: 'var(--shadow-sm)',
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setPreviewCourse(c)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') setPreviewCourse(c);
                           }}
+                          className="stu-card stu-course-card"
+                          style={{ cursor: 'pointer' }}
                         >
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => setPreviewCourse(c)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') setPreviewCourse(c);
-                            }}
-                            style={{ display: 'flex', flexDirection: 'column', flex: 1, cursor: 'pointer' }}
-                          >
-                            <div
-                              className="course-cover"
+                          <div className="stu-course-top">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                              <div className="stu-course-icon-box" style={{ background: vis.bg, borderColor: vis.border }}>
+                                <img src={vis.icon} alt={c.category || 'Course'} style={{ width: 30, height: 30, objectFit: 'contain' }} />
+                              </div>
+                              <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>
+                                {c.category || 'CNTT'}
+                              </span>
+                            </div>
+                            <span
                               style={{
-                                background: vis.bg,
-                                borderBottom: `1px solid ${vis.border}`,
-                                minHeight: 135,
-                                padding: '20px 22px',
-                                position: 'relative',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: 14,
+                                fontSize: 11.5,
+                                fontWeight: 700,
+                                padding: '3px 9px',
+                                borderRadius: 999,
+                                background: c.isCompleted ? '#dcfce7' : c.isEnrolled ? '#fff7ed' : '#f1f5f9',
+                                color: c.isCompleted ? '#15803d' : c.isEnrolled ? '#ea580c' : '#475569',
                               }}
                             >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                                <div
-                                  style={{
-                                    width: 64,
-                                    height: 64,
-                                    borderRadius: 14,
-                                    background: '#ffffff',
-                                    border: '1px solid rgba(15,23,42,0.06)',
-                                    boxShadow: '0 4px 12px rgba(15,23,42,0.06)',
-                                    display: 'grid',
-                                    placeItems: 'center',
-                                    flexShrink: 0,
-                                    padding: 8,
-                                    boxSizing: 'border-box',
-                                  }}
-                                >
-                                  <img
-                                    src={vis.icon}
-                                    alt={c.category || 'Course'}
-                                    style={{ width: 46, height: 46, objectFit: 'contain', display: 'block' }}
-                                  />
+                              {c.isCompleted ? 'Hoàn thành' : c.isEnrolled ? 'Đang học' : (c.level || 'Cơ bản')}
+                            </span>
+                          </div>
+
+                          <div className="stu-course-body">
+                            <h3 className="stu-course-title">{c.title}</h3>
+                            <p className="stu-course-desc">{cleanDesc}</p>
+
+                            {c.isEnrolled ? (
+                              <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#475569', marginBottom: 4 }}>
+                                  <span>{c.completedLessons ?? 0}/{c.totalLessons ?? 0} bài</span>
+                                  <strong style={{ color: '#0f172a' }}>{c.progressPercent ?? 0}%</strong>
                                 </div>
-                                <div>
-                                  <div
-                                    style={{
-                                      fontSize: 12,
-                                      fontWeight: 800,
-                                      color: '#334155',
-                                      textTransform: 'uppercase',
-                                      letterSpacing: '0.5px',
-                                      marginBottom: 5,
-                                    }}
-                                  >
-                                    {c.category || 'Khóa học CNTT'}
-                                  </div>
-                                  {c.isCompleted ? (
-                                    <div
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 5,
-                                        fontSize: 11.5,
-                                        fontWeight: 700,
-                                        background: '#dcfce7',
-                                        color: '#15803d',
-                                        padding: '3px 10px',
-                                        borderRadius: 99,
-                                      }}
-                                    >
-                                      <i className="fa-solid fa-check" /> Đã hoàn thành
-                                    </div>
-                                  ) : c.isEnrolled ? (
-                                    <div
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 5,
-                                        fontSize: 11.5,
-                                        fontWeight: 700,
-                                        background: '#e0f2fe',
-                                        color: '#0369a1',
-                                        padding: '3px 10px',
-                                        borderRadius: 99,
-                                      }}
-                                    >
-                                      <i className="fa-solid fa-circle-play" /> Đang học
-                                    </div>
-                                  ) : (
-                                    <div
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 5,
-                                        fontSize: 11.5,
-                                        fontWeight: 600,
-                                        background: '#ffffff',
-                                        color: '#64748b',
-                                        border: '1px solid #e2e8f0',
-                                        padding: '3px 10px',
-                                        borderRadius: 99,
-                                      }}
-                                    >
-                                      Chưa đăng ký
-                                    </div>
-                                  )}
+                                <div className="stu-progress-track">
+                                  <div className="stu-progress-fill" style={{ width: `${c.progressPercent ?? 0}%` }} />
                                 </div>
                               </div>
-                            </div>
-
-                            <div className="course-body" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '18px 20px' }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                                <span
-                                  className="badge"
-                                  style={{ background: '#f1f5f9', color: '#334155', fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 6 }}
-                                >
-                                  {c.level || 'Cơ bản'}
-                                </span>
-                                <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
-                                  <i className="fa-regular fa-file-lines" style={{ marginRight: 4, color: '#0284c7' }} />
-                                  {c.totalLessons || 0} bài học
-                                </span>
+                            ) : (
+                              <div style={{ fontSize: 12.5, color: '#64748b' }}>
+                                <i className="fa-regular fa-file-lines" style={{ marginRight: 5, color: '#f97316' }} />
+                                {c.totalLessons || 0} bài học
                               </div>
-                              <h3 style={{ fontSize: 16.5, fontWeight: 700, color: 'var(--ink)', margin: '2px 0 8px', lineHeight: 1.4 }}>
-                                {c.title}
-                              </h3>
-                              <p
-                                style={{
-                                  fontSize: 13.5,
-                                  color: 'var(--muted)',
-                                  flex: 1,
-                                  margin: '0 0 14px',
-                                  lineHeight: 1.5,
-                                  display: '-webkit-box',
-                                  WebkitLineClamp: 2,
-                                  WebkitBoxOrient: 'vertical',
-                                  overflow: 'hidden',
-                                }}
-                              >
-                                {cleanDesc}
-                              </p>
+                            )}
 
-                              <div style={{ fontSize: 12.5, color: '#64748b', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                {c.instructor && (
-                                  <span>
-                                    <i className="fa-regular fa-user" style={{ marginRight: 4 }} />
-                                    {c.instructor}
-                                  </span>
-                                )}
-                                <span>
-                                  <i className="fa-solid fa-users" style={{ marginRight: 4, color: '#94a3b8' }} />
-                                  {c.enrolledCount || 0} học viên
-                                </span>
-                              </div>
-
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--line)' }}>
-                                <span style={{ fontSize: 13, fontWeight: 700, color: '#059669' }}>Miễn phí</span>
-                                <span style={{ fontSize: 13, fontWeight: 700, color: '#0284c7' }}>
-                                  {c.isEnrolled ? 'Tiếp tục học' : 'Xem khóa học'} <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                                </span>
-                              </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid #f1f5f9', fontSize: 13 }}>
+                              <span style={{ color: '#64748b' }}>{c.instructor || 'TechEdu'}</span>
+                              <span style={{ fontWeight: 700, color: '#f97316' }}>
+                                {c.isEnrolled ? 'Học tiếp' : 'Xem chi tiết'} →
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -628,315 +550,111 @@ export default function HomePage() {
                 )}
               </section>
 
-              {/* DUAL GRID: RECENT EXAMS + LATEST COMMUNITY POSTS */}
-              <section className="cl-dual-grid" style={{ marginBottom: 48, alignItems: 'stretch' }}>
-                {/* Left: Recent Exam Results */}
-                <div className="cl-card-box" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 18,
-                        paddingBottom: 12,
-                        borderBottom: '1px solid var(--line)',
-                      }}
-                    >
-                      <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 8,
-                            background: '#f0f7ff',
-                            color: '#0284c7',
-                            display: 'inline-grid',
-                            placeItems: 'center',
-                            fontSize: 14,
-                          }}
-                        >
-                          <i className="fa-solid fa-clipboard-check" />
-                        </span>
-                        <span>Lịch sử &amp; Kết quả thi gần đây</span>
-                      </h3>
-                      <Link to="/mock-exam/history" className="text-link" style={{ fontSize: 13, fontWeight: 700 }}>
-                        Xem tất cả <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                      </Link>
+              {/* 8. 7-Day Activity Chart + Recent Activities + 9. Compact Community */}
+              <section className="stu-bottom-grid">
+                {/* 7-Day Activity Chart */}
+                <div className="stu-card stu-panel">
+                  <div className="stu-panel-head">
+                    <h2 className="stu-panel-title">
+                      <i className="fa-solid fa-chart-column" style={{ color: '#f97316' }} />
+                      Hoạt động 7 ngày gần nhất
+                    </h2>
+                    <Link to="/progress" className="stu-panel-link">Chi tiết</Link>
+                  </div>
+
+                  {homeData?.hasWeeklyActivity ? (
+                    <div className="stu-chart-bars">
+                      {weeklyActivity.map((day) => {
+                        const pct = Math.round((Number(day.total || 0) / maxWeeklyTotal) * 100);
+                        return (
+                          <div key={day.date} className="stu-chart-col" title={`${day.date}: ${day.lessons} bài học, ${day.exams} đánh giá, ${day.xp} XP`}>
+                            <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>
+                              {day.total > 0 ? day.total : ''}
+                            </span>
+                            <div className="stu-chart-bar-wrap">
+                              <div className="stu-chart-bar-fill" style={{ height: `${pct}%` }} />
+                            </div>
+                            <span style={{ fontSize: 11.5, fontWeight: 600, color: '#64748b' }}>{day.label}</span>
+                          </div>
+                        );
+                      })}
                     </div>
-
-                    {homeData?.recentExamResults?.length > 0 ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        {homeData.recentExamResults.map((er) => (
-                          <Link
-                            key={er.id}
-                            to={`/mock-exam/result/${er.id}`}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              gap: 12,
-                              padding: '12px 14px',
-                              border: '1px solid var(--line)',
-                              borderRadius: 10,
-                              textDecoration: 'none',
-                              color: 'inherit',
-                              background: '#fcfdfe',
-                            }}
-                          >
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <h4
-                                style={{
-                                  margin: '0 0 4px',
-                                  fontSize: 14.5,
-                                  fontWeight: 700,
-                                  color: 'var(--ink)',
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                }}
-                              >
-                                {er.examTitle}
-                              </h4>
-                              <div style={{ fontSize: 12, color: 'var(--muted)', display: 'flex', gap: 12, alignItems: 'center' }}>
-                                <span>
-                                  <i className="fa-regular fa-circle-check" style={{ color: '#0284c7' }} /> Đúng{' '}
-                                  <b>
-                                    {er.correctAnswers}/{er.totalQuestions}
-                                  </b>{' '}
-                                  câu
-                                </span>
-                                {er.completedAt && (
-                                  <span>
-                                    <i className="fa-regular fa-clock" /> {formatDateTime(er.completedAt)}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                              <div style={{ fontSize: 16, fontWeight: 800, color: er.isPassed ? '#059669' : '#dc2626' }}>
-                                {er.score}%
-                              </div>
-                              <span
-                                style={{
-                                  fontSize: 10.5,
-                                  fontWeight: 700,
-                                  background: er.isPassed ? '#dcfce7' : '#fee2e2',
-                                  color: er.isPassed ? '#15803d' : '#b91c1c',
-                                  padding: '2px 7px',
-                                  borderRadius: 99,
-                                }}
-                              >
-                                {er.isPassed ? 'ĐẠT' : 'CHƯA ĐẠT'}
-                              </span>
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ padding: '28px 16px', textAlign: 'center', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: 12 }}>
-                        <div
-                          style={{
-                            width: 44,
-                            height: 44,
-                            borderRadius: '50%',
-                            background: '#e0f2fe',
-                            color: '#0284c7',
-                            display: 'grid',
-                            placeItems: 'center',
-                            fontSize: 18,
-                            margin: '0 auto 10px',
-                          }}
-                        >
-                          <i className="fa-solid fa-file-pen" />
-                        </div>
-                        <h4 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
-                          Bạn chưa thực hiện bài thi thử nào
-                        </h4>
-                        <p style={{ margin: '0 auto 14px', fontSize: 13, color: 'var(--muted)', maxWidth: 340, lineHeight: 1.5 }}>
-                          Kiểm tra năng lực với hệ thống đề thi trắc nghiệm có bấm giờ và chấm điểm tự động ngay sau khi nộp bài.
-                        </p>
-                        <Link to="/practice" className="btn btn-sm btn-primary" style={{ fontSize: 13, padding: '8px 16px', borderRadius: 8 }}>
-                          Làm bài thi thử ngay <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-
-                  <div
-                    style={{
-                      marginTop: 16,
-                      paddingTop: 12,
-                      borderTop: '1px solid var(--line)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontSize: 12.5,
-                      color: 'var(--muted)',
-                    }}
-                  >
-                    <span>
-                      Tổng số đề đang mở: <b style={{ color: 'var(--ink)' }}>{homeData?.totalOpenExams ?? 0}</b> đề thi
-                    </span>
-                    <Link to="/practice" style={{ color: '#0284c7', fontWeight: 700, textDecoration: 'none' }}>
-                      Vào phòng luyện tập <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                    </Link>
-                  </div>
+                  ) : (
+                    <div className="stu-empty-box" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Chưa có hoạt động học tập nào trong 7 ngày qua.
+                    </div>
+                  )}
                 </div>
 
-                {/* Right: Latest Community Posts */}
-                <div className="cl-card-box" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 18,
-                        paddingBottom: 12,
-                        borderBottom: '1px solid var(--line)',
-                      }}
-                    >
-                      <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 8,
-                            background: '#ecfdf5',
-                            color: '#059669',
-                            display: 'inline-grid',
-                            placeItems: 'center',
-                            fontSize: 14,
-                          }}
-                        >
-                          <i className="fa-regular fa-comments" />
-                        </span>
-                        <span>Thảo luận cộng đồng mới nhất</span>
-                      </h3>
-                      <Link to="/community" className="text-link" style={{ fontSize: 13, fontWeight: 700 }}>
-                        Vào diễn đàn <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
-                      </Link>
-                    </div>
+                {/* Recent Activities */}
+                <div className="stu-card stu-panel">
+                  <div className="stu-panel-head">
+                    <h2 className="stu-panel-title">
+                      <i className="fa-solid fa-clock-rotate-left" style={{ color: '#f97316' }} />
+                      Hoạt động gần đây
+                    </h2>
+                  </div>
 
-                    {homeData?.communityPosts?.length > 0 ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        {homeData.communityPosts.map((post) => (
-                          <Link
-                            key={post.id}
-                            to={`/community/post/${post.id}`}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              gap: 12,
-                              padding: '12px 14px',
-                              border: '1px solid var(--line)',
-                              borderRadius: 10,
-                              textDecoration: 'none',
-                              color: 'inherit',
-                              background: '#fcfdfe',
-                            }}
-                          >
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                                <span
-                                  style={{
-                                    fontSize: 10.5,
-                                    fontWeight: 700,
-                                    background: '#f0f7ff',
-                                    color: '#0284c7',
-                                    padding: '2px 7px',
-                                    borderRadius: 4,
-                                  }}
-                                >
-                                  {post.category || 'Hỏi đáp'}
-                                </span>
-                                <h4
-                                  style={{
-                                    margin: 0,
-                                    fontSize: 14.5,
-                                    fontWeight: 700,
-                                    color: 'var(--ink)',
-                                    whiteSpace: 'nowrap',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                  }}
-                                >
-                                  {post.title}
-                                </h4>
-                              </div>
-                              <div style={{ fontSize: 12, color: 'var(--muted)', display: 'flex', gap: 10, alignItems: 'center' }}>
-                                <span>
-                                  <i className="fa-regular fa-user" /> {post.authorName || 'Học viên'}
-                                </span>
-                                {post.createdAt && <span>• {formatDate(post.createdAt)}</span>}
-                              </div>
+                  {recentActivities.length > 0 ? (
+                    <div>
+                      {recentActivities.slice(0, 4).map((act, idx) => (
+                        <Link key={idx} to={act.link || '/progress'} className="stu-list-item">
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div className="stu-list-title" style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {act.title}
                             </div>
-                            <div
-                              style={{
-                                flexShrink: 0,
-                                fontSize: 12,
-                                color: '#64748b',
-                                background: '#f1f5f9',
-                                padding: '4px 10px',
-                                borderRadius: 99,
-                                fontWeight: 600,
-                              }}
-                            >
-                              <i className="fa-regular fa-comment-dots" style={{ color: '#0284c7', marginRight: 3 }} />
-                              {post.commentCount ?? 0}
+                            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                              {act.subtitle}{act.timestamp ? ` · ${formatRelativeTime(act.timestamp)}` : ''}
                             </div>
-                          </Link>
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ padding: '28px 16px', textAlign: 'center', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: 12 }}>
-                        <div
-                          style={{
-                            width: 44,
-                            height: 44,
-                            borderRadius: '50%',
-                            background: '#ecfdf5',
-                            color: '#059669',
-                            display: 'grid',
-                            placeItems: 'center',
-                            fontSize: 18,
-                            margin: '0 auto 10px',
-                          }}
-                        >
-                          <i className="fa-regular fa-message" />
-                        </div>
-                        <h4 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
-                          Chưa có chủ đề thảo luận nào
-                        </h4>
-                        <p style={{ margin: '0 auto 14px', fontSize: 13, color: 'var(--muted)', maxWidth: 340, lineHeight: 1.5 }}>
-                          Đặt câu hỏi về bài học Word, Excel, PowerPoint hoặc chia sẻ kinh nghiệm ôn thi cùng giảng viên và các học viên khác.
-                        </p>
-                        <Link to="/community" className="btn btn-sm btn-outline" style={{ fontSize: 13, padding: '8px 16px', borderRadius: 8, background: '#fff' }}>
-                          + Đặt câu hỏi đầu tiên
+                          </div>
                         </Link>
-                      </div>
-                    )}
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="stu-empty-box" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Chưa ghi nhận hoạt động học tập gần đây.
+                    </div>
+                  )}
+                </div>
+
+                {/* 9. Compact Community */}
+                <div className="stu-card stu-panel">
+                  <div className="stu-panel-head">
+                    <h2 className="stu-panel-title">
+                      <i className="fa-regular fa-comments" style={{ color: '#f97316' }} />
+                      Cộng đồng học tập
+                    </h2>
+                    <Link to="/community" className="stu-panel-link">Diễn đàn →</Link>
                   </div>
 
-                  <div
-                    style={{
-                      marginTop: 16,
-                      paddingTop: 12,
-                      borderTop: '1px solid var(--line)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontSize: 12.5,
-                      color: 'var(--muted)',
-                    }}
-                  >
-                    <span>Trao đổi học thuật &amp; Giải đáp bài tập</span>
-                    <Link to="/community" style={{ color: '#059669', fontWeight: 700, textDecoration: 'none' }}>
-                      + Tạo thảo luận mới
-                    </Link>
-                  </div>
+                  {recentPosts.length > 0 ? (
+                    <div>
+                      {recentPosts.map((post) => {
+                        const catMeta = getCategoryMeta(post.category);
+                        return (
+                          <Link key={post.id} to={`/community/post/${post.id}`} className="stu-list-item">
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div className="stu-list-title" style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                {post.title}
+                              </div>
+                              <div style={{ fontSize: 12, color: '#64748b', marginTop: 3 }}>
+                                <span style={{ color: catMeta.color, fontWeight: 600 }}>{catMeta.label}</span>
+                                {' · '}
+                                {post.createdAt ? formatRelativeTime(post.createdAt) : ''}
+                              </div>
+                            </div>
+                            <span style={{ fontSize: 12, color: '#64748b', flexShrink: 0 }}>
+                              <i className="fa-regular fa-comment" /> {post.commentCount ?? 0}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="stu-empty-box" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Chưa có bài thảo luận mới.
+                    </div>
+                  )}
                 </div>
               </section>
             </div>
@@ -1101,7 +819,7 @@ export default function HomePage() {
                     </ul>
                   </div>
                   <div className="why-feature-preview">
-                    <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #dbeafe', boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }}>
+                    <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }}>
                       <img
                         src="/images/courses/study-office.jpg"
                         alt="Học viên thực hành kỹ năng CNTT"
@@ -1125,7 +843,7 @@ export default function HomePage() {
                     </ul>
                   </div>
                   <div className="why-feature-preview">
-                    <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #dbeafe', boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }}>
+                    <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }}>
                       <img
                         src="/images/courses/study-exam.jpg"
                         alt="Luyện thi và đánh giá năng lực trực tuyến"
@@ -1178,10 +896,10 @@ export default function HomePage() {
                 <div className="cta-card">
                   <div>
                     <span className="eyebrow light">BẮT ĐẦU NGAY HÔM NAY</span>
-                    <h2 style={{ margin: '6px 0 10px', fontSize: 28, fontWeight: 800, color: '#0c4a6e' }}>
+                    <h2 style={{ margin: '6px 0 10px', fontSize: 28, fontWeight: 800, color: '#111111' }}>
                       Sẵn sàng chinh phục chuẩn kỹ năng CNTT?
                     </h2>
-                    <p style={{ margin: 0, color: '#0369a1', fontSize: 15.5, lineHeight: 1.6 }}>
+                    <p style={{ margin: 0, color: '#f97316', fontSize: 15.5, lineHeight: 1.6 }}>
                       Bắt đầu từ bài học đầu tiên hoặc thử sức ngay với một đề thi mô phỏng.
                     </p>
                   </div>
@@ -1190,7 +908,7 @@ export default function HomePage() {
                       className="btn btn-white"
                       to="/courses"
                       style={{
-                        background: '#0284c7',
+                        background: '#fb923c',
                         color: '#ffffff',
                         border: 'none',
                         fontWeight: 700,
@@ -1206,11 +924,11 @@ export default function HomePage() {
                       to="/practice"
                       style={{
                         background: '#ffffff',
-                        color: '#0c4a6e',
+                        color: '#111111',
                         fontWeight: 700,
                         padding: '12px 24px',
                         borderRadius: 10,
-                        border: '1px solid #dbeafe',
+                        border: '1px solid #e5e7eb',
                         textDecoration: 'none',
                       }}
                     >
@@ -1244,7 +962,7 @@ export default function HomePage() {
               boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.04)',
             }}
           >
-            <div style={{ background: '#f0f7ff', borderBottom: '1px solid #93c5fd', padding: '28px 24px 22px', color: '#0c4a6e', position: 'relative' }}>
+            <div style={{ background: '#fff7ed', borderBottom: '1px solid #93c5fd', padding: '28px 24px 22px', color: '#111111', position: 'relative' }}>
               <button
                 type="button"
                 onClick={() => setPreviewCourse(null)}
@@ -1253,8 +971,8 @@ export default function HomePage() {
                   top: 16,
                   right: 16,
                   background: 'rgba(255,255,255,0.75)',
-                  border: '1px solid #dbeafe',
-                  color: '#0c4a6e',
+                  border: '1px solid #e5e7eb',
+                  color: '#111111',
                   width: 32,
                   height: 32,
                   borderRadius: '50%',
@@ -1273,8 +991,8 @@ export default function HomePage() {
                   className="badge"
                   style={{
                     background: 'rgba(255,255,255,0.85)',
-                    color: '#0284c7',
-                    border: '1px solid #dbeafe',
+                    color: '#fb923c',
+                    border: '1px solid #e5e7eb',
                     fontSize: 11,
                     fontWeight: 700,
                     padding: '3px 9px',
@@ -1283,11 +1001,11 @@ export default function HomePage() {
                 >
                   {previewCourse.level || 'Cơ bản'}
                 </span>
-                <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#0369a1' }}>
+                <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#f97316' }}>
                   {previewCourse.category || 'KHÓA HỌC'}
                 </span>
               </div>
-              <h2 style={{ fontSize: 21, fontWeight: 800, color: '#0c4a6e', margin: '4px 0 0', lineHeight: 1.35 }}>
+              <h2 style={{ fontSize: 21, fontWeight: 800, color: '#111111', margin: '4px 0 0', lineHeight: 1.35 }}>
                 {previewCourse.title}
               </h2>
             </div>
@@ -1298,7 +1016,7 @@ export default function HomePage() {
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, 1fr)',
                   gap: 10,
-                  background: '#f0f7ff',
+                  background: '#fff7ed',
                   border: '1px solid var(--line)',
                   borderRadius: 12,
                   padding: 12,
@@ -1314,13 +1032,13 @@ export default function HomePage() {
                 </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 3 }}>
-                    <i className="fa-solid fa-users" style={{ color: '#0284c7' }} /> Học viên
+                    <i className="fa-solid fa-users" style={{ color: '#fb923c' }} /> Học viên
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>{previewCourse.enrolledCount || 0} học viên</div>
                 </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 3 }}>
-                    <i className="fa-solid fa-user-tie" style={{ color: '#0ea5e9' }} /> Giảng viên
+                    <i className="fa-solid fa-user-tie" style={{ color: '#fb923c' }} /> Giảng viên
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {previewCourse.instructor || 'TechEdu'}

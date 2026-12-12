@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import AiChatWidget from '../../components/AiChatWidget';
@@ -6,6 +6,8 @@ import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
+import { handlePreviewImgError, sanitizeLessonHtml } from '../../utils/lessonHtmlUtils';
+import { canModifyCourse, canDeleteComment } from '../../utils/permissions';
 
 function getVideoEmbedInfo(url) {
   if (!url) return null;
@@ -29,6 +31,50 @@ function formatLessonHeading(lesson) {
   return `Bài ${lesson.orderIndex || 1}: ${lesson.title}`;
 }
 
+function extractChapterNumber(title) {
+  if (!title) return Number.MAX_SAFE_INTEGER;
+  const match = title.match(/(?:chương|chapter|phần)\s*(\d+)/i);
+  return match ? parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER;
+}
+
+function groupLessonsByChapter(lessons) {
+  const sortedLessons = [...lessons].sort((a, b) => {
+    const orderDiff = (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
+    if (orderDiff !== 0) return orderDiff;
+    return (a.id ?? 0) - (b.id ?? 0);
+  });
+
+  const groups = [];
+  const map = new Map();
+  const hasAnyChapter = sortedLessons.some((l) => l.chapterTitle && l.chapterTitle.trim());
+
+  sortedLessons.forEach((l) => {
+    const ch = hasAnyChapter
+      ? (l.chapterTitle && l.chapterTitle.trim()) || 'Nội dung khác'
+      : 'Chương 1: Nội dung khóa học';
+    if (!map.has(ch)) {
+      const g = {
+        title: ch,
+        chapterNum: extractChapterNumber(ch),
+        minOrder: l.orderIndex ?? Number.MAX_SAFE_INTEGER,
+        minId: l.id ?? Number.MAX_SAFE_INTEGER,
+        items: [],
+      };
+      map.set(ch, g);
+      groups.push(g);
+    }
+    map.get(ch).items.push(l);
+  });
+
+  groups.sort((a, b) => {
+    if (a.chapterNum !== b.chapterNum) return a.chapterNum - b.chapterNum;
+    if (a.minOrder !== b.minOrder) return a.minOrder - b.minOrder;
+    return a.minId - b.minId;
+  });
+
+  return groups;
+}
+
 export default function LessonPlayerPage() {
   const { courseId: paramCourseId, lessonId: paramLessonId } = useParams();
   const [searchParams] = useSearchParams();
@@ -37,15 +83,17 @@ export default function LessonPlayerPage() {
   const toast = useToast();
   const dialog = useDialog();
 
-  const resolvedCourseId = paramCourseId || searchParams.get('courseId');
-  const resolvedLessonId = paramLessonId || searchParams.get('lessonId');
+  const resolvedCourseId =
+    (paramCourseId && /^\d+$/.test(paramCourseId) ? paramCourseId : null) ||
+    searchParams.get('courseId');
+  const resolvedLessonId =
+    (paramLessonId && /^\d+$/.test(paramLessonId) ? paramLessonId : null) ||
+    searchParams.get('lessonId');
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
-  const [videoSize, setVideoSize] = useState('medium');
-  const [activeTab, setActiveTab] = useState('content'); // content | comments | notes
+  const [activeTab, setActiveTab] = useState('overview'); // overview | documents | notes | qna
 
   // Password gate
   const [passwordInput, setPasswordInput] = useState('');
@@ -61,7 +109,7 @@ export default function LessonPlayerPage() {
   const [gradingPractice, setGradingPractice] = useState(false);
   const [practiceResult, setPracticeResult] = useState(null);
 
-  // Comments
+  // Comments (Hỏi đáp)
   const [comments, setComments] = useState([]);
   const [commentsTotal, setCommentsTotal] = useState(0);
   const [newComment, setNewComment] = useState('');
@@ -69,14 +117,80 @@ export default function LessonPlayerPage() {
   const [replyText, setReplyText] = useState('');
   const [postingComment, setPostingComment] = useState(false);
 
-  // Notes
+  // Notes (Ghi chú)
   const [notes, setNotes] = useState([]);
   const [newNote, setNewNote] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [editingNoteText, setEditingNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
 
-  // Load /css/lesson.css
+  const openEditLessonPage = (target) => {
+    if (!target || !course) return;
+    navigate(`/lessons/create?courseId=${course.id}&lessonId=${target.id}`);
+  };
+
+  // Sidebar collapse/expand & drag-and-drop reorder
+  const [collapsedChapters, setCollapsedChapters] = useState({});
+  const [draggedLessonId, setDraggedLessonId] = useState(null);
+  const [dragOverLessonId, setDragOverLessonId] = useState(null);
+  const [reordering, setReordering] = useState(false);
+
+  const toggleChapter = (chapterTitle) => {
+    setCollapsedChapters((prev) => ({ ...prev, [chapterTitle]: !prev[chapterTitle] }));
+  };
+
+  const handleDropLesson = async (targetLessonId) => {
+    if (!isInstructor || !data?.course || !draggedLessonId || draggedLessonId === targetLessonId || reordering) {
+      setDraggedLessonId(null);
+      setDragOverLessonId(null);
+      return;
+    }
+    const currentList = data.lessons || [];
+    const fromIdx = currentList.findIndex((l) => l.id === draggedLessonId);
+    const toIdx = currentList.findIndex((l) => l.id === targetLessonId);
+    if (fromIdx < 0 || toIdx < 0) {
+      setDraggedLessonId(null);
+      setDragOverLessonId(null);
+      return;
+    }
+
+    const draggedItem = currentList[fromIdx];
+    const targetItem = currentList[toIdx];
+    const updatedDragged = {
+      ...draggedItem,
+      chapterTitle: targetItem.chapterTitle ?? draggedItem.chapterTitle,
+    };
+
+    const reordered = [...currentList];
+    reordered.splice(fromIdx, 1);
+    reordered.splice(toIdx, 0, updatedDragged);
+    const withOrder = reordered.map((l, idx) => ({ ...l, orderIndex: idx + 1 }));
+
+    // Optimistic update
+    setData((prev) => (prev ? { ...prev, lessons: withOrder } : prev));
+    setDraggedLessonId(null);
+    setDragOverLessonId(null);
+    setReordering(true);
+
+    try {
+      if ((draggedItem.chapterTitle || '') !== (updatedDragged.chapterTitle || '')) {
+        await api.put(`/api/web/instructor/lessons/${draggedItem.id}`, {
+          chapterTitle: updatedDragged.chapterTitle || '',
+        });
+      }
+      await api.post(`/api/web/instructor/courses/${data.course.id}/lessons/reorder`, {
+        lessonIds: withOrder.map((l) => l.id),
+      });
+      toast.success('Đã cập nhật thứ tự bài giảng!');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể lưu thứ tự bài giảng.');
+      loadLessonData();
+    } finally {
+      setReordering(false);
+    }
+  };
+
+  // Load /css/lesson.css for article typography
   useEffect(() => {
     const id = 'techedu-lesson-css';
     if (!document.getElementById(id)) {
@@ -131,7 +245,7 @@ export default function LessonPlayerPage() {
       setComments(res.data?.comments || []);
       setCommentsTotal(res.data?.totalCount || 0);
     } catch {
-      // ignore
+      /* ignore */
     }
   }, [currentLessonId]);
 
@@ -141,7 +255,7 @@ export default function LessonPlayerPage() {
       const res = await api.get('/api/lesson-notes', { params: { lessonId: currentLessonId } });
       setNotes(res.data?.notes || []);
     } catch {
-      // ignore
+      /* ignore */
     }
   }, [currentLessonId, user]);
 
@@ -153,8 +267,8 @@ export default function LessonPlayerPage() {
   }, [currentLessonId, fetchComments, fetchNotes]);
 
   const goToLesson = (cId, lId) => {
-    setSidebarOpen(false);
     navigate(`/courses/lesson?courseId=${cId}&lessonId=${lId}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUnlockCourse = async (e) => {
@@ -251,7 +365,6 @@ export default function LessonPlayerPage() {
     }
   };
 
-  // Comments actions
   const handlePostComment = async (e, parentId = null) => {
     e.preventDefault();
     const content = (parentId ? replyText : newComment).trim();
@@ -295,7 +408,6 @@ export default function LessonPlayerPage() {
     }
   };
 
-  // Notes actions
   const handleCreateNote = async (e) => {
     e.preventDefault();
     if (!newNote.trim() || !currentLessonId) return;
@@ -354,11 +466,57 @@ export default function LessonPlayerPage() {
     }
   };
 
+  const lessonsList = data?.lessons || [];
+  const filteredLessons = useMemo(() => {
+    const kw = sidebarSearch.trim().toLowerCase();
+    if (!kw) return lessonsList;
+    return lessonsList.filter((l) => (l.title || '').toLowerCase().includes(kw));
+  }, [lessonsList, sidebarSearch]);
+
+  const chapterGroups = useMemo(() => groupLessonsByChapter(filteredLessons), [filteredLessons]);
+
+  // Sequential unlock for students: must complete previous lessons before advancing
+  const unlockedLessonIds = useMemo(() => {
+    const allOrdered = groupLessonsByChapter(lessonsList).flatMap((g) => g.items);
+    const unlocked = new Set();
+    if (isInstructor) {
+      allOrdered.forEach((l) => unlocked.add(l.id));
+      return unlocked;
+    }
+    const doneSet = new Set(data?.completedLessonIds || []);
+    let foundFirstUncompleted = false;
+    for (const item of allOrdered) {
+      if (doneSet.has(item.id) || item.allowPreview) {
+        unlocked.add(item.id);
+      } else if (!foundFirstUncompleted) {
+        unlocked.add(item.id);
+        foundFirstUncompleted = true;
+      }
+    }
+    return unlocked;
+  }, [lessonsList, data?.completedLessonIds, isInstructor]);
+
+  const handleSelectSidebarLesson = (targetCourseId, targetItem) => {
+    if (!targetItem) return;
+    if (lesson && targetItem.id === lesson.id) return;
+    if (!isInstructor) {
+      const doneSet = new Set(data?.completedLessonIds || []);
+      const isCurrentDone = lesson ? doneSet.has(lesson.id) : true;
+      const isTargetDone = doneSet.has(targetItem.id);
+      const isTargetUnlocked = unlockedLessonIds.has(targetItem.id);
+      if (!isTargetUnlocked || (!isCurrentDone && !isTargetDone)) {
+        toast.warning('Bạn cần nhấn "Hoàn thành bài giảng" trước khi chuyển sang bài học tiếp theo!');
+        return;
+      }
+    }
+    goToLesson(targetCourseId, targetItem.id);
+  };
+
   if (loading) {
     return (
       <MainLayout hideAi>
         <div style={{ padding: '80px 20px', textAlign: 'center', color: 'var(--muted)' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#0ea5e9', marginBottom: 12 }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#fb923c', marginBottom: 12 }} />
           <p>Đang tải bài học...</p>
         </div>
       </MainLayout>
@@ -382,7 +540,6 @@ export default function LessonPlayerPage() {
   const {
     course,
     lesson,
-    lessons = [],
     prevLesson,
     nextLesson,
     isLastLesson,
@@ -400,746 +557,1106 @@ export default function LessonPlayerPage() {
   } = data;
 
   const completedSet = new Set(completedLessonIds);
-  const filteredLessons = lessons.filter((l) =>
-    !sidebarSearch.trim() || (l.title || '').toLowerCase().includes(sidebarSearch.trim().toLowerCase())
-  );
   const videoEmbed = getVideoEmbedInfo(lesson?.videoUrl);
-  const videoMaxWidth = videoSize === 'small' ? 620 : videoSize === 'medium' ? 780 : '100%';
+  const hasDocuments = Boolean(lesson?.pdfUrl || lesson?.practiceFileUrl);
+
+  const tabs = [
+    { id: 'overview', label: 'Tổng quan' },
+    { id: 'documents', label: 'Tài liệu', count: (lesson?.pdfUrl ? 1 : 0) + (lesson?.practiceFileUrl ? 1 : 0) },
+    { id: 'notes', label: 'Ghi chú', count: notes.length },
+    { id: 'qna', label: 'Hỏi đáp', count: commentsTotal },
+  ];
+
+  const handlePrimaryBottomAction = () => {
+    if (!lesson) return;
+    if (!isCompleted) {
+      handleCompleteLesson(Boolean(nextLesson));
+    } else if (nextLesson?.id) {
+      goToLesson(course.id, nextLesson.id);
+    }
+  };
 
   return (
     <MainLayout hideAi>
-      {/* Sub-bar */}
-      <div className="lesson-subbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="w3-mobile-sidebar-toggle"
-            onClick={() => setSidebarOpen((o) => !o)}
-          >
-            <i className="fa-solid fa-bars-staggered" /> Giáo trình
-          </button>
+      <style>{`
+        .lp-shell {
+          max-width: 1320px;
+          margin: 0 auto;
+          padding: 20px 20px 64px;
+        }
+        .lp-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 360px;
+          gap: 24px;
+          align-items: start;
+        }
+        .lp-tab-bar {
+          display: flex;
+          align-items: center;
+          gap: 28px;
+          border-bottom: 1.5px solid #e2e8f0;
+          margin-bottom: 20px;
+          overflow-x: auto;
+        }
+        .lp-tab-btn {
+          position: relative;
+          background: none;
+          border: none;
+          padding: 10px 2px 12px;
+          font-size: 15px;
+          font-weight: 600;
+          color: #64748b;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: color 0.15s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .lp-tab-btn:hover { color: #0f172a; }
+        .lp-tab-btn.active {
+          color: #4f46e5;
+          font-weight: 700;
+        }
+        .lp-tab-btn.active::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -1.5px;
+          height: 2.5px;
+          background: #4f46e5;
+          border-radius: 999px;
+        }
+        .lp-tab-count {
+          font-size: 11.5px;
+          font-weight: 700;
+          padding: 1px 7px;
+          border-radius: 999px;
+          background: #f1f5f9;
+          color: #475569;
+        }
+        .lp-tab-btn.active .lp-tab-count {
+          background: #ffedd5;
+          color: #4f46e5;
+        }
+        .lp-sidebar-card {
+          background: #fff;
+          border: 1px solid #e2e8f0;
+          border-radius: 16px;
+          overflow: hidden;
+          box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+          position: sticky;
+          top: 84px;
+        }
+        .lp-lesson-row {
+          width: 100%;
+          border: none;
+          background: #fff;
+          padding: 12px 18px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          text-align: left;
+          cursor: pointer;
+          border-bottom: 1px solid #f1f5f9;
+          transition: background 0.15s ease;
+          color: #334155;
+          font-size: 14px;
+        }
+        .lp-lesson-row:hover { background: #f8fafc; }
+        .lp-lesson-row.active {
+          background: #e8f1ff;
+          color: #0f172a;
+          font-weight: 700;
+        }
+        @media (max-width: 980px) {
+          .lp-grid { grid-template-columns: 1fr; }
+          .lp-sidebar-card { position: static; }
+        }
+      `}</style>
 
-          <div className="lesson-breadcrumb">
-            <Link to="/">
-              <i className="fa-solid fa-house" /> Trang chủ
+      <div className="lp-shell">
+        {/* Top breadcrumb & instructor controls */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
+            marginBottom: 16,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: '#64748b', flexWrap: 'wrap' }}>
+            <Link to="/courses" style={{ color: '#fb923c', fontWeight: 700, textDecoration: 'none' }}>
+              <i className="fa-solid fa-arrow-left" style={{ marginRight: 5 }} />
+              Khóa học
             </Link>
-            <span className="separator">/</span>
-            <Link to={`/courses?previewId=${course.id}`}>{course.title}</Link>
-            {lesson && (
+            <span>/</span>
+            <strong style={{ color: '#0f172a' }}>{course.title}</strong>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {canClaimCertificate && (
+              <Link to="/certificates/my" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}>
+                <i className="fa-solid fa-award" style={{ marginRight: 5 }} />
+                Nhận chứng chỉ
+              </Link>
+            )}
+            {isInstructor && canModifyCourse(user, course) && (
               <>
-                <span className="separator">/</span>
-                <span className="current-title">{formatLessonHeading(lesson)}</span>
+                <Link
+                  to={`/lessons/create?courseId=${course.id}`}
+                  className="btn btn-sm btn-outline"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <i className="fa-solid fa-plus" style={{ marginRight: 5 }} />
+                  Thêm bài giảng
+                </Link>
+                {lesson && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openEditLessonPage(lesson)}
+                      className="btn btn-sm btn-outline"
+                      title="Chỉnh sửa bài học hiện tại"
+                      style={{ color: '#ea580c', borderColor: '#fed7aa', background: '#fff7ed' }}
+                    >
+                      <i className="fa-solid fa-pen" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeleteCurrentLesson}
+                      className="btn btn-sm"
+                      title="Xóa bài học hiện tại"
+                      style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' }}
+                    >
+                      <i className="fa-solid fa-trash" />
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          {isInstructor && (
-            <>
-              <Link
-                to={`/lessons/create?courseId=${course.id}`}
-                className="btn btn-sm btn-primary"
-                style={{ fontSize: 12.5, padding: '5px 12px', textDecoration: 'none' }}
-              >
-                <i className="fa-solid fa-plus" /> Thêm bài học
-              </Link>
-              {lesson && (
-                <button
-                  type="button"
-                  onClick={handleDeleteCurrentLesson}
-                  className="btn btn-sm"
+        {/* Password Gate */}
+        {requirePassword ? (
+          <div
+            style={{
+              maxWidth: 460,
+              margin: '48px auto',
+              background: '#fff',
+              borderRadius: 16,
+              border: '1px solid #e5e7eb',
+              padding: 28,
+              textAlign: 'center',
+              boxShadow: '0 10px 30px rgba(15,23,42,0.06)',
+            }}
+          >
+            <div
+              style={{
+                width: 54,
+                height: 54,
+                borderRadius: 14,
+                background: '#eff6ff',
+                color: '#fb923c',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 22,
+                margin: '0 auto 14px',
+              }}
+            >
+              <i className="fa-solid fa-lock" />
+            </div>
+            <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800, color: '#0f172a' }}>
+              Khóa học yêu cầu mật khẩu
+            </h2>
+            <p style={{ margin: '0 0 18px', fontSize: 14, color: '#64748b' }}>
+              Vui lòng nhập mật khẩu do giảng viên cung cấp để truy cập nội dung khóa học này.
+            </p>
+            <form onSubmit={handleUnlockCourse} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <input
+                type="password"
+                required
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                placeholder="Nhập mật khẩu khóa học..."
+                style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1.5px solid #cbd5e1', fontSize: 14, boxSizing: 'border-box' }}
+              />
+              <button type="submit" className="btn btn-primary" disabled={unlocking} style={{ padding: '11px 18px', fontWeight: 700 }}>
+                {unlocking ? 'Đang xác thực...' : 'Mở khóa khóa học'}
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="lp-grid">
+            {/* LEFT COLUMN: Video + Title + Tabs + Bottom Navigation */}
+            <div>
+              {!lesson ? (
+                <div
                   style={{
-                    background: '#fee2e2',
-                    color: '#dc2626',
-                    border: '1px solid #fca5a5',
-                    fontSize: 12.5,
-                    padding: '5px 10px',
-                    borderRadius: 6,
-                    cursor: 'pointer',
+                    background: '#fff',
+                    borderRadius: 16,
+                    border: '1px solid #e2e8f0',
+                    padding: '48px 24px',
+                    textAlign: 'center',
+                    color: '#64748b',
                   }}
                 >
-                  <i className="fa-solid fa-trash" /> Xóa bài
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Password Gate */}
-      {requirePassword ? (
-        <div style={{ maxWidth: 460, margin: '60px auto', padding: 28, background: '#fff', borderRadius: 16, border: '1px solid #dbeafe', boxShadow: '0 10px 30px rgba(15,23,42,0.08)', textAlign: 'center' }}>
-          <div style={{ fontSize: 42, color: '#f59e0b', marginBottom: 12 }}>
-            <i className="fa-solid fa-lock" />
-          </div>
-          <h2 style={{ margin: '0 0 8px', color: '#0c4a6e' }}>Khóa học có mật khẩu bảo vệ</h2>
-          <p style={{ color: '#527a9a', fontSize: 14, marginBottom: 20 }}>
-            Nhập mật khẩu để truy cập nội dung khóa học <strong>{course.title}</strong>.
-          </p>
-          <form onSubmit={handleUnlockCourse}>
-            <input
-              type="password"
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              placeholder="Nhập mật khẩu khóa học..."
-              required
-              style={{ width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid #cbd5e1', marginBottom: 14, boxSizing: 'border-box' }}
-            />
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
-              <Link to="/courses" className="btn btn-outline">
-                Quay lại
-              </Link>
-              <button type="submit" className="btn btn-primary" disabled={unlocking}>
-                {unlocking ? 'Đang kiểm tra...' : 'Mở khóa ngay'}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : lessons.length === 0 ? (
-        <div style={{ padding: '60px 20px', textAlign: 'center', minHeight: '55vh' }}>
-          <div style={{ fontSize: 64, marginBottom: 16, color: '#0284c7' }}>
-            <i className="fa-solid fa-book-open" />
-          </div>
-          <h2 style={{ color: '#0c4a6e' }}>Khóa học chưa có bài giảng</h2>
-          <p style={{ color: '#527a9a', marginBottom: 24 }}>Khóa học này hiện đang được biên soạn bài học.</p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
-            <Link to="/courses" className="btn btn-outline">
-              <i className="fa-solid fa-arrow-left" style={{ marginRight: 6 }} />
-              Danh sách khóa học
-            </Link>
-            {isInstructor && (
-              <Link to={`/lessons/create?courseId=${course.id}`} className="btn btn-primary">
-                + Đăng bài học mới
-              </Link>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="w3-tutorial-layout">
-          {/* LEFT SIDEBAR */}
-          <aside className={`w3-sidebar-menu${sidebarOpen ? ' open' : ''}`} id="lessonSidebarMenu">
-            <div className="w3-sidebar-header">
-              <div className="w3-sidebar-title">
-                <span>{course.title}</span>
-                <span style={{ fontSize: 12, color: '#0284c7', fontWeight: 800 }}>{courseProgressPercent}%</span>
-              </div>
-              <div className="w3-progress-wrap">
-                <div className="w3-progress-info">
-                  <span>Tiến độ học</span>
-                  <span>
-                    <strong>{completedLessonsCount}</strong>/{totalLessonsCount} bài
-                  </span>
-                </div>
-                <div className="w3-progress-bar">
-                  <div className="w3-progress-fill" style={{ width: `${courseProgressPercent}%` }} />
-                </div>
-              </div>
-            </div>
-
-            <div className="w3-sidebar-search">
-              <input
-                type="text"
-                placeholder="Tìm bài học..."
-                value={sidebarSearch}
-                onChange={(e) => setSidebarSearch(e.target.value)}
-              />
-            </div>
-
-            <ul className="w3-sidebar-list">
-              {filteredLessons.map((item, idx) => {
-                const isActive = lesson && lesson.id === item.id;
-                const done = completedSet.has(item.id);
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => goToLesson(course.id, item.id)}
-                      className={`w3-lesson-link${isActive ? ' active' : done ? ' completed' : ''}`}
-                      style={{ width: '100%', textAlign: 'left', border: 'none', background: isActive ? undefined : 'transparent', cursor: 'pointer' }}
-                    >
-                      <div className="w3-lesson-num">
-                        {done ? <i className="fa-solid fa-check" style={{ fontSize: 10.5 }} /> : idx + 1}
-                      </div>
-                      <span className="w3-lesson-text">{item.title}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
-
-          {/* MAIN CONTENT */}
-          <main className="w3-main-article">
-            {lesson && (
-              <>
-                {/* Top Nav */}
-                <div className="w3-nav-btn-group">
-                  {prevLesson ? (
-                    <button type="button" className="w3-btn-prev" onClick={() => goToLesson(course.id, prevLesson.id)}>
-                      <i className="fa-solid fa-chevron-left" style={{ marginRight: 6 }} />
-                      Bài trước
-                    </button>
-                  ) : (
-                    <button type="button" className="w3-btn-prev disabled" disabled>
-                      <i className="fa-solid fa-chevron-left" style={{ marginRight: 6 }} />
-                      Bài trước
-                    </button>
-                  )}
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    {isCompleted ? (
-                      <span className="w3-status-badge completed">
-                        <i className="fa-solid fa-circle-check" /> Đã hoàn thành
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleCompleteLesson(false)}
-                        disabled={completing}
-                        className="btn btn-sm btn-primary"
-                        style={{ borderRadius: 999, padding: '6px 14px', fontSize: 13 }}
-                      >
-                        <i className="fa-solid fa-check" /> {completing ? 'Đang lưu...' : 'Đánh dấu hoàn thành'}
-                      </button>
-                    )}
-                  </div>
-
-                  <div>
-                    {nextLesson ? (
-                      <button
-                        type="button"
-                        className="w3-btn-next"
-                        onClick={() => (isCompleted ? goToLesson(course.id, nextLesson.id) : handleCompleteLesson(true))}
-                      >
-                        Bài sau <i className="fa-solid fa-chevron-right" style={{ marginLeft: 6 }} />
-                      </button>
-                    ) : canClaimCertificate || isCompleted ? (
-                      <Link
-                        to="/certificates"
-                        className="w3-btn-next"
-                        style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                      >
-                        <i className="fa-solid fa-award" /> Nhận Chứng Chỉ
-                      </Link>
-                    ) : (
-                      <button type="button" className="w3-btn-next" onClick={() => handleCompleteLesson(false)} disabled={completing}>
-                        {isLastLesson ? <>Hoàn thành <i className="fa-solid fa-circle-check" style={{ marginLeft: 4 }} /></> : 'Hoàn thành'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Lesson Header */}
-                <div className="w3-lesson-header">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                    <span className="w3-tag-pill">
-                      {lesson.practiceCompiler === 'excel'
-                        ? 'Microsoft Excel'
-                        : lesson.practiceCompiler === 'word'
-                        ? 'Microsoft Word'
-                        : lesson.practiceCompiler === 'powerpoint'
-                        ? 'Microsoft PowerPoint'
-                        : course.category || 'Tin học văn phòng'}
-                    </span>
-                    {lesson.duration > 0 && (
-                      <span style={{ fontSize: 12.5, color: 'var(--w3-muted, #527a9a)' }}>
-                        <i className="fa-regular fa-clock" /> {lesson.duration} phút
-                      </span>
-                    )}
-                  </div>
-                  <h1 className="w3-lesson-h1" style={{ margin: '0 0 8px' }}>
-                    {formatLessonHeading(lesson)}
-                  </h1>
-                  {lesson.description && (
-                    <p style={{ margin: 0, color: '#527a9a', fontSize: 14.5 }}>{lesson.description}</p>
+                  <i className="fa-regular fa-folder-open" style={{ fontSize: 36, color: '#94a3b8', marginBottom: 12 }} />
+                  <h3 style={{ margin: '0 0 8px', color: '#0f172a' }}>Khóa học chưa có bài giảng nào</h3>
+                  {isInstructor && canModifyCourse(user, course) && (
+                    <Link to={`/lessons/create?courseId=${course.id}`} className="btn btn-primary" style={{ marginTop: 10 }}>
+                      <i className="fa-solid fa-plus" style={{ marginRight: 6 }} />
+                      Thêm bài giảng đầu tiên
+                    </Link>
                   )}
                 </div>
-
-                {/* Tabs: Content / Comments / Notes */}
-                <div style={{ display: 'flex', gap: 8, borderBottom: '2px solid #dbeafe', margin: '18px 0 22px' }}>
-                  {[
-                    { key: 'content', label: 'Nội dung bài học', icon: 'fa-book-open' },
-                    { key: 'comments', label: `Thảo luận (${commentsTotal})`, icon: 'fa-comments' },
-                    { key: 'notes', label: `Ghi chú cá nhân (${notes.length})`, icon: 'fa-note-sticky' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setActiveTab(tab.key)}
+              ) : (
+                <>
+                  {/* Video Player */}
+                  {videoEmbed && (
+                    <div
                       style={{
-                        padding: '10px 18px',
-                        border: 'none',
-                        borderBottom: activeTab === tab.key ? '3px solid #0ea5e9' : '3px solid transparent',
-                        background: 'none',
-                        color: activeTab === tab.key ? '#0284c7' : '#527a9a',
-                        fontWeight: 700,
-                        fontSize: 14,
-                        cursor: 'pointer',
-                        marginBottom: -2,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
+                        borderRadius: 16,
+                        overflow: 'hidden',
+                        background: '#0f172a',
+                        boxShadow: '0 14px 34px rgba(15, 23, 42, 0.16)',
+                        marginBottom: 20,
                       }}
                     >
-                      <i className={`fa-solid ${tab.icon}`} />
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* TAB 1: CONTENT + VIDEO + PDF + EXERCISE */}
-                {activeTab === 'content' && (
-                  <>
-                    {/* Video Player */}
-                    {videoEmbed && (
-                      <div className="w3-video-card" style={{ maxWidth: videoMaxWidth, margin: '0 auto 24px' }}>
-                        <div className="w3-video-header">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <i className="fa-solid fa-circle-play" style={{ color: '#0ea5e9' }} />
-                            <span>Video bài giảng</span>
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ fontSize: 11, color: '#527a9a' }}>Khung hình:</span>
-                            {[
-                              { k: 'small', label: 'Nhỏ' },
-                              { k: 'medium', label: 'Vừa' },
-                              { k: 'large', label: 'Rộng' },
-                            ].map((s) => (
-                              <button
-                                key={s.k}
-                                type="button"
-                                className={`btn-video-size${videoSize === s.k ? ' active' : ''}`}
-                                onClick={() => setVideoSize(s.k)}
-                              >
-                                {s.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div style={{ position: 'relative', paddingTop: '56.25%', background: '#0f172a' }}>
-                          {videoEmbed.type === 'video' ? (
-                            <video
-                              controls
-                              src={videoEmbed.src}
-                              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-                            />
-                          ) : (
-                            <iframe
-                              src={videoEmbed.src}
-                              title={lesson.title}
-                              allowFullScreen
-                              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
-                            />
-                          )}
-                        </div>
+                      <div style={{ position: 'relative', paddingTop: '56.25%' }}>
+                        {videoEmbed.type === 'video' ? (
+                          <video
+                            controls
+                            src={videoEmbed.src}
+                            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                          />
+                        ) : (
+                          <iframe
+                            src={videoEmbed.src}
+                            title={lesson.title}
+                            allowFullScreen
+                            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+                          />
+                        )}
                       </div>
-                    )}
+                    </div>
+                  )}
 
-                    {/* PDF Viewer */}
-                    {lesson.pdfUrl && (
-                      <div style={{ marginBottom: 24, border: '1px solid #dbeafe', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
-                        <div style={{ padding: '10px 16px', background: '#f0f7ff', borderBottom: '1px solid #dbeafe', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <strong style={{ color: '#0c4a6e', fontSize: 14 }}>
-                            <i className="fa-solid fa-file-pdf" style={{ color: '#ef4444', marginRight: 6 }} />
-                            Tài liệu PDF đính kèm
-                          </strong>
-                          <a href={lesson.pdfUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-                            Mở tab mới <i className="fa-solid fa-arrow-up-right-from-square" style={{ marginLeft: 4 }} />
-                          </a>
-                        </div>
-                        <iframe src={lesson.pdfUrl} title="PDF Viewer" style={{ width: '100%', height: 560, border: 'none' }} />
-                      </div>
-                    )}
+                  {/* Lesson Title */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      flexWrap: 'wrap',
+                      marginBottom: 14,
+                    }}
+                  >
+                    <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#0f172a', lineHeight: 1.3 }}>
+                      {formatLessonHeading(lesson)}
+                    </h1>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {lesson.duration > 0 && (
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: 999 }}>
+                          <i className="fa-regular fa-clock" style={{ marginRight: 5 }} />
+                          {lesson.duration} phút
+                        </span>
+                      )}
+                      {isCompleted && (
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#15803d', background: '#dcfce7', padding: '4px 10px', borderRadius: 999 }}>
+                          <i className="fa-solid fa-check" style={{ marginRight: 5 }} />
+                          Đã hoàn thành
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-                    {/* HTML Article Content */}
-                    <article className="w3-article-content">
+                  {/* Clean Horizontal Underline Tabs (Tổng quan | Tài liệu | Ghi chú | Hỏi đáp) */}
+                  <div className="lp-tab-bar" role="tablist">
+                    {tabs.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === t.id}
+                        className={`lp-tab-btn${activeTab === t.id ? ' active' : ''}`}
+                        onClick={() => setActiveTab(t.id)}
+                      >
+                        {t.label}
+                        {typeof t.count === 'number' && t.count > 0 && (
+                          <span className="lp-tab-count">{t.count}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* TAB 1: TỔNG QUAN */}
+                  {activeTab === 'overview' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                       <div
-                        dangerouslySetInnerHTML={{
-                          __html: lesson.content || '<p>Nội dung chi tiết bài học đang được cập nhật.</p>',
+                        style={{
+                          background: '#fff',
+                          borderRadius: 14,
+                          border: '1px solid #e2e8f0',
+                          padding: '22px 24px',
                         }}
-                      />
-                    </article>
+                      >
+                        {lesson.description && (
+                          <p
+                            style={{
+                              margin: '0 0 16px',
+                              fontSize: 14.5,
+                              color: '#475569',
+                              lineHeight: 1.65,
+                              paddingBottom: 14,
+                              borderBottom: '1px solid #f1f5f9',
+                            }}
+                          >
+                            {lesson.description}
+                          </p>
+                        )}
+                        <article
+                          className="w3-article-content"
+                          style={{ margin: 0 }}
+                          onErrorCapture={handlePreviewImgError}
+                        >
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html:
+                                sanitizeLessonHtml(lesson.content) ||
+                                '<p style="color:#64748b">Xem video bài giảng phía trên và chuyển sang tab Tài liệu hoặc Ghi chú nếu cần hỗ trợ thêm.</p>',
+                            }}
+                          />
+                        </article>
+                      </div>
 
-                    {/* Integrated Exercise & Practice */}
-                    {hasExercise && (
-                      <div className="w3-exercise-container" id="exerciseSection" style={{ marginTop: 28 }}>
-                        <div className="w3-exercise-header">
-                          <h3 className="w3-exercise-title">
-                            <i className="fa-solid fa-laptop-code" /> Bài tập củng cố & Thực hành
-                          </h3>
-                          <span style={{ fontSize: 12, background: 'rgba(255,255,255,0.2)', padding: '3px 10px', borderRadius: 12, fontWeight: 700 }}>
-                            Yêu cầu đạt: ≥ 70%
-                          </span>
-                        </div>
+                      {/* Integrated Exercise & Practice */}
+                      {hasExercise && (
+                        <div className="w3-exercise-container" id="exerciseSection" style={{ marginTop: 4 }}>
+                          <div className="w3-exercise-header">
+                            <h3 className="w3-exercise-title">
+                              <i className="fa-solid fa-laptop-code" /> Bài tập củng cố & Thực hành
+                            </h3>
+                            <span style={{ fontSize: 12, background: 'rgba(255,255,255,0.2)', padding: '3px 10px', borderRadius: 12, fontWeight: 700 }}>
+                              Yêu cầu đạt: ≥ 70%
+                            </span>
+                          </div>
 
-                        <div className="w3-exercise-body">
-                          {/* Quiz Section */}
-                          {hasQuiz && linkedQuestions.length > 0 && (
-                            <form onSubmit={handleSubmitQuiz} style={{ marginBottom: 28 }}>
-                              <div style={{ fontWeight: 800, fontSize: 15, color: '#0c4a6e', marginBottom: 14 }}>
-                                <i className="fa-solid fa-list-check" style={{ color: '#0ea5e9', marginRight: 8 }} />
-                                Câu hỏi trắc nghiệm ({linkedQuestions.length} câu)
-                              </div>
-
-                              {quizResult && (
-                                <div
-                                  style={{
-                                    padding: '12px 16px',
-                                    borderRadius: 10,
-                                    marginBottom: 16,
-                                    background: quizResult.passed ? '#ecfdf5' : '#fef2f2',
-                                    border: `1px solid ${quizResult.passed ? '#86efac' : '#fecaca'}`,
-                                    color: quizResult.passed ? '#166534' : '#991b1b',
-                                    fontWeight: 700,
-                                  }}
-                                >
-                                  Kết quả: {quizResult.correct}/{quizResult.total} câu đúng ({quizResult.percent}%) —{' '}
-                                  {quizResult.passed ? <>ĐẠT YÊU CẦU <i className="fa-solid fa-check" style={{ marginLeft: 4 }} /></> : 'CHƯA ĐẠT (cần ≥ 70%)'}
-                                </div>
-                              )}
-
-                              {linkedQuestions.map((q, idx) => (
-                                <div key={q.id} className="w3-quiz-card" style={{ marginBottom: 14 }}>
-                                  <div className="w3-quiz-q-title">
-                                    Câu {idx + 1}: {q.questionText}
-                                  </div>
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                                    {['A', 'B', 'C', 'D'].map((opt) => {
-                                      const text = q[`option${opt}`];
-                                      if (!text) return null;
-                                      const checked = quizAnswers[q.id] === opt;
-                                      return (
-                                        <label key={opt} className="w3-quiz-opt" style={{ cursor: 'pointer' }}>
-                                          <input
-                                            type="radio"
-                                            name={`q_${q.id}`}
-                                            value={opt}
-                                            checked={checked}
-                                            onChange={() => setQuizAnswers({ ...quizAnswers, [q.id]: opt })}
-                                          />
-                                          <span>
-                                            {opt}. {text}
-                                          </span>
-                                        </label>
-                                      );
-                                    })}
-                                  </div>
-                                  {quizResult && q.explanation && (
-                                    <div style={{ marginTop: 8, fontSize: 13, color: '#0369a1', background: '#f0f7ff', padding: '8px 12px', borderRadius: 8 }}>
-                                      <strong>Đáp án đúng: {q.correctAnswer}.</strong> {q.explanation}
-                                    </div>
-                                  )}
-                                </div>
-                              ))}
-
-                              <button type="submit" className="btn btn-primary">
-                                <i className="fa-solid fa-paper-plane" /> Nộp bài trắc nghiệm
-                              </button>
-                            </form>
-                          )}
-
-                          {/* Practice Section */}
-                          {hasPractice && (
-                            <div>
-                              <div style={{ fontWeight: 800, fontSize: 15, color: '#0c4a6e', marginBottom: 12 }}>
-                                <i className="fa-solid fa-file-excel" style={{ color: '#10b981', marginRight: 8 }} />
-                                Thực hành Office & Thẩm định tự động
-                              </div>
-
-                              {lesson.practiceInstructions && (
-                                <div
-                                  style={{
-                                    background: '#f0f7ff',
-                                    borderLeft: '4px solid #3b82f6',
-                                    borderRadius: '0 8px 8px 0',
-                                    padding: '14px 18px',
-                                    marginBottom: 16,
-                                    fontSize: 14,
-                                    color: '#1e4e68',
-                                    whiteSpace: 'pre-line',
-                                  }}
-                                >
-                                  <strong style={{ color: '#1e40af' }}>Yêu cầu bài tập:</strong>
-                                  <div style={{ marginTop: 6 }}>{lesson.practiceInstructions}</div>
-                                </div>
-                              )}
-
-                              {lesson.practiceFileUrl && (
-                                <div className="w3-download-file-card" style={{ marginBottom: 16 }}>
-                                  <div>
-                                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0369a1' }}>
-                                      <i className="fa-solid fa-download" /> File đề bài & Dữ liệu mẫu
-                                    </div>
-                                    <div style={{ fontSize: 12.5, color: '#527a9a' }}>
-                                      Tải file mẫu về máy <i className="fa-solid fa-arrow-right" style={{ margin: '0 4px', fontSize: 10 }} /> Làm bài <i className="fa-solid fa-arrow-right" style={{ margin: '0 4px', fontSize: 10 }} /> Nộp file kết quả bên dưới
-                                    </div>
-                                  </div>
-                                  <a
-                                    href={`/lessons/${lesson.id}/download-practice-file`}
-                                    download
-                                    className="btn btn-sm btn-primary"
-                                    style={{ textDecoration: 'none' }}
-                                  >
-                                    <i className="fa-solid fa-file-arrow-down" /> Tải file mẫu
-                                  </a>
-                                </div>
-                              )}
-
-                              <div className="w3-upload-box" style={{ padding: 16, border: '2px dashed #cbd5e1', borderRadius: 10, background: '#fff' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                                  <input
-                                    type="file"
-                                    accept=".xlsx,.xls,.docx,.doc,.pptx,.ppt"
-                                    onChange={(e) => setPracticeFile(e.target.files?.[0] || null)}
-                                  />
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    disabled={gradingPractice || !practiceFile}
-                                    onClick={handleEvaluatePractice}
-                                  >
-                                    {gradingPractice ? 'Đang chấm bài...' : 'Chấm bài tự động'}
-                                  </button>
+                          <div className="w3-exercise-body">
+                            {hasQuiz && linkedQuestions.length > 0 && (
+                              <form onSubmit={handleSubmitQuiz} style={{ marginBottom: hasPractice ? 28 : 0 }}>
+                                <div style={{ fontWeight: 800, fontSize: 15, color: '#111111', marginBottom: 14 }}>
+                                  <i className="fa-solid fa-list-check" style={{ color: '#fb923c', marginRight: 8 }} />
+                                  Câu hỏi trắc nghiệm ({linkedQuestions.length} câu)
                                 </div>
 
-                                {practiceResult && (
+                                {quizResult && (
                                   <div
                                     style={{
-                                      marginTop: 14,
-                                      padding: 14,
+                                      padding: '12px 16px',
                                       borderRadius: 10,
-                                      background: practiceResult.passed ? '#ecfdf5' : '#fffbeb',
-                                      border: `1px solid ${practiceResult.passed ? '#86efac' : '#fde68a'}`,
+                                      marginBottom: 16,
+                                      background: quizResult.passed ? '#ecfdf5' : '#fef2f2',
+                                      border: `1px solid ${quizResult.passed ? '#86efac' : '#fecaca'}`,
+                                      color: quizResult.passed ? '#166534' : '#991b1b',
+                                      fontWeight: 700,
                                     }}
                                   >
-                                    <div style={{ fontWeight: 800, color: '#0c4a6e', marginBottom: 6 }}>
-                                      Điểm: {practiceResult.score ?? 0}/100 — {practiceResult.passed ? <>ĐẠT <i className="fa-solid fa-check" style={{ marginLeft: 4 }} /></> : 'CHƯA ĐẠT'}
-                                    </div>
-                                    {practiceResult.summary && <p style={{ margin: '0 0 8px', fontSize: 13.5 }}>{practiceResult.summary}</p>}
-                                    {Array.isArray(practiceResult.details) && practiceResult.details.length > 0 && (
-                                      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
-                                        {practiceResult.details.map((d, i) => (
-                                          <li key={i}>{typeof d === 'string' ? d : JSON.stringify(d)}</li>
-                                        ))}
-                                      </ul>
-                                    )}
+                                    Kết quả: {quizResult.correct}/{quizResult.total} câu đúng ({quizResult.percent}%) —{' '}
+                                    {quizResult.passed ? 'ĐẠT YÊU CẦU ✓' : 'CHƯA ĐẠT (cần ≥ 70%)'}
                                   </div>
                                 )}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
 
-                {/* TAB 2: COMMENTS */}
-                {activeTab === 'comments' && (
-                  <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #dbeafe', padding: 22 }}>
-                    <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>
-                      <i className="fa-solid fa-comments" style={{ color: '#0ea5e9', marginRight: 8 }} />
-                      Thảo luận bài học ({commentsTotal})
-                    </h3>
+                                {linkedQuestions.map((q, idx) => (
+                                  <div key={q.id} className="w3-quiz-card" style={{ marginBottom: 14 }}>
+                                    <div className="w3-quiz-q-title">
+                                      Câu {idx + 1}: {q.questionText}
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                      {['A', 'B', 'C', 'D'].map((opt) => {
+                                        const text = q[`option${opt}`];
+                                        if (!text) return null;
+                                        const checked = quizAnswers[q.id] === opt;
+                                        return (
+                                          <label key={opt} className="w3-quiz-opt" style={{ cursor: 'pointer' }}>
+                                            <input
+                                              type="radio"
+                                              name={`q_${q.id}`}
+                                              value={opt}
+                                              checked={checked}
+                                              onChange={() => setQuizAnswers({ ...quizAnswers, [q.id]: opt })}
+                                            />
+                                            <span>
+                                              {opt}. {text}
+                                            </span>
+                                          </label>
+                                        );
+                                      })}
+                                    </div>
+                                    {quizResult && q.explanation && (
+                                      <div style={{ marginTop: 8, fontSize: 13, color: '#f97316', background: '#fff7ed', padding: '8px 12px', borderRadius: 8 }}>
+                                        <strong>Đáp án đúng: {q.correctAnswer}.</strong> {q.explanation}
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
 
-                    <form onSubmit={(e) => handlePostComment(e, null)} style={{ marginBottom: 22 }}>
-                      <textarea
-                        rows={3}
-                        value={newComment}
-                        onChange={(e) => setNewComment(e.target.value)}
-                        placeholder="Đặt câu hỏi hoặc chia sẻ kinh nghiệm về bài học này..."
-                        style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #cbd5e1', boxSizing: 'border-box', fontFamily: 'inherit' }}
-                      />
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-                        <button type="submit" className="btn btn-primary" disabled={postingComment || !newComment.trim()}>
-                          {postingComment ? 'Đang gửi...' : 'Gửi bình luận'}
-                        </button>
-                      </div>
-                    </form>
-
-                    {comments.length === 0 ? (
-                      <p style={{ color: '#527a9a', textAlign: 'center', padding: 24 }}>Chưa có bình luận nào. Hãy là người đầu tiên thảo luận!</p>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                        {comments.map((c) => (
-                          <div key={c.id} style={{ padding: 14, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <strong style={{ color: '#0c4a6e' }}>{c.authorName}</strong>
-                                {c.authorRole && c.authorRole !== 'STUDENT' && (
-                                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#e0f2fe', color: '#0369a1' }}>
-                                    {c.authorRole}
-                                  </span>
-                                )}
-                                <span style={{ fontSize: 12, color: '#64748b' }}>{c.timeAgo}</span>
-                              </div>
-                              {c.canDelete && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteComment(c.id)}
-                                  style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 12.5 }}
-                                >
-                                  Xóa
-                                </button>
-                              )}
-                            </div>
-                            <p style={{ margin: '0 0 10px', color: '#1e293b', whiteSpace: 'pre-line', fontSize: 14 }}>{c.content}</p>
-                            <div style={{ display: 'flex', gap: 14, fontSize: 12.5 }}>
-                              <button
-                                type="button"
-                                onClick={() => handleToggleLike(c.id)}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.isLiked ? '#0ea5e9' : '#64748b', fontWeight: 600 }}
-                              >
-                                <i className={`fa-${c.isLiked ? 'solid' : 'regular'} fa-thumbs-up`} /> Thích ({c.likesCount || 0})
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setReplyingTo(replyingTo === c.id ? null : c.id)}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', fontWeight: 600 }}
-                              >
-                                <i className="fa-solid fa-reply" /> Trả lời
-                              </button>
-                            </div>
-
-                            {replyingTo === c.id && (
-                              <form onSubmit={(e) => handlePostComment(e, c.id)} style={{ marginTop: 10, display: 'flex', gap: 8 }}>
-                                <input
-                                  type="text"
-                                  value={replyText}
-                                  onChange={(e) => setReplyText(e.target.value)}
-                                  placeholder="Viết câu trả lời..."
-                                  style={{ flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
-                                />
-                                <button type="submit" className="btn btn-sm btn-primary" disabled={postingComment}>
-                                  Gửi
+                                <button type="submit" className="btn btn-primary">
+                                  <i className="fa-solid fa-paper-plane" /> Nộp bài trắc nghiệm
                                 </button>
                               </form>
                             )}
 
-                            {Array.isArray(c.replies) && c.replies.length > 0 && (
-                              <div style={{ marginTop: 12, paddingLeft: 18, borderLeft: '2px solid #bae6fd', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                {c.replies.map((r) => (
-                                  <div key={r.id} style={{ background: '#fff', padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 4 }}>
-                                      <div>
-                                        <strong style={{ color: '#0c4a6e' }}>{r.authorName}</strong>{' '}
-                                        <span style={{ color: '#64748b' }}>{r.timeAgo}</span>
+                            {hasPractice && (
+                              <div>
+                                <div style={{ fontWeight: 800, fontSize: 15, color: '#111111', marginBottom: 12 }}>
+                                  <i className="fa-solid fa-file-excel" style={{ color: '#10b981', marginRight: 8 }} />
+                                  Thực hành Office & Thẩm định tự động
+                                </div>
+
+                                {lesson.practiceInstructions && (
+                                  <div
+                                    style={{
+                                      background: '#fff7ed',
+                                      borderLeft: '4px solid #3b82f6',
+                                      borderRadius: '0 8px 8px 0',
+                                      padding: '14px 18px',
+                                      marginBottom: 16,
+                                      fontSize: 14,
+                                      color: '#1e4e68',
+                                      whiteSpace: 'pre-line',
+                                    }}
+                                  >
+                                    <strong style={{ color: '#1e40af' }}>Yêu cầu bài tập:</strong>
+                                    <div style={{ marginTop: 6 }}>{lesson.practiceInstructions}</div>
+                                  </div>
+                                )}
+
+                                {lesson.practiceFileUrl && (
+                                  <div className="w3-download-file-card" style={{ marginBottom: 16 }}>
+                                    <div>
+                                      <div style={{ fontSize: 14, fontWeight: 700, color: '#f97316' }}>
+                                        <i className="fa-solid fa-download" /> File đề bài & Dữ liệu mẫu
                                       </div>
-                                      {r.canDelete && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleDeleteComment(r.id)}
-                                          style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 12 }}
-                                        >
-                                          Xóa
-                                        </button>
+                                      <div style={{ fontSize: 12.5, color: '#527a9a' }}>
+                                        Tải file mẫu về máy → Làm bài → Nộp file kết quả bên dưới
+                                      </div>
+                                    </div>
+                                    <a
+                                      href={`/lessons/${lesson.id}/download-practice-file`}
+                                      download
+                                      className="btn btn-sm btn-primary"
+                                      style={{ textDecoration: 'none' }}
+                                    >
+                                      <i className="fa-solid fa-file-arrow-down" /> Tải file mẫu
+                                    </a>
+                                  </div>
+                                )}
+
+                                <div className="w3-upload-box" style={{ padding: 16, border: '2px dashed #cbd5e1', borderRadius: 10, background: '#fff' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                                    <input
+                                      type="file"
+                                      accept=".xlsx,.xls,.docx,.doc,.pptx,.ppt"
+                                      onChange={(e) => setPracticeFile(e.target.files?.[0] || null)}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary"
+                                      disabled={gradingPractice || !practiceFile}
+                                      onClick={handleEvaluatePractice}
+                                    >
+                                      {gradingPractice ? 'Đang chấm bài...' : 'Chấm bài tự động'}
+                                    </button>
+                                  </div>
+
+                                  {practiceResult && (
+                                    <div
+                                      style={{
+                                        marginTop: 14,
+                                        padding: 14,
+                                        borderRadius: 10,
+                                        background: practiceResult.passed ? '#ecfdf5' : '#fffbeb',
+                                        border: `1px solid ${practiceResult.passed ? '#86efac' : '#fde68a'}`,
+                                      }}
+                                    >
+                                      <div style={{ fontWeight: 800, color: '#111111', marginBottom: 6 }}>
+                                        Điểm: {practiceResult.score ?? 0}/100 — {practiceResult.passed ? 'ĐẠT ✓' : 'CHƯA ĐẠT'}
+                                      </div>
+                                      {practiceResult.summary && <p style={{ margin: '0 0 8px', fontSize: 13.5 }}>{practiceResult.summary}</p>}
+                                      {Array.isArray(practiceResult.details) && practiceResult.details.length > 0 && (
+                                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
+                                          {practiceResult.details.map((d, i) => (
+                                            <li key={i}>{typeof d === 'string' ? d : JSON.stringify(d)}</li>
+                                          ))}
+                                        </ul>
                                       )}
                                     </div>
-                                    <p style={{ margin: 0, fontSize: 13.5, color: '#334155' }}>{r.content}</p>
-                                  </div>
-                                ))}
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
-                {/* TAB 3: PERSONAL NOTES */}
-                {activeTab === 'notes' && (
-                  <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #dbeafe', padding: 22 }}>
-                    <h3 style={{ margin: '0 0 14px', color: '#0c4a6e' }}>
-                      <i className="fa-solid fa-note-sticky" style={{ color: '#f59e0b', marginRight: 8 }} />
-                      Ghi chú cá nhân ({notes.length})
-                    </h3>
-
-                    <form onSubmit={handleCreateNote} style={{ marginBottom: 20 }}>
-                      <textarea
-                        rows={3}
-                        value={newNote}
-                        onChange={(e) => setNewNote(e.target.value)}
-                        placeholder="Ghi lại ý chính, công thức hoặc lưu ý quan trọng cho bài học này..."
-                        style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #cbd5e1', boxSizing: 'border-box', fontFamily: 'inherit' }}
-                      />
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-                        <button type="submit" className="btn btn-primary" disabled={savingNote || !newNote.trim()}>
-                          {savingNote ? 'Đang lưu...' : '+ Lưu ghi chú'}
-                        </button>
-                      </div>
-                    </form>
-
-                    {notes.length === 0 ? (
-                      <p style={{ color: '#527a9a', textAlign: 'center', padding: 24 }}>Bạn chưa có ghi chú nào cho bài học này.</p>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                        {notes.map((n) => (
-                          <div key={n.id} style={{ padding: 14, borderRadius: 12, background: '#fffbeb', border: '1px solid #fde68a' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontSize: 12, color: '#92400e' }}>
-                              <span>
-                                {n.timestampDisplay && (
-                                  <strong style={{ marginRight: 8 }}>
-                                    <i className="fa-regular fa-clock" style={{ marginRight: 4 }} />
-                                    {n.timestampDisplay}
-                                  </strong>
-                                )}
-                                {n.createdAt}
-                              </span>
-                              <div style={{ display: 'flex', gap: 10 }}>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingNoteId(n.id);
-                                    setEditingNoteText(n.content);
-                                  }}
-                                  style={{ background: 'none', border: 'none', color: '#0284c7', cursor: 'pointer', fontWeight: 600 }}
-                                >
-                                  Sửa
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteNote(n.id)}
-                                  style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontWeight: 600 }}
-                                >
-                                  Xóa
-                                </button>
-                              </div>
-                            </div>
-                            {editingNoteId === n.id ? (
+                  {/* TAB 2: TÀI LIỆU */}
+                  {activeTab === 'documents' && (
+                    <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: 22 }}>
+                      {!hasDocuments ? (
+                        <div style={{ textAlign: 'center', padding: '32px 16px', color: '#64748b' }}>
+                          <i className="fa-regular fa-file-lines" style={{ fontSize: 32, color: '#94a3b8', marginBottom: 10 }} />
+                          <p style={{ margin: 0 }}>Bài giảng này chưa có tài liệu đính kèm.</p>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                          {lesson.practiceFileUrl && (
+                            <div className="w3-download-file-card">
                               <div>
-                                <textarea
-                                  rows={3}
-                                  value={editingNoteText}
-                                  onChange={(e) => setEditingNoteText(e.target.value)}
-                                  style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
-                                />
-                                <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                                  <button type="button" className="btn btn-sm btn-primary" onClick={() => handleUpdateNote(n.id)}>
-                                    Lưu
+                                <div style={{ fontSize: 14, fontWeight: 700, color: '#f97316' }}>
+                                  <i className="fa-solid fa-file-excel" style={{ marginRight: 6 }} />
+                                  Tệp dữ liệu thực hành mẫu
+                                </div>
+                                <div style={{ fontSize: 12.5, color: '#527a9a' }}>Tải về máy để thực hành cùng bài giảng</div>
+                              </div>
+                              <a
+                                href={`/lessons/${lesson.id}/download-practice-file`}
+                                download
+                                className="btn btn-sm btn-primary"
+                                style={{ textDecoration: 'none' }}
+                              >
+                                <i className="fa-solid fa-download" /> Tải xuống
+                              </a>
+                            </div>
+                          )}
+
+                          {lesson.pdfUrl && (
+                            <div style={{ border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
+                              <div style={{ padding: '10px 16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <strong style={{ color: '#0f172a', fontSize: 14 }}>
+                                  <i className="fa-solid fa-file-pdf" style={{ color: '#ef4444', marginRight: 6 }} />
+                                  Tài liệu bài giảng đính kèm
+                                </strong>
+                                <a href={lesson.pdfUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
+                                  Mở tab mới <i className="fa-solid fa-arrow-up-right-from-square" style={{ marginLeft: 4 }} />
+                                </a>
+                              </div>
+                              <iframe src={lesson.pdfUrl} title="PDF Viewer" style={{ width: '100%', height: 540, border: 'none' }} />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* TAB 3: GHI CHÚ */}
+                  {activeTab === 'notes' && (
+                    <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: 22 }}>
+                      <form onSubmit={handleCreateNote} style={{ marginBottom: 20 }}>
+                        <textarea
+                          rows={3}
+                          value={newNote}
+                          onChange={(e) => setNewNote(e.target.value)}
+                          placeholder="Ghi lại ý chính, công thức hoặc lưu ý quan trọng cho bài học này..."
+                          style={{ width: '100%', padding: 12, borderRadius: 10, border: '1.5px solid #cbd5e1', boxSizing: 'border-box', fontFamily: 'inherit', fontSize: 14 }}
+                        />
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                          <button type="submit" className="btn btn-primary" disabled={savingNote || !newNote.trim()}>
+                            {savingNote ? 'Đang lưu...' : '+ Lưu ghi chú'}
+                          </button>
+                        </div>
+                      </form>
+
+                      {notes.length === 0 ? (
+                        <p style={{ color: '#64748b', textAlign: 'center', padding: 20, margin: 0 }}>
+                          Bạn chưa có ghi chú nào cho bài giảng này.
+                        </p>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                          {notes.map((n) => (
+                            <div key={n.id} style={{ padding: 14, borderRadius: 12, background: '#fffbeb', border: '1px solid #fde68a' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontSize: 12, color: '#92400e' }}>
+                                <span>
+                                  {n.timestampDisplay && (
+                                    <strong style={{ marginRight: 8 }}>
+                                      <i className="fa-regular fa-clock" style={{ marginRight: 4 }} />
+                                      {n.timestampDisplay}
+                                    </strong>
+                                  )}
+                                  {n.createdAt}
+                                </span>
+                                <div style={{ display: 'flex', gap: 10 }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingNoteId(n.id);
+                                      setEditingNoteText(n.content);
+                                    }}
+                                    style={{ background: 'none', border: 'none', color: '#fb923c', cursor: 'pointer', fontWeight: 600 }}
+                                  >
+                                    Sửa
                                   </button>
-                                  <button type="button" className="btn btn-sm btn-outline" onClick={() => setEditingNoteId(null)}>
-                                    Hủy
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteNote(n.id)}
+                                    style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontWeight: 600 }}
+                                  >
+                                    Xóa
                                   </button>
                                 </div>
                               </div>
-                            ) : (
-                              <p style={{ margin: 0, color: '#1e293b', whiteSpace: 'pre-line', fontSize: 14 }}>{n.content}</p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </main>
-        </div>
-      )}
+                              {editingNoteId === n.id ? (
+                                <div>
+                                  <textarea
+                                    rows={3}
+                                    value={editingNoteText}
+                                    onChange={(e) => setEditingNoteText(e.target.value)}
+                                    style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                                  />
+                                  <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                                    <button type="button" className="btn btn-sm btn-primary" onClick={() => handleUpdateNote(n.id)}>
+                                      Lưu
+                                    </button>
+                                    <button type="button" className="btn btn-sm btn-outline" onClick={() => setEditingNoteId(null)}>
+                                      Hủy
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <p style={{ margin: 0, color: '#1e293b', whiteSpace: 'pre-line', fontSize: 14 }}>{n.content}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
-      <AiChatWidget lessonId={lesson?.id || null} courseId={course?.id || null} />
+                  {/* TAB 4: HỎI ĐÁP */}
+                  {activeTab === 'qna' && (
+                    <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', padding: 22 }}>
+                      <form onSubmit={(e) => handlePostComment(e, null)} style={{ marginBottom: 20 }}>
+                        <textarea
+                          rows={3}
+                          value={newComment}
+                          onChange={(e) => setNewComment(e.target.value)}
+                          placeholder="Đặt câu hỏi hoặc thảo luận về nội dung bài giảng..."
+                          style={{ width: '100%', padding: 12, borderRadius: 10, border: '1.5px solid #cbd5e1', boxSizing: 'border-box', fontFamily: 'inherit', fontSize: 14 }}
+                        />
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                          <button type="submit" className="btn btn-primary" disabled={postingComment || !newComment.trim()}>
+                            {postingComment ? 'Đang gửi...' : 'Gửi câu hỏi'}
+                          </button>
+                        </div>
+                      </form>
+
+                      {comments.length === 0 ? (
+                        <p style={{ color: '#64748b', textAlign: 'center', padding: 20, margin: 0 }}>
+                          Chưa có câu hỏi nào. Hãy là người đầu tiên thảo luận!
+                        </p>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                          {comments.map((c) => (
+                            <div key={c.id} style={{ padding: 14, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <strong style={{ color: '#0f172a' }}>{c.authorName}</strong>
+                                  {c.authorRole && c.authorRole !== 'STUDENT' && (
+                                    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#ffedd5', color: '#f97316' }}>
+                                      {c.authorRole}
+                                    </span>
+                                  )}
+                                  <span style={{ fontSize: 12, color: '#64748b' }}>{c.timeAgo}</span>
+                                </div>
+                                {canDeleteComment(user, c) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteComment(c.id)}
+                                    style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 12.5 }}
+                                  >
+                                    Xóa
+                                  </button>
+                                )}
+                              </div>
+                              <p style={{ margin: '0 0 10px', color: '#1e293b', whiteSpace: 'pre-line', fontSize: 14 }}>{c.content}</p>
+                              <div style={{ display: 'flex', gap: 14, fontSize: 12.5 }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleLike(c.id)}
+                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.isLiked ? '#fb923c' : '#64748b', fontWeight: 600 }}
+                                >
+                                  <i className={`fa-${c.isLiked ? 'solid' : 'regular'} fa-thumbs-up`} /> Thích ({c.likesCount || 0})
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setReplyingTo(replyingTo === c.id ? null : c.id)}
+                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', fontWeight: 600 }}
+                                >
+                                  <i className="fa-solid fa-reply" /> Trả lời
+                                </button>
+                              </div>
+
+                              {replyingTo === c.id && (
+                                <form onSubmit={(e) => handlePostComment(e, c.id)} style={{ marginTop: 10, display: 'flex', gap: 8 }}>
+                                  <input
+                                    type="text"
+                                    value={replyText}
+                                    onChange={(e) => setReplyText(e.target.value)}
+                                    placeholder="Viết câu trả lời..."
+                                    style={{ flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                                  />
+                                  <button type="submit" className="btn btn-sm btn-primary" disabled={postingComment}>
+                                    Gửi
+                                  </button>
+                                </form>
+                              )}
+
+                              {Array.isArray(c.replies) && c.replies.length > 0 && (
+                                <div style={{ marginTop: 12, paddingLeft: 18, borderLeft: '2px solid #fed7aa', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                  {c.replies.map((r) => (
+                                    <div key={r.id} style={{ background: '#fff', padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 4 }}>
+                                        <div>
+                                          <strong style={{ color: '#0f172a' }}>{r.authorName}</strong>{' '}
+                                          <span style={{ color: '#64748b' }}>{r.timeAgo}</span>
+                                        </div>
+                                        {canDeleteComment(user, r) && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeleteComment(r.id)}
+                                            style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: 12 }}
+                                          >
+                                            Xóa
+                                          </button>
+                                        )}
+                                      </div>
+                                      <p style={{ margin: 0, fontSize: 13.5, color: '#334155' }}>{r.content}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Bottom Navigation Footer (Bài trước | Hoàn thành và tiếp tục) */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      marginTop: 24,
+                      paddingTop: 18,
+                      borderTop: '1px solid #e2e8f0',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      disabled={!prevLesson}
+                      onClick={() => prevLesson && goToLesson(course.id, prevLesson.id)}
+                      style={{
+                        minWidth: 150,
+                        padding: '11px 22px',
+                        borderRadius: 12,
+                        border: '1.5px solid #cbd5e1',
+                        background: '#fff',
+                        color: prevLesson ? '#334155' : '#94a3b8',
+                        fontSize: 14.5,
+                        fontWeight: 700,
+                        cursor: prevLesson ? 'pointer' : 'not-allowed',
+                      }}
+                    >
+                      Bài trước
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={completing || (isCompleted && !nextLesson)}
+                      onClick={handlePrimaryBottomAction}
+                      style={{
+                        minWidth: 210,
+                        padding: '11px 26px',
+                        borderRadius: 12,
+                        border: 'none',
+                        background: isCompleted && !nextLesson ? '#16a34a' : 'linear-gradient(135deg, #4f46e5, #3b82f6)',
+                        color: '#fff',
+                        fontSize: 14.5,
+                        fontWeight: 700,
+                        cursor: completing || (isCompleted && !nextLesson) ? 'default' : 'pointer',
+                        boxShadow: '0 8px 20px rgba(79, 70, 229, 0.28)',
+                      }}
+                    >
+                      {completing
+                        ? 'Đang lưu...'
+                        : isCompleted
+                          ? nextLesson
+                            ? 'Bài tiếp theo'
+                            : 'Đã hoàn thành khóa học ✓'
+                          : isLastLesson || !nextLesson
+                            ? 'Hoàn thành bài giảng'
+                            : 'Hoàn thành và tiếp tục'}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* RIGHT COLUMN: Nội dung khóa học */}
+            <aside className="lp-sidebar-card" aria-label="Nội dung khóa học">
+              <div style={{ padding: '18px 18px 14px', borderBottom: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+                    Nội dung khóa học
+                  </h2>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#4f46e5' }}>
+                    {completedLessonsCount}/{totalLessonsCount}
+                  </span>
+                </div>
+
+                <div style={{ height: 6, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden', marginBottom: lessonsList.length > 5 ? 12 : 0 }}>
+                  <div
+                    style={{
+                      width: `${Math.min(100, courseProgressPercent)}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #4f46e5, #fb923c)',
+                      borderRadius: 999,
+                      transition: 'width 0.3s ease',
+                    }}
+                  />
+                </div>
+
+                {lessonsList.length > 5 && (
+                  <input
+                    type="text"
+                    value={sidebarSearch}
+                    onChange={(e) => setSidebarSearch(e.target.value)}
+                    placeholder="Tìm bài giảng..."
+                    style={{
+                      width: '100%',
+                      padding: '8px 11px',
+                      borderRadius: 9,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 13,
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                    }}
+                  />
+                )}
+              </div>
+
+              <div style={{ maxHeight: 'calc(100vh - 220px)', overflowY: 'auto' }}>
+                {chapterGroups.length === 0 ? (
+                  <div style={{ padding: 24, textAlign: 'center', color: '#64748b', fontSize: 13.5 }}>
+                    Không tìm thấy bài giảng phù hợp.
+                  </div>
+                ) : (
+                  chapterGroups.map((group) => {
+                    const isCollapsed = !sidebarSearch.trim() && Boolean(collapsedChapters[group.title]);
+                    const canDrag = isInstructor && !sidebarSearch.trim() && !reordering;
+                    return (
+                      <div key={group.title}>
+                        <button
+                          type="button"
+                          onClick={() => toggleChapter(group.title)}
+                          aria-expanded={!isCollapsed}
+                          style={{
+                            width: '100%',
+                            padding: '11px 16px',
+                            background: '#f1f5f9',
+                            border: 'none',
+                            borderBottom: '1px solid #e2e8f0',
+                            fontSize: 14,
+                            fontWeight: 800,
+                            color: '#1e293b',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            fontFamily: 'inherit',
+                          }}
+                        >
+                          <span style={{ flex: 1, lineHeight: 1.35 }}>{group.title}</span>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              flexShrink: 0,
+                              color: '#64748b',
+                              fontSize: 12,
+                              fontWeight: 700,
+                            }}
+                          >
+                            <span>{group.items.length} bài</span>
+                            <i
+                              className="fa-solid fa-chevron-down"
+                              style={{
+                                fontSize: 12,
+                                transition: 'transform 0.2s ease',
+                                transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                              }}
+                            />
+                          </span>
+                        </button>
+
+                        {!isCollapsed &&
+                          group.items.map((item) => {
+                            const isActive = lesson && item.id === lesson.id;
+                            const isDone = completedSet.has(item.id);
+                            const isLocked =
+                              !isInstructor &&
+                              !isActive &&
+                              (!unlockedLessonIds.has(item.id) || (!isCompleted && !isDone));
+                            const isDragging = draggedLessonId === item.id;
+                            const isDragOver = dragOverLessonId === item.id && draggedLessonId !== item.id;
+                            return (
+                              <div
+                                key={item.id}
+                                role="button"
+                                tabIndex={0}
+                                aria-disabled={isLocked}
+                                draggable={canDrag}
+                                onDragStart={(e) => {
+                                  if (!canDrag) return;
+                                  setDraggedLessonId(item.id);
+                                  e.dataTransfer.effectAllowed = 'move';
+                                  e.dataTransfer.setData('text/plain', String(item.id));
+                                }}
+                                onDragOver={(e) => {
+                                  if (!canDrag || !draggedLessonId) return;
+                                  e.preventDefault();
+                                  e.dataTransfer.dropEffect = 'move';
+                                  if (dragOverLessonId !== item.id) setDragOverLessonId(item.id);
+                                }}
+                                onDragLeave={() => {
+                                  if (dragOverLessonId === item.id) setDragOverLessonId(null);
+                                }}
+                                onDrop={(e) => {
+                                  if (!canDrag) return;
+                                  e.preventDefault();
+                                  handleDropLesson(item.id);
+                                }}
+                                onDragEnd={() => {
+                                  setDraggedLessonId(null);
+                                  setDragOverLessonId(null);
+                                }}
+                                className={`lp-lesson-row${isActive ? ' active' : ''}`}
+                                onClick={() => handleSelectSidebarLesson(course.id, item)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    handleSelectSidebarLesson(course.id, item);
+                                  }
+                                }}
+                                title={isLocked ? 'Hoàn thành bài học hiện tại để mở khóa bài này' : item.title}
+                                style={{
+                                  opacity: isDragging ? 0.45 : isLocked ? 0.56 : 1,
+                                  borderTop: isDragOver ? '2.5px solid #fb923c' : undefined,
+                                  background: isDragOver ? '#fff7ed' : undefined,
+                                  cursor: canDrag ? 'grab' : isLocked ? 'not-allowed' : 'pointer',
+                                  transition: 'background 0.15s ease, opacity 0.15s ease',
+                                }}
+                              >
+                                {canDrag && (
+                                  <span
+                                    title="Kéo thả để sắp xếp thứ tự"
+                                    style={{
+                                      color: '#cbd5e1',
+                                      fontSize: 12,
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      flexShrink: 0,
+                                      cursor: 'grab',
+                                    }}
+                                  >
+                                    <i className="fa-solid fa-grip-vertical" />
+                                  </span>
+                                )}
+                                <span style={{ width: 20, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}>
+                                  {isActive ? (
+                                    <span
+                                      style={{
+                                        width: 20,
+                                        height: 20,
+                                        borderRadius: 5,
+                                        background: '#fb923c',
+                                        color: '#111111',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: 9,
+                                      }}
+                                    >
+                                      <i className="fa-solid fa-play" style={{ marginLeft: 1 }} />
+                                    </span>
+                                  ) : isDone ? (
+                                    <i className="fa-solid fa-check" style={{ color: '#16a34a', fontSize: 15 }} />
+                                  ) : isLocked ? (
+                                    <i className="fa-solid fa-lock" style={{ color: '#94a3b8', fontSize: 13 }} />
+                                  ) : (
+                                    <i className="fa-regular fa-circle" style={{ color: '#94a3b8', fontSize: 15 }} />
+                                  )}
+                                </span>
+                                <span style={{ flex: 1, lineHeight: 1.4 }}>{item.title}</span>
+                                {isInstructor && canModifyCourse(user, course) && (
+                                  <button
+                                    type="button"
+                                    title="Chỉnh sửa bài học"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openEditLessonPage(item);
+                                    }}
+                                    style={{
+                                      width: 28,
+                                      height: 28,
+                                      borderRadius: 8,
+                                      border: '1px solid #fed7aa',
+                                      background: '#fff7ed',
+                                      color: '#ea580c',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      cursor: 'pointer',
+                                      flexShrink: 0,
+                                      fontSize: 12,
+                                    }}
+                                  >
+                                    <i className="fa-solid fa-pen" />
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </aside>
+          </div>
+        )}
+      </div>
+
+      {/* Floating Clippy AI Assistant */}
+      <AiChatWidget
+        lessonId={lesson?.id || null}
+        courseId={course?.id || null}
+        contextTitle={lesson?.title || course?.title || ''}
+      />
     </MainLayout>
   );
 }
