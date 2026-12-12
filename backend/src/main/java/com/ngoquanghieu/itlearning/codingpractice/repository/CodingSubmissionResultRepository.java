@@ -1,4 +1,4 @@
-package com.ngoquanghieu.itlearning.repository;
+package com.ngoquanghieu.itlearning.codingpractice.repository;
 
 import com.ngoquanghieu.itlearning.codingpractice.entity.CodingSubmissionResult;
 import org.springframework.data.jpa.repository.JpaRepository;
