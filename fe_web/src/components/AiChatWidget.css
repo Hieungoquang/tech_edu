@@ -13,21 +13,20 @@
 .clippy-launcher > * { pointer-events: auto; }
 
 .clippy-mascot-btn {
-  width: 68px;
-  height: 68px;
-  border: 3px solid #ffffff;
+  width: 54px;
+  height: 54px;
+  border: 2.5px solid #ffffff;
   border-radius: 50%;
-  background: #bae0fd;
+  background: #dbeafe;
   padding: 0;
   cursor: pointer;
   position: relative;
-  box-shadow: 0 10px 24px rgba(74, 157, 236, 0.34), 0 4px 10px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 8px 20px rgba(43, 132, 216, 0.28), 0 3px 8px rgba(15, 23, 42, 0.12);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  animation: clippyBob 3.2s ease-in-out infinite;
 }
 .clippy-mascot-btn:hover {
-  transform: scale(1.08) rotate(-4deg);
-  box-shadow: 0 14px 28px rgba(74, 157, 236, 0.44), 0 6px 14px rgba(15, 23, 42, 0.2);
+  transform: scale(1.07);
+  box-shadow: 0 12px 24px rgba(43, 132, 216, 0.36), 0 5px 12px rgba(15, 23, 42, 0.16);
 }
 .clippy-mascot-btn img {
   width: 100%;

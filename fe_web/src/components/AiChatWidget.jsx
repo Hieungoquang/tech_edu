@@ -485,14 +485,12 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
     let justRegistered = false;
     let onboardingDone = false;
-    let alreadyWelcomed = false;
     try {
       const regEmail = (localStorage.getItem(JUST_REGISTERED_KEY) || '').toLowerCase();
       if (regEmail && user.email && regEmail === user.email.toLowerCase()) {
         justRegistered = true;
       }
       onboardingDone = localStorage.getItem(`${ONBOARDING_DONE_PREFIX}${userKey}`) === 'true';
-      alreadyWelcomed = sessionStorage.getItem(WELCOMED_KEY) === userKey;
     } catch {
       /* ignore */
     }
@@ -507,31 +505,9 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       return () => clearTimeout(showTimer);
     }
 
-    if (alreadyWelcomed) return undefined;
-
-    let hideTimer;
-    const showTimer = setTimeout(() => {
-      if (openRef.current) return;
-      try {
-        sessionStorage.setItem(WELCOMED_KEY, userKey);
-      } catch {
-        /* ignore */
-      }
-      setBubble({
-        isWelcome: true,
-        text: `Chào mừng **${displayName}** quay trở lại, hôm nay bạn làm gì?`,
-        tasks: getSuggestedTasks(user.role),
-        prompts: [],
-      });
-      hideTimer = setTimeout(() => {
-        setBubble((curr) => (curr?.isWelcome ? null : curr));
-      }, 20000);
-    }, 400);
-
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
-    };
+    // Returning users: keep Clippy collapsed as a compact floating button (no auto-popup bubble)
+    setBubble(null);
+    return undefined;
   }, [user, userKey, displayName]);
 
   // Persist chat history for the browser session
@@ -742,7 +718,9 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
   /* ---------- Proactive tips per page ---------- */
   useEffect(() => {
-    if (!user || !tipsEnabled || onboardingStep !== null || isActiveExamRoom(location.pathname)) return undefined;
+    if (!user || !tipsEnabled || onboardingStep !== null || pageType === 'HOME' || isActiveExamRoom(location.pathname)) {
+      return undefined;
+    }
     const pageKey = `${pageType}:${location.pathname}`;
     let shown = [];
     try {
