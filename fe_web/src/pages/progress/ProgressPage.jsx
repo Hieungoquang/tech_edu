@@ -94,7 +94,7 @@ export default function ProgressPage() {
                 border: '1px dashed var(--line)',
               }}
             >
-              <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#fb923c' }}>
+              <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#4a9dec' }}>
                 <i className="fa-solid fa-chart-column" />
               </div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
@@ -112,7 +112,7 @@ export default function ProgressPage() {
               {/* Gamification Streak & Badges Highlight Card */}
               <div
                 style={{
-                  background: '#fff7ed',
+                  background: '#f0f7ff',
                   border: '1px solid #e5e7eb',
                   borderRadius: 14,
                   padding: '20px 24px',
@@ -128,35 +128,35 @@ export default function ProgressPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 28, color: '#ea580c' }}>
+                    <span style={{ fontSize: 28, color: '#1d6fb8' }}>
                       <i className="fa-solid fa-fire" />
                     </span>
                     <div>
-                      <div style={{ fontSize: 11, color: '#f97316', textTransform: 'uppercase', fontWeight: 700 }}>
+                      <div style={{ fontSize: 11, color: '#2b84d8', textTransform: 'uppercase', fontWeight: 700 }}>
                         Chuỗi học tập
                       </div>
-                      <div style={{ fontSize: 20, fontWeight: 900, color: '#ea580c' }}>
+                      <div style={{ fontSize: 20, fontWeight: 900, color: '#1d6fb8' }}>
                         {data.learningStreak ?? 0} ngày liên tiếp
                       </div>
                     </div>
                   </div>
-                  <div style={{ height: 36, width: 1, background: '#fed7aa' }} />
+                  <div style={{ height: 36, width: 1, background: '#bae0fd' }} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ fontSize: 26, color: '#f59e0b' }}>
                       <i className="fa-solid fa-bolt" />
                     </span>
                     <div>
-                      <div style={{ fontSize: 11, color: '#f97316', textTransform: 'uppercase', fontWeight: 700 }}>
+                      <div style={{ fontSize: 11, color: '#2b84d8', textTransform: 'uppercase', fontWeight: 700 }}>
                         Điểm kinh nghiệm
                       </div>
                       <div style={{ fontSize: 20, fontWeight: 900, color: '#111111' }}>
                         {data.totalXp ?? 0}{' '}
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#f97316' }}>XP</span>{' '}
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#2b84d8' }}>XP</span>{' '}
                         <span
                           style={{
                             fontSize: 12,
                             background: 'rgba(255,255,255,0.8)',
-                            color: '#fb923c',
+                            color: '#4a9dec',
                             border: '1px solid #e5e7eb',
                             padding: '2px 8px',
                             borderRadius: 6,
@@ -169,18 +169,18 @@ export default function ProgressPage() {
                       </div>
                     </div>
                   </div>
-                  <div style={{ height: 36, width: 1, background: '#fed7aa' }} />
+                  <div style={{ height: 36, width: 1, background: '#bae0fd' }} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 26, color: '#fb923c' }}>
+                    <span style={{ fontSize: 26, color: '#4a9dec' }}>
                       <i className="fa-solid fa-medal" />
                     </span>
                     <div>
-                      <div style={{ fontSize: 11, color: '#f97316', textTransform: 'uppercase', fontWeight: 700 }}>
+                      <div style={{ fontSize: 11, color: '#2b84d8', textTransform: 'uppercase', fontWeight: 700 }}>
                         Huy hiệu đã đạt
                       </div>
                       <div style={{ fontSize: 20, fontWeight: 900, color: '#111111' }}>
                         {data.earnedBadgesCount ?? 0}{' '}
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#f97316' }}>huy hiệu</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#2b84d8' }}>huy hiệu</span>
                       </div>
                     </div>
                   </div>
@@ -204,7 +204,7 @@ export default function ProgressPage() {
                       gap: 8,
                     }}
                   >
-                    <i className="fa-solid fa-award" style={{ color: '#fb923c' }} />
+                    <i className="fa-solid fa-award" style={{ color: '#4a9dec' }} />
                     <span>Chứng chỉ số</span>
                   </Link>
                   <Link
@@ -225,7 +225,7 @@ export default function ProgressPage() {
                     }}
                   >
                     <span>Huy hiệu &amp; BXH</span>
-                    <i className="fa-solid fa-arrow-right" style={{ color: '#fb923c' }} />
+                    <i className="fa-solid fa-arrow-right" style={{ color: '#4a9dec' }} />
                   </Link>
                 </div>
               </div>
@@ -273,7 +273,7 @@ export default function ProgressPage() {
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                           <div>
-                            <div style={{ fontSize: 11, fontWeight: 700, color: '#fb923c', textTransform: 'uppercase' }}>
+                            <div style={{ fontSize: 11, fontWeight: 700, color: '#4a9dec', textTransform: 'uppercase' }}>
                               {cp.category || 'CNTT'} • {cp.level || 'Cơ bản'}
                             </div>
                             <h4 style={{ margin: '4px 0 0', fontSize: 15, fontWeight: 700, color: '#111111' }}>
@@ -284,7 +284,7 @@ export default function ProgressPage() {
                             style={{
                               fontSize: 13,
                               fontWeight: 800,
-                              color: cp.percent >= 100 ? '#059669' : '#fb923c',
+                              color: cp.percent >= 100 ? '#059669' : '#4a9dec',
                               flexShrink: 0,
                             }}
                           >
@@ -296,7 +296,7 @@ export default function ProgressPage() {
                             style={{
                               height: '100%',
                               width: `${cp.percent}%`,
-                              background: cp.percent >= 100 ? '#10b981' : '#fb923c',
+                              background: cp.percent >= 100 ? '#10b981' : '#4a9dec',
                               borderRadius: 99,
                             }}
                           />
@@ -427,7 +427,7 @@ export default function ProgressPage() {
                     </div>
                   ) : (
                     <div style={{ padding: '28px 16px', textAlign: 'center' }}>
-                      <div style={{ fontSize: 32, marginBottom: 6, color: '#fb923c' }}>
+                      <div style={{ fontSize: 32, marginBottom: 6, color: '#4a9dec' }}>
                         <i className="fa-solid fa-chart-column" />
                       </div>
                       <h5 style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px' }}>Chưa có dữ liệu</h5>
@@ -569,7 +569,7 @@ export default function ProgressPage() {
                               className="badge"
                               style={
                                 isPositive
-                                  ? { background: '#ffedd5', color: '#f97316', fontSize: 12, fontWeight: 700 }
+                                  ? { background: '#e0effe', color: '#2b84d8', fontSize: 12, fontWeight: 700 }
                                   : { background: '#fee2e2', color: '#b91c1c', fontSize: 12, fontWeight: 700 }
                               }
                             >

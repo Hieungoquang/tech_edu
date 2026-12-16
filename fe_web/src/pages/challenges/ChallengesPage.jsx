@@ -61,7 +61,7 @@ export default function ChallengesPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
             <div>
               <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111111', margin: '0 0 4px' }}>
-                <i className="fa-solid fa-code" style={{ color: '#fb923c', marginRight: 8 }} />
+                <i className="fa-solid fa-code" style={{ color: '#4a9dec', marginRight: 8 }} />
                 Thử thách Lập trình &amp; Thuật toán
               </h1>
               <p style={{ margin: 0, color: '#527a9a', fontSize: 14 }}>
@@ -101,7 +101,7 @@ export default function ChallengesPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 14, border: '1px dashed var(--line, #e5e7eb)' }}>
-              <div style={{ fontSize: 48, marginBottom: 12, color: '#fb923c' }}><i className="fa-solid fa-laptop-code" /></div>
+              <div style={{ fontSize: 48, marginBottom: 12, color: '#4a9dec' }}><i className="fa-solid fa-laptop-code" /></div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>Không tìm thấy bài tập nào</h3>
               <p style={{ fontSize: 15, color: 'var(--muted)' }}>Thử thay đổi bộ lọc khóa học hoặc độ khó.</p>
             </div>
@@ -130,15 +130,15 @@ export default function ChallengesPage() {
                         padding: '2px 8px',
                         borderRadius: 6,
                         fontWeight: 700,
-                        background: c.difficulty === 'EASY' ? '#ffedd5' : c.difficulty === 'MEDIUM' ? '#fef3c7' : '#fee2e2',
-                        color: c.difficulty === 'EASY' ? '#f97316' : c.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
+                        background: c.difficulty === 'EASY' ? '#e0effe' : c.difficulty === 'MEDIUM' ? '#fef3c7' : '#fee2e2',
+                        color: c.difficulty === 'EASY' ? '#2b84d8' : c.difficulty === 'MEDIUM' ? '#b45309' : '#b91c1c',
                       }}
                     >
                       {c.difficulty === 'EASY' ? 'Dễ' : c.difficulty === 'MEDIUM' ? 'Trung bình' : 'Khó'}
                     </span>
-                    {c.courseTitle && <span style={{ fontSize: 12, color: '#fb923c', fontWeight: 600 }}>{c.courseTitle}</span>}
+                    {c.courseTitle && <span style={{ fontSize: 12, color: '#4a9dec', fontWeight: 600 }}>{c.courseTitle}</span>}
                     {c.solved && (
-                      <span style={{ fontSize: 12, color: '#fb923c', fontWeight: 700 }}>
+                      <span style={{ fontSize: 12, color: '#4a9dec', fontWeight: 700 }}>
                         <i className="fa-solid fa-circle-check" /> Đã giải
                       </span>
                     )}
@@ -151,7 +151,7 @@ export default function ChallengesPage() {
                   <div style={{ fontSize: 12.5, color: '#527a9a', display: 'flex', gap: 14, alignItems: 'center' }}>
                     <span><i className="fa-solid fa-coins" style={{ color: '#f59e0b' }} /> <strong>{c.points}</strong> điểm</span>
                     <span><i className="fa-solid fa-users" /> {c.stats?.submissionCount || 0} lượt nộp</span>
-                    <span><i className="fa-solid fa-check-double" style={{ color: '#fb923c' }} /> AC: {c.stats?.acRate || 0}%</span>
+                    <span><i className="fa-solid fa-check-double" style={{ color: '#4a9dec' }} /> AC: {c.stats?.acRate || 0}%</span>
                   </div>
                 </div>
 

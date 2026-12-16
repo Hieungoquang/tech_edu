@@ -164,7 +164,7 @@ export default function ProfilePage() {
             {/* Header Banner */}
             <div
               style={{
-                background: '#fff7ed',
+                background: '#f0f7ff',
                 borderBottom: '1px solid #93c5fd',
                 padding: '32px 32px',
                 color: '#111111',
@@ -216,7 +216,7 @@ export default function ProfilePage() {
                       height: 30,
                       borderRadius: '50%',
                       border: '2px solid #fff',
-                      background: '#fb923c',
+                      background: '#4a9dec',
                       color: '#fff',
                       display: 'grid',
                       placeItems: 'center',
@@ -243,7 +243,7 @@ export default function ProfilePage() {
                     <span
                       style={{
                         background: 'rgba(255,255,255,0.85)',
-                        color: '#fb923c',
+                        color: '#4a9dec',
                         border: '1px solid #e5e7eb',
                         padding: '3px 12px',
                         borderRadius: 20,
@@ -253,7 +253,7 @@ export default function ProfilePage() {
                     >
                       {roleLabel}
                     </span>
-                    <span style={{ fontSize: 13.5, color: '#f97316', fontWeight: 600 }}>{profile.email}</span>
+                    <span style={{ fontSize: 13.5, color: '#2b84d8', fontWeight: 600 }}>{profile.email}</span>
                   </div>
                 </div>
               </div>
@@ -261,11 +261,11 @@ export default function ProfilePage() {
               {stats && (
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#fb923c' }}>Lv.{stats.level ?? 1}</div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#4a9dec' }}>Lv.{stats.level ?? 1}</div>
                     <div style={{ fontSize: 11, color: '#527a9a', fontWeight: 600 }}>{stats.totalXp ?? 0} XP</div>
                   </div>
                   <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '8px 14px', textAlign: 'center' }}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#ea580c' }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#1d6fb8' }}>
                       <i className="fa-solid fa-fire" style={{ marginRight: 4 }} />
                       {stats.streak ?? 0}
                     </div>
@@ -298,8 +298,8 @@ export default function ProfilePage() {
                     fontSize: 13.5,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    color: activeTab === tab.id ? '#fb923c' : '#527a9a',
-                    borderBottom: activeTab === tab.id ? '2.5px solid #fb923c' : '2.5px solid transparent',
+                    color: activeTab === tab.id ? '#4a9dec' : '#527a9a',
+                    borderBottom: activeTab === tab.id ? '2.5px solid #4a9dec' : '2.5px solid transparent',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 7,
@@ -335,7 +335,7 @@ export default function ProfilePage() {
                     ].map((item, i) => (
                       <div
                         key={i}
-                        style={{ background: '#fff7ed', border: '1px solid #e5e7eb', borderRadius: 12, padding: '14px 18px' }}
+                        style={{ background: '#f0f7ff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '14px 18px' }}
                       >
                         <label
                           style={{
@@ -551,7 +551,7 @@ export default function ProfilePage() {
                                 style={{
                                   height: '100%',
                                   width: `${c.progressPercent || 0}%`,
-                                  background: c.progressPercent >= 100 ? '#10b981' : '#fb923c',
+                                  background: c.progressPercent >= 100 ? '#10b981' : '#4a9dec',
                                   borderRadius: 99,
                                 }}
                               />

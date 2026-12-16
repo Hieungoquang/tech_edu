@@ -43,7 +43,7 @@ export default function PracticeHistoryPage() {
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
             <h1 style={{ fontSize: 22, fontWeight: 800, color: '#111111', margin: 0 }}>
-              <i className="fa-solid fa-file-circle-check" style={{ color: '#fb923c', marginRight: 8 }} />
+              <i className="fa-solid fa-file-circle-check" style={{ color: '#4a9dec', marginRight: 8 }} />
               Lịch sử bài thực hành &amp; Chấm tự động
             </h1>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -62,7 +62,7 @@ export default function PracticeHistoryPage() {
             </div>
           ) : results.length === 0 ? (
             <div className="empty-placeholder" style={{ padding: '64px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1.5px dashed var(--line, #e5e7eb)' }}>
-              <div style={{ fontSize: 48, marginBottom: 14, color: '#fb923c' }}><i className="fa-solid fa-file-lines" /></div>
+              <div style={{ fontSize: 48, marginBottom: 14, color: '#4a9dec' }}><i className="fa-solid fa-file-lines" /></div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>Bạn chưa nộp bài thực hành nào</h3>
               <p style={{ fontSize: 14.5, color: 'var(--muted)', maxWidth: 500, margin: '0 auto 20px' }}>
                 Hãy vào các bài học có bài tập thực hành (Word, Excel, PowerPoint) để tải đề và nộp bài thẩm định tự động nhé!
@@ -98,9 +98,9 @@ export default function PracticeHistoryPage() {
                       alignItems: 'center',
                       gap: 4,
                       flexShrink: 0,
-                      background: r.isPassed ? '#fff7ed' : '#fef2f2',
-                      color: r.isPassed ? '#fb923c' : '#dc2626',
-                      border: `1.5px solid ${r.isPassed ? '#fed7aa' : '#fecaca'}`,
+                      background: r.isPassed ? '#f0f7ff' : '#fef2f2',
+                      color: r.isPassed ? '#4a9dec' : '#dc2626',
+                      border: `1.5px solid ${r.isPassed ? '#bae0fd' : '#fecaca'}`,
                     }}
                   >
                     <span>{Number(r.score || 0).toFixed(1)}</span>
@@ -112,8 +112,8 @@ export default function PracticeHistoryPage() {
                       <span
                         className="badge"
                         style={{
-                          background: r.isPassed ? '#fff7ed' : '#fef2f2',
-                          color: r.isPassed ? '#f97316' : '#991b1b',
+                          background: r.isPassed ? '#f0f7ff' : '#fef2f2',
+                          color: r.isPassed ? '#2b84d8' : '#991b1b',
                           fontWeight: 700,
                           fontSize: 12,
                           padding: '3px 8px',

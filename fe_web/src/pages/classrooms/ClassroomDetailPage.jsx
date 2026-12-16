@@ -570,7 +570,7 @@ export default function ClassroomDetailPage() {
     return (
       <MainLayout>
         <div style={{ padding: 72, textAlign: 'center', color: '#64748b' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c', marginBottom: 10 }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#4a9dec', marginBottom: 10 }} />
           <div>Đang tải không gian lớp học...</div>
         </div>
       </MainLayout>
@@ -617,9 +617,9 @@ export default function ClassroomDetailPage() {
                     width: 54,
                     height: 54,
                     borderRadius: 14,
-                    background: '#fff7ed',
-                    border: '1px solid #fed7aa',
-                    color: '#f97316',
+                    background: '#f0f7ff',
+                    border: '1px solid #bae0fd',
+                    color: '#2b84d8',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -629,7 +629,7 @@ export default function ClassroomDetailPage() {
                 >
                   <i className="fa-solid fa-lock" />
                 </div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#ea580c', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#1d6fb8', textTransform: 'uppercase', letterSpacing: 0.6 }}>
                   Lớp học riêng tư
                 </div>
                 <h1 style={{ margin: '6px 0 8px', fontSize: 22, fontWeight: 700, color: '#111827', lineHeight: 1.3 }}>
@@ -684,7 +684,7 @@ export default function ClassroomDetailPage() {
                     height: 44,
                     borderRadius: 10,
                     border: 'none',
-                    background: '#f97316',
+                    background: '#2b84d8',
                     color: '#ffffff',
                     fontSize: 14.5,
                     fontWeight: 700,
@@ -744,7 +744,7 @@ export default function ClassroomDetailPage() {
                   cursor: 'pointer',
                   fontSize: 13.5,
                   fontWeight: 700,
-                  background: activeTab === t.key ? '#fb923c' : 'transparent',
+                  background: activeTab === t.key ? '#4a9dec' : 'transparent',
                   color: activeTab === t.key ? '#fff' : '#334155',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -754,7 +754,7 @@ export default function ClassroomDetailPage() {
                 <i className={t.icon} />
                 <span>{t.label}</span>
                 {t.count !== undefined && (
-                  <span style={{ fontSize: 11, padding: '1px 7px', borderRadius: 999, background: activeTab === t.key ? 'rgba(255,255,255,0.22)' : '#ffedd5', color: activeTab === t.key ? '#fff' : '#f97316' }}>
+                  <span style={{ fontSize: 11, padding: '1px 7px', borderRadius: 999, background: activeTab === t.key ? 'rgba(255,255,255,0.22)' : '#e0effe', color: activeTab === t.key ? '#fff' : '#2b84d8' }}>
                     {t.count}
                   </span>
                 )}
@@ -769,7 +769,7 @@ export default function ClassroomDetailPage() {
                 {/* Post box */}
                 <form onSubmit={handlePostAnnouncement} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 18 }}>
                   <h3 style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 800, color: '#111111' }}>
-                    <i className="fa-solid fa-pen-to-square" style={{ color: '#fb923c', marginRight: 6 }} />
+                    <i className="fa-solid fa-pen-to-square" style={{ color: '#4a9dec', marginRight: 6 }} />
                     {isStaff ? 'Đăng thông báo hoặc thảo luận tới lớp' : 'Đặt câu hỏi / Thảo luận trong lớp'}
                   </h3>
                   <textarea
@@ -803,7 +803,7 @@ export default function ClassroomDetailPage() {
                     <div key={item.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 18 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#ffedd5', color: '#f97316', fontWeight: 800, display: 'grid', placeItems: 'center' }}>
+                          <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#e0effe', color: '#2b84d8', fontWeight: 800, display: 'grid', placeItems: 'center' }}>
                             {(item.userFullName || 'U').charAt(0).toUpperCase()}
                           </div>
                           <div>
@@ -830,7 +830,7 @@ export default function ClassroomDetailPage() {
 
                       {/* Replies */}
                       {item.replies && item.replies.length > 0 && (
-                        <div style={{ borderLeft: '3px solid #fed7aa', paddingLeft: 14, marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ borderLeft: '3px solid #bae0fd', paddingLeft: 14, marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
                           {item.replies.map((rep) => (
                             <div key={rep.id} style={{ background: '#f8fafc', borderRadius: 10, padding: '8px 12px' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 3 }}>
@@ -936,7 +936,7 @@ export default function ClassroomDetailPage() {
                     <i className="fa-solid fa-plus" /> {assignFormOpen ? 'Đóng biểu mẫu' : 'Giao bài tập mới'}
                   </button>
                   {assignFormOpen && (
-                    <form onSubmit={handleAddAssignment} style={{ marginTop: 12, background: '#fff', border: '1px solid #fed7aa', borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <form onSubmit={handleAddAssignment} style={{ marginTop: 12, background: '#fff', border: '1px solid #bae0fd', borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
                         <div>
                           <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Tiêu đề bài tập *</label>
@@ -1000,7 +1000,7 @@ export default function ClassroomDetailPage() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                           <div>
                             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                              <span style={{ fontSize: 11.5, fontWeight: 700, background: '#ffedd5', color: '#f97316', padding: '2px 8px', borderRadius: 6 }}>{assign.assignmentType}</span>
+                              <span style={{ fontSize: 11.5, fontWeight: 700, background: '#e0effe', color: '#2b84d8', padding: '2px 8px', borderRadius: 6 }}>{assign.assignmentType}</span>
                               <span style={{ fontSize: 11.5, fontWeight: 700, background: '#f1f5f9', color: '#334155', padding: '2px 8px', borderRadius: 6 }}>Tối đa {assign.maxScore} điểm</span>
                               {assign.dueDate && (
                                 <span style={{ fontSize: 11.5, fontWeight: 700, background: assign.isOverdue ? '#fee2e2' : '#fffbeb', color: assign.isOverdue ? '#b91c1c' : '#b45309', padding: '2px 8px', borderRadius: 6 }}>
@@ -1054,7 +1054,7 @@ export default function ClassroomDetailPage() {
 
                         {/* Student own submission status */}
                         {mySub && (
-                          <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: mySub.status === 'GRADED' ? '#f0fdf4' : '#fff7ed', border: `1px solid ${mySub.status === 'GRADED' ? '#bbf7d0' : '#fed7aa'}` }}>
+                          <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: mySub.status === 'GRADED' ? '#f0fdf4' : '#f0f7ff', border: `1px solid ${mySub.status === 'GRADED' ? '#bbf7d0' : '#bae0fd'}` }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                               <strong style={{ color: '#111111', fontSize: 13.5 }}>
                                 Bài nộp của bạn ({mySub.status === 'GRADED' ? `Đã chấm: ${mySub.score}/${assign.maxScore} điểm` : 'Đã nộp - Chờ chấm'})
@@ -1063,7 +1063,7 @@ export default function ClassroomDetailPage() {
                             </div>
                             {mySub.submissionUrl && (
                               <div style={{ marginTop: 6 }}>
-                                <a href={mySub.submissionUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: '#fb923c', fontWeight: 600 }}>
+                                <a href={mySub.submissionUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: '#4a9dec', fontWeight: 600 }}>
                                   <i className="fa-solid fa-file" /> {mySub.fileName || mySub.submissionUrl}
                                 </a>
                               </div>
@@ -1085,9 +1085,9 @@ export default function ClassroomDetailPage() {
                                   disabled={autoGradingAll}
                                   onClick={() => handleAutoGradeAll(subs)}
                                   style={{
-                                    borderColor: '#fed7aa',
-                                    background: '#fff7ed',
-                                    color: '#ea580c',
+                                    borderColor: '#bae0fd',
+                                    background: '#f0f7ff',
+                                    color: '#1d6fb8',
                                     fontWeight: 700,
                                   }}
                                 >
@@ -1118,7 +1118,7 @@ export default function ClassroomDetailPage() {
                                               {sub.gradedBy}
                                             </span>
                                           )}
-                                          <span style={{ fontSize: 12, fontWeight: 700, color: sub.status === 'GRADED' ? '#15803d' : '#fb923c' }}>
+                                          <span style={{ fontSize: 12, fontWeight: 700, color: sub.status === 'GRADED' ? '#15803d' : '#4a9dec' }}>
                                             {sub.status === 'GRADED' ? `Đã chấm: ${sub.score}/${assign.maxScore}` : 'Chờ chấm'}
                                           </span>
                                         </div>
@@ -1126,7 +1126,7 @@ export default function ClassroomDetailPage() {
 
                                       {sub.submissionUrl && (
                                         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                                          <a href={sub.submissionUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: '#ea580c', fontWeight: 600 }}>
+                                          <a href={sub.submissionUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: '#1d6fb8', fontWeight: 600 }}>
                                             <i className="fa-solid fa-paperclip" style={{ marginRight: 4 }} />
                                             {sub.fileName || sub.submissionUrl}
                                           </a>
@@ -1231,7 +1231,7 @@ export default function ClassroomDetailPage() {
                                             </div>
                                           )}
                                           {report.aiImprovements?.length > 0 && (
-                                            <div style={{ marginTop: 4, color: '#c2410c' }}>
+                                            <div style={{ marginTop: 4, color: '#165996' }}>
                                               <strong>Cần bổ sung / sửa (AI):</strong> {report.aiImprovements.join('; ')}
                                             </div>
                                           )}
@@ -1261,7 +1261,7 @@ export default function ClassroomDetailPage() {
                     <i className="fa-solid fa-plus" /> {matFormOpen ? 'Đóng biểu mẫu' : 'Thêm tài liệu mới'}
                   </button>
                   {matFormOpen && (
-                    <form onSubmit={handleAddMaterial} style={{ marginTop: 12, background: '#fff', border: '1px solid #fed7aa', borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <form onSubmit={handleAddMaterial} style={{ marginTop: 12, background: '#fff', border: '1px solid #bae0fd', borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
                         <div>
                           <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Tên tài liệu</label>
@@ -1318,7 +1318,7 @@ export default function ClassroomDetailPage() {
                   {materials.map((m) => (
                     <div key={m.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff7ed', color: '#fb923c', padding: '2px 8px', borderRadius: 6 }}>{m.fileType}</span>
+                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#f0f7ff', color: '#4a9dec', padding: '2px 8px', borderRadius: 6 }}>{m.fileType}</span>
                         <span style={{ fontSize: 12, color: '#64748b' }}>{m.formattedSize}</span>
                       </div>
                       <h4 style={{ margin: 0, fontSize: 15.5, color: '#111111' }}>{m.title}</h4>
@@ -1439,7 +1439,7 @@ export default function ClassroomDetailPage() {
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
                     <thead>
-                      <tr style={{ background: '#fff7ed', textAlign: 'left', color: '#111111' }}>
+                      <tr style={{ background: '#f0f7ff', textAlign: 'left', color: '#111111' }}>
                         <th style={{ padding: '10px 12px' }}>#</th>
                         <th style={{ padding: '10px 12px' }}>Họ và tên</th>
                         <th style={{ padding: '10px 12px' }}>Tên đăng nhập</th>
@@ -1478,13 +1478,13 @@ export default function ClassroomDetailPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 20 }}>
               <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 20 }}>
                 <h3 style={{ margin: '0 0 14px', fontSize: 16.5, color: '#111111' }}>
-                  <i className="fa-solid fa-video" style={{ color: '#fb923c', marginRight: 8 }} /> Thông tin phòng học &amp; Lịch học
+                  <i className="fa-solid fa-video" style={{ color: '#4a9dec', marginRight: 8 }} /> Thông tin phòng học &amp; Lịch học
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, color: '#334155' }}>
                   <div><strong>Nền tảng:</strong> {cls.platform === 'MS_TEAMS' ? 'Microsoft Teams' : 'Google Meet'}</div>
                   <div>
                     <strong>Đường dẫn phòng:</strong>{' '}
-                    <a href={cls.meetingUrl} target="_blank" rel="noreferrer" style={{ color: '#fb923c', wordBreak: 'break-all' }}>{cls.meetingUrl}</a>
+                    <a href={cls.meetingUrl} target="_blank" rel="noreferrer" style={{ color: '#4a9dec', wordBreak: 'break-all' }}>{cls.meetingUrl}</a>
                   </div>
                   {cls.meetingCode && <div><strong>Mã phòng / Mật khẩu:</strong> <code>{cls.meetingCode}</code></div>}
                   <div><strong>Lịch học:</strong> {cls.scheduleText || 'Theo lịch trực tuyến'}</div>
@@ -1497,7 +1497,7 @@ export default function ClassroomDetailPage() {
                     <h4 style={{ margin: '0 0 10px', fontSize: 14.5, color: '#111111' }}>Bài giảng của khóa học liên kết</h4>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {courseLessons.slice(0, 8).map((l) => (
-                        <Link key={l.id} to={`/lessons/${l.id}`} style={{ fontSize: 13.5, color: '#fb923c', textDecoration: 'none' }}>
+                        <Link key={l.id} to={`/lessons/${l.id}`} style={{ fontSize: 13.5, color: '#4a9dec', textDecoration: 'none' }}>
                           <i className="fa-regular fa-circle-play" style={{ marginRight: 6 }} /> {l.title}
                         </Link>
                       ))}
@@ -1508,7 +1508,7 @@ export default function ClassroomDetailPage() {
 
               <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 20 }}>
                 <h3 style={{ margin: '0 0 14px', fontSize: 16.5, color: '#111111' }}>
-                  <i className="fa-solid fa-clapperboard" style={{ color: '#fb923c', marginRight: 8 }} /> Bản ghi buổi học (Recording)
+                  <i className="fa-solid fa-clapperboard" style={{ color: '#4a9dec', marginRight: 8 }} /> Bản ghi buổi học (Recording)
                 </h3>
                 {cls.recordingUrl ? (
                   <div style={{ marginBottom: 16 }}>
@@ -1555,7 +1555,7 @@ export default function ClassroomDetailPage() {
       {submitModalAssign && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setSubmitModalAssign(null)}>
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 480, border: '1px solid #e5e7eb', overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: '16px 20px', background: '#fff7ed', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '16px 20px', background: '#f0f7ff', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, fontSize: 16.5, color: '#111111' }}>Nộp bài tập: {submitModalAssign.title}</h3>
               <button type="button" onClick={() => setSubmitModalAssign(null)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>&times;</button>
             </div>

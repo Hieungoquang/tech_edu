@@ -24,8 +24,8 @@ export default function CategorySidebar({
                 <span
                   className="comm-cat-icon"
                   style={{
-                    background: isActive ? '#ffedd5' : cat.bg,
-                    color: isActive ? '#ea580c' : cat.color,
+                    background: isActive ? '#e0effe' : cat.bg,
+                    color: isActive ? '#1d6fb8' : cat.color,
                   }}
                 >
                   <i className={cat.icon} />
@@ -50,8 +50,8 @@ export default function CategorySidebar({
             <span
               className="comm-cat-icon"
               style={{
-                background: selectedCategory === 'MINE' ? '#ffedd5' : '#fff7ed',
-                color: '#f97316',
+                background: selectedCategory === 'MINE' ? '#e0effe' : '#f0f7ff',
+                color: '#2b84d8',
               }}
             >
               <i className="fa-solid fa-user-pen" />

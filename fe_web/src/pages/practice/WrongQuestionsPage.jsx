@@ -167,7 +167,7 @@ export default function WrongQuestionsPage() {
           {/* Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
             <div>
-              <Link to="/practice" style={{ fontSize: 13.5, color: '#EA580C', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Link to="/practice" style={{ fontSize: 13.5, color: '#1D6FB8', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <i className="fa-solid fa-arrow-left" /> Quay lại Trung tâm luyện tập
               </Link>
               <h1 style={{ margin: '0 0 6px', fontSize: 25, fontWeight: 800, color: '#172B3A' }}>
@@ -188,9 +188,9 @@ export default function WrongQuestionsPage() {
               <div style={{ fontSize: 12.5, fontWeight: 700, color: '#64748B' }}>Tổng số câu từng sai</div>
               <div style={{ fontSize: 26, fontWeight: 800, color: '#0F172A', marginTop: 4 }}>{data.totalCount}</div>
             </div>
-            <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: 12, padding: '14px 18px' }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: '#C2410C' }}>Cần ôn tập</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#EA580C', marginTop: 4 }}>{data.unmasteredCount}</div>
+            <div style={{ background: '#F0F7FF', border: '1px solid #BAE0FD', borderRadius: 12, padding: '14px 18px' }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: '#165996' }}>Cần ôn tập</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#1D6FB8', marginTop: 4 }}>{data.unmasteredCount}</div>
             </div>
             <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 12, padding: '14px 18px' }}>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: '#047857' }}>Đã nắm vững</div>
@@ -264,13 +264,13 @@ export default function WrongQuestionsPage() {
                           textAlign: 'left',
                           padding: '10px 12px',
                           borderRadius: 10,
-                          border: isActive ? '2px solid #F58B35' : '1px solid #E2E8F0',
-                          background: isActive ? '#FFF7ED' : '#FFFFFF',
+                          border: isActive ? '2px solid #2B84D8' : '1px solid #E2E8F0',
+                          background: isActive ? '#F0F7FF' : '#FFFFFF',
                           cursor: 'pointer',
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                          <span style={{ fontSize: 12, fontWeight: 800, color: '#EA580C' }}>Câu #{idx + 1}</span>
+                          <span style={{ fontSize: 12, fontWeight: 800, color: '#1D6FB8' }}>Câu #{idx + 1}</span>
                           <span
                             style={{
                               fontSize: 11,
@@ -366,8 +366,8 @@ export default function WrongQuestionsPage() {
                         const isCorrectOpt = Boolean(checkResult) && correctIds.includes(opt.id);
                         const isWrongSelected = Boolean(checkResult) && isSelected && !isCorrectOpt;
 
-                        let borderColor = isSelected ? '#F58B35' : '#E2E8F0';
-                        let bg = isSelected ? '#FFF7ED' : '#FFFFFF';
+                        let borderColor = isSelected ? '#2B84D8' : '#E2E8F0';
+                        let bg = isSelected ? '#F0F7FF' : '#FFFFFF';
                         if (isCorrectOpt) {
                           borderColor = '#16A34A';
                           bg = '#ECFDF5';

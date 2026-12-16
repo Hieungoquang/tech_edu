@@ -18,7 +18,7 @@ export default function TrendingDiscussions({
       {/* Trending Discussions */}
       <section className="comm-card comm-widget">
         <h3 className="comm-widget-title">
-          <i className="fa-solid fa-fire" style={{ color: '#f97316' }} />
+          <i className="fa-solid fa-fire" style={{ color: '#2b84d8' }} />
           <span>Thảo luận nổi bật</span>
         </h3>
 
@@ -53,7 +53,7 @@ export default function TrendingDiscussions({
       {/* Popular Topics */}
       <section className="comm-card comm-widget">
         <h3 className="comm-widget-title">
-          <i className="fa-solid fa-hashtag" style={{ color: '#f97316' }} />
+          <i className="fa-solid fa-hashtag" style={{ color: '#2b84d8' }} />
           <span>Chủ đề được quan tâm</span>
         </h3>
 
@@ -82,7 +82,7 @@ export default function TrendingDiscussions({
       {/* Community Guidelines */}
       <section className="comm-card comm-widget">
         <h3 className="comm-widget-title">
-          <i className="fa-solid fa-shield-heart" style={{ color: '#f97316' }} />
+          <i className="fa-solid fa-shield-heart" style={{ color: '#2b84d8' }} />
           <span>Quy tắc cộng đồng học tập</span>
         </h3>
         <ul className="comm-rules-list">

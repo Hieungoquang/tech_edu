@@ -122,7 +122,7 @@ export default function AdminCommunityModerationPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 20 }}>
         <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fb923c' }}>{stats.totalPosts}</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#4a9dec' }}>{stats.totalPosts}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Tổng bài thảo luận</div>
         </div>
         <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
@@ -155,7 +155,7 @@ export default function AdminCommunityModerationPage() {
                 key={post.id}
                 style={{
                   border: '1px solid #e2e8f0',
-                  borderLeft: post.isPinned ? '4px solid #f59e0b' : post.isHidden ? '4px solid #ef4444' : '4px solid #fb923c',
+                  borderLeft: post.isPinned ? '4px solid #f59e0b' : post.isHidden ? '4px solid #ef4444' : '4px solid #4a9dec',
                   borderRadius: 12,
                   padding: 16,
                   background: post.isHidden ? '#fef2f2' : '#fff',
@@ -174,7 +174,7 @@ export default function AdminCommunityModerationPage() {
                           Đang ẩn
                         </span>
                       )}
-                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#ffedd5', color: '#f97316', fontSize: '0.72rem', fontWeight: 700 }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#e0effe', color: '#2b84d8', fontSize: '0.72rem', fontWeight: 700 }}>
                         {post.category || 'Thảo luận'}
                       </span>
                       <span style={{ fontSize: '0.78rem', color: '#64748b' }}>

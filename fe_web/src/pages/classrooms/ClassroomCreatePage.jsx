@@ -36,7 +36,7 @@ export default function ClassroomCreatePage({ layout }) {
         <div style={{ fontSize: 13, fontWeight: 600, color: '#527a9a' }}>
           <Link to={backUrl} style={{ color: '#527a9a', textDecoration: 'none' }}>Lớp học trực tuyến</Link>
           <span style={{ margin: '0 6px' }}>/</span>
-          <span style={{ color: '#fb923c' }}>Thêm lớp học trực tuyến</span>
+          <span style={{ color: '#4a9dec' }}>Thêm lớp học trực tuyến</span>
         </div>
         <Link to={backUrl} className="btn btn-outline btn-sm">
           <i className="fa-solid fa-arrow-left" /> Quay lại danh sách

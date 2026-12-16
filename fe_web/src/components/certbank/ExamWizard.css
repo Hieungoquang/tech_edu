@@ -86,12 +86,12 @@
   text-align: left;
 }
 .ew-step:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
 }
 .ew-step.active {
-  border-color: #f97316;
-  background: #fff7ed;
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.12);
+  border-color: #2b84d8;
+  background: #f0f7ff;
+  box-shadow: 0 0 0 2px rgba(43, 132, 216, 0.12);
 }
 .ew-step.done {
   border-color: #bbf7d0;
@@ -112,7 +112,7 @@
   flex-shrink: 0;
 }
 .ew-step.active .ew-step-num {
-  background: #f97316;
+  background: #2b84d8;
   color: #fff;
 }
 .ew-step.done .ew-step-num {
@@ -184,13 +184,13 @@
   text-align: left;
 }
 .ew-select-card:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
   background: #fffaf5;
 }
 .ew-select-card.selected {
-  border-color: #f97316;
-  background: #fff7ed;
-  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.12);
+  border-color: #2b84d8;
+  background: #f0f7ff;
+  box-shadow: 0 4px 14px rgba(43, 132, 216, 0.12);
 }
 
 .ew-select-icon {
@@ -240,8 +240,8 @@
 .ew-select:focus,
 .ew-textarea:focus {
   outline: none;
-  border-color: #f97316;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+  border-color: #2b84d8;
+  box-shadow: 0 0 0 3px rgba(43, 132, 216, 0.12);
 }
 
 /* Subject pills */
@@ -265,9 +265,9 @@
   transition: all 0.15s;
 }
 .ew-pill.active {
-  background: #fff7ed;
-  border-color: #f97316;
-  color: #c2410c;
+  background: #f0f7ff;
+  border-color: #2b84d8;
+  color: #165996;
 }
 
 /* 10-point Weight Bar */
@@ -342,7 +342,7 @@
 .ew-q-item.dragging {
   opacity: 0.55;
   border-style: dashed;
-  border-color: #f97316;
+  border-color: #2b84d8;
 }
 
 .ew-alert {

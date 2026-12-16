@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
 
 const DIFF_BADGE = {
-  1: { label: 'Dễ', bg: '#fff7ed', color: '#f97316' },
+  1: { label: 'Dễ', bg: '#f0f7ff', color: '#2b84d8' },
   2: { label: 'Trung bình', bg: '#fffbeb', color: '#b45309' },
   3: { label: 'Khó', bg: '#fee2e2', color: '#991b1b' },
 };
@@ -191,7 +191,7 @@ export default function InstructorMockExamQuestionsPage() {
       <div className="page-title-wrap">
         <div>
           <div style={{ marginBottom: 6 }}>
-            <Link to="/instructor/mock-exams" style={{ fontSize: '0.84rem', color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
+            <Link to="/instructor/mock-exams" style={{ fontSize: '0.84rem', color: '#4a9dec', textDecoration: 'none', fontWeight: 600 }}>
               <i className="fa-solid fa-arrow-left" style={{ marginRight: 6 }} />
               Quay lại danh sách Đề thi thử
             </Link>
@@ -270,7 +270,7 @@ export default function InstructorMockExamQuestionsPage() {
                 <div className="admin-card-body" style={{ padding: 18 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.86rem', color: '#fb923c', background: '#ffedd5', padding: '2px 10px', borderRadius: 99 }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.86rem', color: '#4a9dec', background: '#e0effe', padding: '2px 10px', borderRadius: 99 }}>
                         Câu #{idx + 1}
                       </span>
                       <span className="badge-status" style={{ background: diff.bg, color: diff.color }}>
@@ -439,7 +439,7 @@ export default function InstructorMockExamQuestionsPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setAddOpen(false)}>Hủy</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={savingQ}>
                   {savingQ ? 'Đang lưu...' : 'Thêm câu hỏi'}
@@ -531,7 +531,7 @@ export default function InstructorMockExamQuestionsPage() {
                 </div>
               )}
             </div>
-            <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button type="button" className="btn btn-sm btn-outline" onClick={() => setImportOpen(false)}>Đóng</button>
               {previewData && previewData.validRows > 0 && (
                 <button

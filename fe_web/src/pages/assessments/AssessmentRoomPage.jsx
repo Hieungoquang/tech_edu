@@ -256,7 +256,7 @@ export default function AssessmentRoomPage() {
   if (loading || !exam) {
     return (
       <div className="ca-room-shell" style={{ alignItems: 'center', justifyContent: 'center', padding: 48 }}>
-        <div style={{ color: '#f97316', fontWeight: 700, fontSize: 16 }}>
+        <div style={{ color: '#2b84d8', fontWeight: 700, fontSize: 16 }}>
           <i className="fa-solid fa-spinner fa-spin" /> Đang tải phòng làm bài đánh giá...
         </div>
       </div>
@@ -375,9 +375,9 @@ export default function AssessmentRoomPage() {
                   style={{
                     padding: '10px 18px',
                     borderRadius: 10,
-                    border: active ? '2px solid #f97316' : '1px solid #cbd5e1',
-                    background: active ? '#fff7ed' : '#ffffff',
-                    color: active ? '#c2410c' : '#334155',
+                    border: active ? '2px solid #2b84d8' : '1px solid #cbd5e1',
+                    background: active ? '#f0f7ff' : '#ffffff',
+                    color: active ? '#165996' : '#334155',
                     fontWeight: 700,
                     cursor: 'pointer',
                     display: 'inline-flex',
@@ -497,7 +497,7 @@ export default function AssessmentRoomPage() {
       {/* Top Bar */}
       <header className="ca-room-topbar">
         <div>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#f97316', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#2b84d8', textTransform: 'uppercase' }}>
             Đánh giá năng lực · Thang điểm 10
           </div>
           <h1 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>{exam.title}</h1>
@@ -543,9 +543,9 @@ export default function AssessmentRoomPage() {
                     className="btn btn-outline btn-sm"
                     onClick={() => handleToggleFlag(currentQ)}
                     style={{
-                      borderColor: currentQ.flagged ? '#f97316' : '#cbd5e1',
-                      background: currentQ.flagged ? '#fff7ed' : '#fff',
-                      color: currentQ.flagged ? '#ea580c' : '#475569',
+                      borderColor: currentQ.flagged ? '#2b84d8' : '#cbd5e1',
+                      background: currentQ.flagged ? '#f0f7ff' : '#fff',
+                      color: currentQ.flagged ? '#1d6fb8' : '#475569',
                     }}
                   >
                     <i className="fa-solid fa-flag" /> {currentQ.flagged ? 'Đã đánh dấu xem lại' : 'Đánh dấu xem lại'}
@@ -693,7 +693,7 @@ export default function AssessmentRoomPage() {
               <span style={{ width: 14, height: 14, borderRadius: 4, background: '#2563eb', display: 'inline-block' }} /> Đã trả lời ({answeredCount})
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 14, height: 14, borderRadius: 4, background: '#f97316', display: 'inline-block' }} /> Xem lại ({flaggedCount})
+              <span style={{ width: 14, height: 14, borderRadius: 4, background: '#2b84d8', display: 'inline-block' }} /> Xem lại ({flaggedCount})
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 14, height: 14, borderRadius: 4, border: '2px solid #1e3a8a', display: 'inline-block' }} /> Hiện tại
@@ -719,7 +719,7 @@ export default function AssessmentRoomPage() {
                 </span>
               )}
               {flaggedCount > 0 && (
-                <span style={{ display: 'block', color: '#ea580c', fontWeight: 600, marginTop: 4 }}>
+                <span style={{ display: 'block', color: '#1d6fb8', fontWeight: 600, marginTop: 4 }}>
                   Bạn còn {flaggedCount} câu đang đánh dấu cần xem lại.
                 </span>
               )}

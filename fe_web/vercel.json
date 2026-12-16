@@ -1,0 +1,44 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/uploads/:path*"
+    },
+    {
+      "source": "/auth/oauth2/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/auth/oauth2/:path*"
+    },
+    {
+      "source": "/certificates/download/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/certificates/download/:path*"
+    },
+    {
+      "source": "/certificates/qr/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/certificates/qr/:path*"
+    },
+    {
+      "source": "/classrooms/download/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/classrooms/download/:path*"
+    },
+    {
+      "source": "/admin/documents/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/admin/documents/:path*"
+    },
+    {
+      "source": "/admin/question-bank/excel-template/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/admin/question-bank/excel-template/:path*"
+    },
+    {
+      "source": "/admin/mock-exams/template/download/:path*",
+      "destination": "https://miscellaneous-appropriate-jeffrey-orchestra.trycloudflare.com/admin/mock-exams/template/download/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

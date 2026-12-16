@@ -39,9 +39,9 @@ export const FORUM_CATEGORIES = [
     key: 'Microsoft PowerPoint',
     label: 'Microsoft PowerPoint',
     icon: 'fa-solid fa-file-powerpoint',
-    color: '#ea580c',
-    bg: '#fff7ed',
-    border: '#fed7aa',
+    color: '#1d6fb8',
+    bg: '#f0f7ff',
+    border: '#bae0fd',
   },
   {
     key: 'CNTT & Khác',
@@ -91,7 +91,7 @@ export function getRoleBadge(role) {
     return { label: 'Quản trị viên', bg: '#fef2f2', color: '#dc2626', border: '#fecaca' };
   }
   if (r === 'INSTRUCTOR') {
-    return { label: 'Giảng viên', bg: '#fff7ed', color: '#ea580c', border: '#fed7aa' };
+    return { label: 'Giảng viên', bg: '#f0f7ff', color: '#1d6fb8', border: '#bae0fd' };
   }
   return { label: 'Học viên', bg: '#f1f5f9', color: '#475569', border: '#e2e8f0' };
 }
@@ -99,7 +99,7 @@ export function getRoleBadge(role) {
 export function getAvatarBg(role) {
   const r = String(role || 'STUDENT').toUpperCase();
   if (r === 'ADMIN') return '#dc2626';
-  if (r === 'INSTRUCTOR') return '#f97316';
+  if (r === 'INSTRUCTOR') return '#2b84d8';
   return '#64748b';
 }
 
@@ -167,17 +167,17 @@ export function renderSafeMarkdownPreview(md) {
     return `<pre style="background:#0f172a;color:#f8fafc;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px;margin:10px 0;"><code>${code.trim()}</code></pre>`;
   });
   // Inline code
-  html = html.replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;color:#ea580c;padding:2px 6px;border-radius:5px;font-size:0.88em;">$1</code>');
+  html = html.replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;color:#1d6fb8;padding:2px 6px;border-radius:5px;font-size:0.88em;">$1</code>');
   // Headings
   html = html.replace(/^###\s+(.*)$/gm, '<h4 style="margin:12px 0 6px;font-size:1rem;font-weight:800;color:#0f172a;">$1</h4>');
   html = html.replace(/^##\s+(.*)$/gm, '<h3 style="margin:14px 0 6px;font-size:1.12rem;font-weight:800;color:#0f172a;">$1</h3>');
   html = html.replace(/^#\s+(.*)$/gm, '<h2 style="margin:14px 0 8px;font-size:1.25rem;font-weight:800;color:#0f172a;">$1</h2>');
   // Blockquotes
-  html = html.replace(/^&gt;\s?(.*)$/gm, '<blockquote style="border-left:3px solid #f97316;margin:8px 0;padding:4px 12px;color:#475569;background:#fff7ed;border-radius:0 8px 8px 0;">$1</blockquote>');
+  html = html.replace(/^&gt;\s?(.*)$/gm, '<blockquote style="border-left:3px solid #2b84d8;margin:8px 0;padding:4px 12px;color:#475569;background:#f0f7ff;border-radius:0 8px 8px 0;">$1</blockquote>');
   // Images (http/https or relative /)
   html = html.replace(/!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;border-radius:10px;margin:8px 0;border:1px solid #e2e8f0;" />');
   // Links
-  html = html.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#f97316;font-weight:600;text-decoration:underline;">$1</a>');
+  html = html.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#2b84d8;font-weight:600;text-decoration:underline;">$1</a>');
   // Bold & italic
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');

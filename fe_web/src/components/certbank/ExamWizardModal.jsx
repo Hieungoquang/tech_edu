@@ -758,9 +758,9 @@ export default function ExamWizardModal({
                 width: 34,
                 height: 34,
                 borderRadius: 10,
-                background: '#fff7ed',
-                border: '1px solid #fed7aa',
-                color: '#f97316',
+                background: '#f0f7ff',
+                border: '1px solid #bae0fd',
+                color: '#2b84d8',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -820,7 +820,7 @@ export default function ExamWizardModal({
             <>
               <div className="ew-card">
                 <h4 className="ew-section-title">
-                  <i className="fa-solid fa-layer-group" style={{ color: '#f97316' }} />
+                  <i className="fa-solid fa-layer-group" style={{ color: '#2b84d8' }} />
                   1. Chọn loại đề
                 </h4>
                 <div className="ew-type-grid">
@@ -845,7 +845,7 @@ export default function ExamWizardModal({
                     className={`ew-select-card ${form.examType === 'MOCK' ? 'selected' : ''}`}
                     onClick={() => handleSelectExamType('MOCK')}
                   >
-                    <span className="ew-select-icon" style={{ background: '#fff7ed', color: '#f97316' }}>
+                    <span className="ew-select-icon" style={{ background: '#f0f7ff', color: '#2b84d8' }}>
                       <i className="fa-solid fa-stopwatch" />
                     </span>
                     <div>
@@ -860,7 +860,7 @@ export default function ExamWizardModal({
 
               <div className="ew-card">
                 <h4 className="ew-section-title">
-                  <i className="fa-solid fa-circle-info" style={{ color: '#f97316' }} />
+                  <i className="fa-solid fa-circle-info" style={{ color: '#2b84d8' }} />
                   2. Thông tin cơ bản (Chương trình Tin học cơ bản)
                 </h4>
                 <div className="ew-grid-2">
@@ -986,7 +986,7 @@ export default function ExamWizardModal({
                           title: 'Kết hợp',
                           desc: 'Lý thuyết + Thực hành = 10 điểm',
                           icon: 'fa-layer-group',
-                          color: '#f97316',
+                          color: '#2b84d8',
                         },
                       ].map((f) => (
                         <button
@@ -1044,16 +1044,16 @@ export default function ExamWizardModal({
               <div className="ew-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <h4 className="ew-section-title" style={{ margin: 0 }}>
-                    <i className="fa-solid fa-scale-balanced" style={{ color: '#f97316' }} />
+                    <i className="fa-solid fa-scale-balanced" style={{ color: '#2b84d8' }} />
                     1. Cấu hình thang điểm chuẩn 10
                   </h4>
                   <span
                     style={{
                       padding: '4px 12px',
                       borderRadius: 999,
-                      background: '#fff7ed',
-                      border: '1px solid #fed7aa',
-                      color: '#c2410c',
+                      background: '#f0f7ff',
+                      border: '1px solid #bae0fd',
+                      color: '#165996',
                       fontWeight: 800,
                       fontSize: 13,
                     }}
@@ -1120,7 +1120,7 @@ export default function ExamWizardModal({
                         step={0.5}
                         value={form.mcqTotalScore}
                         onChange={(e) => handleTheoryScoreChange(e.target.value)}
-                        style={{ width: '100%', accentColor: '#f97316', marginTop: 6 }}
+                        style={{ width: '100%', accentColor: '#2b84d8', marginTop: 6 }}
                       />
                     </div>
 
@@ -1178,7 +1178,7 @@ export default function ExamWizardModal({
 
               <div className="ew-card">
                 <h4 className="ew-section-title">
-                  <i className="fa-solid fa-sliders" style={{ color: '#f97316' }} />
+                  <i className="fa-solid fa-sliders" style={{ color: '#2b84d8' }} />
                   2. Thời gian & Quy chế làm bài
                 </h4>
                 <div className="ew-grid-2" style={{ marginBottom: 14 }}>
@@ -1290,7 +1290,7 @@ export default function ExamWizardModal({
                   <div className="ew-card" style={{ padding: '14px 18px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                       <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>
-                        <i className="fa-solid fa-folder-tree" style={{ color: '#f97316', marginRight: 6 }} />
+                        <i className="fa-solid fa-folder-tree" style={{ color: '#2b84d8', marginRight: 6 }} />
                         Các phần trong đề ({sections.length})
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
@@ -1860,7 +1860,7 @@ export default function ExamWizardModal({
               {previewTab === 'OVERVIEW' ? (
                 <div className="ew-card">
                   <h4 className="ew-section-title">
-                    <i className="fa-solid fa-file-lines" style={{ color: '#f97316' }} />
+                    <i className="fa-solid fa-file-lines" style={{ color: '#2b84d8' }} />
                     {form.title || '(Chưa đặt tên đề)'}
                   </h4>
                   <div className="ew-grid-3" style={{ marginBottom: 16 }}>
@@ -1876,9 +1876,9 @@ export default function ExamWizardModal({
                         {form.enableTimeLimit ? `${form.durationMinutes} phút` : 'Không giới hạn'}
                       </div>
                     </div>
-                    <div style={{ padding: 12, borderRadius: 10, background: '#fff7ed', border: '1px solid #fed7aa' }}>
-                      <div style={{ fontSize: 11.5, color: '#c2410c', fontWeight: 700 }}>THANG ĐIỂM / ĐIỂM ĐẠT</div>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: '#c2410c', marginTop: 4 }}>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#f0f7ff', border: '1px solid #bae0fd' }}>
+                      <div style={{ fontSize: 11.5, color: '#165996', fontWeight: 700 }}>THANG ĐIỂM / ĐIỂM ĐẠT</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#165996', marginTop: 4 }}>
                         Tổng: 10 đ • Điểm đạt: {form.passScore !== '' ? `${formatScore10(form.passScore)} / 10 đ` : 'Không bắt buộc'}
                       </div>
                     </div>
@@ -1910,7 +1910,7 @@ export default function ExamWizardModal({
                       <span style={{ padding: '6px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.12)', fontWeight: 700, fontSize: 13 }}>
                         <i className="fa-regular fa-clock" /> {form.enableTimeLimit ? `${form.durationMinutes}:00` : 'Không giới hạn'}
                       </span>
-                      <span style={{ padding: '6px 12px', borderRadius: 8, background: '#f97316', fontWeight: 700, fontSize: 13 }}>
+                      <span style={{ padding: '6px 12px', borderRadius: 8, background: '#2b84d8', fontWeight: 700, fontSize: 13 }}>
                         Thang điểm 10
                       </span>
                     </div>

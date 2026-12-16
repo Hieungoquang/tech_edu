@@ -357,7 +357,7 @@ export default function InstructorCoursesPage() {
                 </div>
 
                 {modalMode === 'create' ? (
-                  <div style={{ padding: '10px 12px', borderRadius: 10, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', fontSize: '0.82rem' }}>
+                  <div style={{ padding: '10px 12px', borderRadius: 10, background: '#f0f7ff', border: '1px solid #bae0fd', color: '#134878', fontSize: '0.82rem' }}>
                     <i className="fa-solid fa-shield-halved" style={{ marginRight: 6 }} />
                     Khóa học mới tạo sẽ chuyển sang trạng thái <b>Chờ kiểm duyệt</b> để Quản trị viên phê duyệt trước khi hiển thị cho học viên.
                   </div>
@@ -372,7 +372,7 @@ export default function InstructorCoursesPage() {
                   </label>
                 )}
               </div>
-              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalMode(null)}>Hủy</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang lưu...' : modalMode === 'edit' ? 'Lưu thay đổi' : 'Lưu khóa học'}

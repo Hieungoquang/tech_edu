@@ -74,8 +74,8 @@ export default function ExamResultPage() {
                         borderRadius: 9999,
                         fontWeight: 800,
                         fontSize: 15,
-                        background: data.isPassed ? '#ffedd5' : '#fee2e2',
-                        color: data.isPassed ? '#f97316' : '#b91c1c',
+                        background: data.isPassed ? '#e0effe' : '#fee2e2',
+                        color: data.isPassed ? '#2b84d8' : '#b91c1c',
                         border: `1px solid ${data.isPassed ? '#e5e7eb' : '#fca5a5'}`,
                       }}
                     >
@@ -101,20 +101,20 @@ export default function ExamResultPage() {
 
               {/* Gamification Rewards Banner */}
               {data.totalXp != null && (
-                <div style={{ background: '#fff7ed', border: '1px solid #e5e7eb', borderRadius: 14, padding: '18px 24px', color: '#111111', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
+                <div style={{ background: '#f0f7ff', border: '1px solid #e5e7eb', borderRadius: 14, padding: '18px 24px', color: '#111111', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <i className="fa-solid fa-fire" style={{ fontSize: 26, color: '#f97316' }} />
+                      <i className="fa-solid fa-fire" style={{ fontSize: 26, color: '#2b84d8' }} />
                       <div>
-                        <div style={{ fontSize: 11, color: '#f97316', fontWeight: 700, textTransform: 'uppercase' }}>Streak học tập</div>
-                        <div style={{ fontSize: 18, fontWeight: 800, color: '#ea580c' }}>{data.streak || 1} ngày liên tiếp</div>
+                        <div style={{ fontSize: 11, color: '#2b84d8', fontWeight: 700, textTransform: 'uppercase' }}>Streak học tập</div>
+                        <div style={{ fontSize: 18, fontWeight: 800, color: '#1d6fb8' }}>{data.streak || 1} ngày liên tiếp</div>
                       </div>
                     </div>
-                    <div style={{ height: 32, width: 1, background: '#fed7aa' }} />
+                    <div style={{ height: 32, width: 1, background: '#bae0fd' }} />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <i className="fa-solid fa-bolt" style={{ fontSize: 26, color: '#eab308' }} />
                       <div>
-                        <div style={{ fontSize: 11, color: '#f97316', fontWeight: 700, textTransform: 'uppercase' }}>Điểm thưởng bài thi</div>
+                        <div style={{ fontSize: 11, color: '#2b84d8', fontWeight: 700, textTransform: 'uppercase' }}>Điểm thưởng bài thi</div>
                         <div style={{ fontSize: 18, fontWeight: 800, color: '#111111' }}>
                           {data.score >= 100 ? '+230 XP (100% Tuyệt đối!)' : data.isPassed ? '+80 XP (Vượt qua bài thi)' : '+10 XP (Cố gắng lần sau nhé!)'}
                         </div>
@@ -123,7 +123,7 @@ export default function ExamResultPage() {
                     {data.newBadges && data.newBadges.length > 0 && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.8)', border: '1px solid #e5e7eb', padding: '6px 12px', borderRadius: 8 }}>
                         <i className="fa-solid fa-medal" style={{ fontSize: 20, color: '#f59e0b' }} />
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#fb923c' }}>Mở khóa {data.newBadges.length} huy hiệu mới!</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#4a9dec' }}>Mở khóa {data.newBadges.length} huy hiệu mới!</span>
                       </div>
                     )}
                   </div>
@@ -142,12 +142,12 @@ export default function ExamResultPage() {
                 </div>
                 <div className="metric">
                   <div className="label">Số câu trả lời Đúng</div>
-                  <div className="value" style={{ color: '#fb923c' }}>{data.correctAnswers} / {data.totalQuestions}</div>
+                  <div className="value" style={{ color: '#4a9dec' }}>{data.correctAnswers} / {data.totalQuestions}</div>
                   <small style={{ color: 'var(--muted)' }}>Số câu đúng / Tổng số câu</small>
                 </div>
                 <div className="metric">
                   <div className="label">Kết quả Đánh giá</div>
-                  <div className="value" style={{ color: data.isPassed ? '#f97316' : '#991b1b' }}>{data.isPassed ? 'ĐẠT' : 'KHÔNG ĐẠT'}</div>
+                  <div className="value" style={{ color: data.isPassed ? '#2b84d8' : '#991b1b' }}>{data.isPassed ? 'ĐẠT' : 'KHÔNG ĐẠT'}</div>
                   <small style={{ color: 'var(--muted)' }}>{data.isPassed ? 'Chúc mừng bạn đã vượt qua!' : 'Vui lòng ôn tập và thi lại.'}</small>
                 </div>
                 <div className="metric">
@@ -177,8 +177,8 @@ export default function ExamResultPage() {
                           fontSize: 13.5,
                           padding: '4px 12px',
                           borderRadius: 6,
-                          background: r.isCorrect ? '#ffedd5' : '#fee2e2',
-                          color: r.isCorrect ? '#f97316' : '#991b1b',
+                          background: r.isCorrect ? '#e0effe' : '#fee2e2',
+                          color: r.isCorrect ? '#2b84d8' : '#991b1b',
                         }}
                       >
                         <i className={`fa-solid ${r.isCorrect ? 'fa-check' : 'fa-xmark'}`} /> {r.isCorrect ? 'ĐÚNG (+1đ)' : 'SAI (0đ)'}
@@ -196,17 +196,17 @@ export default function ExamResultPage() {
                         let border = '#e5e7eb';
                         let bg = '#fff';
                         if (isTarget) {
-                          border = '#fdba74'; bg = '#fff7ed';
+                          border = '#7cc4fa'; bg = '#f0f7ff';
                         } else if (isUser && !isTarget) {
                           border = '#ef4444'; bg = '#fff5f5';
                         }
 
                         return (
-                          <div key={opt} style={{ padding: '10px 14px', borderRadius: 8, border: `1px solid ${border}`, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 14.5, fontWeight: isTarget ? 700 : 400, color: isTarget ? '#f97316' : '#111111' }}>
+                          <div key={opt} style={{ padding: '10px 14px', borderRadius: 8, border: `1px solid ${border}`, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 14.5, fontWeight: isTarget ? 700 : 400, color: isTarget ? '#2b84d8' : '#111111' }}>
                             <span><strong>{opt}.</strong> {txt}</span>
                             <div style={{ display: 'flex', gap: 6 }}>
                               {isUser && <span className="badge" style={{ background: '#e5e7eb', color: '#1e4e68', fontSize: 11.5, padding: '2px 8px', borderRadius: 6 }}>Đã chọn</span>}
-                              {isTarget && <span className="badge" style={{ background: '#ffedd5', color: '#111111', border: '1px solid #fed7aa', fontSize: 11.5, padding: '2px 8px', borderRadius: 6 }}>Đáp án đúng</span>}
+                              {isTarget && <span className="badge" style={{ background: '#e0effe', color: '#111111', border: '1px solid #bae0fd', fontSize: 11.5, padding: '2px 8px', borderRadius: 6 }}>Đáp án đúng</span>}
                             </div>
                           </div>
                         );
@@ -225,7 +225,7 @@ export default function ExamResultPage() {
                         <button
                           type="button"
                           onClick={() => askAi(r)}
-                          style={{ background: '#fff7ed', color: '#fb923c', border: '1px solid #fed7aa', padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                          style={{ background: '#f0f7ff', color: '#4a9dec', border: '1px solid #bae0fd', padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
                         >
                           <i className="fa-solid fa-wand-magic-sparkles" /> AI Phân tích nguyên nhân làm sai
                         </button>

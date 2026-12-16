@@ -64,7 +64,7 @@ export default function InstructorDashboardPage() {
 
   const quickActions = [
     { label: 'Tạo lớp học online', to: '/instructor/classrooms/create', icon: 'fa-video', bg: '#EFF6FF', color: '#2563EB' },
-    { label: 'Thêm bài giảng', to: '/instructor/courses/curriculum', icon: 'fa-book-medical', bg: '#FFF4EB', color: '#F58B35' },
+    { label: 'Thêm bài giảng', to: '/instructor/courses/curriculum', icon: 'fa-book-medical', bg: '#F0F7FF', color: '#2B84D8' },
     { label: 'Tạo bài thực hành', to: '/certbank/practical-tasks', icon: 'fa-file-word', bg: '#ECFDF5', color: '#16A34A' },
     { label: 'Tạo đề đánh giá', to: '/instructor/assessments/create', icon: 'fa-award', bg: '#F5F3FF', color: '#7C3AED' },
     { label: 'Tạo bài lập trình', to: '/coding-practice/manage', icon: 'fa-code', bg: '#FEF3C7', color: '#D97706' },
@@ -236,7 +236,7 @@ export default function InstructorDashboardPage() {
                 title="Lịch giảng dạy sắp tới"
                 icon="fa-calendar-days"
                 iconColor="#2563EB"
-                action={<Link to="/instructor/classrooms" style={{ fontSize: 12.5, fontWeight: 600, color: '#F58B35', textDecoration: 'none' }}>Xem lịch</Link>}
+                action={<Link to="/instructor/classrooms" style={{ fontSize: 12.5, fontWeight: 600, color: '#2B84D8', textDecoration: 'none' }}>Xem lịch</Link>}
               >
                 {upcomingClassrooms.length === 0 ? (
                   <EmptyState icon="fa-video" title="Chưa có lịch lớp học sắp tới" description="Tạo lớp học trực tuyến để lên lịch giảng dạy với học viên." />
@@ -264,8 +264,8 @@ export default function InstructorDashboardPage() {
               <ChartCard
                 title="Câu hỏi & Thảo luận cần phản hồi"
                 icon="fa-comments"
-                iconColor="#F58B35"
-                action={<Link to="/instructor/qna" style={{ fontSize: 12.5, fontWeight: 600, color: '#F58B35', textDecoration: 'none' }}>Vào Q&amp;A</Link>}
+                iconColor="#2B84D8"
+                action={<Link to="/instructor/qna" style={{ fontSize: 12.5, fontWeight: 600, color: '#2B84D8', textDecoration: 'none' }}>Vào Q&amp;A</Link>}
               >
                 {recentQuestions.length === 0 ? (
                   <EmptyState icon="fa-comment-dots" title="Chưa có câu hỏi nào" />

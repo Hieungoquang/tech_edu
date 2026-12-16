@@ -24,9 +24,9 @@ const SKILL_META = {
   },
   POWERPOINT: {
     icon: 'fa-file-powerpoint',
-    color: '#EA580C',
-    bg: '#FFF7ED',
-    border: '#FED7AA',
+    color: '#1D6FB8',
+    bg: '#F0F7FF',
+    border: '#BAE0FD',
     short: 'PowerPoint',
   },
   TYPING: {
@@ -210,9 +210,9 @@ export default function PracticePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 7,
-                  borderColor: (stats.wrongQuestionCount || 0) > 0 ? '#F58B35' : undefined,
-                  color: (stats.wrongQuestionCount || 0) > 0 ? '#C2410C' : undefined,
-                  background: (stats.wrongQuestionCount || 0) > 0 ? '#FFF7ED' : undefined,
+                  borderColor: (stats.wrongQuestionCount || 0) > 0 ? '#2B84D8' : undefined,
+                  color: (stats.wrongQuestionCount || 0) > 0 ? '#165996' : undefined,
+                  background: (stats.wrongQuestionCount || 0) > 0 ? '#F0F7FF' : undefined,
                 }}
               >
                 <i className="fa-solid fa-rotate-left" />
@@ -220,7 +220,7 @@ export default function PracticePage() {
                 {(stats.wrongQuestionCount || 0) > 0 && (
                   <span
                     style={{
-                      background: '#EA580C',
+                      background: '#1D6FB8',
                       color: '#FFFFFF',
                       borderRadius: 99,
                       padding: '1px 7px',
@@ -248,8 +248,8 @@ export default function PracticePage() {
           {/* 2. AI Smart Practice Banner */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #FFF4EB 0%, #FFE4CC 100%)',
-              border: '1px solid #FCD5B5',
+              background: 'linear-gradient(135deg, #F0F7FF 0%, #FFE4CC 100%)',
+              border: '1px solid #BAE0FD',
               borderRadius: 14,
               padding: '18px 24px',
               marginBottom: 22,
@@ -266,14 +266,14 @@ export default function PracticePage() {
                   width: 48,
                   height: 48,
                   borderRadius: 12,
-                  background: '#F58B35',
+                  background: '#2B84D8',
                   color: '#FFFFFF',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: 22,
                   flexShrink: 0,
-                  boxShadow: '0 6px 16px rgba(245, 139, 53, 0.28)',
+                  boxShadow: '0 6px 16px rgba(43, 132, 216, 0.28)',
                 }}
               >
                 <i className="fa-solid fa-wand-magic-sparkles" />
@@ -294,7 +294,7 @@ export default function PracticePage() {
                 setAiResult(null);
                 setAiModalOpen(true);
               }}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', background: '#F58B35', borderColor: '#F58B35' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', background: '#2B84D8', borderColor: '#2B84D8' }}
             >
               <i className="fa-solid fa-sparkles" />
               Tạo bài tập với AI
@@ -334,7 +334,7 @@ export default function PracticePage() {
                         style={{
                           textAlign: 'left',
                           background: '#FFFFFF',
-                          border: selected ? `2px solid #F58B35` : '1px solid #E2E8F0',
+                          border: selected ? `2px solid #2B84D8` : '1px solid #E2E8F0',
                           borderRadius: 12,
                           padding: 18,
                           cursor: 'pointer',
@@ -343,7 +343,7 @@ export default function PracticePage() {
                           justifyContent: 'space-between',
                           gap: 12,
                           transition: 'all 0.16s ease',
-                          boxShadow: selected ? '0 8px 20px rgba(245,139,53,0.14)' : 'none',
+                          boxShadow: selected ? '0 8px 20px rgba(43, 132, 216,0.14)' : 'none',
                         }}
                       >
                         <div>
@@ -351,7 +351,7 @@ export default function PracticePage() {
                             <span style={{ width: 44, height: 44, borderRadius: 11, background: meta.bg, border: `1px solid ${meta.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                               <SkillIcon skillKey={sk.key} size={28} />
                             </span>
-                            <span style={{ fontSize: 12, fontWeight: 700, color: selected ? '#F58B35' : '#64748B' }}>
+                            <span style={{ fontSize: 12, fontWeight: 700, color: selected ? '#2B84D8' : '#64748B' }}>
                               {isTyping ? `${sk.completedTasks} WPM` : `${sk.totalTasks} bài tập`}
                             </span>
                           </div>
@@ -370,7 +370,7 @@ export default function PracticePage() {
                               <span>{pct}%</span>
                             </div>
                             <div style={{ height: 6, borderRadius: 999, background: '#E2E8F0', overflow: 'hidden' }}>
-                              <div style={{ width: `${pct}%`, height: '100%', background: '#F58B35', borderRadius: 999 }} />
+                              <div style={{ width: `${pct}%`, height: '100%', background: '#2B84D8', borderRadius: 999 }} />
                             </div>
                           </div>
                         )}
@@ -397,9 +397,9 @@ export default function PracticePage() {
                         style={{
                           padding: '7px 14px',
                           borderRadius: 9,
-                          border: skillFilter === tab.key ? '1px solid #F58B35' : '1px solid #E2E8F0',
-                          background: skillFilter === tab.key ? '#FFF4EB' : '#FFFFFF',
-                          color: skillFilter === tab.key ? '#E0751F' : '#475569',
+                          border: skillFilter === tab.key ? '1px solid #2B84D8' : '1px solid #E2E8F0',
+                          background: skillFilter === tab.key ? '#F0F7FF' : '#FFFFFF',
+                          color: skillFilter === tab.key ? '#1D6FB8' : '#475569',
                           fontWeight: 700,
                           fontSize: 13,
                           cursor: 'pointer',
@@ -526,10 +526,10 @@ export default function PracticePage() {
             style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 640, maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', border: '1px solid #E2E8F0' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ padding: '16px 22px', borderBottom: '1px solid #E2E8F0', background: '#FFF4EB', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ padding: '16px 22px', borderBottom: '1px solid #E2E8F0', background: '#F0F7FF', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#172B3A' }}>
-                  <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#F58B35', marginRight: 8 }} />
+                  <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#2B84D8', marginRight: 8 }} />
                   Tạo bài tập thực hành với AI
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#475569' }}>

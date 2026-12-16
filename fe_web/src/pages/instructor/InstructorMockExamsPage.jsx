@@ -221,7 +221,7 @@ export default function InstructorMockExamsPage() {
                     </td>
                     <td>{ex.category || <span style={{ color: 'var(--muted)' }}>--</span>}</td>
                     <td>
-                      <span className="badge-status" style={{ background: '#edf6ff', color: '#f97316' }}>
+                      <span className="badge-status" style={{ background: '#edf6ff', color: '#2b84d8' }}>
                         {ex.type || 'Đề thi thử'}
                       </span>
                     </td>
@@ -342,7 +342,7 @@ export default function InstructorMockExamsPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalOpen(false)}>Hủy</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang tạo...' : 'Tạo đề thi'}

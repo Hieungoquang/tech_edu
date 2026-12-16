@@ -147,7 +147,7 @@ export default function CommunityEditPostPage() {
                 alignItems: 'center',
                 gap: 8,
                 textDecoration: 'none',
-                color: '#fb923c',
+                color: '#4a9dec',
                 fontWeight: 700,
                 fontSize: 14,
               }}
@@ -169,12 +169,12 @@ export default function CommunityEditPostPage() {
             <div
               style={{
                 padding: '20px 26px',
-                background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+                background: 'linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%)',
                 borderBottom: '1px solid #e5e7eb',
               }}
             >
               <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#111111' }}>
-                <i className="fa-regular fa-pen-to-square" style={{ color: '#fb923c', marginRight: 10 }} />
+                <i className="fa-regular fa-pen-to-square" style={{ color: '#4a9dec', marginRight: 10 }} />
                 Chỉnh sửa bài viết thảo luận
               </h1>
               {user && (
@@ -186,7 +186,7 @@ export default function CommunityEditPostPage() {
 
             {loading || !authorized ? (
               <div style={{ textAlign: 'center', padding: 60, color: '#64748b' }}>
-                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 26, marginBottom: 10, color: '#fb923c' }} />
+                <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 26, marginBottom: 10, color: '#4a9dec' }} />
                 <div>Đang tải dữ liệu bài viết...</div>
               </div>
             ) : (
@@ -257,7 +257,7 @@ export default function CommunityEditPostPage() {
                           fontWeight: 700,
                           cursor: 'pointer',
                           background: !previewMode ? '#fff' : 'transparent',
-                          color: !previewMode ? '#fb923c' : '#64748b',
+                          color: !previewMode ? '#4a9dec' : '#64748b',
                         }}
                       >
                         Soạn thảo
@@ -273,7 +273,7 @@ export default function CommunityEditPostPage() {
                           fontWeight: 700,
                           cursor: 'pointer',
                           background: previewMode ? '#fff' : 'transparent',
-                          color: previewMode ? '#fb923c' : '#64748b',
+                          color: previewMode ? '#4a9dec' : '#64748b',
                         }}
                       >
                         Xem trước

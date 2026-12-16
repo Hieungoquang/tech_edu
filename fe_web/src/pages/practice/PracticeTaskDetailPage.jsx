@@ -9,7 +9,7 @@ import '../../components/dashboard/dashboard.css';
 
 const RESULT_STATUS_META = {
   PASSED: { label: 'Đạt yêu cầu', bg: '#ECFDF5', color: '#15803D', icon: 'fa-circle-check' },
-  PARTIAL: { label: 'Đạt một phần', bg: '#FFF7ED', color: '#C2410C', icon: 'fa-circle-half-stroke' },
+  PARTIAL: { label: 'Đạt một phần', bg: '#F0F7FF', color: '#165996', icon: 'fa-circle-half-stroke' },
   FAILED: { label: 'Chưa đạt', bg: '#FEF2F2', color: '#B91C1C', icon: 'fa-circle-xmark' },
   NEEDS_REVIEW: { label: 'Chờ GV đánh giá', bg: '#EFF6FF', color: '#1D4ED8', icon: 'fa-user-clock' },
   UNSUPPORTED: { label: 'Chưa hỗ trợ tự động', bg: '#F8FAFC', color: '#475569', icon: 'fa-circle-question' },
@@ -183,7 +183,7 @@ export default function PracticeTaskDetailPage() {
                 {/* Requirements */}
                 <div className="td-card">
                   <div className="td-card-header">
-                    <h3><i className="fa-solid fa-bullseye" style={{ color: '#F58B35' }} /> Yêu cầu thực hiện</h3>
+                    <h3><i className="fa-solid fa-bullseye" style={{ color: '#2B84D8' }} /> Yêu cầu thực hiện</h3>
                   </div>
                   <div className="td-card-body">
                     <div style={{ whiteSpace: 'pre-wrap', fontSize: 14, color: '#172B3A', lineHeight: 1.7 }}>
@@ -221,7 +221,7 @@ export default function PracticeTaskDetailPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div className="td-card">
                   <div className="td-card-header">
-                    <h3><i className="fa-solid fa-cloud-arrow-up" style={{ color: '#F58B35' }} /> Nộp bài thực hành</h3>
+                    <h3><i className="fa-solid fa-cloud-arrow-up" style={{ color: '#2B84D8' }} /> Nộp bài thực hành</h3>
                   </div>
                   <div className="td-card-body">
                     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -232,8 +232,8 @@ export default function PracticeTaskDetailPage() {
                           padding: 22,
                           textAlign: 'center',
                           cursor: 'pointer',
-                          background: selectedFile ? '#FFF4EB' : '#F8FAFC',
-                          borderColor: selectedFile ? '#F58B35' : '#CBD5E1',
+                          background: selectedFile ? '#F0F7FF' : '#F8FAFC',
+                          borderColor: selectedFile ? '#2B84D8' : '#CBD5E1',
                         }}
                       >
                         <input
@@ -242,7 +242,7 @@ export default function PracticeTaskDetailPage() {
                           style={{ display: 'none' }}
                           onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
                         />
-                        <i className="fa-solid fa-file-arrow-up" style={{ fontSize: 28, color: '#F58B35', marginBottom: 8 }} />
+                        <i className="fa-solid fa-file-arrow-up" style={{ fontSize: 28, color: '#2B84D8', marginBottom: 8 }} />
                         <div style={{ fontWeight: 700, fontSize: 13.5, color: '#172B3A' }}>
                           {selectedFile ? selectedFile.name : 'Chọn tệp bài làm của bạn'}
                         </div>
@@ -279,7 +279,7 @@ export default function PracticeTaskDetailPage() {
                         <span style={{ padding: '3px 8px', borderRadius: 999, background: '#ECFDF5', color: '#15803D', fontWeight: 700 }}>
                           Đạt: {gradingResult.passedCount ?? 0}
                         </span>
-                        <span style={{ padding: '3px 8px', borderRadius: 999, background: '#FFF7ED', color: '#C2410C', fontWeight: 700 }}>
+                        <span style={{ padding: '3px 8px', borderRadius: 999, background: '#F0F7FF', color: '#165996', fontWeight: 700 }}>
                           Một phần: {gradingResult.partialCount ?? 0}
                         </span>
                         <span style={{ padding: '3px 8px', borderRadius: 999, background: '#FEF2F2', color: '#B91C1C', fontWeight: 700 }}>
@@ -320,7 +320,7 @@ export default function PracticeTaskDetailPage() {
                                   </div>
                                   {cr.message && <div style={{ color: '#334155', marginTop: 4 }}>{cr.message}</div>}
                                   {cr.remediationGuide && (
-                                    <div style={{ marginTop: 6, padding: '6px 8px', borderRadius: 6, background: '#FFFFFF', color: '#9A3412', border: '1px solid #FED7AA' }}>
+                                    <div style={{ marginTop: 6, padding: '6px 8px', borderRadius: 6, background: '#FFFFFF', color: '#134878', border: '1px solid #BAE0FD' }}>
                                       <b><i className="fa-solid fa-book-open" /> Hướng dẫn khắc phục (RAG):</b> {cr.remediationGuide}
                                     </div>
                                   )}
@@ -332,8 +332,8 @@ export default function PracticeTaskDetailPage() {
                       )}
 
                       {Array.isArray(gradingResult.suggestions) && gradingResult.suggestions.length > 0 && (
-                        <div style={{ padding: 12, borderRadius: 10, background: '#FFF4EB', border: '1px solid #FCD5B5' }}>
-                          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#E0751F', marginBottom: 4 }}>
+                        <div style={{ padding: 12, borderRadius: 10, background: '#F0F7FF', border: '1px solid #BAE0FD' }}>
+                          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#1D6FB8', marginBottom: 4 }}>
                             <i className="fa-solid fa-lightbulb" style={{ marginRight: 5 }} /> Gợi ý cải thiện
                           </div>
                           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: '#172B3A', lineHeight: 1.5 }}>

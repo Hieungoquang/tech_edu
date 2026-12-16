@@ -23,12 +23,12 @@
 
 /* Unified Overview Card */
 .lp-overview-card {
-  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 60%);
-  border: 1px solid #fed7aa;
+  background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 60%);
+  border: 1px solid #bae0fd;
   border-radius: 20px;
   padding: 26px 28px;
   margin-bottom: 22px;
-  box-shadow: 0 4px 18px rgba(249, 115, 22, 0.06);
+  box-shadow: 0 4px 18px rgba(43, 132, 216, 0.06);
 }
 
 .lp-overview-top {
@@ -77,7 +77,7 @@
 }
 
 .lp-overview-meta-row i {
-  color: #f97316;
+  color: #2b84d8;
   margin-right: 4px;
 }
 
@@ -92,7 +92,7 @@
 .lp-cta-primary {
   font-weight: 700;
   padding: 10px 20px;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+  box-shadow: 0 4px 12px rgba(43, 132, 216, 0.28);
 }
 
 .lp-btn-secondary {
@@ -118,13 +118,13 @@
 
 .lp-ring-track {
   fill: none;
-  stroke: #ffedd5;
+  stroke: #e0effe;
   stroke-width: 9;
 }
 
 .lp-ring-fill {
   fill: none;
-  stroke: #f97316;
+  stroke: #2b84d8;
   stroke-width: 9;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.45s ease;
@@ -165,7 +165,7 @@
   gap: 14px;
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid #fed7aa;
+  border-top: 1px solid #bae0fd;
 }
 
 .lp-stat-card {
@@ -191,7 +191,7 @@
 }
 
 .lp-stat-icon-green { background: #dcfce7; color: #16a34a; }
-.lp-stat-icon-orange { background: #ffedd5; color: #ea580c; }
+.lp-stat-icon-orange { background: #e0effe; color: #1d6fb8; }
 .lp-stat-icon-blue { background: #dbeafe; color: #2563eb; }
 
 .lp-stat-label {
@@ -257,7 +257,7 @@
 }
 
 .lp-section-title i {
-  color: #f97316;
+  color: #2b84d8;
 }
 
 .lp-section-sub {
@@ -289,7 +289,7 @@
 }
 
 .lp-legend-dot.is-green { background: #16a34a; }
-.lp-legend-dot.is-orange { background: #f97316; }
+.lp-legend-dot.is-orange { background: #2b84d8; }
 .lp-legend-dot.is-slate { background: #94a3b8; }
 
 /* Vertical Timeline Roadmap */
@@ -321,9 +321,9 @@
 }
 
 .lp-stage-item.in-progress {
-  border-color: #f97316;
+  border-color: #2b84d8;
   background: #fffcfa;
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.08);
+  box-shadow: 0 6px 20px rgba(43, 132, 216, 0.08);
 }
 
 .lp-stage-item.completed {
@@ -355,9 +355,9 @@
 }
 
 .lp-stage-item.in-progress .lp-stage-dot {
-  background: #f97316;
+  background: #2b84d8;
   color: #ffffff;
-  box-shadow: 0 0 0 4px #ffedd5;
+  box-shadow: 0 0 0 4px #e0effe;
 }
 
 .lp-stage-item.completed .lp-stage-dot {
@@ -434,7 +434,7 @@
 }
 
 .lp-stage-progress-fill.in-progress {
-  background: linear-gradient(90deg, #fb923c, #f97316);
+  background: linear-gradient(90deg, #4a9dec, #2b84d8);
 }
 
 .lp-stage-progress-fill.completed {
@@ -470,7 +470,7 @@
 }
 
 .lp-stage-reason i {
-  color: #f97316;
+  color: #2b84d8;
   margin-top: 2px;
 }
 
@@ -493,7 +493,7 @@
 }
 
 .lp-item-row:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
 }
 
 .lp-item-row.is-done {
@@ -537,7 +537,7 @@
 }
 
 .lp-item-title:hover {
-  color: #ea580c;
+  color: #1d6fb8;
 }
 
 .lp-item-sub {
@@ -563,7 +563,7 @@
 
 /* AI Learning Assistant */
 .lp-ai-card {
-  border-color: #fed7aa;
+  border-color: #bae0fd;
   background: linear-gradient(180deg, #fffaf5 0%, #ffffff 30%);
 }
 
@@ -584,7 +584,7 @@
 }
 
 .lp-ai-nodata i {
-  color: #f97316;
+  color: #2b84d8;
   margin-top: 2px;
 }
 
@@ -594,7 +594,7 @@
 }
 
 .lp-inline-link {
-  color: #ea580c;
+  color: #1d6fb8;
   font-weight: 700;
   font-size: 0.83rem;
   text-decoration: none;
@@ -675,7 +675,7 @@
 .lp-rec-item {
   padding: 14px;
   border-radius: 14px;
-  border: 1px solid #fed7aa;
+  border: 1px solid #bae0fd;
   background: #fffaf5;
 }
 
@@ -690,7 +690,7 @@
 .lp-rec-detail-btn {
   border: none;
   background: transparent;
-  color: #ea580c;
+  color: #1d6fb8;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -721,7 +721,7 @@
   gap: 6px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #ea580c;
+  color: #1d6fb8;
   text-decoration: none;
   margin-bottom: 10px;
 }
@@ -756,7 +756,7 @@
 }
 
 .lp-activity-row:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
   background: #fffaf5;
 }
 
@@ -807,7 +807,7 @@
   font-weight: 700;
 }
 
-.lp-badge-orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+.lp-badge-orange { background: #f0f7ff; color: #1d6fb8; border: 1px solid #bae0fd; }
 .lp-badge-green { background: #dcfce7; color: #15803d; }
 .lp-badge-slate { background: #f1f5f9; color: #475569; }
 .lp-badge-amber { background: #fef3c7; color: #b45309; }
@@ -820,14 +820,14 @@
   gap: 14px;
   padding: 18px 22px;
   border-radius: 16px;
-  border: 1px solid #fdba74;
-  background: #fff7ed;
+  border: 1px solid #7cc4fa;
+  background: #f0f7ff;
   margin-bottom: 18px;
 }
 
 .lp-generating-banner i {
   font-size: 1.5rem;
-  color: #f97316;
+  color: #2b84d8;
 }
 
 .lp-generating-banner p {
@@ -913,8 +913,8 @@
   height: 64px;
   margin: 0 auto 14px;
   border-radius: 18px;
-  background: #fff7ed;
-  color: #f97316;
+  background: #f0f7ff;
+  color: #2b84d8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1043,8 +1043,8 @@
 }
 
 .lp-form-control:focus {
-  border-color: #f97316;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+  border-color: #2b84d8;
+  box-shadow: 0 0 0 3px rgba(43, 132, 216, 0.14);
 }
 
 .lp-modal-footer {
@@ -1097,7 +1097,7 @@
 }
 
 .lp-history-title i {
-  color: #f97316;
+  color: #2b84d8;
 }
 
 .lp-history-list {
@@ -1146,7 +1146,7 @@
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid #fed7aa;
+  border: 1px solid #bae0fd;
   background: #fffaf5;
   display: flex;
   align-items: center;

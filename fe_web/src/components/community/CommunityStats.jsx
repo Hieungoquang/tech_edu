@@ -10,7 +10,7 @@ export default function CommunityStats({ stats }) {
   return (
     <section className="comm-card comm-widget">
       <h3 className="comm-widget-title">
-        <i className="fa-solid fa-chart-simple" style={{ color: '#f97316' }} />
+        <i className="fa-solid fa-chart-simple" style={{ color: '#2b84d8' }} />
         <span>Thống kê cộng đồng</span>
       </h3>
 

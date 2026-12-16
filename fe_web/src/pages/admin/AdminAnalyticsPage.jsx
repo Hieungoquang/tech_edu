@@ -47,7 +47,7 @@ export default function AdminAnalyticsPage() {
       {
         label: 'Lượt đăng ký',
         data: topCourses.map((c) => c.enrolledCount || 0),
-        backgroundColor: '#fb923c',
+        backgroundColor: '#4a9dec',
         borderRadius: 8,
       },
     ],
@@ -58,7 +58,7 @@ export default function AdminAnalyticsPage() {
     datasets: [
       {
         data: categoryAnalytics.map((c) => c.enrolledCount || 0),
-        backgroundColor: ['#fb923c', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'],
+        backgroundColor: ['#4a9dec', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'],
         borderWidth: 0,
       },
     ],
@@ -70,7 +70,7 @@ export default function AdminAnalyticsPage() {
       {
         label: 'Số lượt thi',
         data: Object.values(scoreDistribution),
-        backgroundColor: ['#ef4444', '#f59e0b', '#fdba74', '#16a34a'],
+        backgroundColor: ['#ef4444', '#f59e0b', '#7cc4fa', '#16a34a'],
         borderRadius: 8,
       },
     ],
@@ -99,7 +99,7 @@ export default function AdminAnalyticsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '1.45rem', color: '#111111' }}>
-            <i className="fa-solid fa-chart-line" style={{ color: '#fb923c', marginRight: 8 }} />
+            <i className="fa-solid fa-chart-line" style={{ color: '#4a9dec', marginRight: 8 }} />
             Thống kê & Báo cáo Hiệu suất Real-Time
           </h1>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: '0.9rem' }}>
@@ -118,7 +118,7 @@ export default function AdminAnalyticsPage() {
           {/* KPI Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16, marginBottom: 24 }}>
             {[
-              { label: 'Tổng Lượt Đăng ký Học', value: data?.totalEnrollments ?? 0, sub: `${data?.totalStudents ?? 0} Học viên`, color: '#fb923c', icon: 'fa-user-graduate' },
+              { label: 'Tổng Lượt Đăng ký Học', value: data?.totalEnrollments ?? 0, sub: `${data?.totalStudents ?? 0} Học viên`, color: '#4a9dec', icon: 'fa-user-graduate' },
               { label: 'Bài giảng Hoàn thành', value: data?.totalCompletions ?? 0, sub: `Trên ${data?.totalCourses ?? 0} Khóa học`, color: '#16a34a', icon: 'fa-circle-check' },
               { label: 'Lượt Thi thử Trắc nghiệm', value: data?.totalExamAttempts ?? 0, sub: `Trên ${data?.totalMockExams ?? 0} Bộ đề thi`, color: '#d97706', icon: 'fa-file-pen' },
               { label: 'Tỷ lệ Đậu Thi thử (>=70)', value: `${data?.examPassRate ?? 0}%`, sub: `Điểm TB: ${data?.avgExamScore ?? 0} / 100`, color: '#7c3aed', icon: 'fa-award' },
@@ -186,13 +186,13 @@ export default function AdminAnalyticsPage() {
                       <td style={{ padding: '10px 8px', fontWeight: 700, color: '#111111' }}>{c.title}</td>
                       <td style={{ padding: '10px 8px' }}>{c.category}</td>
                       <td style={{ padding: '10px 8px' }}>{c.instructor}</td>
-                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#fb923c' }}>{c.enrolledCount}</td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#4a9dec' }}>{c.enrolledCount}</td>
                       <td style={{ padding: '10px 8px', minWidth: 160 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <div style={{ flex: 1, height: 8, background: '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}>
-                            <div style={{ width: `${c.completionRate}%`, height: '100%', background: '#fb923c' }} />
+                            <div style={{ width: `${c.completionRate}%`, height: '100%', background: '#4a9dec' }} />
                           </div>
-                          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fb923c' }}>{c.completionRate}%</span>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#4a9dec' }}>{c.completionRate}%</span>
                         </div>
                       </td>
                       <td style={{ padding: '10px 8px', fontWeight: 700, color: '#d97706' }}><i className="fa-solid fa-star" style={{ marginRight: 4 }} />{c.rating}</td>
@@ -223,7 +223,7 @@ export default function AdminAnalyticsPage() {
                       <td style={{ padding: '10px 8px', fontWeight: 600 }}>{r.userName}</td>
                       <td style={{ padding: '10px 8px' }}>{r.examTitle}</td>
                       <td style={{ padding: '10px 8px', textAlign: 'center' }}>{r.correctAnswers} / {r.totalQuestions}</td>
-                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 800, color: '#fb923c' }}>{r.score}%</td>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 800, color: '#4a9dec' }}>{r.score}%</td>
                       <td style={{ padding: '10px 8px' }}>
                         <span
                           style={{

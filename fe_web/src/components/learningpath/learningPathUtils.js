@@ -22,8 +22,8 @@ export const STATUS_META = {
 };
 
 export const ITEM_TYPE_META = {
-  THEORY_LESSON: { label: 'Bài giảng', icon: 'fa-solid fa-book-open', color: '#ea580c', bg: '#fff7ed' },
-  VIDEO: { label: 'Video bài giảng', icon: 'fa-solid fa-circle-play', color: '#ea580c', bg: '#fff7ed' },
+  THEORY_LESSON: { label: 'Bài giảng', icon: 'fa-solid fa-book-open', color: '#1d6fb8', bg: '#f0f7ff' },
+  VIDEO: { label: 'Video bài giảng', icon: 'fa-solid fa-circle-play', color: '#1d6fb8', bg: '#f0f7ff' },
   DOCUMENT: { label: 'Tài liệu', icon: 'fa-solid fa-file-lines', color: '#0284c7', bg: '#e0f2fe' },
   QUIZ: { label: 'Trắc nghiệm', icon: 'fa-solid fa-list-check', color: '#7c3aed', bg: '#f3e8ff' },
   OFFICE_PRACTICE: { label: 'Thực hành Office', icon: 'fa-solid fa-file-excel', color: '#15803d', bg: '#dcfce7' },

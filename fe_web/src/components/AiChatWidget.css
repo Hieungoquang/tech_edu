@@ -17,17 +17,17 @@
   height: 68px;
   border: 3px solid #ffffff;
   border-radius: 50%;
-  background: #fed7aa;
+  background: #bae0fd;
   padding: 0;
   cursor: pointer;
   position: relative;
-  box-shadow: 0 10px 24px rgba(251, 146, 60, 0.34), 0 4px 10px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 10px 24px rgba(74, 157, 236, 0.34), 0 4px 10px rgba(15, 23, 42, 0.16);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   animation: clippyBob 3.2s ease-in-out infinite;
 }
 .clippy-mascot-btn:hover {
   transform: scale(1.08) rotate(-4deg);
-  box-shadow: 0 14px 28px rgba(251, 146, 60, 0.44), 0 6px 14px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 14px 28px rgba(74, 157, 236, 0.44), 0 6px 14px rgba(15, 23, 42, 0.2);
 }
 .clippy-mascot-btn img {
   width: 100%;
@@ -282,7 +282,7 @@
   align-items: center;
   gap: 4px;
 }
-.clippy-context-bar button.active { background: #fff7ed; border-color: #fdba74; color: #ea580c; }
+.clippy-context-bar button.active { background: #f0f7ff; border-color: #7cc4fa; color: #1d6fb8; }
 
 .clippy-messages {
   flex: 1;
@@ -339,7 +339,7 @@
   border-top-left-radius: 6px;
 }
 .clippy-msg.user {
-  background: #f97316;
+  background: #2b84d8;
   color: #ffffff;
   font-weight: 600;
   border-radius: 16px;
@@ -353,8 +353,8 @@
 .clippy-msg li { margin: 2px 0; }
 .clippy-msg h4 { margin: 6px 0 4px; font-size: 13.5px; color: #0f172a; }
 .clippy-msg code {
-  background: #fff7ed;
-  color: #c2410c;
+  background: #f0f7ff;
+  color: #165996;
   padding: 1px 5px;
   border-radius: 4px;
   font-family: 'JetBrains Mono', Consolas, monospace;
@@ -393,7 +393,7 @@
   transition: color 0.14s ease;
 }
 .clippy-msg-tools button:hover,
-.clippy-msg-tools button.active { color: #f97316; }
+.clippy-msg-tools button.active { color: #2b84d8; }
 .clippy-msg-time {
   font-size: 11.5px;
   color: #94a3b8;
@@ -471,14 +471,14 @@
   text-overflow: ellipsis;
 }
 .clippy-suggest-btn i {
-  color: #f97316;
+  color: #2b84d8;
   font-size: 13px;
   flex-shrink: 0;
 }
 .clippy-suggest-btn:hover:not(:disabled) {
-  border-color: #fdba74;
-  background: #fff7ed;
-  color: #ea580c;
+  border-color: #7cc4fa;
+  background: #f0f7ff;
+  color: #1d6fb8;
 }
 .clippy-suggest-btn:disabled {
   opacity: 0.6;
@@ -493,8 +493,8 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .clippy-input-box:focus-within {
-  border-color: #fdba74;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+  border-color: #7cc4fa;
+  box-shadow: 0 0 0 3px rgba(43, 132, 216, 0.12);
 }
 .clippy-input-box textarea {
   width: 100%;
@@ -567,7 +567,7 @@
   height: 34px;
   border-radius: 10px;
   border: none;
-  background: #f97316;
+  background: #2b84d8;
   color: #ffffff;
   cursor: pointer;
   font-size: 14px;
@@ -578,7 +578,7 @@
   transition: background 0.15s ease;
 }
 .clippy-send-btn:hover:not(:disabled) {
-  background: #ea580c;
+  background: #1d6fb8;
 }
 .clippy-send-btn:disabled {
   background: #cbd5e1;

@@ -221,12 +221,12 @@ export default function PracticeQuizPage() {
         <div className="container" style={{ maxWidth: 1180 }}>
           {loading ? (
             <div style={{ textAlign: 'center', padding: 60, color: '#64748b' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c', marginBottom: 10 }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#4a9dec', marginBottom: 10 }} />
               <div>Đang tải bộ câu hỏi luyện tập...</div>
             </div>
           ) : questions.length === 0 ? (
             <div style={{ padding: '72px 20px', textAlign: 'center', background: '#fff', borderRadius: 16, border: '1.5px dashed #cbd5e1' }}>
-              <div style={{ fontSize: 44, marginBottom: 12, color: '#fb923c' }}>
+              <div style={{ fontSize: 44, marginBottom: 12, color: '#4a9dec' }}>
                 <i className="fa-solid fa-circle-question" />
               </div>
               <h2 style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>Chưa có câu hỏi nào</h2>
@@ -382,7 +382,7 @@ export default function PracticeQuizPage() {
                       </div>
 
                       {q.explanation && (
-                        <div style={{ padding: '10px 12px', borderRadius: 8, background: '#fff7ed', border: '1px solid #fed7aa', fontSize: 13, color: '#f97316', marginBottom: 8 }}>
+                        <div style={{ padding: '10px 12px', borderRadius: 8, background: '#f0f7ff', border: '1px solid #bae0fd', fontSize: 13, color: '#2b84d8', marginBottom: 8 }}>
                           <strong>Giải thích:</strong> {q.explanation}
                         </div>
                       )}
@@ -394,9 +394,9 @@ export default function PracticeQuizPage() {
                           style={{
                             padding: '6px 12px',
                             borderRadius: 8,
-                            border: '1px solid #fed7aa',
-                            background: '#fff7ed',
-                            color: '#fb923c',
+                            border: '1px solid #bae0fd',
+                            background: '#f0f7ff',
+                            color: '#4a9dec',
                             fontSize: 12.5,
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -430,14 +430,14 @@ export default function PracticeQuizPage() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#fb923c', marginBottom: 2 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#4a9dec', marginBottom: 2 }}>
                     CHẾ ĐỘ LUYỆN TẬP • {mode === 'instant' ? 'Xem đáp án ngay' : 'Xem đáp án cuối bài'}
                   </div>
                   <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>{quizTitle}</h1>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: '#111111', background: '#fff7ed', padding: '6px 12px', borderRadius: 10, border: '1px solid #fed7aa' }}>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#111111', background: '#f0f7ff', padding: '6px 12px', borderRadius: 10, border: '1px solid #bae0fd' }}>
                     <i className="fa-regular fa-clock" style={{ marginRight: 6 }} />
                     {formatTime(elapsedSec)}
                   </span>
@@ -462,7 +462,7 @@ export default function PracticeQuizPage() {
 
               {paused ? (
                 <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e5e7eb', padding: '60px 24px', textAlign: 'center' }}>
-                  <div style={{ fontSize: 40, color: '#fb923c', marginBottom: 12 }}>
+                  <div style={{ fontSize: 40, color: '#4a9dec', marginBottom: 12 }}>
                     <i className="fa-solid fa-circle-pause" />
                   </div>
                   <h2 style={{ margin: '0 0 8px', color: '#0f172a' }}>Đã tạm dừng lượt luyện tập</h2>
@@ -479,7 +479,7 @@ export default function PracticeQuizPage() {
                   {currentQ && (
                     <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', padding: 24 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-                        <span style={{ fontSize: 13, fontWeight: 800, color: '#fb923c', background: '#fff7ed', padding: '4px 11px', borderRadius: 999 }}>
+                        <span style={{ fontSize: 13, fontWeight: 800, color: '#4a9dec', background: '#f0f7ff', padding: '4px 11px', borderRadius: 999 }}>
                           Câu {currentIdx + 1} / {questions.length}
                           {currentQ.category ? ` • ${currentQ.category}` : ''}
                         </span>
@@ -526,8 +526,8 @@ export default function PracticeQuizPage() {
                           const showFeedback = mode === 'instant' && Boolean(chosen);
                           const isRight = opt === (currentQ.correctAnswer || '').toUpperCase();
 
-                          let border = isSelected ? '#fb923c' : '#e2e8f0';
-                          let bg = isSelected ? '#fff7ed' : '#fff';
+                          let border = isSelected ? '#4a9dec' : '#e2e8f0';
+                          let bg = isSelected ? '#f0f7ff' : '#fff';
                           if (showFeedback) {
                             if (isRight) {
                               border = '#22c55e';
@@ -562,7 +562,7 @@ export default function PracticeQuizPage() {
                                   width: 28,
                                   height: 28,
                                   borderRadius: 8,
-                                  background: isSelected ? '#fb923c' : '#f1f5f9',
+                                  background: isSelected ? '#4a9dec' : '#f1f5f9',
                                   color: isSelected ? '#fff' : '#334155',
                                   display: 'grid',
                                   placeItems: 'center',
@@ -594,7 +594,7 @@ export default function PracticeQuizPage() {
                             <button
                               type="button"
                               onClick={() => handleAiExplain(currentQ, answers[currentQ.id])}
-                              style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #fed7aa', background: '#fff', color: '#fb923c', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                              style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #bae0fd', background: '#fff', color: '#4a9dec', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 5 }} />
                               Nhờ Clippy AI giải thích câu này
@@ -650,9 +650,9 @@ export default function PracticeQuizPage() {
                             color = ok ? '#15803d' : '#b91c1c';
                             border = ok ? '#86efac' : '#fca5a5';
                           } else {
-                            bg = '#ffedd5';
-                            color = '#f97316';
-                            border = '#fed7aa';
+                            bg = '#e0effe';
+                            color = '#2b84d8';
+                            border = '#bae0fd';
                           }
                         }
                         if (isCur) border = '#111111';

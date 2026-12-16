@@ -86,7 +86,7 @@ export default function PracticeResultDetailPage() {
                   borderRadius: 16,
                   padding: 32,
                   border: '1px solid #e5e7eb',
-                  borderLeft: `6px solid ${result.isPassed ? '#fdba74' : '#ef4444'}`,
+                  borderLeft: `6px solid ${result.isPassed ? '#7cc4fa' : '#ef4444'}`,
                   boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
                   marginBottom: 24,
                   display: 'flex',
@@ -107,8 +107,8 @@ export default function PracticeResultDetailPage() {
                         borderRadius: 20,
                         fontSize: 12,
                         fontWeight: 700,
-                        background: result.isPassed ? '#ffedd5' : '#fee2e2',
-                        color: result.isPassed ? '#f97316' : '#b91c1c',
+                        background: result.isPassed ? '#e0effe' : '#fee2e2',
+                        color: result.isPassed ? '#2b84d8' : '#b91c1c',
                         border: `1px solid ${result.isPassed ? '#e5e7eb' : '#fca5a5'}`,
                       }}
                     >
@@ -136,13 +136,13 @@ export default function PracticeResultDetailPage() {
                         <span><i className="fa-solid fa-tag" /> Định dạng: <strong>{submission.fileType}</strong></span>
                       </>
                     )}
-                    <span><i className="fa-solid fa-gears" style={{ color: '#fb923c' }} /> Engine: <strong>Apache POI Rule-based Grader</strong></span>
+                    <span><i className="fa-solid fa-gears" style={{ color: '#4a9dec' }} /> Engine: <strong>Apache POI Rule-based Grader</strong></span>
                   </div>
                 </div>
 
-                <div style={{ textAlign: 'center', background: '#fff7ed', padding: '20px 28px', borderRadius: 16, border: '1px solid #e5e7eb', minWidth: 140 }}>
+                <div style={{ textAlign: 'center', background: '#f0f7ff', padding: '20px 28px', borderRadius: 16, border: '1px solid #e5e7eb', minWidth: 140 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 4 }}>Tổng Điểm</div>
-                  <div style={{ fontSize: 38, fontWeight: 900, lineHeight: 1, color: result.isPassed ? '#fb923c' : '#dc2626' }}>
+                  <div style={{ fontSize: 38, fontWeight: 900, lineHeight: 1, color: result.isPassed ? '#4a9dec' : '#dc2626' }}>
                     {Number(result.score || 0).toFixed(1)}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 4 }}>trên thang 10.0</div>
@@ -161,7 +161,7 @@ export default function PracticeResultDetailPage() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 12, overflow: 'hidden', border: '1px solid #e5e7eb', marginBottom: 24 }}>
                   <thead>
-                    <tr style={{ background: '#fff7ed', color: '#1e4e68', fontSize: 13.5 }}>
+                    <tr style={{ background: '#f0f7ff', color: '#1e4e68', fontSize: 13.5 }}>
                       <th style={{ padding: '14px 12px', textAlign: 'center', width: 50 }}>STT</th>
                       <th style={{ padding: '14px 12px', textAlign: 'left' }}>Tiêu chí chấm</th>
                       <th style={{ padding: '14px 12px', textAlign: 'left' }}>Yêu cầu chuẩn</th>
@@ -189,8 +189,8 @@ export default function PracticeResultDetailPage() {
                               borderRadius: 20,
                               fontSize: 12,
                               fontWeight: 700,
-                              background: d.isPassed ? '#ffedd5' : '#fee2e2',
-                              color: d.isPassed ? '#f97316' : '#b91c1c',
+                              background: d.isPassed ? '#e0effe' : '#fee2e2',
+                              color: d.isPassed ? '#2b84d8' : '#b91c1c',
                             }}
                           >
                             {d.isPassed ? (
@@ -200,7 +200,7 @@ export default function PracticeResultDetailPage() {
                             )}
                           </span>
                         </td>
-                        <td style={{ padding: '14px 12px', textAlign: 'center', fontWeight: 700, color: d.isPassed ? '#fb923c' : '#dc2626' }}>
+                        <td style={{ padding: '14px 12px', textAlign: 'center', fontWeight: 700, color: d.isPassed ? '#4a9dec' : '#dc2626' }}>
                           {Number(d.scoreEarned || 0).toFixed(1)}/{Number(d.maxScore || 0).toFixed(1)}
                         </td>
                         <td style={{ padding: '14px 12px', fontSize: 13 }}>
@@ -211,9 +211,9 @@ export default function PracticeResultDetailPage() {
                               onClick={() => askAi(d)}
                               style={{
                                 marginTop: 6,
-                                background: '#fff7ed',
-                                color: '#fb923c',
-                                border: '1px solid #fed7aa',
+                                background: '#f0f7ff',
+                                color: '#4a9dec',
+                                border: '1px solid #bae0fd',
                                 padding: '4px 10px',
                                 borderRadius: 6,
                                 fontSize: 11.5,

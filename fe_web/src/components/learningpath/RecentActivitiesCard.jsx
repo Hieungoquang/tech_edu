@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { formatDateTime, getActivityLink } from './learningPathUtils';
 
 const ACTIVITY_META = {
-  LESSON: { label: 'Bài giảng', icon: 'fa-solid fa-book-open', color: '#ea580c', bg: '#fff7ed' },
+  LESSON: { label: 'Bài giảng', icon: 'fa-solid fa-book-open', color: '#1d6fb8', bg: '#f0f7ff' },
   OFFICE_PRACTICE: { label: 'Thực hành Office', icon: 'fa-solid fa-file-excel', color: '#15803d', bg: '#dcfce7' },
   ASSESSMENT: { label: 'Đánh giá năng lực', icon: 'fa-solid fa-clipboard-check', color: '#2563eb', bg: '#dbeafe' },
   CODING_PRACTICE: { label: 'Lập trình', icon: 'fa-solid fa-code', color: '#7c3aed', bg: '#f3e8ff' },

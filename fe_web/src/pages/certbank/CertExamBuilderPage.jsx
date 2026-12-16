@@ -159,7 +159,7 @@ export default function CertExamBuilderPage() {
   return (
     <Layout title={exam ? `Cấu trúc đề: ${exam.title}` : 'Cấu trúc đề thi'}>
       <div style={{ marginBottom: 16 }}>
-        <Link to="/certbank/exams" style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
+        <Link to="/certbank/exams" style={{ color: '#4a9dec', textDecoration: 'none', fontWeight: 600 }}>
           <i className="fa-solid fa-arrow-left" /> Quay lại danh sách đề luyện tập
         </Link>
       </div>
@@ -173,7 +173,7 @@ export default function CertExamBuilderPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
             <div>
               <h2 style={{ margin: 0, color: '#111111' }}>
-                <i className="fa-solid fa-sliders" style={{ color: '#fb923c', marginRight: 8 }} />
+                <i className="fa-solid fa-sliders" style={{ color: '#4a9dec', marginRight: 8 }} />
                 {exam.title}
               </h2>
               <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: 14 }}>
@@ -228,7 +228,7 @@ export default function CertExamBuilderPage() {
             )}
             <div style={{ background: '#fff', padding: 16, borderRadius: 10, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#527a9a', fontWeight: 700 }}>ĐIỂM ĐẠT / THANG ĐIỂM</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: '#f97316', marginTop: 4 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: '#2b84d8', marginTop: 4 }}>
                 {exam.passScore !== null && exam.passScore !== undefined ? `${formatScore10(exam.passScore)} / 10 đ` : 'Không bắt buộc (Thang 10)'}
               </div>
             </div>
@@ -261,7 +261,7 @@ export default function CertExamBuilderPage() {
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680, textAlign: 'left', fontSize: 14 }}>
-                    <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+                    <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
                       <tr>
                         <th style={{ padding: '10px 14px', width: 55 }}>STT</th>
                         <th style={{ padding: '10px 14px' }}>Nội dung câu hỏi</th>
@@ -285,7 +285,7 @@ export default function CertExamBuilderPage() {
                             <td style={{ padding: '10px 14px', fontWeight: 600 }}>{eq.question?.content}</td>
                             <td style={{ padding: '10px 14px' }}>{eq.question?.topicName || 'Chung'}</td>
                             <td style={{ padding: '10px 14px' }}>{eq.question?.difficultyLabel}</td>
-                            <td style={{ padding: '10px 14px', fontWeight: 700, color: '#fb923c' }}>{eq.question?.correctLetters}</td>
+                            <td style={{ padding: '10px 14px', fontWeight: 700, color: '#4a9dec' }}>{eq.question?.correctLetters}</td>
                             <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                               <button
                                 type="button"
@@ -320,7 +320,7 @@ export default function CertExamBuilderPage() {
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640, textAlign: 'left', fontSize: 14 }}>
-                  <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+                  <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
                     <tr>
                       <th style={{ padding: '10px 14px', width: 55 }}>STT</th>
                       <th style={{ padding: '10px 14px' }}>Tên bài thực hành</th>
@@ -393,7 +393,7 @@ export default function CertExamBuilderPage() {
                   return (
                     <label
                       key={q.id}
-                      style={{ display: 'flex', gap: 10, padding: '10px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', background: checked ? '#fff7ed' : '#fff' }}
+                      style={{ display: 'flex', gap: 10, padding: '10px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', background: checked ? '#f0f7ff' : '#fff' }}
                     >
                       <input
                         type="checkbox"

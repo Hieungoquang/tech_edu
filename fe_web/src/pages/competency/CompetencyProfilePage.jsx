@@ -22,7 +22,7 @@ ChartJS.register(RadialLinearScale, CategoryScale, LinearScale, PointElement, Li
 const LEVEL_META = {
   NOT_ASSESSED: { label: 'Chưa đánh giá', badge: 'lp-badge-slate', color: '#94a3b8' },
   NEEDS_IMPROVEMENT: { label: 'Cần cải thiện', badge: 'lp-badge-amber', color: '#dc2626' },
-  BASIC: { label: 'Cơ bản', badge: 'lp-badge-orange', color: '#f97316' },
+  BASIC: { label: 'Cơ bản', badge: 'lp-badge-orange', color: '#2b84d8' },
   INTERMEDIATE: { label: 'Trung bình khá', badge: 'lp-badge-blue', color: '#2563eb' },
   PROFICIENT: { label: 'Thành thạo', badge: 'lp-badge-green', color: '#16a34a' },
   EXCELLENT: { label: 'Xuất sắc', badge: 'lp-badge-green', color: '#15803d' },
@@ -111,9 +111,9 @@ export default function CompetencyProfilePage() {
       {
         label: 'Điểm năng lực (Thang 10)',
         data: assessedSkills.map((s) => Number(s.score)),
-        backgroundColor: 'rgba(249, 115, 22, 0.18)',
-        borderColor: '#f97316',
-        pointBackgroundColor: '#f97316',
+        backgroundColor: 'rgba(43, 132, 216, 0.18)',
+        borderColor: '#2b84d8',
+        pointBackgroundColor: '#2b84d8',
         borderWidth: 2,
       },
     ],
@@ -125,8 +125,8 @@ export default function CompetencyProfilePage() {
       {
         label: 'Lịch sử tiến bộ',
         data: history.map((h) => Number(h.score)),
-        borderColor: '#f97316',
-        backgroundColor: 'rgba(249, 115, 22, 0.12)',
+        borderColor: '#2b84d8',
+        backgroundColor: 'rgba(43, 132, 216, 0.12)',
         tension: 0.25,
         fill: true,
       },
@@ -175,7 +175,7 @@ export default function CompetencyProfilePage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
           <div className="lp-card" style={{ marginBottom: 0 }}>
             <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Điểm năng lực tổng thể</div>
-            <div style={{ fontSize: 28, fontWeight: 800, color: '#f97316', marginTop: 4 }}>
+            <div style={{ fontSize: 28, fontWeight: 800, color: '#2b84d8', marginTop: 4 }}>
               {profile.overallScore != null ? `${Number(profile.overallScore).toFixed(2)} / 10` : 'Chưa đánh giá'}
             </div>
           </div>
@@ -269,7 +269,7 @@ export default function CompetencyProfilePage() {
                   </div>
                 ) : (
                   <div style={{ display: 'grid', gap: 10 }}>
-                    <div style={{ padding: 12, borderRadius: 10, background: '#fffaf5', border: '1px solid #fed7aa', fontSize: 13.5 }}>
+                    <div style={{ padding: 12, borderRadius: 10, background: '#fffaf5', border: '1px solid #bae0fd', fontSize: 13.5 }}>
                       {insight.summaryText}
                     </div>
                     {(insight.strengths || []).length > 0 && (
@@ -360,7 +360,7 @@ export default function CompetencyProfilePage() {
                               <div style={{ fontWeight: 600, fontSize: 13 }}>{ev.sourceTitle}</div>
                               <div style={{ fontSize: 11.5, color: '#64748b' }}>{ev.sourceType}</div>
                             </div>
-                            <strong style={{ color: '#f97316' }}>{ev.normalizedScore}/10</strong>
+                            <strong style={{ color: '#2b84d8' }}>{ev.normalizedScore}/10</strong>
                           </div>
                         ))}
                       </div>

@@ -123,7 +123,7 @@ export default function AdminMockExamsPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 20 }}>
         <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fb923c' }}>{stats.totalExams}</div>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#4a9dec' }}>{stats.totalExams}</div>
           <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Tổng bộ đề thi</div>
         </div>
         <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
@@ -177,7 +177,7 @@ export default function AdminMockExamsPage() {
                       <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{ex.type} · Tạo bởi {ex.createdBy}</div>
                     </td>
                     <td style={{ padding: '10px 8px' }}>{ex.category}</td>
-                    <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#fb923c' }}>{ex.totalQuestions ?? 0}</td>
+                    <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#4a9dec' }}>{ex.totalQuestions ?? 0}</td>
                     <td style={{ padding: '10px 8px', textAlign: 'center' }}>{ex.durationMinutes} phút</td>
                     <td style={{ padding: '10px 8px' }}>
                       <span

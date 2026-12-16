@@ -116,7 +116,7 @@ export default function AssessmentResultPage() {
     <MainLayout>
       <div className="ca-container" style={{ maxWidth: 1020 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
-          <Link to="/assessments" style={{ color: '#f97316', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/assessments" style={{ color: '#2b84d8', fontWeight: 600, textDecoration: 'none' }}>
             &larr; Quay về danh sách bài đánh giá
           </Link>
           <div style={{ display: 'flex', gap: 10 }}>
@@ -179,9 +179,9 @@ export default function AssessmentResultPage() {
                     </span>
                   </div>
                 )}
-                <div className="ca-kpi-card" style={{ background: '#fff7ed', padding: 14, borderRadius: 12, border: '1px solid #fed7aa' }}>
+                <div className="ca-kpi-card" style={{ background: '#f0f7ff', padding: 14, borderRadius: 12, border: '1px solid #bae0fd' }}>
                   <span className="ca-kpi-label">Điểm TB tham khảo</span>
-                  <span className="ca-kpi-value" style={{ color: '#ea580c' }}>
+                  <span className="ca-kpi-value" style={{ color: '#1d6fb8' }}>
                     {computedRefAvg.toFixed(2)} / 10
                   </span>
                 </div>
@@ -262,7 +262,7 @@ export default function AssessmentResultPage() {
                           <span className="ca-badge ca-badge-blue" style={{ marginRight: 8 }}>{ps.subjectName || ps.subjectCode}</span>
                           <strong style={{ fontSize: 15 }}>{ps.title}</strong>
                         </div>
-                        <strong style={{ color: '#f97316', fontSize: 15 }}>
+                        <strong style={{ color: '#2b84d8', fontSize: 15 }}>
                           {Number(ps.scaledScore || 0).toFixed(2)} / {Number(ps.examScore || 10).toFixed(2)} đ
                         </strong>
                       </div>
@@ -274,8 +274,8 @@ export default function AssessmentResultPage() {
                         <div style={{ display: 'grid', gap: 8 }}>
                           {ps.results.map((r) => {
                             const st = r.status || (r.passed ? 'PASSED' : 'FAILED');
-                            const bg = st === 'PASSED' ? '#f0fdf4' : st === 'PARTIAL' ? '#fff7ed' : st === 'NEEDS_REVIEW' ? '#eff6ff' : '#fef2f2';
-                            const col = st === 'PASSED' ? '#15803d' : st === 'PARTIAL' ? '#c2410c' : st === 'NEEDS_REVIEW' ? '#1d4ed8' : '#b91c1c';
+                            const bg = st === 'PASSED' ? '#f0fdf4' : st === 'PARTIAL' ? '#f0f7ff' : st === 'NEEDS_REVIEW' ? '#eff6ff' : '#fef2f2';
+                            const col = st === 'PASSED' ? '#15803d' : st === 'PARTIAL' ? '#165996' : st === 'NEEDS_REVIEW' ? '#1d4ed8' : '#b91c1c';
                             return (
                               <div key={r.id} style={{ padding: '10px 12px', borderRadius: 8, background: bg, fontSize: 13 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: col }}>
@@ -288,7 +288,7 @@ export default function AssessmentResultPage() {
                                 </div>
                                 {r.feedback && <div style={{ color: '#334155', marginTop: 3 }}>{r.feedback}</div>}
                                 {r.remediationGuide && (
-                                  <div style={{ marginTop: 5, padding: '6px 8px', borderRadius: 6, background: '#fff', color: '#9a3412', border: '1px solid #fed7aa' }}>
+                                  <div style={{ marginTop: 5, padding: '6px 8px', borderRadius: 6, background: '#fff', color: '#134878', border: '1px solid #bae0fd' }}>
                                     <b><i className="fa-solid fa-book-open" /> Hướng dẫn khắc phục:</b> {r.remediationGuide}
                                   </div>
                                 )}
@@ -355,9 +355,9 @@ export default function AssessmentResultPage() {
 
             {/* AI Competency Analysis (LLM + RAG) */}
             {att.allowAiAnalysis && (
-              <div className="ca-panel" style={{ borderColor: '#fed7aa', background: 'linear-gradient(180deg, #fff7ed 0%, #ffffff 100%)' }}>
+              <div className="ca-panel" style={{ borderColor: '#bae0fd', background: 'linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-                  <h3 style={{ margin: 0, color: '#c2410c', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <h3 style={{ margin: 0, color: '#165996', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <i className="fa-solid fa-wand-magic-sparkles" /> AI phân tích năng lực (LLM + RAG)
                   </h3>
                   <button type="button" className="btn btn-primary btn-sm" disabled={aiLoading} onClick={() => triggerAi(Boolean(aiAnalysis))}>
@@ -372,8 +372,8 @@ export default function AssessmentResultPage() {
                   </p>
                 ) : (
                   <div style={{ display: 'grid', gap: 16 }}>
-                    <div style={{ padding: 14, background: '#fff', borderRadius: 12, border: '1px solid #fed7aa' }}>
-                      <div style={{ fontWeight: 700, fontSize: 13, color: '#ea580c', marginBottom: 4 }}>Nhận xét tổng quan</div>
+                    <div style={{ padding: 14, background: '#fff', borderRadius: 12, border: '1px solid #bae0fd' }}>
+                      <div style={{ fontWeight: 700, fontSize: 13, color: '#1d6fb8', marginBottom: 4 }}>Nhận xét tổng quan</div>
                       <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6 }}>{aiAnalysis.overallFeedback}</p>
                     </div>
 
@@ -430,7 +430,7 @@ export default function AssessmentResultPage() {
                     {(aiAnalysis.studyPlan || []).length > 0 && (
                       <div style={{ padding: 14, background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0' }}>
                         <div style={{ fontWeight: 700, marginBottom: 8 }}>
-                          <i className="fa-solid fa-route" style={{ color: '#f97316' }} /> Lộ trình ôn tập cá nhân hóa
+                          <i className="fa-solid fa-route" style={{ color: '#2b84d8' }} /> Lộ trình ôn tập cá nhân hóa
                         </div>
                         <div style={{ display: 'grid', gap: 8 }}>
                           {aiAnalysis.studyPlan.map((sp, i) => (
@@ -466,7 +466,7 @@ export default function AssessmentResultPage() {
                     </thead>
                     <tbody>
                       {data.previousAttempts.map((p, idx) => (
-                        <tr key={p.attemptId} style={{ background: p.isCurrent ? '#fff7ed' : undefined }}>
+                        <tr key={p.attemptId} style={{ background: p.isCurrent ? '#f0f7ff' : undefined }}>
                           <td>
                             <Link to={`/assessments/result/${p.attemptId}`} style={{ fontWeight: 700, color: '#0f172a' }}>
                               Lần #{data.previousAttempts.length - idx} {p.isCurrent ? '(Hiện tại)' : ''}
@@ -554,8 +554,8 @@ export default function AssessmentResultPage() {
                 style={{
                   marginTop: 18,
                   padding: '20px 24px',
-                  background: '#fff7ed',
-                  border: '1.5px solid #fdba74',
+                  background: '#f0f7ff',
+                  border: '1.5px solid #7cc4fa',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',

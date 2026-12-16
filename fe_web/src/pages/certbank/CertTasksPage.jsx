@@ -224,7 +224,7 @@ export default function CertTasksPage() {
       {/* Tasks Table */}
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 780, textAlign: 'left', fontSize: 14 }}>
-          <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+          <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
             <tr>
               <th style={{ padding: '12px 16px' }}>Bài thực hành</th>
               <th style={{ padding: '12px 14px' }}>Tệp đính kèm</th>
@@ -250,7 +250,7 @@ export default function CertTasksPage() {
                       <div>
                         <a
                           href={`/api/web/certbank/download/file?path=${encodeURIComponent(t.instructionFile)}&name=${encodeURIComponent(t.instructionFileName || 'de-bai')}`}
-                          style={{ color: '#fb923c', textDecoration: 'none' }}
+                          style={{ color: '#4a9dec', textDecoration: 'none' }}
                         >
                           <i className="fa-solid fa-file-lines" /> {t.instructionFileName || 'File đề bài'}
                         </a>
@@ -275,7 +275,7 @@ export default function CertTasksPage() {
                   <td style={{ padding: '12px 14px' }}>
                     <Link
                       to={`/certbank/practical-tasks/${t.id}/criteria`}
-                      style={{ color: '#fb923c', fontWeight: 700, textDecoration: 'none' }}
+                      style={{ color: '#4a9dec', fontWeight: 700, textDecoration: 'none' }}
                     >
                       <i className="fa-solid fa-list-check" /> {t.criteriaCount || 0} tiêu chí ({t.criteriaTotal || 0} đ)
                     </Link>
@@ -374,7 +374,7 @@ export default function CertTasksPage() {
                 <div>
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                     File đề bài (.pdf/.docx)
-                    {editingTask?.instructionFileName && <span style={{ color: '#fb923c', fontWeight: 400 }}> ({editingTask.instructionFileName})</span>}
+                    {editingTask?.instructionFileName && <span style={{ color: '#4a9dec', fontWeight: 400 }}> ({editingTask.instructionFileName})</span>}
                   </label>
                   <input type="file" accept=".pdf,.docx,.txt" onChange={(e) => setInstructionFile(e.target.files?.[0] || null)} />
                 </div>

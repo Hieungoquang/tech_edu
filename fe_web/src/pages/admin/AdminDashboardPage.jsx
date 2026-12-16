@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
       {
         label: 'Số khóa học',
         data: Object.values(categoryCounts),
-        backgroundColor: '#F58B35',
+        backgroundColor: '#2B84D8',
         borderRadius: 6,
         maxBarThickness: 38,
       },
@@ -94,7 +94,7 @@ export default function AdminDashboardPage() {
           roleDistribution.INSTRUCTOR || 0,
           roleDistribution.ADMIN || 0,
         ],
-        backgroundColor: ['#F58B35', '#2563EB', '#172B3A'],
+        backgroundColor: ['#2B84D8', '#2563EB', '#172B3A'],
         borderWidth: 0,
       },
     ],
@@ -124,7 +124,7 @@ export default function AdminDashboardPage() {
               <i className="fa-solid fa-chart-line" style={{ marginRight: 6 }} />
               Báo cáo chi tiết
             </Link>
-            <Link to="/admin/courses/moderation" className="btn btn-sm btn-primary" style={{ background: '#F58B35', borderColor: '#F58B35' }}>
+            <Link to="/admin/courses/moderation" className="btn btn-sm btn-primary" style={{ background: '#2B84D8', borderColor: '#2B84D8' }}>
               <i className="fa-solid fa-clipboard-check" style={{ marginRight: 6 }} />
               Kiểm duyệt ({kpis.pendingModerationCount ?? 0})
             </Link>
@@ -220,7 +220,7 @@ export default function AdminDashboardPage() {
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 600 }}>
-                      <i className={`fa-solid ${item.icon}`} style={{ color: '#F58B35', width: 18, textAlign: 'center' }} />
+                      <i className={`fa-solid ${item.icon}`} style={{ color: '#2B84D8', width: 18, textAlign: 'center' }} />
                       {item.label}
                     </span>
                     <StatusBadge tone={item.count > 0 && idx < 3 ? 'warning' : 'neutral'}>{item.count}</StatusBadge>
@@ -265,7 +265,7 @@ export default function AdminDashboardPage() {
 
           {/* Charts Row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20, marginBottom: 22 }}>
-            <ChartCard title="Phân bố khóa học theo danh mục" icon="fa-chart-column" iconColor="#F58B35">
+            <ChartCard title="Phân bố khóa học theo danh mục" icon="fa-chart-column" iconColor="#2B84D8">
               <div style={{ height: 220 }}>
                 {Object.keys(categoryCounts).length > 0 ? (
                   <Bar
@@ -349,7 +349,7 @@ export default function AdminDashboardPage() {
                 title="Thành viên mới"
                 icon="fa-user-plus"
                 iconColor="#16A34A"
-                action={<Link to="/admin/accounts" style={{ fontSize: 12.5, fontWeight: 600, color: '#F58B35', textDecoration: 'none' }}>Xem tất cả</Link>}
+                action={<Link to="/admin/accounts" style={{ fontSize: 12.5, fontWeight: 600, color: '#2B84D8', textDecoration: 'none' }}>Xem tất cả</Link>}
               >
                 {recentUsers.length === 0 ? (
                   <EmptyState icon="fa-users" title="Chưa có thành viên mới" />

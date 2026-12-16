@@ -17,10 +17,10 @@ const TRACK_VISUAL = {
   },
   java: {
     icon: 'fa-brands fa-java',
-    color: '#EA580C',
-    bg: '#FFF4EB',
-    border: '#FCD5B5',
-    accent: '#F58B35',
+    color: '#1D6FB8',
+    bg: '#F0F7FF',
+    border: '#BAE0FD',
+    accent: '#2B84D8',
   },
 };
 
@@ -79,7 +79,7 @@ export default function CodingPracticeListPage() {
                 </span>
               )}
               {(isAdmin || isInstructor) && (
-                <Link to="/coding-practice/manage" className="btn btn-primary btn-sm" style={{ background: '#F58B35', borderColor: '#F58B35' }}>
+                <Link to="/coding-practice/manage" className="btn btn-primary btn-sm" style={{ background: '#2B84D8', borderColor: '#2B84D8' }}>
                   <i className="fa-solid fa-sliders" style={{ marginRight: 6 }} />
                   Quản lý bài tập
                 </Link>
@@ -173,8 +173,8 @@ export default function CodingPracticeListPage() {
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 8,
-                          background: '#F58B35',
-                          borderColor: '#F58B35',
+                          background: '#2B84D8',
+                          borderColor: '#2B84D8',
                           fontWeight: 700,
                         }}
                       >

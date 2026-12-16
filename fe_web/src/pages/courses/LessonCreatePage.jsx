@@ -90,7 +90,7 @@ export default function LessonCreatePage() {
             <div style={{ fontSize: 13, fontWeight: 600, color: '#527a9a' }}>
               <Link to={backUrl} style={{ color: '#527a9a', textDecoration: 'none' }}>Khóa học</Link>
               <span style={{ margin: '0 6px' }}>/</span>
-              <span style={{ color: '#fb923c' }}>{isEditMode ? 'Chỉnh sửa bài giảng' : 'Thêm bài giảng'}</span>
+              <span style={{ color: '#4a9dec' }}>{isEditMode ? 'Chỉnh sửa bài giảng' : 'Thêm bài giảng'}</span>
             </div>
             <Link to={backUrl} className="btn btn-outline btn-sm">
               <i className="fa-solid fa-arrow-left" /> Quay lại

@@ -75,7 +75,7 @@ export default function AdminSettingsPage() {
           {/* General */}
           <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 style={{ margin: 0, color: '#111111' }}>
-              <i className="fa-solid fa-sliders" style={{ color: '#fb923c', marginRight: 8 }} />
+              <i className="fa-solid fa-sliders" style={{ color: '#4a9dec', marginRight: 8 }} />
               Thông tin Nền tảng & Giao diện
             </h3>
             <div>
@@ -115,7 +115,7 @@ export default function AdminSettingsPage() {
           {/* SMTP */}
           <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 style={{ margin: 0, color: '#111111' }}>
-              <i className="fa-solid fa-envelope-circle-check" style={{ color: '#fb923c', marginRight: 8 }} />
+              <i className="fa-solid fa-envelope-circle-check" style={{ color: '#4a9dec', marginRight: 8 }} />
               Cấu hình Máy chủ Email (SMTP)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>

@@ -24,8 +24,8 @@ const LANG_CONFIG = {
     otherCode: 'python',
     otherLabel: 'Chuyển sang Python',
     icon: 'fa-brands fa-java',
-    color: '#EA580C',
-    bg: '#FFF4EB',
+    color: '#1D6FB8',
+    bg: '#F0F7FF',
   },
 };
 
@@ -119,7 +119,7 @@ export default function CodingLanguageTrackPage() {
                   {cfg.otherLabel}
                 </Link>
                 {(isAdmin || isInstructor) && (
-                  <Link to="/coding-practice/manage" className="btn btn-sm btn-primary" style={{ background: '#F58B35', borderColor: '#F58B35' }}>
+                  <Link to="/coding-practice/manage" className="btn btn-sm btn-primary" style={{ background: '#2B84D8', borderColor: '#2B84D8' }}>
                     <i className="fa-solid fa-sliders" style={{ marginRight: 6 }} />
                     Quản lý bài tập
                   </Link>
@@ -154,7 +154,7 @@ export default function CodingLanguageTrackPage() {
               {/* Left Column (~25%): Topics & Topic Progress */}
               <div className="td-card">
                 <div className="td-card-header">
-                  <h3><i className="fa-solid fa-layer-group" style={{ color: '#F58B35' }} /> Chủ đề kiến thức</h3>
+                  <h3><i className="fa-solid fa-layer-group" style={{ color: '#2B84D8' }} /> Chủ đề kiến thức</h3>
                 </div>
                 <div style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <button
@@ -164,9 +164,9 @@ export default function CodingLanguageTrackPage() {
                       textAlign: 'left',
                       padding: '10px 12px',
                       borderRadius: 9,
-                      border: !selectedTopicId ? '1px solid #F58B35' : '1px solid transparent',
-                      background: !selectedTopicId ? '#FFF4EB' : 'transparent',
-                      color: !selectedTopicId ? '#E0751F' : '#172B3A',
+                      border: !selectedTopicId ? '1px solid #2B84D8' : '1px solid transparent',
+                      background: !selectedTopicId ? '#F0F7FF' : 'transparent',
+                      color: !selectedTopicId ? '#1D6FB8' : '#172B3A',
                       fontWeight: 700,
                       fontSize: 13.5,
                       cursor: 'pointer',
@@ -189,13 +189,13 @@ export default function CodingLanguageTrackPage() {
                           textAlign: 'left',
                           padding: '10px 12px',
                           borderRadius: 9,
-                          border: active ? '1px solid #F58B35' : '1px solid #F1F5F9',
-                          background: active ? '#FFF4EB' : '#FFFFFF',
+                          border: active ? '1px solid #2B84D8' : '1px solid #F1F5F9',
+                          background: active ? '#F0F7FF' : '#FFFFFF',
                           cursor: 'pointer',
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                          <span style={{ fontWeight: 700, fontSize: 13, color: active ? '#E0751F' : '#172B3A' }}>
+                          <span style={{ fontWeight: 700, fontSize: 13, color: active ? '#1D6FB8' : '#172B3A' }}>
                             {idx + 1}. {t.name}
                           </span>
                           <span style={{ fontSize: 11.5, fontWeight: 700, color: '#64748B' }}>
@@ -203,7 +203,7 @@ export default function CodingLanguageTrackPage() {
                           </span>
                         </div>
                         <div style={{ height: 5, borderRadius: 999, background: '#E2E8F0', overflow: 'hidden' }}>
-                          <div style={{ width: `${t.completionRate ?? 0}%`, height: '100%', background: '#F58B35', borderRadius: 999 }} />
+                          <div style={{ width: `${t.completionRate ?? 0}%`, height: '100%', background: '#2B84D8', borderRadius: 999 }} />
                         </div>
                       </button>
                     );
@@ -215,7 +215,7 @@ export default function CodingLanguageTrackPage() {
               <div className="td-card">
                 <div className="td-card-header">
                   <h3>
-                    <i className="fa-solid fa-list-check" style={{ color: '#F58B35' }} />
+                    <i className="fa-solid fa-list-check" style={{ color: '#2B84D8' }} />
                     {activeTopic ? activeTopic.name : `Tất cả bài tập ${cfg.code === 'python' ? 'Python' : 'Java'}`}
                   </h3>
                   <span style={{ fontSize: 13, fontWeight: 600, color: '#64748B' }}>{problems.length} bài tập</span>
@@ -271,14 +271,14 @@ export default function CodingLanguageTrackPage() {
                               <td style={{ textAlign: 'center', whiteSpace: 'nowrap', padding: '14px 12px' }}>
                                 <StatusBadge tone={diffTone}>{p.difficultyLabel}</StatusBadge>
                               </td>
-                              <td style={{ textAlign: 'center', whiteSpace: 'nowrap', padding: '14px 12px', fontWeight: 700, color: hasScore ? '#F58B35' : '#64748B' }}>
+                              <td style={{ textAlign: 'center', whiteSpace: 'nowrap', padding: '14px 12px', fontWeight: 700, color: hasScore ? '#2B84D8' : '#64748B' }}>
                                 {hasScore ? `${formatScore10(p.bestScore)}/10` : '—/10'}
                               </td>
                               <td style={{ textAlign: 'right', whiteSpace: 'nowrap', padding: '14px 0 14px 12px' }}>
                                 <Link
                                   to={`/coding/${cfg.code}/problem/${p.id}`}
                                   className={`btn btn-sm ${st === 'SOLVED' ? 'btn-outline' : 'btn-primary'}`}
-                                  style={st !== 'SOLVED' ? { background: '#F58B35', borderColor: '#F58B35' } : undefined}
+                                  style={st !== 'SOLVED' ? { background: '#2B84D8', borderColor: '#2B84D8' } : undefined}
                                 >
                                   {st === 'SOLVED' ? 'Làm lại' : 'Giải bài'}
                                 </Link>

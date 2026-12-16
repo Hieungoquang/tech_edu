@@ -137,7 +137,7 @@ export default function AdminDocumentsPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14, marginBottom: 20 }}>
         {[
-          { label: 'Tổng mục hiện tại', value: stats.totalDocuments, color: '#fb923c' },
+          { label: 'Tổng mục hiện tại', value: stats.totalDocuments, color: '#4a9dec' },
           { label: 'Công khai (PUBLIC)', value: stats.publicCount, color: '#16a34a' },
           { label: 'Riêng tư (PRIVATE)', value: stats.privateCount, color: '#d97706' },
           { label: 'Đang chia sẻ', value: stats.sharedCount, color: '#6366f1' },
@@ -156,7 +156,7 @@ export default function AdminDocumentsPage() {
             <button
               type="button"
               onClick={() => setFolderId(null)}
-              style={{ background: 'none', border: 'none', color: '#fb923c', cursor: 'pointer', fontWeight: 700, padding: 0 }}
+              style={{ background: 'none', border: 'none', color: '#4a9dec', cursor: 'pointer', fontWeight: 700, padding: 0 }}
             >
               <i className="fa-solid fa-hard-drive" /> Thư mục gốc
             </button>
@@ -166,7 +166,7 @@ export default function AdminDocumentsPage() {
                 <button
                   type="button"
                   onClick={() => setFolderId(b.id)}
-                  style={{ background: 'none', border: 'none', color: '#fb923c', cursor: 'pointer', fontWeight: 700, padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: '#4a9dec', cursor: 'pointer', fontWeight: 700, padding: 0 }}
                 >
                   {b.title}
                 </button>
@@ -208,14 +208,14 @@ export default function AdminDocumentsPage() {
                         <button
                           type="button"
                           onClick={() => setFolderId(d.id)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: '#fb923c', padding: 0 }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: '#4a9dec', padding: 0 }}
                         >
                           <i className="fa-solid fa-folder" style={{ color: '#f59e0b', fontSize: '1.1rem' }} />
                           {d.title}
                         </button>
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <i className="fa-solid fa-file-lines" style={{ color: '#fb923c', fontSize: '1.05rem' }} />
+                          <i className="fa-solid fa-file-lines" style={{ color: '#4a9dec', fontSize: '1.05rem' }} />
                           <div>
                             <div style={{ fontWeight: 700, color: '#111111' }}>{d.title}</div>
                             <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{d.fileName}</div>

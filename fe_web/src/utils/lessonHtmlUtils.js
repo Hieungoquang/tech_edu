@@ -5,14 +5,14 @@ export const FALLBACK_IMAGE_SVG =
   'data:image/svg+xml;charset=UTF-8,' +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220">
-      <rect width="480" height="220" rx="14" fill="#fff7ed" stroke="#fed7aa" stroke-width="2"/>
-      <g transform="translate(212,56)" fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="480" height="220" rx="14" fill="#f0f7ff" stroke="#bae0fd" stroke-width="2"/>
+      <g transform="translate(212,56)" fill="none" stroke="#4a9dec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <rect x="4" y="4" width="48" height="40" rx="6"/>
-        <circle cx="18" cy="18" r="4" fill="#fb923c"/>
+        <circle cx="18" cy="18" r="4" fill="#4a9dec"/>
         <path d="M4 34 L18 22 L30 32 L38 24 L52 36"/>
       </g>
-      <text x="240" y="132" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#111111">Không thể tải hình ảnh</text>
-      <text x="240" y="154" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" fill="#78716c">Kiểm tra lại đường dẫn hoặc tải ảnh lên máy chủ</text>
+      <text x="240" y="132" text-anchor="middle" font-family="Lexend,Arial,sans-serif" font-size="14" font-weight="700" fill="#111111">Không thể tải hình ảnh</text>
+      <text x="240" y="154" text-anchor="middle" font-family="Lexend,Arial,sans-serif" font-size="12" fill="#78716c">Kiểm tra lại đường dẫn hoặc tải ảnh lên máy chủ</text>
     </svg>`
   );
 

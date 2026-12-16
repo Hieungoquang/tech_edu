@@ -23,9 +23,9 @@ function formatXpTime(iso) {
 
 const BADGE_CATEGORIES = [
   { id: 'all', label: 'Tất cả', icon: null, color: null },
-  { id: 'Học tập', label: 'Học tập', icon: 'fa-solid fa-book-open', color: '#fb923c' },
+  { id: 'Học tập', label: 'Học tập', icon: 'fa-solid fa-book-open', color: '#4a9dec' },
   { id: 'Thi thử', label: 'Thi thử', icon: 'fa-solid fa-file-pen', color: '#7c3aed' },
-  { id: 'Streak', label: 'Streak', icon: 'fa-solid fa-fire', color: '#ea580c' },
+  { id: 'Streak', label: 'Streak', icon: 'fa-solid fa-fire', color: '#1d6fb8' },
   { id: 'Cộng đồng', label: 'Cộng đồng', icon: 'fa-solid fa-comments', color: '#059669' },
   { id: 'Khám phá', label: 'Khám phá', icon: 'fa-solid fa-compass', color: '#0891b2' },
 ];
@@ -157,7 +157,7 @@ export default function AchievementsPage() {
 
   return (
     <MainLayout>
-      <div style={{ paddingTop: 24, paddingBottom: 64, background: '#fff7ed', minHeight: 'calc(100vh - 80px)' }}>
+      <div style={{ paddingTop: 24, paddingBottom: 64, background: '#f0f7ff', minHeight: 'calc(100vh - 80px)' }}>
         <div className="container">
           {loading ? (
             <div style={{ padding: '64px 20px', textAlign: 'center', color: 'var(--muted)' }}>
@@ -194,9 +194,9 @@ export default function AchievementsPage() {
                         gap: 8,
                         padding: '5px 12px',
                         borderRadius: 999,
-                        background: '#fff7ed',
+                        background: '#f0f7ff',
                         border: '1px solid #e5e7eb',
-                        color: '#fb923c',
+                        color: '#4a9dec',
                         fontSize: 11.5,
                         fontWeight: 800,
                         letterSpacing: '0.06em',
@@ -210,15 +210,15 @@ export default function AchievementsPage() {
                       <i className="fa-solid fa-medal" style={{ color: '#f59e0b', marginRight: 10 }} />
                       Tiến Độ, Huy Hiệu &amp; Bảng Xếp Hạng
                     </h1>
-                    <p style={{ fontSize: 14.5, color: '#f97316', margin: '0 0 22px', lineHeight: 1.55 }}>
+                    <p style={{ fontSize: 14.5, color: '#2b84d8', margin: '0 0 22px', lineHeight: 1.55 }}>
                       Theo dõi tiến độ khóa học, chinh phục cột mốc học tập, mở khóa huy hiệu danh giá và đua top XP cùng cộng đồng TechEdu.
                     </p>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12 }}>
                       {[
                         { icon: 'fa-solid fa-bolt', color: '#f59e0b', val: totalXp, label: 'Tổng XP' },
-                        { icon: 'fa-solid fa-medal', color: '#fb923c', val: `${earnedCount}/${totalBadges}`, label: 'Huy hiệu' },
-                        { icon: 'fa-solid fa-fire', color: '#ea580c', val: streak, label: 'Ngày streak' },
+                        { icon: 'fa-solid fa-medal', color: '#4a9dec', val: `${earnedCount}/${totalBadges}`, label: 'Huy hiệu' },
+                        { icon: 'fa-solid fa-fire', color: '#1d6fb8', val: streak, label: 'Ngày streak' },
                         { icon: 'fa-solid fa-trophy', color: '#d97706', val: myRank > 0 ? `#${myRank}` : '—', label: 'Hạng hiện tại' },
                       ].map((kpi, i) => (
                         <div
@@ -241,7 +241,7 @@ export default function AchievementsPage() {
                               display: 'grid',
                               placeItems: 'center',
                               fontSize: 18,
-                              background: '#ffedd5',
+                              background: '#e0effe',
                               color: kpi.color,
                               flexShrink: 0,
                             }}
@@ -250,7 +250,7 @@ export default function AchievementsPage() {
                           </div>
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 19, fontWeight: 900, color: '#111111', lineHeight: 1.15 }}>{kpi.val}</div>
-                            <div style={{ fontSize: 11.5, color: '#f97316', fontWeight: 600, marginTop: 2 }}>{kpi.label}</div>
+                            <div style={{ fontSize: 11.5, color: '#2b84d8', fontWeight: 600, marginTop: 2 }}>{kpi.label}</div>
                           </div>
                         </div>
                       ))}
@@ -277,8 +277,8 @@ export default function AchievementsPage() {
                               width: 52,
                               height: 52,
                               borderRadius: 16,
-                              background: '#fff7ed',
-                              border: '1px solid #fdba74',
+                              background: '#f0f7ff',
+                              border: '1px solid #7cc4fa',
                               display: 'grid',
                               placeItems: 'center',
                               fontSize: 22,
@@ -289,7 +289,7 @@ export default function AchievementsPage() {
                             {level}
                           </div>
                           <div>
-                            <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#f97316' }}>
+                            <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#2b84d8' }}>
                               Cấp độ hiện tại
                             </div>
                             <div style={{ fontSize: 24, fontWeight: 900, color: '#111111', lineHeight: 1.1 }}>
@@ -298,23 +298,23 @@ export default function AchievementsPage() {
                           </div>
                         </div>
                         <div style={{ textAlign: 'right', background: '#ffffff', padding: '6px 12px', borderRadius: 10, border: '1px solid #e5e7eb' }}>
-                          <span style={{ display: 'block', fontSize: 10.5, color: '#f97316' }}>Cấp tiếp theo</span>
-                          <strong style={{ fontSize: 15, color: '#fb923c', fontWeight: 800 }}>Lv. {level + 1}</strong>
+                          <span style={{ display: 'block', fontSize: 10.5, color: '#2b84d8' }}>Cấp tiếp theo</span>
+                          <strong style={{ fontSize: 15, color: '#4a9dec', fontWeight: 800 }}>Lv. {level + 1}</strong>
                         </div>
                       </div>
 
-                      <div style={{ height: 10, background: '#ffedd5', borderRadius: 999, overflow: 'hidden' }}>
+                      <div style={{ height: 10, background: '#e0effe', borderRadius: 999, overflow: 'hidden' }}>
                         <div
                           style={{
                             height: '100%',
                             width: `${Math.min(100, (levelProgress * 100) / 200)}%`,
-                            background: 'linear-gradient(90deg, #fdba74 0%, #fb923c 100%)',
+                            background: 'linear-gradient(90deg, #7cc4fa 0%, #4a9dec 100%)',
                             borderRadius: 999,
                             transition: 'width 0.5s ease',
                           }}
                         />
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: '#f97316', marginTop: 8, fontWeight: 600 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: '#2b84d8', marginTop: 8, fontWeight: 600 }}>
                         <span>
                           <i className="fa-solid fa-bolt" style={{ color: '#fbbf24' }} /> {levelProgress} / 200 XP
                         </span>
@@ -326,7 +326,7 @@ export default function AchievementsPage() {
                       style={{
                         marginTop: 16,
                         paddingTop: 14,
-                        borderTop: '1px solid #fed7aa',
+                        borderTop: '1px solid #bae0fd',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -335,12 +335,12 @@ export default function AchievementsPage() {
                       }}
                     >
                       <div style={{ fontSize: 12.5, color: '#111111' }}>
-                        <i className="fa-solid fa-fire" style={{ color: '#ea580c', marginRight: 5 }} />
-                        Chuỗi học tập: <strong style={{ color: '#ea580c' }}>{streak} ngày</strong>{' '}
+                        <i className="fa-solid fa-fire" style={{ color: '#1d6fb8', marginRight: 5 }} />
+                        Chuỗi học tập: <strong style={{ color: '#1d6fb8' }}>{streak} ngày</strong>{' '}
                         {streak >= 7 ? (
-                          <span style={{ color: '#fb923c', fontWeight: 700 }}>• Phong độ đỉnh cao!</span>
+                          <span style={{ color: '#4a9dec', fontWeight: 700 }}>• Phong độ đỉnh cao!</span>
                         ) : streak > 0 ? (
-                          <span style={{ color: '#f97316', fontWeight: 700 }}>• Tiếp tục duy trì nhé!</span>
+                          <span style={{ color: '#2b84d8', fontWeight: 700 }}>• Tiếp tục duy trì nhé!</span>
                         ) : (
                           <span style={{ color: '#527a9a', fontWeight: 600 }}>• Học ngay hôm nay!</span>
                         )}
@@ -401,7 +401,7 @@ export default function AchievementsPage() {
                           padding: '9px 16px',
                           borderRadius: 11,
                           border: active ? '1px solid #e5e7eb' : '1px solid transparent',
-                          background: active ? '#fff7ed' : 'transparent',
+                          background: active ? '#f0f7ff' : 'transparent',
                           color: active ? '#111111' : '#2b5b7c',
                           fontWeight: 700,
                           fontSize: 13.5,
@@ -419,7 +419,7 @@ export default function AchievementsPage() {
                               padding: '2px 7px',
                               borderRadius: 999,
                               background: active ? '#ffffff' : 'rgba(12,74,110,0.08)',
-                              color: active ? '#fb923c' : 'inherit',
+                              color: active ? '#4a9dec' : 'inherit',
                               fontWeight: 800,
                             }}
                           >
@@ -440,7 +440,7 @@ export default function AchievementsPage() {
                       style={{
                         height: '100%',
                         width: `${totalBadges > 0 ? Math.round((earnedCount * 100) / totalBadges) : 0}%`,
-                        background: 'linear-gradient(90deg, #fb923c, #fdba74)',
+                        background: 'linear-gradient(90deg, #4a9dec, #7cc4fa)',
                         borderRadius: 999,
                       }}
                     />
@@ -462,7 +462,7 @@ export default function AchievementsPage() {
                       marginBottom: 24,
                     }}
                   >
-                    <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#fb923c' }}>
+                    <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#4a9dec' }}>
                       <i className="fa-solid fa-chart-column" />
                     </div>
                     <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
@@ -520,7 +520,7 @@ export default function AchievementsPage() {
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                                 <div>
-                                  <div style={{ fontSize: 11, fontWeight: 700, color: '#fb923c', textTransform: 'uppercase' }}>
+                                  <div style={{ fontSize: 11, fontWeight: 700, color: '#4a9dec', textTransform: 'uppercase' }}>
                                     {cp.category || 'CNTT'} • {cp.level || 'Cơ bản'}
                                   </div>
                                   <h4 style={{ margin: '4px 0 0', fontSize: 15, fontWeight: 700, color: '#111111' }}>
@@ -531,7 +531,7 @@ export default function AchievementsPage() {
                                   style={{
                                     fontSize: 13,
                                     fontWeight: 800,
-                                    color: cp.percent >= 100 ? '#059669' : '#fb923c',
+                                    color: cp.percent >= 100 ? '#059669' : '#4a9dec',
                                     flexShrink: 0,
                                   }}
                                 >
@@ -543,7 +543,7 @@ export default function AchievementsPage() {
                                   style={{
                                     height: '100%',
                                     width: `${cp.percent}%`,
-                                    background: cp.percent >= 100 ? '#10b981' : '#fb923c',
+                                    background: cp.percent >= 100 ? '#10b981' : '#4a9dec',
                                     borderRadius: 99,
                                   }}
                                 />
@@ -674,7 +674,7 @@ export default function AchievementsPage() {
                           </div>
                         ) : (
                           <div style={{ padding: '28px 16px', textAlign: 'center' }}>
-                            <div style={{ fontSize: 32, marginBottom: 6, color: '#fb923c' }}>
+                            <div style={{ fontSize: 32, marginBottom: 6, color: '#4a9dec' }}>
                               <i className="fa-solid fa-chart-column" />
                             </div>
                             <h5 style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px' }}>Chưa có dữ liệu</h5>
@@ -816,7 +816,7 @@ export default function AchievementsPage() {
                                     className="badge"
                                     style={
                                       isPositive
-                                        ? { background: '#ffedd5', color: '#f97316', fontSize: 12, fontWeight: 700 }
+                                        ? { background: '#e0effe', color: '#2b84d8', fontSize: 12, fontWeight: 700 }
                                         : { background: '#fee2e2', color: '#b91c1c', fontSize: 12, fontWeight: 700 }
                                     }
                                   >
@@ -860,7 +860,7 @@ export default function AchievementsPage() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div style={{ width: 38, height: 38, borderRadius: 11, background: '#fff7ed', color: '#fb923c', display: 'grid', placeItems: 'center', fontSize: 17 }}>
+                        <div style={{ width: 38, height: 38, borderRadius: 11, background: '#f0f7ff', color: '#4a9dec', display: 'grid', placeItems: 'center', fontSize: 17 }}>
                           <i className="fa-solid fa-shield-halved" />
                         </div>
                         <div>
@@ -910,8 +910,8 @@ export default function AchievementsPage() {
                           style={{
                             padding: '6px 13px',
                             borderRadius: 999,
-                            border: `1px solid ${categoryFilter === cat.id ? '#fb923c' : '#e5e7eb'}`,
-                            background: '#fff7ed',
+                            border: `1px solid ${categoryFilter === cat.id ? '#4a9dec' : '#e5e7eb'}`,
+                            background: '#f0f7ff',
                             color: categoryFilter === cat.id ? '#111111' : '#2b5b7c',
                             fontSize: 12.5,
                             fontWeight: 700,
@@ -938,8 +938,8 @@ export default function AchievementsPage() {
                             <div
                               key={badge.code || idx}
                               style={{
-                                background: earned ? 'linear-gradient(180deg, #fff7ed 0%, #ffffff 55%)' : '#f8fbff',
-                                border: earned ? '1.5px solid #fb923c' : '1.5px dashed #94a3b8',
+                                background: earned ? 'linear-gradient(180deg, #f0f7ff 0%, #ffffff 55%)' : '#f8fbff',
+                                border: earned ? '1.5px solid #4a9dec' : '1.5px dashed #94a3b8',
                                 borderRadius: 16,
                                 padding: 16,
                                 display: 'flex',
@@ -964,7 +964,7 @@ export default function AchievementsPage() {
                                     opacity: earned ? 1 : 0.55,
                                   }}
                                 >
-                                  <span>{badge.icon || <i className="fa-solid fa-award" style={{ color: '#fb923c' }} />}</span>
+                                  <span>{badge.icon || <i className="fa-solid fa-award" style={{ color: '#4a9dec' }} />}</span>
                                 </div>
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                   <span style={{ display: 'inline-block', fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', color: '#527a9a', marginBottom: 3 }}>
@@ -983,8 +983,8 @@ export default function AchievementsPage() {
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: 4,
-                                    background: earned ? '#fff7ed' : '#edf6ff',
-                                    color: earned ? '#fb923c' : '#527a9a',
+                                    background: earned ? '#f0f7ff' : '#edf6ff',
+                                    color: earned ? '#4a9dec' : '#527a9a',
                                     border: '1px solid #e5e7eb',
                                     fontSize: 11.5,
                                     fontWeight: 800,
@@ -995,7 +995,7 @@ export default function AchievementsPage() {
                                   <i className="fa-solid fa-bolt" /> +{badge.xpReward} XP
                                 </span>
                                 {earned ? (
-                                  <span style={{ fontSize: 11.5, fontWeight: 800, color: '#fb923c', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                  <span style={{ fontSize: 11.5, fontWeight: 800, color: '#4a9dec', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                     <i className="fa-solid fa-circle-check" /> Đã mở khóa
                                   </span>
                                 ) : (
@@ -1041,8 +1041,8 @@ export default function AchievementsPage() {
                           {myRank > 0 && (
                             <span
                               style={{
-                                background: '#fff7ed',
-                                color: '#fb923c',
+                                background: '#f0f7ff',
+                                color: '#4a9dec',
                                 border: '1px solid #e5e7eb',
                                 fontSize: 12,
                                 fontWeight: 800,
@@ -1079,7 +1079,7 @@ export default function AchievementsPage() {
                                 {[
                                   { entry: leaderboard[1], medalIcon: 'fa-solid fa-medal', medalColor: '#64748b', isFirst: false, border: '#94a3b8' },
                                   { entry: leaderboard[0], medalIcon: 'fa-solid fa-crown', medalColor: '#f59e0b', isFirst: true, border: '#fbbf24' },
-                                  { entry: leaderboard[2], medalIcon: 'fa-solid fa-medal', medalColor: '#c2410c', isFirst: false, border: '#fed7aa' },
+                                  { entry: leaderboard[2], medalIcon: 'fa-solid fa-medal', medalColor: '#165996', isFirst: false, border: '#bae0fd' },
                                 ].map(({ entry, medalIcon, medalColor, isFirst, border }, i) => {
                                   const initial = (entry.fullName || 'U').charAt(0).toUpperCase();
                                   return (
@@ -1115,7 +1115,7 @@ export default function AchievementsPage() {
                                               width: '100%',
                                               height: '100%',
                                               borderRadius: '50%',
-                                              background: 'linear-gradient(135deg, #fb923c, #fdba74)',
+                                              background: 'linear-gradient(135deg, #4a9dec, #7cc4fa)',
                                               color: '#ffffff',
                                               fontWeight: 800,
                                               fontSize: 17,
@@ -1130,7 +1130,7 @@ export default function AchievementsPage() {
                                       <div style={{ fontSize: 13, fontWeight: 800, color: '#111111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 3 }}>
                                         {entry.fullName}
                                       </div>
-                                      <div style={{ fontSize: 12.5, fontWeight: 900, color: '#fb923c' }}>{entry.totalXp} XP</div>
+                                      <div style={{ fontSize: 12.5, fontWeight: 900, color: '#4a9dec' }}>{entry.totalXp} XP</div>
                                       <div style={{ fontSize: 11, color: '#527a9a', marginTop: 2 }}>
                                         Lv.{entry.level} • {entry.badgeCount}{' '}
                                         <i className="fa-solid fa-medal" style={{ color: '#f59e0b' }} />
@@ -1156,8 +1156,8 @@ export default function AchievementsPage() {
                                       gap: 12,
                                       padding: '11px 14px',
                                       borderRadius: 13,
-                                      background: isMe ? '#ffedd5' : '#f8fbff',
-                                      border: isMe ? '1.5px solid #fdba74' : '1px solid #e5e7eb',
+                                      background: isMe ? '#e0effe' : '#f8fbff',
+                                      border: isMe ? '1.5px solid #7cc4fa' : '1px solid #e5e7eb',
                                     }}
                                   >
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
@@ -1176,7 +1176,7 @@ export default function AchievementsPage() {
                                               : entry.rank === 2
                                               ? '#e5e7eb'
                                               : entry.rank === 3
-                                              ? '#ffedd5'
+                                              ? '#e0effe'
                                               : '#e2e8f0',
                                           color: '#111111',
                                           flexShrink: 0,
@@ -1187,7 +1187,7 @@ export default function AchievementsPage() {
                                         ) : entry.rank === 2 ? (
                                           <i className="fa-solid fa-medal" style={{ color: '#64748b' }} />
                                         ) : entry.rank === 3 ? (
-                                          <i className="fa-solid fa-medal" style={{ color: '#c2410c' }} />
+                                          <i className="fa-solid fa-medal" style={{ color: '#165996' }} />
                                         ) : (
                                           entry.rank
                                         )}
@@ -1205,7 +1205,7 @@ export default function AchievementsPage() {
                                             width: 38,
                                             height: 38,
                                             borderRadius: '50%',
-                                            background: 'linear-gradient(135deg, #fb923c, #fdba74)',
+                                            background: 'linear-gradient(135deg, #4a9dec, #7cc4fa)',
                                             color: '#fff',
                                             fontWeight: 800,
                                             fontSize: 14,
@@ -1229,7 +1229,7 @@ export default function AchievementsPage() {
                                                 fontSize: 10.5,
                                                 padding: '1px 7px',
                                                 borderRadius: 999,
-                                                background: '#fb923c',
+                                                background: '#4a9dec',
                                                 color: '#ffffff',
                                                 fontWeight: 800,
                                                 flexShrink: 0,
@@ -1240,7 +1240,7 @@ export default function AchievementsPage() {
                                           )}
                                         </div>
                                         <div style={{ fontSize: 11.5, color: '#527a9a', display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-                                          <span style={{ color: '#fb923c', fontWeight: 700 }}>Lv.{entry.level}</span>
+                                          <span style={{ color: '#4a9dec', fontWeight: 700 }}>Lv.{entry.level}</span>
                                           <span>•</span>
                                           <span>
                                             <strong>{entry.badgeCount}</strong> huy hiệu{' '}
@@ -1252,7 +1252,7 @@ export default function AchievementsPage() {
 
                                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                                       <div style={{ fontSize: 14.5, fontWeight: 900, color: '#111111' }}>{entry.totalXp}</div>
-                                      <div style={{ fontSize: 11, color: '#fb923c', fontWeight: 800 }}>XP</div>
+                                      <div style={{ fontSize: 11, color: '#4a9dec', fontWeight: 800 }}>XP</div>
                                     </div>
                                   </div>
                                 );
@@ -1275,7 +1275,7 @@ export default function AchievementsPage() {
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-                          <div style={{ width: 38, height: 38, borderRadius: 11, background: '#ffedd5', color: '#fb923c', display: 'grid', placeItems: 'center', fontSize: 17 }}>
+                          <div style={{ width: 38, height: 38, borderRadius: 11, background: '#e0effe', color: '#4a9dec', display: 'grid', placeItems: 'center', fontSize: 17 }}>
                             <i className="fa-solid fa-bolt" />
                           </div>
                           <div>
@@ -1307,7 +1307,7 @@ export default function AchievementsPage() {
                                 }}
                               >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
-                                  <div style={{ width: 32, height: 32, borderRadius: 9, background: '#ffedd5', color: '#fb923c', display: 'grid', placeItems: 'center', fontSize: 13, flexShrink: 0 }}>
+                                  <div style={{ width: 32, height: 32, borderRadius: 9, background: '#e0effe', color: '#4a9dec', display: 'grid', placeItems: 'center', fontSize: 13, flexShrink: 0 }}>
                                     <i className="fa-solid fa-bolt" />
                                   </div>
                                   <div>
@@ -1319,8 +1319,8 @@ export default function AchievementsPage() {
                                 </div>
                                 <div
                                   style={{
-                                    background: '#fff7ed',
-                                    color: '#fb923c',
+                                    background: '#f0f7ff',
+                                    color: '#4a9dec',
                                     border: '1px solid #e5e7eb',
                                     fontWeight: 800,
                                     fontSize: 12.5,

@@ -1,13 +1,13 @@
 /* ==========================================================================
    TECHEDU MODERN EDUCATION ADMIN & INSTRUCTOR DASHBOARD DESIGN SYSTEM
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --td-primary: #F58B35;
-  --td-primary-hover: #E0751F;
-  --td-primary-soft: #FFF4EB;
-  --td-primary-border: #FCD5B5;
+  --td-primary: #2B84D8;
+  --td-primary-hover: #1D6FB8;
+  --td-primary-soft: #F0F7FF;
+  --td-primary-border: #BAE0FD;
   --td-text: #172B3A;
   --td-text-secondary: #475569;
   --td-text-muted: #64748B;
@@ -26,7 +26,7 @@
   --td-sidebar-collapsed-w: 74px;
   --td-header-h: 64px;
   --td-radius: 12px;
-  --td-font: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --td-font: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .td-shell {
@@ -258,7 +258,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #F58B35 0%, #E0751F 100%);
+  background: linear-gradient(135deg, #2B84D8 0%, #1D6FB8 100%);
   color: #fff;
   font-weight: 700;
   font-size: 13px;

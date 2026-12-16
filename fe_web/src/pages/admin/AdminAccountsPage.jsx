@@ -151,8 +151,8 @@ export default function AdminAccountsPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 20 }}>
         {[
-          { label: 'Tổng tài khoản', value: stats.totalUsers, color: '#fb923c' },
-          { label: 'Học viên', value: stats.studentCount, color: '#fb923c' },
+          { label: 'Tổng tài khoản', value: stats.totalUsers, color: '#4a9dec' },
+          { label: 'Học viên', value: stats.studentCount, color: '#4a9dec' },
           { label: 'Giảng viên', value: stats.instructorCount, color: '#6366f1' },
           { label: 'Quản trị viên', value: stats.adminCount, color: '#dc2626' },
         ].map((s, idx) => (
@@ -226,8 +226,8 @@ export default function AdminAccountsPage() {
                           borderRadius: 999,
                           fontSize: '0.75rem',
                           fontWeight: 700,
-                          background: acc.role === 'ADMIN' ? '#fee2e2' : acc.role === 'INSTRUCTOR' ? '#e0e7ff' : '#ffedd5',
-                          color: acc.role === 'ADMIN' ? '#b91c1c' : acc.role === 'INSTRUCTOR' ? '#4338ca' : '#f97316',
+                          background: acc.role === 'ADMIN' ? '#fee2e2' : acc.role === 'INSTRUCTOR' ? '#e0e7ff' : '#e0effe',
+                          color: acc.role === 'ADMIN' ? '#b91c1c' : acc.role === 'INSTRUCTOR' ? '#4338ca' : '#2b84d8',
                         }}
                       >
                         {acc.role}

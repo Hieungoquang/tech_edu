@@ -53,7 +53,7 @@ export default function DashboardLayout({
   if (loading || !allowedCheck) {
     return (
       <div style={{ padding: 48, textAlign: 'center', color: '#64748B', fontFamily: 'var(--td-font)' }}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ color: '#F58B35', marginRight: 8 }} />
+        <i className="fa-solid fa-spinner fa-spin" style={{ color: '#2B84D8', marginRight: 8 }} />
         Đang kiểm tra quyền truy cập...
       </div>
     );
@@ -187,7 +187,7 @@ export default function DashboardLayout({
                 textDecoration: 'none',
               }}
             >
-              <i className="fa-solid fa-house" style={{ color: '#F58B35' }} />
+              <i className="fa-solid fa-house" style={{ color: '#2B84D8' }} />
               <span>Trang chủ</span>
             </Link>
           </div>

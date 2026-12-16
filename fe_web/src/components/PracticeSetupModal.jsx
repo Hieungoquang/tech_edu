@@ -165,12 +165,12 @@ export default function PracticeSetupModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+            background: 'linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%)',
           }}
         >
           <div>
             <h2 style={{ margin: '0 0 3px', fontSize: 19, fontWeight: 800, color: '#111111' }}>
-              <i className="fa-solid fa-sliders" style={{ color: '#fb923c', marginRight: 8 }} />
+              <i className="fa-solid fa-sliders" style={{ color: '#4a9dec', marginRight: 8 }} />
               Thiết lập lượt luyện tập
             </h2>
             <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
@@ -238,7 +238,7 @@ export default function PracticeSetupModal({
                     <button
                       type="button"
                       onClick={() => setSelectedTopics([])}
-                      style={{ background: 'none', border: 'none', color: '#fb923c', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                      style={{ background: 'none', border: 'none', color: '#4a9dec', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                     >
                       Bỏ chọn ({selectedTopics.length})
                     </button>
@@ -256,9 +256,9 @@ export default function PracticeSetupModal({
                         style={{
                           padding: '6px 12px',
                           borderRadius: 999,
-                          border: active ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-                          background: active ? '#ffedd5' : '#fff',
-                          color: active ? '#f97316' : '#334155',
+                          border: active ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+                          background: active ? '#e0effe' : '#fff',
+                          color: active ? '#2b84d8' : '#334155',
                           fontSize: 12.5,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -289,7 +289,7 @@ export default function PracticeSetupModal({
                         padding: '9px 10px',
                         borderRadius: 10,
                         border: active ? '1.5px solid #4f46e5' : '1px solid #cbd5e1',
-                        background: active ? '#ffedd5' : '#fff',
+                        background: active ? '#e0effe' : '#fff',
                         color: active ? '#4338ca' : '#334155',
                         fontSize: 13,
                         fontWeight: 700,
@@ -318,8 +318,8 @@ export default function PracticeSetupModal({
                         minWidth: 74,
                         padding: '8px 14px',
                         borderRadius: 10,
-                        border: active ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-                        background: active ? '#fb923c' : '#fff',
+                        border: active ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+                        background: active ? '#4a9dec' : '#fff',
                         color: active ? '#fff' : '#334155',
                         fontSize: 13.5,
                         fontWeight: 700,
@@ -363,17 +363,17 @@ export default function PracticeSetupModal({
               }}
             >
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 600, color: '#1e293b', cursor: 'pointer' }}>
-                <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#fb923c' }} />
+                <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#4a9dec' }} />
                 Xáo trộn thứ tự câu hỏi
               </label>
 
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 600, color: '#1e293b', cursor: 'pointer' }}>
-                <input type="checkbox" checked={showAnswerImmediately} onChange={(e) => setShowAnswerImmediately(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#fb923c' }} />
+                <input type="checkbox" checked={showAnswerImmediately} onChange={(e) => setShowAnswerImmediately(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#4a9dec' }} />
                 Hiển thị đáp án và giải thích ngay sau từng câu
               </label>
 
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 600, color: '#1e293b', cursor: 'pointer' }}>
-                <input type="checkbox" checked={enableAiExplain} onChange={(e) => setEnableAiExplain(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#fb923c' }} />
+                <input type="checkbox" checked={enableAiExplain} onChange={(e) => setEnableAiExplain(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#4a9dec' }} />
                 Bật trợ lý AI gợi ý và giải thích lỗi sai (LLM + RAG)
               </label>
 

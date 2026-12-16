@@ -31,7 +31,7 @@ export default function Footer() {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <strong style={{ color: '#0f172a', fontWeight: 700 }}>
-              Tech<span style={{ color: '#f97316' }}>Edu</span>
+              Tech<span style={{ color: '#2b84d8' }}>Edu</span>
             </strong>
             <span>&copy; {new Date().getFullYear()} TechEdu Learning Hub</span>
           </div>
@@ -53,10 +53,10 @@ export default function Footer() {
       style={{
         marginTop: 'auto',
         width: '100%',
-        background: '#fff7ed',
+        background: '#f0f7ff',
         color: '#1e4e68',
         paddingTop: 48,
-        borderTop: '1px solid #fed7aa',
+        borderTop: '1px solid #bae0fd',
       }}
     >
       <div className="container">
@@ -79,7 +79,7 @@ export default function Footer() {
                 <strong style={{ color: '#111111', fontSize: 20, fontWeight: 800, display: 'block', lineHeight: 1.15 }}>
                   Tech<span>Edu</span>
                 </strong>
-                <small style={{ color: '#fb923c', fontSize: 11.5, fontWeight: 800, letterSpacing: 0.6, display: 'block' }}>
+                <small style={{ color: '#4a9dec', fontSize: 11.5, fontWeight: 800, letterSpacing: 0.6, display: 'block' }}>
                   LEARNING HUB
                 </small>
               </span>
@@ -91,20 +91,20 @@ export default function Footer() {
 
           <div>
             <h4 style={{ color: '#111111', margin: '0 0 14px', fontSize: 15, fontWeight: 700 }}>Chức năng chính</h4>
-            <Link to="/courses" style={{ display: 'block', fontSize: 14, color: '#f97316', margin: '9px 0', textDecoration: 'none' }}>Khóa học</Link>
-            <Link to="/practice" style={{ display: 'block', fontSize: 14, color: '#f97316', margin: '9px 0', textDecoration: 'none' }}>Luyện tập kiến thức</Link>
-            <Link to="/assessments" style={{ display: 'block', fontSize: 14, color: '#f97316', margin: '9px 0', textDecoration: 'none' }}>Đánh giá năng lực</Link>
-            <Link to="/classrooms" style={{ display: 'block', fontSize: 14, color: '#f97316', margin: '9px 0', textDecoration: 'none' }}>Lớp học trực tuyến</Link>
-            <Link to="/community" style={{ display: 'block', fontSize: 14, color: '#f97316', margin: '9px 0', textDecoration: 'none' }}>Diễn đàn thảo luận</Link>
+            <Link to="/courses" style={{ display: 'block', fontSize: 14, color: '#2b84d8', margin: '9px 0', textDecoration: 'none' }}>Khóa học</Link>
+            <Link to="/practice" style={{ display: 'block', fontSize: 14, color: '#2b84d8', margin: '9px 0', textDecoration: 'none' }}>Luyện tập kiến thức</Link>
+            <Link to="/assessments" style={{ display: 'block', fontSize: 14, color: '#2b84d8', margin: '9px 0', textDecoration: 'none' }}>Đánh giá năng lực</Link>
+            <Link to="/classrooms" style={{ display: 'block', fontSize: 14, color: '#2b84d8', margin: '9px 0', textDecoration: 'none' }}>Lớp học trực tuyến</Link>
+            <Link to="/community" style={{ display: 'block', fontSize: 14, color: '#2b84d8', margin: '9px 0', textDecoration: 'none' }}>Diễn đàn thảo luận</Link>
           </div>
 
           <div>
             <h4 style={{ color: '#111111', margin: '0 0 14px', fontSize: 15, fontWeight: 700 }}>Liên hệ</h4>
             <div style={{ fontSize: 13.5, color: '#1e4e68', margin: '8px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <i className="fa-solid fa-envelope" style={{ color: '#fb923c' }} /> support@techedu.vn
+              <i className="fa-solid fa-envelope" style={{ color: '#4a9dec' }} /> support@techedu.vn
             </div>
             <div style={{ fontSize: 13.5, color: '#1e4e68', margin: '8px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <i className="fa-solid fa-location-dot" style={{ color: '#fb923c' }} /> Thủ Dầu Một, Bình Dương
+              <i className="fa-solid fa-location-dot" style={{ color: '#4a9dec' }} /> Thủ Dầu Một, Bình Dương
             </div>
           </div>
         </div>
@@ -112,14 +112,14 @@ export default function Footer() {
         <div
           className="footer-bottom"
           style={{
-            borderTop: '1px solid #fed7aa',
+            borderTop: '1px solid #bae0fd',
             padding: '18px 0',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             fontSize: 13,
-            color: '#f97316',
+            color: '#2b84d8',
           }}
         >
           <span>&copy; {new Date().getFullYear()} TechEdu Learning Hub. All rights reserved.</span>

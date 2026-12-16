@@ -314,7 +314,7 @@ export default function CertQuestionsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 22, color: '#111111' }}>
-            <i className="fa-solid fa-layer-group" style={{ color: '#fb923c', marginRight: 8 }} />
+            <i className="fa-solid fa-layer-group" style={{ color: '#4a9dec', marginRight: 8 }} />
             Ngân hàng Câu hỏi Trắc nghiệm
           </h2>
           <p style={{ margin: '4px 0 0', color: '#527a9a', fontSize: 14 }}>
@@ -357,9 +357,9 @@ export default function CertQuestionsPage() {
               style={{
                 padding: '9px 18px',
                 borderRadius: 10,
-                border: active ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-                background: active ? '#ffedd5' : '#fff',
-                color: active ? '#f97316' : '#334155',
+                border: active ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+                background: active ? '#e0effe' : '#fff',
+                color: active ? '#2b84d8' : '#334155',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
@@ -424,7 +424,7 @@ export default function CertQuestionsPage() {
       {/* Questions Table */}
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 820, textAlign: 'left', fontSize: 14 }}>
-          <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+          <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
             <tr>
               <th style={{ padding: '10px 14px', width: 40 }}>
                 <input type="checkbox" checked={selectedIds.length > 0 && selectedIds.length === questions.filter((q) => q.canModify).length} onChange={toggleSelectAll} />
@@ -473,7 +473,7 @@ export default function CertQuestionsPage() {
                     </span>
                     <div style={{ fontSize: 11, color: '#64748b' }}>{q.typeLabel}</div>
                   </td>
-                  <td style={{ padding: '12px 14px', fontWeight: 800, color: '#fb923c' }}>{q.correctLetters}</td>
+                  <td style={{ padding: '12px 14px', fontWeight: 800, color: '#4a9dec' }}>{q.correctLetters}</td>
                   <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap', position: 'relative' }}>
                     <div style={{ display: 'inline-block', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
                       <button
@@ -523,7 +523,7 @@ export default function CertQuestionsPage() {
                                 onClick={() => { openEdit(q); setOpenMenuId(null); }}
                                 style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: 'none', background: 'transparent', borderRadius: 7, cursor: 'pointer', fontSize: 13, color: '#0f172a' }}
                               >
-                                <i className="fa-solid fa-pen" style={{ width: 14, color: '#ea580c' }} /> Chỉnh sửa
+                                <i className="fa-solid fa-pen" style={{ width: 14, color: '#1d6fb8' }} /> Chỉnh sửa
                               </button>
                               <button
                                 type="button"
@@ -626,7 +626,7 @@ export default function CertQuestionsPage() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12, fontSize: 12.5 }}>
               <span style={{ padding: '3px 10px', borderRadius: 99, background: '#eff6ff', color: '#1d4ed8', fontWeight: 700 }}>{detailQuestion.topicName || 'Chung'}</span>
               <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f1f5f9', color: '#475569', fontWeight: 700 }}>{detailQuestion.difficultyLabel}</span>
-              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#fff7ed', color: '#c2410c', fontWeight: 700 }}>{detailQuestion.typeLabel}</span>
+              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f0f7ff', color: '#165996', fontWeight: 700 }}>{detailQuestion.typeLabel}</span>
             </div>
             <div style={{ fontWeight: 700, fontSize: 15.5, color: '#0f172a', marginBottom: 14, lineHeight: 1.5 }}>{detailQuestion.content}</div>
             <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
@@ -778,7 +778,7 @@ export default function CertQuestionsPage() {
           <div style={{ background: '#fff', borderRadius: 14, width: '100%', maxWidth: importPreview ? 900 : 520, maxHeight: '90vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h3 style={{ margin: 0 }}>
-                <i className="fa-solid fa-file-import" style={{ color: '#fb923c', marginRight: 8 }} />
+                <i className="fa-solid fa-file-import" style={{ color: '#4a9dec', marginRight: 8 }} />
                 {importPreview ? `Xem trước Import: ${importFileName}` : 'Import Câu hỏi từ File'}
               </h3>
               <button type="button" onClick={() => setShowImport(false)} style={{ border: 'none', background: 'none', fontSize: 22, cursor: 'pointer' }}>&times;</button>

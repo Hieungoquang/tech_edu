@@ -27,7 +27,7 @@ function getRoleBadge(role) {
     return { label: 'Quản trị viên', bg: '#fef2f2', color: '#dc2626', border: '#fecaca' };
   }
   if (role === 'INSTRUCTOR') {
-    return { label: 'Giảng viên', bg: '#eff6ff', color: '#fb923c', border: '#fed7aa' };
+    return { label: 'Giảng viên', bg: '#eff6ff', color: '#4a9dec', border: '#bae0fd' };
   }
   return { label: 'Học viên', bg: '#f1f5f9', color: '#475569', border: '#e2e8f0' };
 }
@@ -69,7 +69,7 @@ function renderInlineFormatting(text, keyPrefix = 'in') {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: '#fb923c', textDecoration: 'underline', fontWeight: 600 }}
+          style={{ color: '#4a9dec', textDecoration: 'underline', fontWeight: 600 }}
         >
           {linkMatch[1]}
         </a>
@@ -145,8 +145,8 @@ function RichPostContent({ content }) {
                     style={{
                       margin: '10px 0',
                       padding: '8px 14px',
-                      borderLeft: '4px solid #fdba74',
-                      background: '#fff7ed',
+                      borderLeft: '4px solid #7cc4fa',
+                      background: '#f0f7ff',
                       borderRadius: '0 8px 8px 0',
                       color: '#334155',
                     }}
@@ -158,7 +158,7 @@ function RichPostContent({ content }) {
               if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
                 return (
                   <div key={k} style={{ display: 'flex', gap: 8, paddingLeft: 8, margin: '4px 0' }}>
-                    <span style={{ color: '#fb923c', fontWeight: 800 }}>•</span>
+                    <span style={{ color: '#4a9dec', fontWeight: 800 }}>•</span>
                     <span>{renderInlineFormatting(trimmed.slice(2), k)}</span>
                   </div>
                 );
@@ -167,7 +167,7 @@ function RichPostContent({ content }) {
               if (orderedMatch) {
                 return (
                   <div key={k} style={{ display: 'flex', gap: 8, paddingLeft: 8, margin: '4px 0' }}>
-                    <span style={{ color: '#fb923c', fontWeight: 700 }}>{orderedMatch[1]}.</span>
+                    <span style={{ color: '#4a9dec', fontWeight: 700 }}>{orderedMatch[1]}.</span>
                     <span>{renderInlineFormatting(orderedMatch[2], k)}</span>
                   </div>
                 );
@@ -421,7 +421,7 @@ export default function CommunityPostPage() {
                 alignItems: 'center',
                 gap: 8,
                 textDecoration: 'none',
-                color: '#fb923c',
+                color: '#4a9dec',
                 fontWeight: 700,
                 fontSize: 14,
               }}
@@ -432,7 +432,7 @@ export default function CommunityPostPage() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: 64, color: '#64748b' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#fb923c' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#4a9dec' }} />
               <div>Đang tải nội dung bài viết...</div>
             </div>
           ) : !post ? (
@@ -490,8 +490,8 @@ export default function CommunityPostPage() {
                         style={{
                           fontSize: 12.5,
                           fontWeight: 700,
-                          background: '#fff7ed',
-                          color: '#f97316',
+                          background: '#f0f7ff',
+                          color: '#2b84d8',
                           border: '1px solid #e5e7eb',
                           padding: '4px 12px',
                           borderRadius: 999,
@@ -530,9 +530,9 @@ export default function CommunityPostPage() {
                             fontSize: 12.5,
                             fontWeight: 700,
                             cursor: 'pointer',
-                            border: '1px solid #fed7aa',
-                            background: '#fff7ed',
-                            color: '#f97316',
+                            border: '1px solid #bae0fd',
+                            background: '#f0f7ff',
+                            color: '#2b84d8',
                           }}
                         >
                           <i className="fa-regular fa-pen-to-square" /> Chỉnh sửa
@@ -583,7 +583,7 @@ export default function CommunityPostPage() {
                             width: 42,
                             height: 42,
                             borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
+                            background: 'linear-gradient(135deg, #7cc4fa 0%, #4a9dec 100%)',
                             color: '#fff',
                             fontWeight: 800,
                             fontSize: 16,
@@ -728,7 +728,7 @@ export default function CommunityPostPage() {
                   }}
                 >
                   <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 800, color: '#111111' }}>
-                    <i className="fa-regular fa-comments" style={{ color: '#fb923c', marginRight: 8 }} />
+                    <i className="fa-regular fa-comments" style={{ color: '#4a9dec', marginRight: 8 }} />
                     Bình luận ({comments.length})
                   </h2>
 
@@ -740,7 +740,7 @@ export default function CommunityPostPage() {
                           width: 38,
                           height: 38,
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
+                          background: 'linear-gradient(135deg, #7cc4fa 0%, #4a9dec 100%)',
                           color: '#fff',
                           fontWeight: 800,
                           fontSize: 15,
@@ -855,7 +855,7 @@ export default function CommunityPostPage() {
                                     background: c.authorRole === 'ADMIN'
                                       ? 'linear-gradient(135deg, #f87171, #dc2626)'
                                       : c.authorRole === 'INSTRUCTOR'
-                                      ? 'linear-gradient(135deg, #fdba74, #fb923c)'
+                                      ? 'linear-gradient(135deg, #7cc4fa, #4a9dec)'
                                       : 'linear-gradient(135deg, #94a3b8, #64748b)',
                                     color: '#fff',
                                     fontWeight: 800,
@@ -929,7 +929,7 @@ export default function CommunityPostPage() {
                                           style={{
                                             background: 'none',
                                             border: 'none',
-                                            color: '#ea580c',
+                                            color: '#1d6fb8',
                                             cursor: 'pointer',
                                             fontSize: 12.5,
                                             fontWeight: 600,
@@ -1080,7 +1080,7 @@ export default function CommunityPostPage() {
                   }}
                 >
                   <h3 style={{ margin: '0 0 12px', fontSize: 15.5, fontWeight: 800, color: '#111111' }}>
-                    <i className="fa-solid fa-layer-group" style={{ color: '#fb923c', marginRight: 8 }} />
+                    <i className="fa-solid fa-layer-group" style={{ color: '#4a9dec', marginRight: 8 }} />
                     Bài viết cùng chuyên mục
                   </h3>
                   {relatedPosts.length === 0 ? (
@@ -1130,9 +1130,9 @@ export default function CommunityPostPage() {
                 {/* Quick CTA */}
                 <div
                   style={{
-                    background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+                    background: 'linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%)',
                     borderRadius: 16,
-                    border: '1px solid #fed7aa',
+                    border: '1px solid #bae0fd',
                     padding: 18,
                   }}
                 >

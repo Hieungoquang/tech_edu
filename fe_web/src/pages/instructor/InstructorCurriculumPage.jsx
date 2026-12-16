@@ -177,7 +177,6 @@ export default function InstructorCurriculumPage() {
         </div>
       </div>
 
-      {/* Course Selector */}
       <div className="admin-card" style={{ marginBottom: 20 }}>
         <div className="admin-card-body" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
@@ -233,7 +232,7 @@ export default function InstructorCurriculumPage() {
           lessons.map((l, idx) => (
             <div className="curriculum-lesson-item" key={l.id}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <i className={`fa-solid ${l.videoUrl ? 'fa-circle-play' : 'fa-file-lines'}`} style={{ color: '#fb923c' }} />
+                <i className={`fa-solid ${l.videoUrl ? 'fa-circle-play' : 'fa-file-lines'}`} style={{ color: '#4a9dec' }} />
                 <div>
                   <b style={{ fontSize: '0.88rem' }}>
                     {l.orderIndex != null ? `${l.orderIndex}. ` : ''}{l.title}
@@ -382,7 +381,7 @@ export default function InstructorCurriculumPage() {
                         checked={form.contentType === 'video'}
                         onChange={() => setForm({ ...form, contentType: 'video' })}
                       />
-                      <span><i className="fa-solid fa-video" style={{ color: '#fb923c', marginRight: 4 }} /> Có video bài giảng</span>
+                      <span><i className="fa-solid fa-video" style={{ color: '#4a9dec', marginRight: 4 }} /> Có video bài giảng</span>
                     </label>
                   </div>
 
@@ -422,7 +421,7 @@ export default function InstructorCurriculumPage() {
                   />
                 </div>
               </div>
-              <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="btn btn-sm btn-outline" onClick={() => setModalMode(null)}>Đóng</button>
                 <button type="submit" className="btn btn-sm btn-primary" disabled={saving}>
                   {saving ? 'Đang lưu...' : modalMode === 'edit' ? 'Lưu thay đổi' : 'Lưu bài học'}

@@ -275,7 +275,7 @@ export function NotFoundPage() {
               left: 0,
               right: 0,
               height: 4,
-              background: 'linear-gradient(90deg, #fdba74, #fb923c, #fb923c)',
+              background: 'linear-gradient(90deg, #7cc4fa, #4a9dec, #4a9dec)',
             }}
           />
 
@@ -284,8 +284,8 @@ export function NotFoundPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
-              background: '#fff7ed',
-              color: '#fb923c',
+              background: '#f0f7ff',
+              color: '#4a9dec',
               border: '1px solid #e5e7eb',
               padding: '6px 14px',
               borderRadius: 999,
@@ -305,7 +305,7 @@ export function NotFoundPage() {
               fontWeight: 900,
               lineHeight: 1,
               marginBottom: 16,
-              color: '#fb923c',
+              color: '#4a9dec',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -313,7 +313,7 @@ export function NotFoundPage() {
             }}
           >
             <span>4</span>
-            <i className="fa-solid fa-compass" style={{ fontSize: '4.5rem', color: '#fdba74' }} />
+            <i className="fa-solid fa-compass" style={{ fontSize: '4.5rem', color: '#7cc4fa' }} />
             <span>4</span>
           </div>
 
@@ -355,14 +355,14 @@ export function NotFoundPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '12px 14px',
-                background: '#fff7ed',
+                background: '#f0f7ff',
                 border: '1px solid #edf6ff',
                 borderRadius: 10,
                 textDecoration: 'none',
                 color: '#1e4e68',
               }}
             >
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '1.1rem', color: '#fb923c' }} />
+              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '1.1rem', color: '#4a9dec' }} />
               <div>
                 <b style={{ display: 'block', fontSize: '0.85rem' }}>Khóa học</b>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: '#527a9a' }}>Thư viện bài giảng</span>
@@ -376,14 +376,14 @@ export function NotFoundPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '12px 14px',
-                background: '#fff7ed',
+                background: '#f0f7ff',
                 border: '1px solid #edf6ff',
                 borderRadius: 10,
                 textDecoration: 'none',
                 color: '#1e4e68',
               }}
             >
-              <i className="fa-solid fa-code" style={{ fontSize: '1.1rem', color: '#fb923c' }} />
+              <i className="fa-solid fa-code" style={{ fontSize: '1.1rem', color: '#4a9dec' }} />
               <div>
                 <b style={{ display: 'block', fontSize: '0.85rem' }}>Luyện tập Code</b>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: '#527a9a' }}>Trắc nghiệm &amp; Challenge</span>
@@ -397,14 +397,14 @@ export function NotFoundPage() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '12px 14px',
-                background: '#fff7ed',
+                background: '#f0f7ff',
                 border: '1px solid #edf6ff',
                 borderRadius: 10,
                 textDecoration: 'none',
                 color: '#1e4e68',
               }}
             >
-              <i className="fa-solid fa-comments" style={{ fontSize: '1.1rem', color: '#fb923c' }} />
+              <i className="fa-solid fa-comments" style={{ fontSize: '1.1rem', color: '#4a9dec' }} />
               <div>
                 <b style={{ display: 'block', fontSize: '0.85rem' }}>Cộng đồng</b>
                 <span style={{ display: 'block', fontSize: '0.72rem', color: '#527a9a' }}>Hỏi đáp &amp; Thảo luận</span>

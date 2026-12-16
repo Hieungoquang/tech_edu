@@ -16,12 +16,12 @@ function getCourseVisual(category) {
     return { bg: '#ecfdf5', border: '#d1fae5', icon: '/images/courses/excel-icon.svg' };
   }
   if (catLower.includes('powerpoint') || catLower.includes('ppt')) {
-    return { bg: '#fff7ed', border: '#ffedd5', icon: '/images/courses/powerpoint-icon.svg' };
+    return { bg: '#f0f7ff', border: '#e0effe', icon: '/images/courses/powerpoint-icon.svg' };
   }
   if (catLower.includes('code') || catLower.includes('lập trình') || catLower.includes('python') || catLower.includes('java')) {
     return { bg: '#f8fafc', border: '#e2e8f0', icon: '/images/courses/code-icon.svg' };
   }
-  return { bg: '#fff7ed', border: '#ffedd5', icon: '/images/courses/cntt-icon.svg' };
+  return { bg: '#f0f7ff', border: '#e0effe', icon: '/images/courses/cntt-icon.svg' };
 }
 
 function getGreetingByHour() {
@@ -187,7 +187,7 @@ export default function HomePage() {
                     <span>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                     {homeData?.streak > 0 && (
                       <span className="stu-streak-pill">
-                        <i className="fa-solid fa-fire" style={{ color: '#ea580c' }} />
+                        <i className="fa-solid fa-fire" style={{ color: '#1d6fb8' }} />
                         {homeData.streak} ngày liên tiếp
                       </span>
                     )}
@@ -208,7 +208,7 @@ export default function HomePage() {
                     <span>Tiếp tục học</span>
                   </Link>
                   <Link to="/learning-path" className="stu-btn-outline">
-                    <i className="fa-solid fa-route" style={{ color: '#f97316' }} />
+                    <i className="fa-solid fa-route" style={{ color: '#2b84d8' }} />
                     <span>Lộ trình của tôi</span>
                   </Link>
                 </div>
@@ -230,7 +230,7 @@ export default function HomePage() {
                   <Link to="/courses" className="stu-card stu-stat-card">
                     <div className="stu-stat-top">
                       <span className="stu-stat-label">Khóa học đang học</span>
-                      <span className="stu-stat-icon" style={{ background: '#fff7ed', color: '#f97316' }}>
+                      <span className="stu-stat-icon" style={{ background: '#f0f7ff', color: '#2b84d8' }}>
                         <i className="fa-solid fa-book-open" />
                       </span>
                     </div>
@@ -293,7 +293,7 @@ export default function HomePage() {
                 <div className="stu-card stu-panel">
                   <div className="stu-panel-head">
                     <h2 className="stu-panel-title">
-                      <i className="fa-solid fa-circle-play" style={{ color: '#f97316' }} />
+                      <i className="fa-solid fa-circle-play" style={{ color: '#2b84d8' }} />
                       Tiếp tục học tập
                     </h2>
                     <Link to="/courses" className="stu-panel-link">Tất cả khóa học</Link>
@@ -308,7 +308,7 @@ export default function HomePage() {
                   ) : continueLearning ? (
                     <div className="stu-continue-box">
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: '#f97316', marginBottom: 4 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#2b84d8', marginBottom: 4 }}>
                           {continueLearning.category || 'Khóa học CNTT'}
                         </div>
                         <div style={{ fontSize: 16.5, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
@@ -349,7 +349,7 @@ export default function HomePage() {
                 <div className="stu-card stu-panel">
                   <div className="stu-panel-head">
                     <h2 className="stu-panel-title">
-                      <i className="fa-solid fa-bolt" style={{ color: '#f97316' }} />
+                      <i className="fa-solid fa-bolt" style={{ color: '#2b84d8' }} />
                       Truy cập nhanh
                     </h2>
                   </div>
@@ -370,10 +370,10 @@ export default function HomePage() {
               <section className="stu-card stu-ai-panel">
                 <div className="stu-panel-head">
                   <h2 className="stu-panel-title">
-                    <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#f97316' }} />
+                    <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#2b84d8' }} />
                     Gợi ý học tập thông minh
                     {aiRec?.source === 'rag-llm' && (
-                      <span style={{ fontSize: 11, fontWeight: 700, background: '#fff7ed', color: '#ea580c', border: '1px solid #fed7aa', padding: '2px 8px', borderRadius: 999 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, background: '#f0f7ff', color: '#1d6fb8', border: '1px solid #bae0fd', padding: '2px 8px', borderRadius: 999 }}>
                         AI + RAG
                       </span>
                     )}
@@ -415,7 +415,7 @@ export default function HomePage() {
                         {aiRec.actions.slice(0, 3).map((act, idx) => (
                           <Link key={idx} to={act.to || '/courses'} className="stu-ai-action-card">
                             <div>
-                              <span style={{ fontSize: 11, fontWeight: 700, color: '#f97316' }}>{act.tag || 'Đề xuất'}</span>
+                              <span style={{ fontSize: 11, fontWeight: 700, color: '#2b84d8' }}>{act.tag || 'Đề xuất'}</span>
                               <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginTop: 4, lineHeight: 1.35 }}>
                                 {act.title}
                               </div>
@@ -423,7 +423,7 @@ export default function HomePage() {
                                 {act.description}
                               </div>
                             </div>
-                            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#f97316' }}>
+                            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#2b84d8' }}>
                               Thực hiện <i className="fa-solid fa-arrow-right" style={{ fontSize: 11 }} />
                             </span>
                           </Link>
@@ -439,7 +439,7 @@ export default function HomePage() {
                 <div className="stu-courses-header">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                     <h2 className="stu-panel-title">
-                      <i className="fa-solid fa-layer-group" style={{ color: '#f97316' }} />
+                      <i className="fa-solid fa-layer-group" style={{ color: '#2b84d8' }} />
                       Khóa học
                     </h2>
                     <div className="stu-tabs">
@@ -507,8 +507,8 @@ export default function HomePage() {
                                 fontWeight: 700,
                                 padding: '3px 9px',
                                 borderRadius: 999,
-                                background: c.isCompleted ? '#dcfce7' : c.isEnrolled ? '#fff7ed' : '#f1f5f9',
-                                color: c.isCompleted ? '#15803d' : c.isEnrolled ? '#ea580c' : '#475569',
+                                background: c.isCompleted ? '#dcfce7' : c.isEnrolled ? '#f0f7ff' : '#f1f5f9',
+                                color: c.isCompleted ? '#15803d' : c.isEnrolled ? '#1d6fb8' : '#475569',
                               }}
                             >
                               {c.isCompleted ? 'Hoàn thành' : c.isEnrolled ? 'Đang học' : (c.level || 'Cơ bản')}
@@ -531,14 +531,14 @@ export default function HomePage() {
                               </div>
                             ) : (
                               <div style={{ fontSize: 12.5, color: '#64748b' }}>
-                                <i className="fa-regular fa-file-lines" style={{ marginRight: 5, color: '#f97316' }} />
+                                <i className="fa-regular fa-file-lines" style={{ marginRight: 5, color: '#2b84d8' }} />
                                 {c.totalLessons || 0} bài học
                               </div>
                             )}
 
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid #f1f5f9', fontSize: 13 }}>
                               <span style={{ color: '#64748b' }}>{c.instructor || 'TechEdu'}</span>
-                              <span style={{ fontWeight: 700, color: '#f97316' }}>
+                              <span style={{ fontWeight: 700, color: '#2b84d8' }}>
                                 {c.isEnrolled ? 'Học tiếp' : 'Xem chi tiết'} →
                               </span>
                             </div>
@@ -556,7 +556,7 @@ export default function HomePage() {
                 <div className="stu-card stu-panel">
                   <div className="stu-panel-head">
                     <h2 className="stu-panel-title">
-                      <i className="fa-solid fa-chart-column" style={{ color: '#f97316' }} />
+                      <i className="fa-solid fa-chart-column" style={{ color: '#2b84d8' }} />
                       Hoạt động 7 ngày gần nhất
                     </h2>
                     <Link to="/progress" className="stu-panel-link">Chi tiết</Link>
@@ -590,7 +590,7 @@ export default function HomePage() {
                 <div className="stu-card stu-panel">
                   <div className="stu-panel-head">
                     <h2 className="stu-panel-title">
-                      <i className="fa-solid fa-clock-rotate-left" style={{ color: '#f97316' }} />
+                      <i className="fa-solid fa-clock-rotate-left" style={{ color: '#2b84d8' }} />
                       Hoạt động gần đây
                     </h2>
                   </div>
@@ -621,7 +621,7 @@ export default function HomePage() {
                 <div className="stu-card stu-panel">
                   <div className="stu-panel-head">
                     <h2 className="stu-panel-title">
-                      <i className="fa-regular fa-comments" style={{ color: '#f97316' }} />
+                      <i className="fa-regular fa-comments" style={{ color: '#2b84d8' }} />
                       Cộng đồng học tập
                     </h2>
                     <Link to="/community" className="stu-panel-link">Diễn đàn →</Link>
@@ -899,7 +899,7 @@ export default function HomePage() {
                     <h2 style={{ margin: '6px 0 10px', fontSize: 28, fontWeight: 800, color: '#111111' }}>
                       Sẵn sàng chinh phục chuẩn kỹ năng CNTT?
                     </h2>
-                    <p style={{ margin: 0, color: '#f97316', fontSize: 15.5, lineHeight: 1.6 }}>
+                    <p style={{ margin: 0, color: '#2b84d8', fontSize: 15.5, lineHeight: 1.6 }}>
                       Bắt đầu từ bài học đầu tiên hoặc thử sức ngay với một đề thi mô phỏng.
                     </p>
                   </div>
@@ -908,7 +908,7 @@ export default function HomePage() {
                       className="btn btn-white"
                       to="/courses"
                       style={{
-                        background: '#fb923c',
+                        background: '#4a9dec',
                         color: '#ffffff',
                         border: 'none',
                         fontWeight: 700,
@@ -962,7 +962,7 @@ export default function HomePage() {
               boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.04)',
             }}
           >
-            <div style={{ background: '#fff7ed', borderBottom: '1px solid #93c5fd', padding: '28px 24px 22px', color: '#111111', position: 'relative' }}>
+            <div style={{ background: '#f0f7ff', borderBottom: '1px solid #93c5fd', padding: '28px 24px 22px', color: '#111111', position: 'relative' }}>
               <button
                 type="button"
                 onClick={() => setPreviewCourse(null)}
@@ -991,7 +991,7 @@ export default function HomePage() {
                   className="badge"
                   style={{
                     background: 'rgba(255,255,255,0.85)',
-                    color: '#fb923c',
+                    color: '#4a9dec',
                     border: '1px solid #e5e7eb',
                     fontSize: 11,
                     fontWeight: 700,
@@ -1001,7 +1001,7 @@ export default function HomePage() {
                 >
                   {previewCourse.level || 'Cơ bản'}
                 </span>
-                <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#f97316' }}>
+                <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#2b84d8' }}>
                   {previewCourse.category || 'KHÓA HỌC'}
                 </span>
               </div>
@@ -1016,7 +1016,7 @@ export default function HomePage() {
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, 1fr)',
                   gap: 10,
-                  background: '#fff7ed',
+                  background: '#f0f7ff',
                   border: '1px solid var(--line)',
                   borderRadius: 12,
                   padding: 12,
@@ -1032,13 +1032,13 @@ export default function HomePage() {
                 </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 3 }}>
-                    <i className="fa-solid fa-users" style={{ color: '#fb923c' }} /> Học viên
+                    <i className="fa-solid fa-users" style={{ color: '#4a9dec' }} /> Học viên
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>{previewCourse.enrolledCount || 0} học viên</div>
                 </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 3 }}>
-                    <i className="fa-solid fa-user-tie" style={{ color: '#fb923c' }} /> Giảng viên
+                    <i className="fa-solid fa-user-tie" style={{ color: '#4a9dec' }} /> Giảng viên
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {previewCourse.instructor || 'TechEdu'}

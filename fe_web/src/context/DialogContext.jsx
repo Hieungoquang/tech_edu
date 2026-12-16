@@ -141,7 +141,7 @@ export function DialogProvider({ children }) {
                   padding: '9px 18px',
                   borderRadius: 10,
                   border: 'none',
-                  background: dialog.danger ? '#dc2626' : '#f97316',
+                  background: dialog.danger ? '#dc2626' : '#2b84d8',
                   color: '#fff',
                   fontWeight: 700,
                   cursor: 'pointer',

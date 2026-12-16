@@ -29,7 +29,7 @@ export default function AdminMockExamLeaderboardPage() {
   const badgeForRank = (rank) => {
     if (rank === 1) return { bg: '#fef3c7', color: '#b45309', icon: 'fa-crown' };
     if (rank === 2) return { bg: '#f1f5f9', color: '#475569', icon: 'fa-medal' };
-    if (rank === 3) return { bg: '#ffedd5', color: '#c2410c', icon: 'fa-award' };
+    if (rank === 3) return { bg: '#e0effe', color: '#165996', icon: 'fa-award' };
     return null;
   };
 
@@ -37,7 +37,7 @@ export default function AdminMockExamLeaderboardPage() {
     <AdminLayout title={`Bảng xếp hạng${exam ? ` - ${exam.title}` : ''}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#fb923c', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#4a9dec', fontWeight: 600, textDecoration: 'none' }}>
             <i className="fa-solid fa-arrow-left" /> Quay lại danh sách Đề thi
           </Link>
           <h1 style={{ margin: '6px 0 0', fontSize: '1.45rem', color: '#111111' }}>
@@ -90,7 +90,7 @@ export default function AdminMockExamLeaderboardPage() {
                       <td style={{ padding: '10px 8px', textAlign: 'center' }}>
                         <b>{row.correctAnswers ?? 0}</b> / {row.totalQuestions ?? 0}
                       </td>
-                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 800, fontSize: '1rem', color: '#fb923c' }}>
+                      <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 800, fontSize: '1rem', color: '#4a9dec' }}>
                         {row.score ?? 0}%
                       </td>
                       <td style={{ padding: '10px 8px' }}>

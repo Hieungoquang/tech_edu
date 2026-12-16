@@ -18,7 +18,7 @@ const STATUS_BADGE = {
 
 const TYPE_BADGE = {
   PRACTICE: { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe', label: 'Luyện tập' },
-  MOCK: { bg: '#fff7ed', color: '#c2410c', border: '#fed7aa', label: 'Thi thử' },
+  MOCK: { bg: '#f0f7ff', color: '#165996', border: '#bae0fd', label: 'Thi thử' },
 };
 
 export default function CertExamsManagePage() {
@@ -112,7 +112,7 @@ export default function CertExamsManagePage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 22, color: '#111111' }}>
-            <i className="fa-solid fa-file-signature" style={{ color: '#f97316', marginRight: 8 }} />
+            <i className="fa-solid fa-file-signature" style={{ color: '#2b84d8', marginRight: 8 }} />
             Quản lý Đề Luyện tập & Thi thử
           </h2>
           <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: 14 }}>
@@ -166,7 +166,7 @@ export default function CertExamsManagePage() {
       {/* Table */}
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 920, textAlign: 'left', fontSize: 14 }}>
-          <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+          <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
             <tr>
               <th style={{ padding: '12px 16px' }}>Đề & Chương trình học</th>
               <th style={{ padding: '12px 14px' }}>Loại / Hình thức</th>
@@ -244,7 +244,7 @@ export default function CertExamsManagePage() {
                           <><b>{exam.durationMinutes}</b> phút</>
                         )}
                       </div>
-                      <div style={{ color: '#ea580c', fontWeight: 600, marginTop: 2 }}>
+                      <div style={{ color: '#1d6fb8', fontWeight: 600, marginTop: 2 }}>
                         {exam.passScore !== null && exam.passScore !== undefined
                           ? `Điểm đạt: ${formatScore10(exam.passScore)} / 10 đ`
                           : 'Không yêu cầu điểm đạt'}
@@ -253,7 +253,7 @@ export default function CertExamsManagePage() {
                     <td style={{ padding: '12px 14px' }}>
                       <Link
                         to={`/certbank/exams/${exam.id}/results`}
-                        style={{ color: '#f97316', fontWeight: 700, textDecoration: 'none' }}
+                        style={{ color: '#2b84d8', fontWeight: 700, textDecoration: 'none' }}
                       >
                         {exam.attemptCount || 0} lượt
                       </Link>

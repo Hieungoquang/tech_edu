@@ -105,7 +105,7 @@ export default function AdminAssessmentsPage() {
       {
         label: 'Điểm TB (Thang 10)',
         data: (currentStatsList || []).slice(0, 8).map((s) => s.avgScore),
-        backgroundColor: 'rgba(249, 115, 22, 0.78)',
+        backgroundColor: 'rgba(43, 132, 216, 0.78)',
         borderRadius: 6,
       },
       {
@@ -138,7 +138,7 @@ export default function AdminAssessmentsPage() {
       {/* 6 KPI Cards */}
       <div className="ca-kpi-grid">
         <div className="ca-kpi-card">
-          <span className="ca-kpi-label"><i className="fa-solid fa-clipboard-check" style={{ color: '#f97316' }} /> Tổng số bài đánh giá</span>
+          <span className="ca-kpi-label"><i className="fa-solid fa-clipboard-check" style={{ color: '#2b84d8' }} /> Tổng số bài đánh giá</span>
           <span className="ca-kpi-value">{kpis.totalAssessments ?? 0}</span>
         </div>
         <div className="ca-kpi-card">
@@ -366,8 +366,8 @@ export default function AdminAssessmentsPage() {
               <div className="ca-kpi-card"><span className="ca-kpi-label">Thời gian / Điểm đạt</span><strong>{detailModal.durationMinutes} phút · ≥ {detailModal.passScore}/10</strong></div>
               <div className="ca-kpi-card"><span className="ca-kpi-label">Số câu hỏi</span><strong>{(detailModal.questions || []).length} câu</strong></div>
             </div>
-            <div style={{ fontSize: 13, color: '#64748b', background: '#fff7ed', padding: 12, borderRadius: 10, marginBottom: 12 }}>
-              <i className="fa-solid fa-shield-halved" style={{ color: '#f97316', marginRight: 6 }} />
+            <div style={{ fontSize: 13, color: '#64748b', background: '#f0f7ff', padding: 12, borderRadius: 10, marginBottom: 12 }}>
+              <i className="fa-solid fa-shield-halved" style={{ color: '#2b84d8', marginRight: 6 }} />
               Chế độ xem kiểm duyệt của Quản trị viên. Quản trị viên không chỉnh sửa trực tiếp nội dung câu hỏi do giảng viên biên soạn.
             </div>
             {(detailModal.questions || []).slice(0, 10).map((q, idx) => (

@@ -58,7 +58,7 @@ export default function InstructorAssessmentResultsPage() {
       {
         label: 'Số lượt làm bài',
         data: dist.map((d) => d.count),
-        backgroundColor: 'rgba(249, 115, 22, 0.8)',
+        backgroundColor: 'rgba(43, 132, 216, 0.8)',
         borderRadius: 6,
       },
     ],
@@ -68,7 +68,7 @@ export default function InstructorAssessmentResultsPage() {
     <InstructorLayout title="Kết quả & Thống kê đánh giá">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <div>
-          <Link to="/instructor/assessments" style={{ fontSize: 13, color: '#f97316', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/instructor/assessments" style={{ fontSize: 13, color: '#2b84d8', fontWeight: 600, textDecoration: 'none' }}>
             &larr; Quay lại Quản lý bài đánh giá
           </Link>
           <h2 style={{ margin: '6px 0 0', fontSize: '1.35rem', fontWeight: 800 }}>

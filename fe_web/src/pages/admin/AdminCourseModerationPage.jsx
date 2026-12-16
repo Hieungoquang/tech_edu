@@ -307,7 +307,7 @@ export default function AdminCourseModerationPage() {
           <i className="fa-solid fa-book-open" />
           Kiểm duyệt Khóa học
           {stats.pendingCount > 0 && (
-            <span style={{ background: '#fb923c', color: '#111111', borderRadius: 999, padding: '1px 8px', fontSize: '0.75rem', fontWeight: 800 }}>
+            <span style={{ background: '#4a9dec', color: '#111111', borderRadius: 999, padding: '1px 8px', fontSize: '0.75rem', fontWeight: 800 }}>
               {stats.pendingCount}
             </span>
           )}
@@ -333,7 +333,7 @@ export default function AdminCourseModerationPage() {
           <i className="fa-solid fa-file-video" />
           Kiểm duyệt Bài học
           {stats.pendingLessonsCount > 0 && (
-            <span style={{ background: '#fb923c', color: '#111111', borderRadius: 999, padding: '1px 8px', fontSize: '0.75rem', fontWeight: 800 }}>
+            <span style={{ background: '#4a9dec', color: '#111111', borderRadius: 999, padding: '1px 8px', fontSize: '0.75rem', fontWeight: 800 }}>
               {stats.pendingLessonsCount}
             </span>
           )}

@@ -40,9 +40,9 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #f97316;
+  background: #f0f7ff;
+  border: 1px solid #bae0fd;
+  color: #2b84d8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,7 +72,7 @@
   padding: 10px 18px;
   border-radius: 12px;
   border: none;
-  background: #f97316;
+  background: #2b84d8;
   color: #ffffff;
   font-size: 0.92rem;
   font-weight: 700;
@@ -82,7 +82,7 @@
 }
 
 .community-create-btn:hover {
-  background: #ea580c;
+  background: #1d6fb8;
   transform: translateY(-1px);
 }
 
@@ -148,9 +148,9 @@
 }
 
 .comm-cat-item.active {
-  background: #fff7ed;
-  border-color: #fed7aa;
-  color: #ea580c;
+  background: #f0f7ff;
+  border-color: #bae0fd;
+  color: #1d6fb8;
   font-weight: 700;
 }
 
@@ -189,8 +189,8 @@
 }
 
 .comm-cat-item.active .comm-cat-count {
-  background: #ffedd5;
-  color: #ea580c;
+  background: #e0effe;
+  color: #1d6fb8;
 }
 
 .comm-cat-divider {
@@ -240,7 +240,7 @@
 }
 
 .comm-search-input:focus {
-  border-color: #f97316;
+  border-color: #2b84d8;
   background: #ffffff;
 }
 
@@ -274,7 +274,7 @@
 }
 
 .comm-sort-select:focus {
-  border-color: #f97316;
+  border-color: #2b84d8;
 }
 
 /* Discussion Card */
@@ -296,7 +296,7 @@
 }
 
 .comm-post-card.pinned {
-  border-color: #fed7aa;
+  border-color: #bae0fd;
   background: #fffdfb;
 }
 
@@ -483,7 +483,7 @@
 }
 
 .comm-post-title-link:hover {
-  color: #f97316;
+  color: #2b84d8;
 }
 
 .comm-post-excerpt {
@@ -536,9 +536,9 @@
 }
 
 .comm-metric-btn.liked {
-  background: #fff7ed;
-  border-color: #fdba74;
-  color: #ea580c;
+  background: #f0f7ff;
+  border-color: #7cc4fa;
+  color: #1d6fb8;
 }
 
 .comm-view-btn {
@@ -557,9 +557,9 @@
 }
 
 .comm-view-btn:hover {
-  border-color: #f97316;
-  color: #f97316;
-  background: #fff7ed;
+  border-color: #2b84d8;
+  color: #2b84d8;
+  background: #f0f7ff;
 }
 
 /* Right Sidebar */
@@ -630,8 +630,8 @@
 }
 
 .comm-trending-item:hover {
-  background: #fff7ed;
-  border-color: #fed7aa;
+  background: #f0f7ff;
+  border-color: #bae0fd;
 }
 
 .comm-trending-title {
@@ -676,9 +676,9 @@
 }
 
 .comm-topic-chip:hover {
-  border-color: #f97316;
-  color: #ea580c;
-  background: #fff7ed;
+  border-color: #2b84d8;
+  color: #1d6fb8;
+  background: #f0f7ff;
 }
 
 .comm-rules-list {
@@ -722,8 +722,8 @@
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: #fff7ed;
-  color: #f97316;
+  background: #f0f7ff;
+  color: #2b84d8;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -754,9 +754,9 @@
 }
 
 .comm-load-more-btn:hover:not(:disabled) {
-  border-color: #f97316;
-  color: #f97316;
-  background: #fff7ed;
+  border-color: #2b84d8;
+  color: #2b84d8;
+  background: #f0f7ff;
 }
 
 /* Editor Modal */
@@ -860,7 +860,7 @@
 }
 
 .comm-editor-textarea:focus {
-  border-color: #f97316;
+  border-color: #2b84d8;
 }
 
 .comm-editor-preview {

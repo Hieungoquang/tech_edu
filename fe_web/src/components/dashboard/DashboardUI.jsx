@@ -15,7 +15,7 @@ export function PageHeader({ title, description, actions }) {
 
 export function StatCard({ icon, label, value, sub, tone = 'primary', to = null }) {
   const tones = {
-    primary: { bg: '#FFF4EB', color: '#F58B35' },
+    primary: { bg: '#F0F7FF', color: '#2B84D8' },
     info: { bg: '#EFF6FF', color: '#2563EB' },
     success: { bg: '#ECFDF5', color: '#16A34A' },
     warning: { bg: '#FFFBEB', color: '#D97706' },
@@ -47,7 +47,7 @@ export function StatCard({ icon, label, value, sub, tone = 'primary', to = null 
   return content;
 }
 
-export function ChartCard({ title, icon, iconColor = '#F58B35', action, children }) {
+export function ChartCard({ title, icon, iconColor = '#2B84D8', action, children }) {
   return (
     <div className="td-card">
       <div className="td-card-header">
@@ -98,8 +98,8 @@ export function QuickActions({ items = [] }) {
               width: 32,
               height: 32,
               borderRadius: 8,
-              background: item.bg || '#FFF4EB',
-              color: item.color || '#F58B35',
+              background: item.bg || '#F0F7FF',
+              color: item.color || '#2B84D8',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

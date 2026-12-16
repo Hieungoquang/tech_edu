@@ -530,7 +530,7 @@ export default function CreateLessonModal({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 12,
-          background: 'linear-gradient(135deg, #f8fafc 0%, #fff7ed 100%)',
+          background: 'linear-gradient(135deg, #f8fafc 0%, #f0f7ff 100%)',
         }}
       >
         <div>
@@ -539,7 +539,7 @@ export default function CreateLessonModal({
           </h2>
           {fixedCourseTitle && (
             <p style={{ margin: '3px 0 0', fontSize: 13, color: '#64748b' }}>
-              Khóa học: <strong style={{ color: '#fb923c' }}>{fixedCourseTitle}</strong>
+              Khóa học: <strong style={{ color: '#4a9dec' }}>{fixedCourseTitle}</strong>
             </p>
           )}
         </div>
@@ -677,8 +677,8 @@ export default function CreateLessonModal({
                       gap: 10,
                       padding: '11px 13px',
                       borderRadius: 12,
-                      border: active ? '1.5px solid #fb923c' : '1.5px solid #e2e8f0',
-                      background: active ? '#fff7ed' : '#fff',
+                      border: active ? '1.5px solid #4a9dec' : '1.5px solid #e2e8f0',
+                      background: active ? '#f0f7ff' : '#fff',
                       color: active ? '#111111' : '#334155',
                       textAlign: 'left',
                       cursor: 'pointer',
@@ -690,7 +690,7 @@ export default function CreateLessonModal({
                         width: 34,
                         height: 34,
                         borderRadius: 9,
-                        background: active ? '#fb923c' : '#f1f5f9',
+                        background: active ? '#4a9dec' : '#f1f5f9',
                         color: active ? '#fff' : '#475569',
                         display: 'grid',
                         placeItems: 'center',
@@ -769,8 +769,8 @@ export default function CreateLessonModal({
                         width: 42,
                         height: 42,
                         borderRadius: 10,
-                        background: '#ffedd5',
-                        color: '#fb923c',
+                        background: '#e0effe',
+                        color: '#4a9dec',
                         display: 'grid',
                         placeItems: 'center',
                         fontSize: 17,
@@ -790,9 +790,9 @@ export default function CreateLessonModal({
                       style={{
                         padding: '6px 13px',
                         borderRadius: 8,
-                        border: '1px solid #fed7aa',
-                        background: '#fff7ed',
-                        color: '#fb923c',
+                        border: '1px solid #bae0fd',
+                        background: '#f0f7ff',
+                        color: '#4a9dec',
                         fontSize: 12.5,
                         fontWeight: 700,
                       }}
@@ -840,8 +840,8 @@ export default function CreateLessonModal({
                 gap: 12,
                 padding: 16,
                 borderRadius: 12,
-                background: isDraggingImage ? '#fff7ed' : '#f8fafc',
-                border: isDraggingImage ? '2px dashed #fb923c' : '1px solid #e2e8f0',
+                background: isDraggingImage ? '#f0f7ff' : '#f8fafc',
+                border: isDraggingImage ? '2px dashed #4a9dec' : '1px solid #e2e8f0',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -877,7 +877,7 @@ export default function CreateLessonModal({
                       fontSize: 12.5,
                       fontWeight: 700,
                       cursor: 'pointer',
-                      background: contentViewMode === 'preview' ? '#fb923c' : 'transparent',
+                      background: contentViewMode === 'preview' ? '#4a9dec' : 'transparent',
                       color: contentViewMode === 'preview' ? '#111111' : '#475569',
                     }}
                   >
@@ -926,7 +926,7 @@ export default function CreateLessonModal({
                       padding: '6px 12px',
                     }}
                   >
-                    <i className={`fa-solid ${uploadingImage ? 'fa-spinner fa-spin' : 'fa-image'}`} style={{ marginRight: 6, color: '#fb923c' }} />
+                    <i className={`fa-solid ${uploadingImage ? 'fa-spinner fa-spin' : 'fa-image'}`} style={{ marginRight: 6, color: '#4a9dec' }} />
                     {uploadingImage ? 'Đang tải ảnh...' : 'Tải ảnh lên'}
                   </button>
                   <button
@@ -949,7 +949,7 @@ export default function CreateLessonModal({
                   </button>
                 </div>
                 <span style={{ fontSize: 11.5, color: '#64748b' }}>
-                  <i className="fa-solid fa-paste" style={{ marginRight: 5, color: '#fb923c' }} />
+                  <i className="fa-solid fa-paste" style={{ marginRight: 5, color: '#4a9dec' }} />
                   Kéo thả hoặc dán (Ctrl+V) ảnh PNG, JPG, WebP, SVG
                 </span>
               </div>
@@ -992,7 +992,7 @@ export default function CreateLessonModal({
                       className="btn btn-sm"
                       disabled={uploadingImage}
                       onClick={() => relativeImagesInputRef.current?.click()}
-                      style={{ background: '#fb923c', color: '#111111', border: 'none', fontWeight: 700, fontSize: 12 }}
+                      style={{ background: '#4a9dec', color: '#111111', border: 'none', fontWeight: 700, fontSize: 12 }}
                     >
                       <i className="fa-solid fa-cloud-arrow-up" style={{ marginRight: 5 }} />
                       Tải ảnh đính kèm lên máy chủ
@@ -1024,7 +1024,7 @@ export default function CreateLessonModal({
                     overflowY: 'auto',
                     padding: '14px 16px',
                     borderRadius: 10,
-                    border: '1.5px solid #fed7aa',
+                    border: '1.5px solid #bae0fd',
                     background: '#ffffff',
                     color: '#0f172a',
                     fontSize: 14,
@@ -1058,7 +1058,7 @@ export default function CreateLessonModal({
                   }}
                 >
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 8 }}>
-                    <i className="fa-solid fa-images" style={{ marginRight: 6, color: '#fb923c' }} />
+                    <i className="fa-solid fa-images" style={{ marginRight: 6, color: '#4a9dec' }} />
                     Hình ảnh trong bài giảng ({lessonImages.length}) — bấm bút để chỉnh kích thước, căn lề, chú thích &amp; alt
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1114,7 +1114,7 @@ export default function CreateLessonModal({
                               align: img.align || 'center',
                             })
                           }
-                          style={{ padding: '4px 8px', fontSize: 12, color: '#ea580c', borderColor: '#fed7aa' }}
+                          style={{ padding: '4px 8px', fontSize: 12, color: '#1d6fb8', borderColor: '#bae0fd' }}
                         >
                           <i className="fa-solid fa-pen" />
                         </button>
@@ -1176,7 +1176,7 @@ export default function CreateLessonModal({
                     type="checkbox"
                     checked={autoLineBreak}
                     onChange={(e) => handleToggleAutoLineBreak(e.target.checked)}
-                    style={{ accentColor: '#fb923c', width: 16, height: 16, cursor: 'pointer' }}
+                    style={{ accentColor: '#4a9dec', width: 16, height: 16, cursor: 'pointer' }}
                   />
                   Tự động xuống dòng &amp; tách đoạn
                 </label>
@@ -1313,7 +1313,7 @@ export default function CreateLessonModal({
                   </div>
                   <div style={{ fontSize: 12, color: '#64748b' }}>Hỗ trợ Excel (.xlsx), Word (.docx), PDF, CSV, TXT</div>
                 </div>
-                <span style={{ padding: '6px 13px', borderRadius: 8, border: '1px solid #fed7aa', background: '#fff7ed', color: '#fb923c', fontSize: 12.5, fontWeight: 700 }}>
+                <span style={{ padding: '6px 13px', borderRadius: 8, border: '1px solid #bae0fd', background: '#f0f7ff', color: '#4a9dec', fontSize: 12.5, fontWeight: 700 }}>
                   <i className="fa-solid fa-upload" style={{ marginRight: 5 }} /> Chọn tệp
                 </span>
               </div>
@@ -1379,7 +1379,7 @@ export default function CreateLessonModal({
                   type="checkbox"
                   checked={allowPreview}
                   onChange={(e) => setAllowPreview(e.target.checked)}
-                  style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                  style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                 />
                 Cho phép xem trước khi đăng ký khóa học
               </label>
@@ -1389,7 +1389,7 @@ export default function CreateLessonModal({
                   type="checkbox"
                   checked={isRequired}
                   onChange={(e) => setIsRequired(e.target.checked)}
-                  style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                  style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                 />
                 Bắt buộc hoàn thành bài giảng
               </label>
@@ -1399,7 +1399,7 @@ export default function CreateLessonModal({
                   type="checkbox"
                   checked={allowNotesComments}
                   onChange={(e) => setAllowNotesComments(e.target.checked)}
-                  style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                  style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                 />
                 Cho phép ghi chú và bình luận
               </label>
@@ -1409,7 +1409,7 @@ export default function CreateLessonModal({
                   type="checkbox"
                   checked={useForRag}
                   onChange={(e) => setUseForRag(e.target.checked)}
-                  style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                  style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                 />
                 Sử dụng nội dung làm nguồn tri thức RAG
               </label>
@@ -1477,7 +1477,7 @@ export default function CreateLessonModal({
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#111111' }}>
-            <i className="fa-solid fa-image" style={{ color: '#fb923c', marginRight: 8 }} />
+            <i className="fa-solid fa-image" style={{ color: '#4a9dec', marginRight: 8 }} />
             {imageDialog.mode === 'edit' ? 'Chỉnh sửa hình ảnh' : 'Chèn hình ảnh từ URL'}
           </h3>
           <button
@@ -1502,7 +1502,7 @@ export default function CreateLessonModal({
           </div>
 
           {imageDialog.src?.trim() && (
-            <div style={{ textAlign: imageDialog.align || 'center', padding: 10, borderRadius: 10, background: '#fff7ed', border: '1px solid #fed7aa' }}>
+            <div style={{ textAlign: imageDialog.align || 'center', padding: 10, borderRadius: 10, background: '#f0f7ff', border: '1px solid #bae0fd' }}>
               <img
                 src={imageDialog.src}
                 alt={imageDialog.alt || 'preview'}
@@ -1571,8 +1571,8 @@ export default function CreateLessonModal({
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: 'pointer',
-                      border: imageDialog.align === opt.id ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-                      background: imageDialog.align === opt.id ? '#fff7ed' : '#fff',
+                      border: imageDialog.align === opt.id ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+                      background: imageDialog.align === opt.id ? '#f0f7ff' : '#fff',
                       color: '#111111',
                     }}
                   >

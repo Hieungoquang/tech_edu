@@ -65,7 +65,7 @@ export default function AssessmentInfoPage() {
     <MainLayout>
       <div className="ca-container" style={{ maxWidth: 920 }}>
         <div style={{ marginBottom: 14 }}>
-          <Link to="/assessments" style={{ color: '#f97316', fontWeight: 600, textDecoration: 'none', fontSize: 13.5 }}>
+          <Link to="/assessments" style={{ color: '#2b84d8', fontWeight: 600, textDecoration: 'none', fontSize: 13.5 }}>
             &larr; Quay lại danh sách bài đánh giá
           </Link>
         </div>
@@ -87,7 +87,7 @@ export default function AssessmentInfoPage() {
 
               <div className="ca-kpi-grid">
                 <div className="ca-kpi-card">
-                  <span className="ca-kpi-label"><i className="fa-solid fa-circle-question" style={{ color: '#f97316' }} /> Số lượng câu hỏi</span>
+                  <span className="ca-kpi-label"><i className="fa-solid fa-circle-question" style={{ color: '#2b84d8' }} /> Số lượng câu hỏi</span>
                   <span className="ca-kpi-value">{info.questionCount} câu</span>
                 </div>
                 <div className="ca-kpi-card">
@@ -107,8 +107,8 @@ export default function AssessmentInfoPage() {
               </div>
 
               {/* Quy định làm bài */}
-              <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 12, padding: 16, marginBottom: 18 }}>
-                <h4 style={{ margin: '0 0 8px', color: '#c2410c' }}>
+              <div style={{ background: '#f0f7ff', border: '1px solid #bae0fd', borderRadius: 12, padding: 16, marginBottom: 18 }}>
+                <h4 style={{ margin: '0 0 8px', color: '#165996' }}>
                   <i className="fa-solid fa-circle-info" /> Quy định &amp; Hướng dẫn làm bài
                 </h4>
                 <ul style={{ margin: 0, paddingLeft: 20, color: '#334155', fontSize: 13.8, lineHeight: 1.7 }}>

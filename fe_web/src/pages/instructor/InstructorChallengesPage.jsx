@@ -8,17 +8,17 @@ const LANG_NAMES = { PYTHON: 'Python 3', JAVA: 'Java', JAVASCRIPT: 'JavaScript',
 const ALL_LANGS = ['PYTHON', 'JAVA', 'JAVASCRIPT', 'CPP'];
 
 const DIFF_STYLE = {
-  EASY: { bg: '#fff7ed', color: '#f97316', label: 'Easy' },
+  EASY: { bg: '#f0f7ff', color: '#2b84d8', label: 'Easy' },
   MEDIUM: { bg: '#fffbeb', color: '#b45309', label: 'Medium' },
   HARD: { bg: '#fee2e2', color: '#991b1b', label: 'Hard' },
 };
 
 const STATUS_STYLE = {
-  ACCEPTED: { color: '#fb923c', label: 'Accepted' },
+  ACCEPTED: { color: '#4a9dec', label: 'Accepted' },
   WRONG_ANSWER: { color: '#dc2626', label: 'Wrong Answer' },
   COMPILE_ERROR: { color: '#b45309', label: 'Compile Error' },
   RUNTIME_ERROR: { color: '#7c3aed', label: 'Runtime Error' },
-  TIME_LIMIT_EXCEEDED: { color: '#f97316', label: 'Time Limit' },
+  TIME_LIMIT_EXCEEDED: { color: '#2b84d8', label: 'Time Limit' },
   SYSTEM_ERROR: { color: '#2b5b7c', label: 'System Error' },
 };
 
@@ -296,7 +296,7 @@ export default function InstructorChallengesPage() {
         <div style={{ marginBottom: 12, fontSize: '0.82rem', color: 'var(--muted)' }}>
           <i className="fa-solid fa-server" /> Trình chấm trên máy chủ:{' '}
           {Object.entries(languages).map(([k, v]) => (
-            <span key={k} style={{ marginRight: 10, color: v.available ? '#fb923c' : '#dc2626', fontWeight: 600 }}>
+            <span key={k} style={{ marginRight: 10, color: v.available ? '#4a9dec' : '#dc2626', fontWeight: 600 }}>
               <i className={v.available ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'} style={{ marginRight: 4 }} />{v.name}
             </span>
           ))}
@@ -380,10 +380,10 @@ export default function InstructorChallengesPage() {
                       </td>
                       <td><b>{s.testCount ?? 0}</b> ({s.publicCount ?? 0} công khai, {s.hiddenCount ?? 0} ẩn)</td>
                       <td>{s.submissionCount ?? 0} lượt</td>
-                      <td><span style={{ color: '#fb923c', fontWeight: 700 }}>{s.acRate ?? 0}%</span></td>
+                      <td><span style={{ color: '#4a9dec', fontWeight: 700 }}>{s.acRate ?? 0}%</span></td>
                       <td>
                         {c.isPublished ? (
-                          <span className="badge-status" style={{ background: '#fff7ed', color: '#f97316' }}>Đã xuất bản</span>
+                          <span className="badge-status" style={{ background: '#f0f7ff', color: '#2b84d8' }}>Đã xuất bản</span>
                         ) : (
                           <span className="badge-status" style={{ background: '#edf6ff', color: '#2b5b7c' }}>Nháp</span>
                         )}
@@ -584,7 +584,7 @@ export default function InstructorChallengesPage() {
                         padding: '4px 10px',
                         borderRadius: 6,
                         border: '1px solid var(--line)',
-                        background: activeStarterLang === l ? '#fb923c' : '#fff',
+                        background: activeStarterLang === l ? '#4a9dec' : '#fff',
                         color: activeStarterLang === l ? '#fff' : '#0f172a',
                         cursor: 'pointer',
                         fontSize: '0.78rem',
@@ -670,7 +670,7 @@ export default function InstructorChallengesPage() {
                 ))}
               </div>
             </div>
-            <div style={{ padding: '14px 22px', background: '#fff7ed', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ padding: '14px 22px', background: '#f0f7ff', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button type="button" className="btn btn-sm btn-outline" onClick={() => setEditorOpen(false)}>Đóng</button>
               <button type="button" className="btn btn-sm btn-outline" disabled={saving} onClick={() => saveChallenge(false)}>Lưu nháp</button>
               <button type="button" className="btn btn-sm btn-primary" disabled={saving} onClick={() => saveChallenge(true)}>

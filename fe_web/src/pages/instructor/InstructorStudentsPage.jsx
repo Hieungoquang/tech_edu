@@ -209,14 +209,14 @@ export default function InstructorStudentsPage() {
                       <td style={{ minWidth: 190 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: 4 }}>
                           <span>{row.completedLessons ?? 0}/{row.totalLessons ?? 0} bài</span>
-                          <b style={{ color: pct >= 80 ? '#fb923c' : '#111111' }}>{pct}%</b>
+                          <b style={{ color: pct >= 80 ? '#4a9dec' : '#111111' }}>{pct}%</b>
                         </div>
                         <div style={{ height: 7, borderRadius: 99, background: '#e2e8f0', overflow: 'hidden' }}>
                           <div
                             style={{
                               width: `${pct}%`,
                               height: '100%',
-                              background: pct >= 100 ? '#10b981' : '#fb923c',
+                              background: pct >= 100 ? '#10b981' : '#4a9dec',
                               borderRadius: 99,
                               transition: 'width 0.3s ease',
                             }}

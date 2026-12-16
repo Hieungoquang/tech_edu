@@ -40,7 +40,7 @@ export default function CertExamResultsPage() {
   return (
     <Layout title={exam ? `Kết quả: ${exam.title}` : 'Kết quả làm bài'}>
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <Link to="/certbank/exams" style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
+        <Link to="/certbank/exams" style={{ color: '#4a9dec', textDecoration: 'none', fontWeight: 600 }}>
           <i className="fa-solid fa-arrow-left" /> Quay lại danh sách đề luyện tập
         </Link>
         {exam && (
@@ -66,7 +66,7 @@ export default function CertExamResultsPage() {
       ) : (
         <>
           <h2 style={{ margin: '0 0 18px', color: '#111111' }}>
-            <i className="fa-solid fa-square-poll-vertical" style={{ color: '#fb923c', marginRight: 8 }} />
+            <i className="fa-solid fa-square-poll-vertical" style={{ color: '#4a9dec', marginRight: 8 }} />
             Kết quả làm bài: {exam?.title}
           </h2>
 
@@ -83,7 +83,7 @@ export default function CertExamResultsPage() {
             </div>
             <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐIỂM TRUNG BÌNH (THANG 10)</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#f97316', marginTop: 4 }}>{formatScore10(stats.avgScore)} / 10</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#2b84d8', marginTop: 4 }}>{formatScore10(stats.avgScore)} / 10</div>
             </div>
             <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}>
               <div style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>ĐIỂM CAO NHẤT (THANG 10)</div>
@@ -93,7 +93,7 @@ export default function CertExamResultsPage() {
 
           <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800, textAlign: 'left', fontSize: 14 }}>
-              <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+              <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
                 <tr>
                   <th style={{ padding: '12px 16px' }}>Thí sinh</th>
                   <th style={{ padding: '12px 14px' }}>Trạng thái</th>
@@ -123,7 +123,7 @@ export default function CertExamResultsPage() {
                       <td style={{ padding: '12px 14px' }}>
                         {a.practicalMaxScore > 0 ? `${formatScore10(a.practicalScore)} / ${formatScore10(a.practicalMaxScore)}` : '—'}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: 800, color: '#f97316' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 800, color: '#2b84d8' }}>
                         {formatScore10(a.totalScore)} / {formatScore10(a.maxScore || 10)}
                       </td>
                       <td style={{ padding: '12px 14px' }}>

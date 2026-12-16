@@ -16,7 +16,7 @@ const STATUS_META = {
   WRONG_ANSWER: { label: 'Wrong Answer (Sai kết quả)', color: '#dc2626', bg: '#fef2f2', icon: 'fa-circle-xmark' },
   COMPILATION_ERROR: { label: 'Compilation Error (Lỗi biên dịch)', color: '#b45309', bg: '#fffbeb', icon: 'fa-bug' },
   RUNTIME_ERROR: { label: 'Runtime Error (Lỗi thực thi)', color: '#dc2626', bg: '#fef2f2', icon: 'fa-triangle-exclamation' },
-  TIME_LIMIT_EXCEEDED: { label: 'Time Limit Exceeded (Quá thời gian)', color: '#c2410c', bg: '#fff7ed', icon: 'fa-hourglass-end' },
+  TIME_LIMIT_EXCEEDED: { label: 'Time Limit Exceeded (Quá thời gian)', color: '#165996', bg: '#f0f7ff', icon: 'fa-hourglass-end' },
   MEMORY_LIMIT_EXCEEDED: { label: 'Memory Limit Exceeded (Quá bộ nhớ)', color: '#7c3aed', bg: '#f5f3ff', icon: 'fa-memory' },
   INTERNAL_ERROR: { label: 'Internal Error (Lỗi máy chủ chấm)', color: '#b91c1c', bg: '#fef2f2', icon: 'fa-server' },
 };
@@ -348,7 +348,7 @@ export default function CodingPracticeWorkspacePage() {
             <i className="fa-solid fa-arrow-left" /> {lockedLang ? `Lộ trình ${lockedLang === 'java' ? 'Java' : 'Python'}` : 'Danh sách'}
           </Link>
           <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 800, fontSize: 15 }}>
-            <span style={{ color: '#f97316', marginRight: 6 }}>{problem.code}</span>
+            <span style={{ color: '#2b84d8', marginRight: 6 }}>{problem.code}</span>
             {problem.title}
           </div>
           {problem.progressStatus === 'SOLVED' && (
@@ -496,7 +496,7 @@ export default function CodingPracticeWorkspacePage() {
 
                               {!isUser && Array.isArray(m.sources) && m.sources.length > 0 && (
                                 <details className="clippy-sources">
-                                  <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#f97316' }}>
+                                  <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#2b84d8' }}>
                                     <i className="fa-solid fa-book-bookmark" /> Nguồn tham khảo ({m.sources.length})
                                   </summary>
                                   {m.sources.map((src, si) => (
@@ -716,7 +716,7 @@ export default function CodingPracticeWorkspacePage() {
                         <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 8 }}>Ví dụ minh họa</div>
                         {examples.map((ex, idx) => (
                           <div key={idx} style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: 12, marginBottom: 10 }}>
-                            <div style={{ fontSize: 12, fontWeight: 700, color: '#f97316', marginBottom: 6 }}>Ví dụ {idx + 1}</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: '#2b84d8', marginBottom: 6 }}>Ví dụ {idx + 1}</div>
                             <div style={{ fontSize: 12, fontWeight: 600 }}>Input:</div>
                             <pre className="cp-pre">{ex.input}</pre>
                             <div style={{ fontSize: 12, fontWeight: 600 }}>Output:</div>
@@ -758,9 +758,9 @@ export default function CodingPracticeWorkspacePage() {
                             style={{
                               padding: '10px 12px',
                               borderRadius: 8,
-                              background: '#fff7ed',
-                              border: '1px solid #fed7aa',
-                              color: '#9a3412',
+                              background: '#f0f7ff',
+                              border: '1px solid #bae0fd',
+                              color: '#134878',
                               fontSize: 13,
                               marginBottom: 8,
                             }}
@@ -808,7 +808,7 @@ export default function CodingPracticeWorkspacePage() {
                               <span className="cp-badge" style={{ background: st.bg, color: st.color }}>
                                 <i className={`fa-solid ${st.icon}`} /> {s.status}
                               </span>
-                              <b style={{ color: '#f97316', fontSize: 14 }}>{formatScore10(s.score)} / 10 đ</b>
+                              <b style={{ color: '#2b84d8', fontSize: 14 }}>{formatScore10(s.score)} / 10 đ</b>
                             </div>
                             <div style={{ fontSize: 12, color: '#64748b', marginTop: 6, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
                               <span>{s.languageName} ({s.environmentVersion})</span>
@@ -839,7 +839,7 @@ export default function CodingPracticeWorkspacePage() {
           <div className="cp-editor-toolbar">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {lockedLang ? (
-                <span className="cp-badge" style={{ background: '#FFF7ED', color: '#C2410C', border: '1px solid #FED7AA', padding: '6px 12px' }}>
+                <span className="cp-badge" style={{ background: '#F0F7FF', color: '#165996', border: '1px solid #BAE0FD', padding: '6px 12px' }}>
                   <i className={lockedLang === 'java' ? 'fa-brands fa-java' : 'fa-brands fa-python'} />
                   {currentLangConfig?.languageName || (lockedLang === 'java' ? 'Java' : 'Python')}
                   {currentLangConfig?.versionLabel ? ` (${currentLangConfig.versionLabel})` : ''}
@@ -921,7 +921,7 @@ export default function CodingPracticeWorkspacePage() {
                     <i className={`fa-solid ${verdict.icon}`} /> {verdict.label}
                   </span>
                   {activeSubmission.terminal && activeSubmission.runType !== 'RUN' && (
-                    <b style={{ color: '#f97316', fontSize: 13.5 }}>
+                    <b style={{ color: '#2b84d8', fontSize: 13.5 }}>
                       {formatScore10(activeSubmission.score)} / {formatScore10(activeSubmission.maxScore || 10)} đ
                     </b>
                   )}

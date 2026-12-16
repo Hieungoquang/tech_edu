@@ -196,7 +196,7 @@ export default function CertTaskCriteriaPage() {
       <div style={{ marginBottom: 16 }}>
         <Link
           to={task?.subjectId ? `/certbank/practical-tasks?subjectId=${task.subjectId}` : '/certbank/practical-tasks'}
-          style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}
+          style={{ color: '#4a9dec', textDecoration: 'none', fontWeight: 600 }}
         >
           &larr; Quay lại danh sách bài thực hành
         </Link>
@@ -211,7 +211,7 @@ export default function CertTaskCriteriaPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
             <div>
               <h2 style={{ margin: 0, color: '#111111' }}>
-                <i className="fa-solid fa-list-check" style={{ color: '#fb923c', marginRight: 8 }} />
+                <i className="fa-solid fa-list-check" style={{ color: '#4a9dec', marginRight: 8 }} />
                 Tiêu chí chấm: {task?.title}
               </h2>
               <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 13.5, color: '#475569' }}>
@@ -233,8 +233,8 @@ export default function CertTaskCriteriaPage() {
                     padding: '3px 10px',
                     borderRadius: 999,
                     fontWeight: 700,
-                    background: task?.criteriaConfirmed ? '#eff6ff' : '#fff7ed',
-                    color: task?.criteriaConfirmed ? '#1d4ed8' : '#c2410c',
+                    background: task?.criteriaConfirmed ? '#eff6ff' : '#f0f7ff',
+                    color: task?.criteriaConfirmed ? '#1d4ed8' : '#165996',
                   }}
                 >
                   {task?.criteriaConfirmed ? '✓ Đã xác nhận' : 'Chưa xác nhận'}
@@ -298,7 +298,7 @@ export default function CertTaskCriteriaPage() {
 
           <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 960, textAlign: 'left', fontSize: 13.5 }}>
-              <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+              <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
                 <tr>
                   <th style={{ padding: '12px 12px', width: 52 }}>STT</th>
                   <th style={{ padding: '12px 12px' }}>Nội dung yêu cầu</th>
@@ -339,7 +339,7 @@ export default function CertTaskCriteriaPage() {
                           <code>{c.expectedValue || '—'}</code>
                           {c.unit ? ` (${c.unit})` : ''}
                         </td>
-                        <td style={{ padding: '12px 12px', fontWeight: 700, color: '#fb923c' }}>{c.score} đ</td>
+                        <td style={{ padding: '12px 12px', fontWeight: 700, color: '#4a9dec' }}>{c.score} đ</td>
                         <td style={{ padding: '12px 12px' }}>
                           <button
                             type="button"
@@ -366,8 +366,8 @@ export default function CertTaskCriteriaPage() {
                               borderRadius: 999,
                               fontSize: 11.5,
                               fontWeight: 700,
-                              background: needsConfirm ? '#fff7ed' : '#ecfdf5',
-                              color: needsConfirm ? '#c2410c' : '#15803d',
+                              background: needsConfirm ? '#f0f7ff' : '#ecfdf5',
+                              color: needsConfirm ? '#165996' : '#15803d',
                             }}
                           >
                             {needsConfirm ? 'Cần xác nhận' : 'Đã kiểm chứng'}
@@ -414,7 +414,7 @@ export default function CertTaskCriteriaPage() {
           <div style={{ background: '#fff', borderRadius: 14, width: '100%', maxWidth: 600, maxHeight: '90vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h3 style={{ margin: 0 }}>
-                <i className="fa-solid fa-sliders" style={{ color: '#fb923c', marginRight: 8 }} />
+                <i className="fa-solid fa-sliders" style={{ color: '#4a9dec', marginRight: 8 }} />
                 {form.id ? 'Chỉnh sửa tiêu chí chấm' : 'Thêm tiêu chí chấm'}
               </h3>
               <button type="button" onClick={() => setShowModal(false)} style={{ border: 'none', background: 'none', fontSize: 22, cursor: 'pointer' }}>&times;</button>
@@ -453,7 +453,7 @@ export default function CertTaskCriteriaPage() {
                   ))}
                 </select>
                 {selectedDef && (
-                  <div style={{ marginTop: 6, padding: '8px 10px', background: '#fff7ed', borderRadius: 6, fontSize: 12, color: '#f97316' }}>
+                  <div style={{ marginTop: 6, padding: '8px 10px', background: '#f0f7ff', borderRadius: 6, fontSize: 12, color: '#2b84d8' }}>
                     <div><b>Gợi ý cú pháp:</b> {selectedDef.hint}</div>
                     {selectedDef.example && (
                       <div style={{ marginTop: 2 }}>

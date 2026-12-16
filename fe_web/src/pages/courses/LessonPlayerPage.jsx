@@ -516,7 +516,7 @@ export default function LessonPlayerPage() {
     return (
       <MainLayout hideAi>
         <div style={{ padding: '80px 20px', textAlign: 'center', color: 'var(--muted)' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#fb923c', marginBottom: 12 }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#4a9dec', marginBottom: 12 }} />
           <p>Đang tải bài học...</p>
         </div>
       </MainLayout>
@@ -637,7 +637,7 @@ export default function LessonPlayerPage() {
           color: #475569;
         }
         .lp-tab-btn.active .lp-tab-count {
-          background: #ffedd5;
+          background: #e0effe;
           color: #4f46e5;
         }
         .lp-sidebar-card {
@@ -689,7 +689,7 @@ export default function LessonPlayerPage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: '#64748b', flexWrap: 'wrap' }}>
-            <Link to="/courses" style={{ color: '#fb923c', fontWeight: 700, textDecoration: 'none' }}>
+            <Link to="/courses" style={{ color: '#4a9dec', fontWeight: 700, textDecoration: 'none' }}>
               <i className="fa-solid fa-arrow-left" style={{ marginRight: 5 }} />
               Khóa học
             </Link>
@@ -721,7 +721,7 @@ export default function LessonPlayerPage() {
                       onClick={() => openEditLessonPage(lesson)}
                       className="btn btn-sm btn-outline"
                       title="Chỉnh sửa bài học hiện tại"
-                      style={{ color: '#ea580c', borderColor: '#fed7aa', background: '#fff7ed' }}
+                      style={{ color: '#1d6fb8', borderColor: '#bae0fd', background: '#f0f7ff' }}
                     >
                       <i className="fa-solid fa-pen" />
                     </button>
@@ -761,7 +761,7 @@ export default function LessonPlayerPage() {
                 height: 54,
                 borderRadius: 14,
                 background: '#eff6ff',
-                color: '#fb923c',
+                color: '#4a9dec',
                 display: 'grid',
                 placeItems: 'center',
                 fontSize: 22,
@@ -951,7 +951,7 @@ export default function LessonPlayerPage() {
                             {hasQuiz && linkedQuestions.length > 0 && (
                               <form onSubmit={handleSubmitQuiz} style={{ marginBottom: hasPractice ? 28 : 0 }}>
                                 <div style={{ fontWeight: 800, fontSize: 15, color: '#111111', marginBottom: 14 }}>
-                                  <i className="fa-solid fa-list-check" style={{ color: '#fb923c', marginRight: 8 }} />
+                                  <i className="fa-solid fa-list-check" style={{ color: '#4a9dec', marginRight: 8 }} />
                                   Câu hỏi trắc nghiệm ({linkedQuestions.length} câu)
                                 </div>
 
@@ -999,7 +999,7 @@ export default function LessonPlayerPage() {
                                       })}
                                     </div>
                                     {quizResult && q.explanation && (
-                                      <div style={{ marginTop: 8, fontSize: 13, color: '#f97316', background: '#fff7ed', padding: '8px 12px', borderRadius: 8 }}>
+                                      <div style={{ marginTop: 8, fontSize: 13, color: '#2b84d8', background: '#f0f7ff', padding: '8px 12px', borderRadius: 8 }}>
                                         <strong>Đáp án đúng: {q.correctAnswer}.</strong> {q.explanation}
                                       </div>
                                     )}
@@ -1022,7 +1022,7 @@ export default function LessonPlayerPage() {
                                 {lesson.practiceInstructions && (
                                   <div
                                     style={{
-                                      background: '#fff7ed',
+                                      background: '#f0f7ff',
                                       borderLeft: '4px solid #3b82f6',
                                       borderRadius: '0 8px 8px 0',
                                       padding: '14px 18px',
@@ -1040,7 +1040,7 @@ export default function LessonPlayerPage() {
                                 {lesson.practiceFileUrl && (
                                   <div className="w3-download-file-card" style={{ marginBottom: 16 }}>
                                     <div>
-                                      <div style={{ fontSize: 14, fontWeight: 700, color: '#f97316' }}>
+                                      <div style={{ fontSize: 14, fontWeight: 700, color: '#2b84d8' }}>
                                         <i className="fa-solid fa-download" /> File đề bài & Dữ liệu mẫu
                                       </div>
                                       <div style={{ fontSize: 12.5, color: '#527a9a' }}>
@@ -1120,7 +1120,7 @@ export default function LessonPlayerPage() {
                           {lesson.practiceFileUrl && (
                             <div className="w3-download-file-card">
                               <div>
-                                <div style={{ fontSize: 14, fontWeight: 700, color: '#f97316' }}>
+                                <div style={{ fontSize: 14, fontWeight: 700, color: '#2b84d8' }}>
                                   <i className="fa-solid fa-file-excel" style={{ marginRight: 6 }} />
                                   Tệp dữ liệu thực hành mẫu
                                 </div>
@@ -1199,7 +1199,7 @@ export default function LessonPlayerPage() {
                                       setEditingNoteId(n.id);
                                       setEditingNoteText(n.content);
                                     }}
-                                    style={{ background: 'none', border: 'none', color: '#fb923c', cursor: 'pointer', fontWeight: 600 }}
+                                    style={{ background: 'none', border: 'none', color: '#4a9dec', cursor: 'pointer', fontWeight: 600 }}
                                   >
                                     Sửa
                                   </button>
@@ -1269,7 +1269,7 @@ export default function LessonPlayerPage() {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                   <strong style={{ color: '#0f172a' }}>{c.authorName}</strong>
                                   {c.authorRole && c.authorRole !== 'STUDENT' && (
-                                    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#ffedd5', color: '#f97316' }}>
+                                    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#e0effe', color: '#2b84d8' }}>
                                       {c.authorRole}
                                     </span>
                                   )}
@@ -1290,7 +1290,7 @@ export default function LessonPlayerPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleLike(c.id)}
-                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.isLiked ? '#fb923c' : '#64748b', fontWeight: 600 }}
+                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.isLiked ? '#4a9dec' : '#64748b', fontWeight: 600 }}
                                 >
                                   <i className={`fa-${c.isLiked ? 'solid' : 'regular'} fa-thumbs-up`} /> Thích ({c.likesCount || 0})
                                 </button>
@@ -1319,7 +1319,7 @@ export default function LessonPlayerPage() {
                               )}
 
                               {Array.isArray(c.replies) && c.replies.length > 0 && (
-                                <div style={{ marginTop: 12, paddingLeft: 18, borderLeft: '2px solid #fed7aa', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                <div style={{ marginTop: 12, paddingLeft: 18, borderLeft: '2px solid #bae0fd', display: 'flex', flexDirection: 'column', gap: 10 }}>
                                   {c.replies.map((r) => (
                                     <div key={r.id} style={{ background: '#fff', padding: 10, borderRadius: 8, border: '1px solid #e2e8f0' }}>
                                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 4 }}>
@@ -1430,7 +1430,7 @@ export default function LessonPlayerPage() {
                     style={{
                       width: `${Math.min(100, courseProgressPercent)}%`,
                       height: '100%',
-                      background: 'linear-gradient(90deg, #4f46e5, #fb923c)',
+                      background: 'linear-gradient(90deg, #4f46e5, #4a9dec)',
                       borderRadius: 999,
                       transition: 'width 0.3s ease',
                     }}
@@ -1565,8 +1565,8 @@ export default function LessonPlayerPage() {
                                 title={isLocked ? 'Hoàn thành bài học hiện tại để mở khóa bài này' : item.title}
                                 style={{
                                   opacity: isDragging ? 0.45 : isLocked ? 0.56 : 1,
-                                  borderTop: isDragOver ? '2.5px solid #fb923c' : undefined,
-                                  background: isDragOver ? '#fff7ed' : undefined,
+                                  borderTop: isDragOver ? '2.5px solid #4a9dec' : undefined,
+                                  background: isDragOver ? '#f0f7ff' : undefined,
                                   cursor: canDrag ? 'grab' : isLocked ? 'not-allowed' : 'pointer',
                                   transition: 'background 0.15s ease, opacity 0.15s ease',
                                 }}
@@ -1593,7 +1593,7 @@ export default function LessonPlayerPage() {
                                         width: 20,
                                         height: 20,
                                         borderRadius: 5,
-                                        background: '#fb923c',
+                                        background: '#4a9dec',
                                         color: '#111111',
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -1624,9 +1624,9 @@ export default function LessonPlayerPage() {
                                       width: 28,
                                       height: 28,
                                       borderRadius: 8,
-                                      border: '1px solid #fed7aa',
-                                      background: '#fff7ed',
-                                      color: '#ea580c',
+                                      border: '1px solid #bae0fd',
+                                      background: '#f0f7ff',
+                                      color: '#1d6fb8',
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       justifyContent: 'center',

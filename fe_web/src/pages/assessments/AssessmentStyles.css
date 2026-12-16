@@ -6,12 +6,12 @@
 }
 
 .ca-hero {
-  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  background: linear-gradient(135deg, #4a9dec 0%, #2b84d8 100%);
   color: #fff;
   border-radius: 18px;
   padding: 28px 30px;
   margin-bottom: 24px;
-  box-shadow: 0 12px 28px rgba(249, 115, 22, 0.22);
+  box-shadow: 0 12px 28px rgba(43, 132, 216, 0.22);
 }
 
 .ca-hero h1 {
@@ -83,14 +83,14 @@
 }
 
 .ca-tab:hover {
-  border-color: #fdba74;
-  color: #ea580c;
+  border-color: #7cc4fa;
+  color: #1d6fb8;
 }
 
 .ca-tab.active {
-  background: #fff7ed;
-  border-color: #f97316;
-  color: #ea580c;
+  background: #f0f7ff;
+  border-color: #2b84d8;
+  color: #1d6fb8;
   font-weight: 700;
 }
 
@@ -118,7 +118,7 @@
 
 .ca-card-thumb {
   height: 132px;
-  background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+  background: linear-gradient(135deg, #e0effe 0%, #bae0fd 100%);
   position: relative;
   display: flex;
   align-items: center;
@@ -150,7 +150,7 @@
   font-weight: 700;
 }
 
-.ca-badge-orange { background: #ffedd5; color: #c2410c; }
+.ca-badge-orange { background: #e0effe; color: #165996; }
 .ca-badge-blue { background: #dbeafe; color: #1d4ed8; }
 .ca-badge-green { background: #dcfce7; color: #15803d; }
 .ca-badge-red { background: #fee2e2; color: #b91c1c; }
@@ -290,7 +290,7 @@
 }
 
 .ca-q-dot.flagged {
-  background: #f97316;
+  background: #2b84d8;
   color: #fff;
 }
 
@@ -365,8 +365,8 @@
 }
 
 .ca-wizard-step.active {
-  border-color: #f97316;
-  background: #fff7ed;
+  border-color: #2b84d8;
+  background: #f0f7ff;
 }
 
 .ca-wizard-step.done {
@@ -389,7 +389,7 @@
 }
 
 .ca-wizard-step.active .ca-step-num {
-  background: #f97316;
+  background: #2b84d8;
   color: #fff;
 }
 
@@ -533,7 +533,7 @@
 }
 
 .ca-btn-orange-outline:hover {
-  background: #fff7ed;
+  background: #f0f7ff;
 }
 
 .ca-stat-row {
@@ -708,13 +708,13 @@
 }
 
 .ca-status-pill:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
 }
 
 .ca-status-pill.active {
-  background: #ffedd5;
-  border-color: #fed7aa;
-  color: #c2410c;
+  background: #e0effe;
+  border-color: #bae0fd;
+  color: #165996;
   font-weight: 700;
 }
 
@@ -805,8 +805,8 @@
 }
 
 .form-control:focus {
-  border-color: #f97316;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+  border-color: #2b84d8;
+  box-shadow: 0 0 0 3px rgba(43, 132, 216, 0.14);
 }
 
 .form-control:disabled {

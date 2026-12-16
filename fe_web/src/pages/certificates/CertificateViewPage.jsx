@@ -79,9 +79,9 @@ export default function CertificateViewPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#fff7ed', color: '#111111' }}>
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f0f7ff', color: '#111111' }}>
         <div style={{ textAlign: 'center' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#fb923c' }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 30, color: '#4a9dec' }} />
           <p>Đang tải chứng chỉ số...</p>
         </div>
       </div>
@@ -90,7 +90,7 @@ export default function CertificateViewPage() {
 
   if (!cert) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#fff7ed', padding: 20 }}>
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f0f7ff', padding: 20 }}>
         <div style={{ background: '#fff', padding: 36, borderRadius: 16, textAlign: 'center', maxWidth: 460, border: '1px solid #e5e7eb' }}>
           <h2 style={{ color: '#111111', marginTop: 0 }}>Không tìm thấy chứng chỉ</h2>
           <p style={{ color: '#527a9a' }}>Mã chứng chỉ "{lookup}" không tồn tại trên hệ thống.</p>
@@ -111,7 +111,7 @@ export default function CertificateViewPage() {
             <i className="fa-solid fa-arrow-left" /> Chứng chỉ của tôi
           </Link>
           <span style={{ color: '#527a9a', fontSize: 13 }}>
-            Mã số: <b style={{ color: '#fdba74', fontFamily: 'monospace' }}>{cert.certificateCode}</b>
+            Mã số: <b style={{ color: '#7cc4fa', fontFamily: 'monospace' }}>{cert.certificateCode}</b>
           </span>
         </div>
 
@@ -124,7 +124,7 @@ export default function CertificateViewPage() {
             {copied ? 'Đã sao chép link!' : 'Sao chép link xác thực'}
           </button>
           <Link to={`/certificates/verify/${cert.certificateCode}`} className="btn-cert-action btn-cert-secondary">
-            <i className="fa-solid fa-shield-halved" style={{ color: '#fb923c' }} /> Kiểm tra xác thực QR
+            <i className="fa-solid fa-shield-halved" style={{ color: '#4a9dec' }} /> Kiểm tra xác thực QR
           </Link>
         </div>
       </div>
@@ -166,7 +166,7 @@ export default function CertificateViewPage() {
 
               <div className="cert-meta-badges">
                 <div className="cert-meta-badge">
-                  <i className="fa-solid fa-folder-open" style={{ color: '#fb923c' }} />
+                  <i className="fa-solid fa-folder-open" style={{ color: '#4a9dec' }} />
                   <span>Chuyên đề: {cert.courseCategory}</span>
                 </div>
                 <div className="cert-meta-badge">
@@ -178,7 +178,7 @@ export default function CertificateViewPage() {
                   <span>Xếp loại: {cert.grade}</span>
                 </div>
                 <div className="cert-meta-badge">
-                  <i className="fa-solid fa-circle-check" style={{ color: '#fb923c' }} />
+                  <i className="fa-solid fa-circle-check" style={{ color: '#4a9dec' }} />
                   <span>
                     Tiến độ: {cert.completedLessonsCount}/{cert.totalLessonsCount} bài học (100%)
                   </span>

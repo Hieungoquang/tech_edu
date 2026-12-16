@@ -10,7 +10,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .cert-toolbar {
@@ -58,13 +58,13 @@
 }
 
 .btn-cert-primary {
-    background: linear-gradient(135deg, #fb923c 0%, #fdba74 100%);
+    background: linear-gradient(135deg, #4a9dec 0%, #7cc4fa 100%);
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .btn-cert-primary:hover {
-    background: linear-gradient(135deg, #fb923c 0%, #fb923c 100%);
+    background: linear-gradient(135deg, #4a9dec 0%, #4a9dec 100%);
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
@@ -131,7 +131,7 @@
     opacity: 0.035;
     pointer-events: none;
     font-size: 280px;
-    color: #fb923c;
+    color: #4a9dec;
     z-index: 1;
 }
 
@@ -154,7 +154,7 @@
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #fb923c 0%, #fb923c 100%);
+    background: linear-gradient(135deg, #4a9dec 0%, #4a9dec 100%);
     
     display: grid;
     place-items: center;
@@ -166,14 +166,14 @@
     font-size: 18px;
     font-weight: 800;
     letter-spacing: 2px;
-    color: #fb923c;
+    color: #4a9dec;
     text-transform: uppercase;
 }
 
 .cert-main-title-vn {
     font-size: 28px;
     font-weight: 900;
-    color: #fb923c;
+    color: #4a9dec;
     letter-spacing: 1.5px;
     margin: 8px 0 2px;
     text-transform: uppercase;
@@ -231,7 +231,7 @@
 .cert-course-name {
     font-size: 24px;
     font-weight: 800;
-    color: #f97316;
+    color: #2b84d8;
     margin: 6px 0 16px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -438,7 +438,7 @@
 }
 
 .verify-header-success {
-    background: #fff7ed;
+    background: #f0f7ff;
     border-bottom: 1px solid #93c5fd;
     color: #111111;
     padding: 32px 24px;
@@ -463,7 +463,7 @@
     font-size: 32px;
     margin: 0 auto 16px;
     border: 3px solid #93c5fd;
-    color: #fb923c;
+    color: #4a9dec;
 }
 
 .verify-title {
@@ -475,7 +475,7 @@
 
 .verify-subtitle {
     font-size: 14px;
-    color: #f97316;
+    color: #2b84d8;
     margin: 0;
 }
 
@@ -490,7 +490,7 @@
 }
 
 .verify-info-item {
-    background: #fff7ed;
+    background: #f0f7ff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 14px 18px;
@@ -513,13 +513,13 @@
 
 /* --- My Certificates List Page Styles --- */
 .my-cert-header {
-    background: #fff7ed;
+    background: #f0f7ff;
     border: 1px solid #e5e7eb;
     color: #111111;
     padding: 40px 24px;
     border-radius: 20px;
     margin-bottom: 32px;
-    box-shadow: 0 10px 25px -5px rgba(251, 146, 60, 0.15);
+    box-shadow: 0 10px 25px -5px rgba(74, 157, 236, 0.15);
 }
 
 .cert-card-grid {
@@ -545,7 +545,7 @@
 }
 
 .my-cert-card-header {
-    background: #fff7ed;
+    background: #f0f7ff;
     border-bottom: 1px solid #93c5fd;
     padding: 20px;
     color: #111111;
@@ -561,7 +561,7 @@
 }
 
 .cert-progress-box {
-    background: #fff7ed;
+    background: #f0f7ff;
     border: 1px dashed #cbd5e1;
     border-radius: 14px;
     padding: 18px;

@@ -110,7 +110,7 @@ export default function DiscussionEditor({
           <h2 id="comm-editor-title" style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 9 }}>
             <i
               className={mode === 'edit' ? 'fa-regular fa-pen-to-square' : 'fa-solid fa-pen-nib'}
-              style={{ color: '#f97316' }}
+              style={{ color: '#2b84d8' }}
             />
             <span>{mode === 'edit' ? 'Chỉnh sửa bài viết' : 'Tạo bài viết thảo luận mới'}</span>
           </h2>
@@ -240,8 +240,8 @@ export default function DiscussionEditor({
                     padding: '4px 10px',
                     borderRadius: 7,
                     border: '1px solid #e2e8f0',
-                    background: !previewMode ? '#fff7ed' : '#ffffff',
-                    color: !previewMode ? '#ea580c' : '#64748b',
+                    background: !previewMode ? '#f0f7ff' : '#ffffff',
+                    color: !previewMode ? '#1d6fb8' : '#64748b',
                     fontSize: '0.78rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -256,8 +256,8 @@ export default function DiscussionEditor({
                     padding: '4px 10px',
                     borderRadius: 7,
                     border: '1px solid #e2e8f0',
-                    background: previewMode ? '#fff7ed' : '#ffffff',
-                    color: previewMode ? '#ea580c' : '#64748b',
+                    background: previewMode ? '#f0f7ff' : '#ffffff',
+                    color: previewMode ? '#1d6fb8' : '#64748b',
                     fontSize: '0.78rem',
                     fontWeight: 700,
                     cursor: 'pointer',

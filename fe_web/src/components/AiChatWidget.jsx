@@ -1171,7 +1171,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     setOnboardingStep(0);
                   }}
                 >
-                  <i className="fa-regular fa-circle-question" style={{ color: '#f97316' }} />
+                  <i className="fa-regular fa-circle-question" style={{ color: '#2b84d8' }} />
                   Hướng dẫn người mới
                 </button>
                 <button
@@ -1181,7 +1181,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     toggleWakeWord();
                   }}
                 >
-                  <i className="fa-solid fa-microphone-lines" style={{ color: wakeWordEnabled ? '#16a34a' : '#f97316' }} />
+                  <i className="fa-solid fa-microphone-lines" style={{ color: wakeWordEnabled ? '#16a34a' : '#2b84d8' }} />
                   {wakeWordEnabled ? 'Tắt gọi "Hey Clippy"' : 'Bật gọi "Hey Clippy"'}
                 </button>
                 <button
@@ -1191,7 +1191,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     toggleTips();
                   }}
                 >
-                  <i className={`fa-solid ${tipsEnabled ? 'fa-lightbulb' : 'fa-power-off'}`} style={{ color: '#f97316' }} />
+                  <i className={`fa-solid ${tipsEnabled ? 'fa-lightbulb' : 'fa-power-off'}`} style={{ color: '#2b84d8' }} />
                   {tipsEnabled ? 'Tắt gợi ý tự động' : 'Bật gợi ý tự động'}
                 </button>
               </div>
@@ -1238,13 +1238,13 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                           marginTop: 10,
                           padding: '12px 13px',
                           borderRadius: 12,
-                          background: '#fff7ed',
-                          border: '1px solid #fed7aa',
+                          background: '#f0f7ff',
+                          border: '1px solid #bae0fd',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13, color: '#9a3412' }}>
-                            <i className="fa-solid fa-file-pdf" style={{ color: '#ea580c', fontSize: 16 }} />
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13, color: '#134878' }}>
+                            <i className="fa-solid fa-file-pdf" style={{ color: '#1d6fb8', fontSize: 16 }} />
                             <span>Phiếu bài tập PDF</span>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
@@ -1269,8 +1269,8 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                                   fontWeight: 700,
                                   padding: '2px 7px',
                                   borderRadius: 999,
-                                  background: '#ffedd5',
-                                  color: '#c2410c',
+                                  background: '#e0effe',
+                                  color: '#165996',
                                 }}
                               >
                                 {m.exercise.software}
@@ -1279,7 +1279,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                           </div>
                         </div>
                         {m.exercise.exerciseType && (
-                          <div style={{ fontSize: 11.5, color: '#9a3412', fontWeight: 600, marginBottom: 4 }}>
+                          <div style={{ fontSize: 11.5, color: '#134878', fontWeight: 600, marginBottom: 4 }}>
                             Dạng bài: {m.exercise.exerciseType}
                           </div>
                         )}
@@ -1298,7 +1298,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                               gap: 6,
                               padding: '7px 11px',
                               borderRadius: 8,
-                              background: '#f97316',
+                              background: '#2b84d8',
                               color: '#ffffff',
                               fontSize: 12,
                               fontWeight: 700,
@@ -1340,8 +1340,8 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                               padding: '7px 10px',
                               borderRadius: 8,
                               background: '#ffffff',
-                              color: '#9a3412',
-                              border: '1px solid #fdba74',
+                              color: '#134878',
+                              border: '1px solid #7cc4fa',
                               fontSize: 12,
                               fontWeight: 700,
                               cursor: loading ? 'not-allowed' : 'pointer',
@@ -1367,7 +1367,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
                           <span style={{ fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>
-                            <i className="fa-solid fa-award" style={{ color: '#f97316', marginRight: 5 }} />
+                            <i className="fa-solid fa-award" style={{ color: '#2b84d8', marginRight: 5 }} />
                             Kết quả chấm bài AI
                           </span>
                           <span
@@ -1409,7 +1409,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                               >
                                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 700, color: '#1e293b' }}>
                                   <span>{cr.criterion}</span>
-                                  <span style={{ color: '#f97316', whiteSpace: 'nowrap' }}>
+                                  <span style={{ color: '#2b84d8', whiteSpace: 'nowrap' }}>
                                     {cr.earned}/{cr.max}đ
                                   </span>
                                 </div>
@@ -1458,7 +1458,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
                     {m.role === 'assistant' && Array.isArray(m.sources) && m.sources.length > 0 && (
                       <details className="clippy-sources">
-                        <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#f97316' }}>
+                        <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#2b84d8' }}>
                           <i className="fa-solid fa-book-bookmark" /> Nguồn tham khảo ({m.sources.length})
                         </summary>
                         {m.sources.map((s, si) => (
@@ -1686,9 +1686,9 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     navigate(target);
                   }}
                   style={{
-                    border: '1px solid #fb923c',
-                    background: '#fff7ed',
-                    color: '#f97316',
+                    border: '1px solid #4a9dec',
+                    background: '#f0f7ff',
+                    color: '#2b84d8',
                     borderRadius: 999,
                     padding: '5px 12px',
                     fontSize: 12.5,
@@ -1721,7 +1721,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                       width: idx === onboardingStep ? 16 : 6,
                       height: 6,
                       borderRadius: 999,
-                      background: idx === onboardingStep ? '#fb923c' : '#e5cf7b',
+                      background: idx === onboardingStep ? '#4a9dec' : '#e5cf7b',
                       transition: 'all 0.2s ease',
                     }}
                   />
@@ -1770,7 +1770,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     onClick={() => setOnboardingStep((s) => s + 1)}
                     style={{
                       border: 'none',
-                      background: '#fb923c',
+                      background: '#4a9dec',
                       color: '#fff',
                       borderRadius: 8,
                       padding: '5px 12px',
@@ -1861,9 +1861,9 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 gap: 6,
                 padding: '6px 11px',
                 borderRadius: 999,
-                border: wakeListening ? '1px solid #86efac' : '1px solid #fed7aa',
+                border: wakeListening ? '1px solid #86efac' : '1px solid #bae0fd',
                 background: wakeListening ? '#f0fdf4' : '#ffffff',
-                color: wakeListening ? '#15803d' : '#9a3412',
+                color: wakeListening ? '#15803d' : '#134878',
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1873,7 +1873,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
             >
               <i
                 className={`fa-solid ${wakeListening ? 'fa-microphone-lines' : 'fa-microphone-slash'}`}
-                style={{ color: wakeListening ? '#16a34a' : '#f97316' }}
+                style={{ color: wakeListening ? '#16a34a' : '#2b84d8' }}
               />
               <span>{wakeListening ? '"Hey Clippy"' : 'Bật "Hey Clippy"'}</span>
             </button>

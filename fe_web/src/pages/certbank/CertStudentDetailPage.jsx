@@ -52,7 +52,7 @@ export default function CertStudentDetailPage() {
     <MainLayout>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '32px 20px 60px' }}>
         <div style={{ marginBottom: 16 }}>
-          <Link to="/certbank/simulation" style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
+          <Link to="/certbank/simulation" style={{ color: '#4a9dec', textDecoration: 'none', fontWeight: 600 }}>
             &larr; Quay lại danh sách đề thi thử
           </Link>
         </div>
@@ -65,7 +65,7 @@ export default function CertStudentDetailPage() {
           <>
             <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e5e7eb', padding: 28, marginBottom: 24, boxShadow: '0 4px 16px rgba(15, 23, 42, 0.05)' }}>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#f97316', background: '#ffedd5', padding: '4px 12px', borderRadius: 20 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#2b84d8', background: '#e0effe', padding: '4px 12px', borderRadius: 20 }}>
                   {exam.subjectName}
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#6b21a8', background: '#f5f3ff', padding: '4px 12px', borderRadius: 20 }}>
@@ -104,9 +104,9 @@ export default function CertStudentDetailPage() {
                     </div>
                   </div>
                 )}
-                <div style={{ background: '#fff7ed', padding: 14, borderRadius: 10, border: '1px solid #fed7aa' }}>
-                  <div style={{ fontSize: 12, color: '#f97316', fontWeight: 700 }}>ĐIỂM ĐẠT / THANG ĐIỂM</div>
-                  <div style={{ fontSize: 20, fontWeight: 800, color: '#ea580c', marginTop: 4 }}>
+                <div style={{ background: '#f0f7ff', padding: 14, borderRadius: 10, border: '1px solid #bae0fd' }}>
+                  <div style={{ fontSize: 12, color: '#2b84d8', fontWeight: 700 }}>ĐIỂM ĐẠT / THANG ĐIỂM</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: '#1d6fb8', marginTop: 4 }}>
                     {exam.passScore !== null && exam.passScore !== undefined
                       ? `${formatScore10(exam.passScore)} / 10 đ`
                       : 'Thang 10 đ'}
@@ -143,7 +143,7 @@ export default function CertStudentDetailPage() {
             {/* Attempt History */}
             <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e5e7eb', padding: 24 }}>
               <h3 style={{ margin: '0 0 14px', color: '#111111' }}>
-                <i className="fa-solid fa-clock-rotate-left" style={{ color: '#fb923c', marginRight: 8 }} />
+                <i className="fa-solid fa-clock-rotate-left" style={{ color: '#4a9dec', marginRight: 8 }} />
                 Lịch sử làm bài của bạn ({history.length})
               </h3>
               {history.length === 0 ? (
@@ -151,7 +151,7 @@ export default function CertStudentDetailPage() {
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 14 }}>
-                    <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+                    <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
                       <tr>
                         <th style={{ padding: '10px 14px' }}>Lần</th>
                         <th style={{ padding: '10px 14px' }}>Trạng thái</th>
@@ -169,7 +169,7 @@ export default function CertStudentDetailPage() {
                           <td style={{ padding: '10px 14px' }}>{a.statusLabel}</td>
                           <td style={{ padding: '10px 14px' }}>{a.mcqMaxScore > 0 ? `${formatScore10(a.mcqScore)} / ${formatScore10(a.mcqMaxScore)}` : '—'}</td>
                           <td style={{ padding: '10px 14px' }}>{a.practicalMaxScore > 0 ? `${formatScore10(a.practicalScore)} / ${formatScore10(a.practicalMaxScore)}` : '—'}</td>
-                          <td style={{ padding: '10px 14px', fontWeight: 800, color: '#f97316' }}>{formatScore10(a.totalScore)} / {formatScore10(a.maxScore || 10)}</td>
+                          <td style={{ padding: '10px 14px', fontWeight: 800, color: '#2b84d8' }}>{formatScore10(a.totalScore)} / {formatScore10(a.maxScore || 10)}</td>
                           <td style={{ padding: '10px 14px' }}>
                             {a.inProgress ? (
                               <span style={{ color: '#d97706', fontWeight: 700 }}>Đang làm</span>

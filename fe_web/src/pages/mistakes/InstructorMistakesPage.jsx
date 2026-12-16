@@ -76,7 +76,7 @@ export default function InstructorMistakesPage() {
             </div>
             <div className="lp-card" style={{ marginBottom: 0 }}>
               <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Tổng lượt lỗi</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#ea580c' }}>{data.totalMistakeOccurrences}</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#1d6fb8' }}>{data.totalMistakeOccurrences}</div>
             </div>
             <div className="lp-card" style={{ marginBottom: 0 }}>
               <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Tỷ lệ đã khắc phục</div>

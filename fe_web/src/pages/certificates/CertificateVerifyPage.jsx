@@ -85,19 +85,19 @@ export default function CertificateVerifyPage() {
   };
 
   return (
-    <div style={{ background: '#fff7ed', color: '#111111', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ background: '#f0f7ff', color: '#111111', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Minimal Header */}
       <header style={{ background: '#ffffff', borderBottom: '1px solid #e5e7eb', padding: '14px 24px' }}>
         <div style={{ maxWidth: 1080, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#f97316', fontWeight: 800, fontSize: 18 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg, #fdba74, #fb923c)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 15, fontWeight: 800 }}>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#2b84d8', fontWeight: 800, fontSize: 18 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg, #7cc4fa, #4a9dec)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 15, fontWeight: 800 }}>
               TE
             </div>
             <span>
               TechEdu <span style={{ fontWeight: 500, fontSize: 14, color: '#527a9a' }}>| Cổng Xác Thực Chứng Chỉ Số</span>
             </span>
           </Link>
-          <Link to="/courses" style={{ fontSize: 13.5, color: '#fb923c', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/courses" style={{ fontSize: 13.5, color: '#4a9dec', fontWeight: 600, textDecoration: 'none' }}>
             Khám phá khóa học <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
           </Link>
         </div>
@@ -121,7 +121,7 @@ export default function CertificateVerifyPage() {
               </div>
               <button
                 type="submit"
-                style={{ padding: '10px 22px', background: '#ffedd5', color: '#111111', border: '1px solid #fed7aa', borderRadius: 10, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ padding: '10px 22px', background: '#e0effe', color: '#111111', border: '1px solid #bae0fd', borderRadius: 10, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <i className="fa-solid fa-shield-halved" /> Kiểm tra
               </button>
@@ -130,7 +130,7 @@ export default function CertificateVerifyPage() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: 50, color: '#527a9a' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#4a9dec' }} />
               <p>Đang đối chiếu dữ liệu chứng chỉ...</p>
             </div>
           ) : verified === true && cert ? (
@@ -149,13 +149,13 @@ export default function CertificateVerifyPage() {
                 <div className="verify-info-grid">
                   <div className="verify-info-item">
                     <div className="verify-info-label">Mã số chứng chỉ</div>
-                    <div className="verify-info-value" style={{ fontFamily: 'monospace', color: '#fb923c', fontSize: 17 }}>
+                    <div className="verify-info-value" style={{ fontFamily: 'monospace', color: '#4a9dec', fontSize: 17 }}>
                       {cert.certificateCode}
                     </div>
                   </div>
                   <div className="verify-info-item">
                     <div className="verify-info-label">Trạng thái bảo chứng</div>
-                    <div className="verify-info-value" style={{ color: '#fb923c', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div className="verify-info-value" style={{ color: '#4a9dec', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <i className="fa-solid fa-circle-check" /> Đang có hiệu lực (Active)
                     </div>
                   </div>
@@ -167,7 +167,7 @@ export default function CertificateVerifyPage() {
                   </div>
                   <div className="verify-info-item">
                     <div className="verify-info-label">Khóa học hoàn thành</div>
-                    <div className="verify-info-value" style={{ color: '#f97316' }}>
+                    <div className="verify-info-value" style={{ color: '#2b84d8' }}>
                       {cert.courseTitle}
                     </div>
                   </div>
@@ -232,7 +232,7 @@ export default function CertificateVerifyPage() {
             </div>
           ) : (
             <div style={{ background: '#fff', padding: '44px 24px', borderRadius: 16, border: '1px dashed #cbd5e1', textAlign: 'center' }}>
-              <i className="fa-solid fa-qrcode" style={{ fontSize: 42, color: '#fb923c', marginBottom: 12 }} />
+              <i className="fa-solid fa-qrcode" style={{ fontSize: 42, color: '#4a9dec', marginBottom: 12 }} />
               <h3 style={{ margin: '0 0 8px', color: '#111111' }}>Nhập mã chứng chỉ để xác thực</h3>
               <p style={{ color: '#527a9a', margin: 0 }}>Nhập mã định danh (ví dụ: OL-CERT-2026-XXXXXX) vào ô tìm kiếm phía trên.</p>
             </div>

@@ -30,7 +30,7 @@ function getSubjectBadgeStyle(subjectCode, subjectName, title) {
     return { letter: 'X', bg: '#ecfdf5', color: '#16a34a' };
   }
   if (hay.includes('powerpoint') || hay.includes('ppt')) {
-    return { letter: 'P', bg: '#fff7ed', color: '#ea580c' };
+    return { letter: 'P', bg: '#f0f7ff', color: '#1d6fb8' };
   }
   return { letter: 'IT', bg: '#f5f3ff', color: '#7c3aed' };
 }
@@ -164,7 +164,7 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             {isInstructor && (
-              <Link to="/instructor/assessments" className="ca-history-btn" style={{ color: '#e67e22', borderColor: '#fed7aa', background: '#fff7ed' }}>
+              <Link to="/instructor/assessments" className="ca-history-btn" style={{ color: '#e67e22', borderColor: '#bae0fd', background: '#f0f7ff' }}>
                 <i className="fa-solid fa-sliders" /> Quản lý bài đánh giá
               </Link>
             )}
@@ -294,14 +294,14 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
                   textAlign: 'left',
                   padding: '16px 18px',
                   borderRadius: 14,
-                  border: levelTab === 'BASIC' ? '2px solid #f97316' : '1px solid #e5e7eb',
-                  background: levelTab === 'BASIC' ? '#fff7ed' : '#ffffff',
+                  border: levelTab === 'BASIC' ? '2px solid #2b84d8' : '1px solid #e5e7eb',
+                  background: levelTab === 'BASIC' ? '#f0f7ff' : '#ffffff',
                   cursor: 'pointer',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontWeight: 800, fontSize: 16, color: '#111827' }}>
-                    <i className="fa-solid fa-layer-group" style={{ color: '#f97316', marginRight: 8 }} />
+                    <i className="fa-solid fa-layer-group" style={{ color: '#2b84d8', marginRight: 8 }} />
                     Tin học cơ bản
                   </span>
                   <span className="ca-badge ca-badge-orange">6 nhóm kiến thức</span>
@@ -446,7 +446,7 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                               <span
                                 className="ca-subj-avatar"
-                                style={{ background: isAdv ? '#eff6ff' : '#fff7ed', color: isAdv ? '#2563eb' : '#ea580c', width: 'auto', padding: '0 10px', fontSize: 12 }}
+                                style={{ background: isAdv ? '#eff6ff' : '#f0f7ff', color: isAdv ? '#2563eb' : '#1d6fb8', width: 'auto', padding: '0 10px', fontSize: 12 }}
                               >
                                 {isAdv ? 'Nâng cao' : 'Cơ bản'}
                               </span>
@@ -489,7 +489,7 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
                                   Yêu cầu đạt Tin học cơ bản trước
                                 </span>
                               ) : isInProgress ? (
-                                <span style={{ color: '#c2410c' }}>Đang thực hiện</span>
+                                <span style={{ color: '#165996' }}>Đang thực hiện</span>
                               ) : isCompleted ? (
                                 <span style={{ color: '#15803d' }}>
                                   Đã hoàn thành · {formatShortScore(a.latestResult.score)}/10
@@ -675,7 +675,7 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
                       <i className="fa-solid fa-wand-magic-sparkles" style={{ color: '#e67e22' }} /> Đề xuất ôn tập từ AI phân tích năng lực
                     </h3>
                     {historyData.aiRecommendations.map((ai) => (
-                      <div key={ai.id} style={{ padding: 14, border: '1px solid #fed7aa', borderRadius: 12, background: '#fff7ed', marginBottom: 10 }}>
+                      <div key={ai.id} style={{ padding: 14, border: '1px solid #bae0fd', borderRadius: 12, background: '#f0f7ff', marginBottom: 10 }}>
                         <p style={{ margin: '0 0 8px', fontWeight: 600, color: '#111827' }}>{ai.overallFeedback}</p>
                         {(ai.recommendedLessons || []).length > 0 && (
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

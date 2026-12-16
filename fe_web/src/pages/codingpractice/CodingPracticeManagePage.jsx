@@ -403,7 +403,7 @@ export default function CodingPracticeManagePage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 22, color: '#0f172a' }}>
-            <i className="fa-solid fa-code" style={{ color: '#f97316', marginRight: 8 }} />
+            <i className="fa-solid fa-code" style={{ color: '#2b84d8', marginRight: 8 }} />
             Quản lý Luyện tập Lập trình (Python &amp; Java)
           </h2>
           <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: 14 }}>
@@ -486,7 +486,7 @@ export default function CodingPracticeManagePage() {
                     <tr key={p.id}>
                       <td>
                         <div style={{ fontWeight: 700, color: '#0f172a' }}>
-                          <span style={{ color: '#f97316', marginRight: 6 }}>{p.code}</span>
+                          <span style={{ color: '#2b84d8', marginRight: 6 }}>{p.code}</span>
                           {p.title}
                         </div>
                         <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
@@ -573,7 +573,7 @@ export default function CodingPracticeManagePage() {
               const langBadgeStyle = t.languageCode === 'python'
                 ? { background: '#eff6ff', color: '#1d4ed8', borderColor: '#bfdbfe' }
                 : t.languageCode === 'java'
-                  ? { background: '#fff7ed', color: '#c2410c', borderColor: '#fed7aa' }
+                  ? { background: '#f0f7ff', color: '#165996', borderColor: '#bae0fd' }
                   : { background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' };
               return (
                 <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', border: '1px solid #e2e8f0', borderRadius: 10 }}>
@@ -651,7 +651,7 @@ export default function CodingPracticeManagePage() {
           <div className="ew-modal" onClick={(e) => e.stopPropagation()}>
             <div className="ew-header">
               <h3 className="ew-header-title">
-                <i className="fa-solid fa-code" style={{ color: '#f97316' }} />
+                <i className="fa-solid fa-code" style={{ color: '#2b84d8' }} />
                 {editingId ? 'Chỉnh sửa bài tập lập trình' : 'Tạo bài tập lập trình mới'}
               </h3>
               <button type="button" className="ew-close-btn" onClick={() => setWizardOpen(false)}>&times;</button>

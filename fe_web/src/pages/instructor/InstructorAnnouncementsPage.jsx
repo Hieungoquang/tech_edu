@@ -160,7 +160,7 @@ export default function InstructorAnnouncementsPage() {
                 />
               </div>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer', padding: '10px 12px', background: '#fff7ed', borderRadius: 8, border: '1px solid #fed7aa' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer', padding: '10px 12px', background: '#f0f7ff', borderRadius: 8, border: '1px solid #bae0fd' }}>
                 <input
                   type="checkbox"
                   checked={sendEmail}
@@ -182,7 +182,7 @@ export default function InstructorAnnouncementsPage() {
         <div className="admin-card">
           <div className="admin-card-header">
             <h3>
-              <i className="fa-solid fa-clock-rotate-left" style={{ color: '#fb923c', marginRight: 8 }} />
+              <i className="fa-solid fa-clock-rotate-left" style={{ color: '#4a9dec', marginRight: 8 }} />
               Lịch sử thông báo gần đây ({recentAnnouncements.length})
             </h3>
             <button type="button" className="btn btn-sm btn-outline" onClick={loadData}>
@@ -212,7 +212,7 @@ export default function InstructorAnnouncementsPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
                       <b style={{ fontSize: '0.94rem', color: 'var(--ink)' }}>{ann.title}</b>
-                      <span className="badge-status" style={{ background: '#edf6ff', color: '#f97316', fontSize: '0.72rem' }}>
+                      <span className="badge-status" style={{ background: '#edf6ff', color: '#2b84d8', fontSize: '0.72rem' }}>
                         ANNOUNCEMENT
                       </span>
                     </div>

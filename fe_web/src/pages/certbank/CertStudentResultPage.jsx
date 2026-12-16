@@ -62,7 +62,7 @@ export default function CertStudentResultPage() {
     <MainLayout>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '32px 20px 60px' }}>
         <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <Link to="/certbank/simulation" style={{ color: '#fb923c', textDecoration: 'none', fontWeight: 600 }}>
+          <Link to="/certbank/simulation" style={{ color: '#4a9dec', textDecoration: 'none', fontWeight: 600 }}>
             &larr; Quay lại danh sách đề thi thử
           </Link>
           {exam && (
@@ -147,9 +147,9 @@ export default function CertStudentResultPage() {
                     <div style={{ fontSize: 12, color: '#527a9a' }}>Chấm tự động theo tiêu chí Office</div>
                   </div>
                 )}
-                <div style={{ background: '#fff7ed', padding: 16, borderRadius: 12, border: '1px solid #fed7aa' }}>
-                  <div style={{ fontSize: 12, color: '#f97316', fontWeight: 700 }}>TỔNG ĐIỂM (THANG 10)</div>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: '#ea580c', margin: '4px 0' }}>
+                <div style={{ background: '#f0f7ff', padding: 16, borderRadius: 12, border: '1px solid #bae0fd' }}>
+                  <div style={{ fontSize: 12, color: '#2b84d8', fontWeight: 700 }}>TỔNG ĐIỂM (THANG 10)</div>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: '#1d6fb8', margin: '4px 0' }}>
                     {formatScore10(attempt.totalScore)} / {formatScore10(attempt.maxScore || 10)}
                   </div>
                   <div style={{ fontSize: 12, color: '#527a9a' }}>
@@ -190,7 +190,7 @@ export default function CertStudentResultPage() {
                     {sub.results && sub.results.length > 0 && (
                       <div style={{ overflowX: 'auto' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, textAlign: 'left' }}>
-                          <thead style={{ background: '#fff7ed', borderBottom: '1px solid #e5e7eb' }}>
+                          <thead style={{ background: '#f0f7ff', borderBottom: '1px solid #e5e7eb' }}>
                             <tr>
                               <th style={{ padding: '8px 12px' }}>Tiêu chí chấm</th>
                               <th style={{ padding: '8px 12px', width: 150 }}>Yêu cầu</th>
@@ -236,7 +236,7 @@ export default function CertStudentResultPage() {
                     key={ans.id}
                     style={{
                       border: '1px solid #e5e7eb',
-                      borderLeft: `4px solid ${ans.isCorrect ? '#fb923c' : '#ef4444'}`,
+                      borderLeft: `4px solid ${ans.isCorrect ? '#4a9dec' : '#ef4444'}`,
                       borderRadius: 10,
                       padding: 16,
                       marginBottom: 14,
@@ -277,7 +277,7 @@ export default function CertStudentResultPage() {
                       })}
                     </div>
                     {showAnswers && ans.explanation && (
-                      <div style={{ marginTop: 10, padding: 10, background: '#fff7ed', borderRadius: 6, fontSize: 12, color: '#2b5b7c' }}>
+                      <div style={{ marginTop: 10, padding: 10, background: '#f0f7ff', borderRadius: 6, fontSize: 12, color: '#2b5b7c' }}>
                         <b>Giải thích:</b> {ans.explanation}
                       </div>
                     )}

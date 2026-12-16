@@ -823,7 +823,7 @@ export default function AssessmentWizardPage() {
   return (
     <InstructorLayout title={assessmentId ? 'Chỉnh sửa bài đánh giá' : 'Tạo bài đánh giá năng lực'}>
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <Link to="/instructor/assessments" style={{ color: '#f97316', fontWeight: 600, textDecoration: 'none', fontSize: 13.5 }}>
+        <Link to="/instructor/assessments" style={{ color: '#2b84d8', fontWeight: 600, textDecoration: 'none', fontSize: 13.5 }}>
           &larr; Quay lại Quản lý bài đánh giá
         </Link>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -1174,7 +1174,7 @@ export default function AssessmentWizardPage() {
                           Giảng viên vui lòng kiểm tra nội dung và đáp án từng câu hỏi AI trước khi bấm xác nhận thêm vào bài đánh giá.
                         </div>
                         {aiDrafts.map((d, idx) => (
-                          <div key={idx} style={{ padding: 12, border: '1px solid #fed7aa', borderRadius: 10, background: '#fff7ed' }}>
+                          <div key={idx} style={{ padding: 12, border: '1px solid #bae0fd', borderRadius: 10, background: '#f0f7ff' }}>
                             <div style={{ fontWeight: 700, marginBottom: 6 }}>{d.content}</div>
                             <div style={{ fontSize: 12.5, color: '#475569', marginBottom: 8 }}>
                               Loại: {d.type} · Giải thích: {d.explanation || 'Chưa có'}
@@ -1261,7 +1261,7 @@ export default function AssessmentWizardPage() {
                   availableTasks.map((t) => {
                     const picked = selectedTasks.find((s) => s.taskId === t.id);
                     return (
-                      <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, border: picked ? '1.5px solid #f97316' : '1px solid #e2e8f0', background: picked ? '#fff7ed' : '#fff' }}>
+                      <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, border: picked ? '1.5px solid #2b84d8' : '1px solid #e2e8f0', background: picked ? '#f0f7ff' : '#fff' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flex: 1 }}>
                           <input type="checkbox" checked={Boolean(picked)} onChange={() => togglePracticalTask(t)} />
                           <div>
@@ -1318,7 +1318,7 @@ export default function AssessmentWizardPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <button type="button" className="btn btn-outline" onClick={() => goStep(2)}>Quay lại</button>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <span style={{ fontWeight: 700, fontSize: 13.5, color: '#f97316' }}>
+                  <span style={{ fontWeight: 700, fontSize: 13.5, color: '#2b84d8' }}>
                     Tổng điểm thực hành: {selectedTasks.reduce((a, b) => a + (Number(b.examScore) || 0), 0).toFixed(2)} / 10.00 đ
                   </span>
                   <button type="button" className="btn btn-outline" disabled={savingPractical || selectedTasks.length === 0} onClick={savePracticalTasks}>
@@ -1358,7 +1358,7 @@ export default function AssessmentWizardPage() {
                             <div style={{ fontWeight: 700, fontSize: 15 }}>{t.title}</div>
                             <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
                               {t.subjectName} · {list.length} tiêu chí · Tổng{' '}
-                              <b style={{ color: isTotal10 ? '#16a34a' : '#ea580c' }}>{total}/10 đ</b> ·{' '}
+                              <b style={{ color: isTotal10 ? '#16a34a' : '#1d6fb8' }}>{total}/10 đ</b> ·{' '}
                               <b style={{ color: confirmed ? '#16a34a' : '#dc2626' }}>
                                 {confirmed ? '✓ Đã xác nhận' : 'Cần xác nhận'}
                               </b>
@@ -1414,7 +1414,7 @@ export default function AssessmentWizardPage() {
                             <div style={{ overflowX: 'auto' }}>
                               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                                 <thead>
-                                  <tr style={{ background: '#fff7ed', color: '#334155', textAlign: 'left' }}>
+                                  <tr style={{ background: '#f0f7ff', color: '#334155', textAlign: 'left' }}>
                                     <th style={{ padding: '8px 10px', width: 36 }}>#</th>
                                     <th style={{ padding: '8px 10px' }}>Tên tiêu chí</th>
                                     <th style={{ padding: '8px 10px' }}>Loại</th>
@@ -1433,7 +1433,7 @@ export default function AssessmentWizardPage() {
                                       <td style={{ padding: '8px 10px', fontFamily: 'monospace', fontSize: 12, color: '#0f172a', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={c.expectedValue || ''}>
                                         {c.expectedValue || '—'}
                                       </td>
-                                      <td style={{ padding: '8px 10px', fontWeight: 700, color: '#ea580c' }}>{c.score} đ</td>
+                                      <td style={{ padding: '8px 10px', fontWeight: 700, color: '#1d6fb8' }}>{c.score} đ</td>
                                       <td style={{ padding: '8px 10px' }}>
                                         <span style={{ fontSize: 11.5, padding: '2px 8px', borderRadius: 999, background: c.gradingMode === 'MANUAL' ? '#fef3c7' : '#eff6ff', color: c.gradingMode === 'MANUAL' ? '#b45309' : '#2563eb', fontWeight: 600 }}>
                                           {c.gradingMode === 'MANUAL' ? 'Thủ công' : 'Tự động'}

@@ -152,9 +152,9 @@ export default function ExamRoomPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff7ed', color: '#111111' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f7ff', color: '#111111' }}>
         <div style={{ textAlign: 'center' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: '#fb923c', marginBottom: 12 }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: '#4a9dec', marginBottom: 12 }} />
           <div style={{ fontWeight: 700 }}>Đang chuẩn bị phòng thi...</div>
         </div>
       </div>
@@ -167,7 +167,7 @@ export default function ExamRoomPage() {
   const isTimeWarning = timeLeft <= 300;
 
   return (
-    <div style={{ minHeight: '100vh', background: '#fff7ed', color: '#111111' }}>
+    <div style={{ minHeight: '100vh', background: '#f0f7ff', color: '#111111' }}>
       {/* Azota Sticky Header */}
       <header
         style={{
@@ -209,9 +209,9 @@ export default function ExamRoomPage() {
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              background: isTimeWarning ? '#fff1f2' : '#fff7ed',
-              border: `1.5px solid ${isTimeWarning ? '#fca5a5' : '#fed7aa'}`,
-              color: isTimeWarning ? '#f43f5e' : '#f97316',
+              background: isTimeWarning ? '#fff1f2' : '#f0f7ff',
+              border: `1.5px solid ${isTimeWarning ? '#fca5a5' : '#bae0fd'}`,
+              color: isTimeWarning ? '#f43f5e' : '#2b84d8',
               padding: '6px 16px',
               borderRadius: 30,
               fontFamily: 'monospace',
@@ -222,7 +222,7 @@ export default function ExamRoomPage() {
             <i className="fa-solid fa-stopwatch" />
             <span>{formatTimer(timeLeft)}</span>
           </div>
-          <span style={{ fontSize: 12, color: '#fb923c', fontWeight: 600, background: '#fff7ed', padding: '4px 10px', borderRadius: 20, border: '1px solid #e5e7eb' }}>
+          <span style={{ fontSize: 12, color: '#4a9dec', fontWeight: 600, background: '#f0f7ff', padding: '4px 10px', borderRadius: 20, border: '1px solid #e5e7eb' }}>
             <i className="fa-solid fa-cloud-check" /> {saveStatus}
           </span>
         </div>
@@ -245,7 +245,7 @@ export default function ExamRoomPage() {
               alignItems: 'center',
               gap: 8,
               padding: '9px 18px',
-              background: '#fb923c',
+              background: '#4a9dec',
               color: '#fff',
               border: 'none',
               borderRadius: 10,
@@ -281,7 +281,7 @@ export default function ExamRoomPage() {
                   style={{
                     background: '#fff',
                     borderRadius: 16,
-                    border: highlightedId === q.id ? '2px solid #fdba74' : '1px solid #e5e7eb',
+                    border: highlightedId === q.id ? '2px solid #7cc4fa' : '1px solid #e5e7eb',
                     padding: 24,
                     marginBottom: 20,
                     boxShadow: highlightedId === q.id ? '0 0 0 4px rgba(56,189,248,0.2)' : '0 2px 8px rgba(0,0,0,0.02)',
@@ -289,7 +289,7 @@ export default function ExamRoomPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, paddingBottom: 12, borderBottom: '1px dashed #e5e7eb' }}>
-                    <span style={{ background: '#fff7ed', color: '#fb923c', fontSize: 13.5, fontWeight: 800, padding: '5px 12px', borderRadius: 6, border: '1px solid #fed7aa' }}>
+                    <span style={{ background: '#f0f7ff', color: '#4a9dec', fontSize: 13.5, fontWeight: 800, padding: '5px 12px', borderRadius: 6, border: '1px solid #bae0fd' }}>
                       Câu {idx + 1} / {questions.length}
                     </span>
 
@@ -333,8 +333,8 @@ export default function ExamRoomPage() {
                             gap: 14,
                             padding: '12px 18px',
                             borderRadius: 12,
-                            border: `1.5px solid ${isSel ? '#fb923c' : '#e5e7eb'}`,
-                            background: isSel ? '#fff7ed' : '#fff',
+                            border: `1.5px solid ${isSel ? '#4a9dec' : '#e5e7eb'}`,
+                            background: isSel ? '#f0f7ff' : '#fff',
                             cursor: 'pointer',
                             transition: 'all 0.18s ease',
                           }}
@@ -344,9 +344,9 @@ export default function ExamRoomPage() {
                               width: 34,
                               height: 34,
                               borderRadius: '50%',
-                              border: `1.5px solid ${isSel ? '#fdba74' : '#cbd5e1'}`,
-                              background: isSel ? '#ffedd5' : '#fff7ed',
-                              color: isSel ? '#f97316' : '#2b5b7c',
+                              border: `1.5px solid ${isSel ? '#7cc4fa' : '#cbd5e1'}`,
+                              background: isSel ? '#e0effe' : '#f0f7ff',
+                              color: isSel ? '#2b84d8' : '#2b5b7c',
                               fontSize: 14,
                               fontWeight: 800,
                               display: 'flex',
@@ -357,7 +357,7 @@ export default function ExamRoomPage() {
                           >
                             {opt}
                           </div>
-                          <div style={{ flex: 1, fontSize: 15, color: isSel ? '#f97316' : '#1e4e68', fontWeight: isSel ? 600 : 400, lineHeight: 1.5, paddingTop: 5 }}>
+                          <div style={{ flex: 1, fontSize: 15, color: isSel ? '#2b84d8' : '#1e4e68', fontWeight: isSel ? 600 : 400, lineHeight: 1.5, paddingTop: 5 }}>
                             {optText}
                           </div>
                         </div>
@@ -373,17 +373,17 @@ export default function ExamRoomPage() {
           <aside style={{ position: 'sticky', top: 86 }}>
             <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #e5e7eb', padding: 20, boxShadow: '0 4px 16px rgba(0,0,0,0.04)' }}>
               <div style={{ fontSize: 15, fontWeight: 800, color: '#111111', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <i className="fa-solid fa-table-cells" style={{ color: '#fb923c' }} /> Phiếu trả lời trắc nghiệm
+                <i className="fa-solid fa-table-cells" style={{ color: '#4a9dec' }} /> Phiếu trả lời trắc nghiệm
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#527a9a', marginBottom: 8 }}>
-                <span>Đã làm: <b style={{ color: '#fb923c' }}>{answeredCount}/{questions.length}</b></span>
+                <span>Đã làm: <b style={{ color: '#4a9dec' }}>{answeredCount}/{questions.length}</b></span>
                 <span>Đánh dấu: <b style={{ color: '#d97706' }}>{flaggedCount}</b></span>
               </div>
 
               {/* Progress bar */}
               <div style={{ height: 8, background: '#edf6ff', borderRadius: 99, overflow: 'hidden', marginBottom: 16 }}>
-                <div style={{ width: `${questions.length ? (answeredCount * 100) / questions.length : 0}%`, height: '100%', background: '#fb923c', transition: 'width 0.25s ease' }} />
+                <div style={{ width: `${questions.length ? (answeredCount * 100) / questions.length : 0}%`, height: '100%', background: '#4a9dec', transition: 'width 0.25s ease' }} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, maxHeight: 340, overflowY: 'auto', paddingRight: 2 }}>
@@ -398,9 +398,9 @@ export default function ExamRoomPage() {
                       style={{
                         height: 38,
                         borderRadius: 8,
-                        border: `1.5px solid ${isFlg ? '#f59e0b' : isAns ? '#fb923c' : '#cbd5e1'}`,
-                        background: isFlg ? '#fef3c7' : isAns ? '#ffedd5' : '#fff',
-                        color: isFlg ? '#b45309' : isAns ? '#f97316' : '#2b5b7c',
+                        border: `1.5px solid ${isFlg ? '#f59e0b' : isAns ? '#4a9dec' : '#cbd5e1'}`,
+                        background: isFlg ? '#fef3c7' : isAns ? '#e0effe' : '#fff',
+                        color: isFlg ? '#b45309' : isAns ? '#2b84d8' : '#2b5b7c',
                         fontWeight: 700,
                         fontSize: 13,
                         cursor: 'pointer',

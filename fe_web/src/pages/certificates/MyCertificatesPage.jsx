@@ -75,7 +75,7 @@ export default function MyCertificatesPage() {
 
   return (
     <MainLayout>
-      <div style={{ background: '#fff7ed', minHeight: 'calc(100vh - 140px)', padding: '30px 16px' }}>
+      <div style={{ background: '#f0f7ff', minHeight: 'calc(100vh - 140px)', padding: '30px 16px' }}>
         <div className="container" style={{ maxWidth: 1140, margin: '0 auto' }}>
           {/* Tabs */}
           <div style={{ display: 'flex', gap: 12, borderBottom: '2px solid #e5e7eb', marginBottom: 24 }}>
@@ -86,10 +86,10 @@ export default function MyCertificatesPage() {
                 padding: '12px 20px',
                 fontSize: 15,
                 fontWeight: 700,
-                color: activeTab === 'earned' ? '#fb923c' : '#527a9a',
+                color: activeTab === 'earned' ? '#4a9dec' : '#527a9a',
                 background: 'none',
                 border: 'none',
-                borderBottom: activeTab === 'earned' ? '3px solid #fb923c' : '3px solid transparent',
+                borderBottom: activeTab === 'earned' ? '3px solid #4a9dec' : '3px solid transparent',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -106,10 +106,10 @@ export default function MyCertificatesPage() {
                 padding: '12px 20px',
                 fontSize: 15,
                 fontWeight: 700,
-                color: activeTab === 'progress' ? '#fb923c' : '#527a9a',
+                color: activeTab === 'progress' ? '#4a9dec' : '#527a9a',
                 background: 'none',
                 border: 'none',
-                borderBottom: activeTab === 'progress' ? '3px solid #fb923c' : '3px solid transparent',
+                borderBottom: activeTab === 'progress' ? '3px solid #4a9dec' : '3px solid transparent',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -117,13 +117,13 @@ export default function MyCertificatesPage() {
                 marginBottom: -2,
               }}
             >
-              <i className="fa-solid fa-list-check" style={{ color: '#fb923c' }} /> Tiến độ các khóa học ({courseProgressList.length})
+              <i className="fa-solid fa-list-check" style={{ color: '#4a9dec' }} /> Tiến độ các khóa học ({courseProgressList.length})
             </button>
           </div>
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: 60, color: '#527a9a' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#4a9dec' }} />
               <p>Đang tải chứng chỉ...</p>
             </div>
           ) : activeTab === 'earned' ? (
@@ -136,7 +136,7 @@ export default function MyCertificatesPage() {
                         <span
                           style={{
                             background: 'rgba(255,255,255,0.8)',
-                            color: '#fb923c',
+                            color: '#4a9dec',
                             border: '1px solid #e5e7eb',
                             padding: '3px 10px',
                             borderRadius: 12,
@@ -146,7 +146,7 @@ export default function MyCertificatesPage() {
                         >
                           {c.courseCategory || 'CNTT'}
                         </span>
-                        <span style={{ fontSize: 12, color: '#f97316', fontWeight: 600 }}>{formatDate(c.issueDate)}</span>
+                        <span style={{ fontSize: 12, color: '#2b84d8', fontWeight: 600 }}>{formatDate(c.issueDate)}</span>
                       </div>
                       <h3 style={{ margin: '12px 0 0', fontSize: 17, fontWeight: 800, lineHeight: 1.4, color: '#111111' }}>
                         {c.courseTitle}
@@ -173,7 +173,7 @@ export default function MyCertificatesPage() {
                           </div>
                           <div>
                             <div style={{ fontSize: 12, color: '#527a9a' }}>Mã chứng chỉ:</div>
-                            <div style={{ fontFamily: 'monospace', fontSize: 13.5, fontWeight: 700, color: '#fb923c' }}>
+                            <div style={{ fontFamily: 'monospace', fontSize: 13.5, fontWeight: 700, color: '#4a9dec' }}>
                               {c.certificateCode}
                             </div>
                             <div style={{ marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, color: '#d97706' }}>
@@ -182,8 +182,8 @@ export default function MyCertificatesPage() {
                           </div>
                         </div>
 
-                        <div style={{ fontSize: 13, color: '#2b5b7c', marginBottom: 16, background: '#fff7ed', padding: '10px 12px', borderRadius: 8, border: '1px solid #e5e7eb' }}>
-                          <i className="fa-solid fa-circle-check" style={{ color: '#fb923c', marginRight: 4 }} />
+                        <div style={{ fontSize: 13, color: '#2b5b7c', marginBottom: 16, background: '#f0f7ff', padding: '10px 12px', borderRadius: 8, border: '1px solid #e5e7eb' }}>
+                          <i className="fa-solid fa-circle-check" style={{ color: '#4a9dec', marginRight: 4 }} />
                           Đã hoàn thành 100% nội dung & chuẩn đầu ra.
                         </div>
                       </div>
@@ -201,7 +201,7 @@ export default function MyCertificatesPage() {
                             padding: '9px 12px',
                             fontWeight: 600,
                             borderRadius: 8,
-                            background: '#ffedd5',
+                            background: '#e0effe',
                             color: '#111111',
                             border: '1px solid #e5e7eb',
                           }}
@@ -224,7 +224,7 @@ export default function MyCertificatesPage() {
                             color: '#1e4e68',
                           }}
                         >
-                          <i className="fa-solid fa-shield-halved" style={{ color: '#fb923c' }} /> Xác thực
+                          <i className="fa-solid fa-shield-halved" style={{ color: '#4a9dec' }} /> Xác thực
                         </Link>
                       </div>
                     </div>
@@ -233,7 +233,7 @@ export default function MyCertificatesPage() {
               </div>
             ) : (
               <div style={{ background: '#fff', borderRadius: 16, border: '1px dashed #cbd5e1', padding: '50px 20px', textAlign: 'center' }}>
-                <div style={{ width: 72, height: 72, borderRadius: '50%', background: '#fff7ed', color: '#fb923c', display: 'grid', placeItems: 'center', fontSize: 32, margin: '0 auto 16px' }}>
+                <div style={{ width: 72, height: 72, borderRadius: '50%', background: '#f0f7ff', color: '#4a9dec', display: 'grid', placeItems: 'center', fontSize: 32, margin: '0 auto 16px' }}>
                   <i className="fa-solid fa-award" />
                 </div>
                 <h3 style={{ fontSize: 19, fontWeight: 700, color: '#111111', margin: '0 0 8px' }}>Bạn chưa có chứng chỉ nào</h3>
@@ -252,7 +252,7 @@ export default function MyCertificatesPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
                     <div style={{ flex: 1, minWidth: 280 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                        <span style={{ background: '#ffedd5', color: '#f97316', padding: '2px 8px', borderRadius: 8, fontSize: 11.5, fontWeight: 700 }}>
+                        <span style={{ background: '#e0effe', color: '#2b84d8', padding: '2px 8px', borderRadius: 8, fontSize: 11.5, fontWeight: 700 }}>
                           {item.course?.category}
                         </span>
                         <span style={{ fontSize: 12, color: '#527a9a' }}>Cấp độ: {item.course?.level}</span>
@@ -266,12 +266,12 @@ export default function MyCertificatesPage() {
                             style={{
                               width: `${item.percentage || 0}%`,
                               height: '100%',
-                              background: 'linear-gradient(90deg, #fdba74, #fb923c)',
+                              background: 'linear-gradient(90deg, #7cc4fa, #4a9dec)',
                               borderRadius: 4,
                             }}
                           />
                         </div>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#f97316', minWidth: 42 }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#2b84d8', minWidth: 42 }}>
                           {item.percentage || 0}%
                         </span>
                       </div>
@@ -291,8 +291,8 @@ export default function MyCertificatesPage() {
                             gap: 6,
                             padding: '9px 18px',
                             borderRadius: 10,
-                            border: '1.5px solid #fb923c',
-                            color: '#fb923c',
+                            border: '1.5px solid #4a9dec',
+                            color: '#4a9dec',
                             fontWeight: 700,
                             textDecoration: 'none',
                           }}

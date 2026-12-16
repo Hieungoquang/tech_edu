@@ -104,7 +104,7 @@ export default function FlashcardStudyPage() {
               <i className="fa-solid fa-arrow-left" /> Quay lại danh sách
             </Link>
             {setInfo && (
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#f97316', background: '#ffedd5', padding: '4px 12px', borderRadius: 999 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: '#2b84d8', background: '#e0effe', padding: '4px 12px', borderRadius: 999 }}>
                 {setInfo.category || 'Flashcards'} • {cards.length} thẻ gốc
               </span>
             )}
@@ -112,7 +112,7 @@ export default function FlashcardStudyPage() {
 
           {loading ? (
             <div style={{ textAlign: 'center', padding: 60 }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#fb923c' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, color: '#4a9dec' }} />
               <p>Đang tải thẻ học...</p>
             </div>
           ) : cards.length === 0 ? (
@@ -151,7 +151,7 @@ export default function FlashcardStudyPage() {
                     style={{
                       width: `${progressPercent}%`,
                       height: '100%',
-                      background: 'linear-gradient(90deg, #fdba74, #fb923c)',
+                      background: 'linear-gradient(90deg, #7cc4fa, #4a9dec)',
                       transition: 'width 0.3s ease',
                     }}
                   />
@@ -163,7 +163,7 @@ export default function FlashcardStudyPage() {
                   style={{
                     background: '#fff',
                     borderRadius: 20,
-                    border: '1px solid #fed7aa',
+                    border: '1px solid #bae0fd',
                     padding: '44px 28px',
                     textAlign: 'center',
                     boxShadow: '0 12px 32px rgba(14, 165, 233, 0.1)',
@@ -227,7 +227,7 @@ export default function FlashcardStudyPage() {
                             backfaceVisibility: 'hidden',
                             WebkitBackfaceVisibility: 'hidden',
                             background: '#ffffff',
-                            border: '2px solid #fed7aa',
+                            border: '2px solid #bae0fd',
                             borderRadius: 20,
                             padding: '32px 28px',
                             display: 'flex',
@@ -241,8 +241,8 @@ export default function FlashcardStudyPage() {
                         >
                           <span
                             style={{
-                              background: '#ffedd5',
-                              color: '#fb923c',
+                              background: '#e0effe',
+                              color: '#4a9dec',
                               padding: '4px 12px',
                               borderRadius: 999,
                               fontSize: 12,
@@ -272,7 +272,7 @@ export default function FlashcardStudyPage() {
                                 <button
                                   type="button"
                                   onClick={() => setShowHint(true)}
-                                  style={{ background: 'none', border: 'none', color: '#fb923c', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}
+                                  style={{ background: 'none', border: 'none', color: '#4a9dec', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}
                                 >
                                   <i className="fa-regular fa-lightbulb" style={{ color: '#f59e0b', marginRight: 5 }} />
                                   Xem gợi ý
@@ -293,8 +293,8 @@ export default function FlashcardStudyPage() {
                             backfaceVisibility: 'hidden',
                             WebkitBackfaceVisibility: 'hidden',
                             transform: 'rotateY(180deg)',
-                            background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
-                            border: '2px solid #fdba74',
+                            background: 'linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%)',
+                            border: '2px solid #7cc4fa',
                             borderRadius: 20,
                             padding: '32px 28px',
                             display: 'flex',
@@ -308,7 +308,7 @@ export default function FlashcardStudyPage() {
                         >
                           <span
                             style={{
-                              background: '#fb923c',
+                              background: '#4a9dec',
                               color: '#fff',
                               padding: '4px 12px',
                               borderRadius: 999,

@@ -114,7 +114,7 @@ export default function AdminMockExamQuestionsPage() {
     <AdminLayout title={`Câu hỏi Đề thi${exam ? ` - ${exam.title}` : ''}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#fb923c', fontWeight: 600, textDecoration: 'none' }}>
+          <Link to="/admin/mock-exams" style={{ fontSize: '0.85rem', color: '#4a9dec', fontWeight: 600, textDecoration: 'none' }}>
             <i className="fa-solid fa-arrow-left" /> Quay lại danh sách Đề thi
           </Link>
           <h1 style={{ margin: '6px 0 0', fontSize: '1.4rem', color: '#111111' }}>
@@ -256,7 +256,7 @@ export default function AdminMockExamQuestionsPage() {
                       })}
                     </div>
                     {q.explanation && (
-                      <div style={{ marginTop: 8, fontSize: '0.8rem', color: '#f97316', background: '#fff7ed', padding: '6px 10px', borderRadius: 8 }}>
+                      <div style={{ marginTop: 8, fontSize: '0.8rem', color: '#2b84d8', background: '#f0f7ff', padding: '6px 10px', borderRadius: 8 }}>
                         <b>Giải thích:</b> {q.explanation}
                       </div>
                     )}

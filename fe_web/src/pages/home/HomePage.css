@@ -2,7 +2,7 @@
   background: #f8fafc;
   min-height: calc(100vh - 68px);
   padding: 24px 0 40px;
-  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Lexend', system-ui, -apple-system, sans-serif;
 }
 
 .stu-stack {
@@ -49,9 +49,9 @@
   gap: 5px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #c2410c;
+  background: #f0f7ff;
+  border: 1px solid #bae0fd;
+  color: #165996;
   font-size: 12px;
   font-weight: 700;
 }
@@ -85,19 +85,19 @@
   gap: 8px;
   padding: 10px 18px;
   border-radius: 12px;
-  background: #f97316;
+  background: #2b84d8;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  border: 1px solid #f97316;
+  border: 1px solid #2b84d8;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .stu-btn-primary:hover {
-  background: #ea580c;
-  border-color: #ea580c;
+  background: #1d6fb8;
+  border-color: #1d6fb8;
   color: #ffffff;
 }
 
@@ -119,9 +119,9 @@
 }
 
 .stu-btn-outline:hover {
-  border-color: #f97316;
-  color: #ea580c;
-  background: #fff7ed;
+  border-color: #2b84d8;
+  color: #1d6fb8;
+  background: #f0f7ff;
 }
 
 /* 3. 4 Stat Cards */
@@ -142,7 +142,7 @@
 }
 
 .stu-stat-card:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
 }
 
 .stu-stat-top {
@@ -216,12 +216,12 @@
 .stu-panel-link {
   font-size: 13px;
   font-weight: 600;
-  color: #f97316;
+  color: #2b84d8;
   text-decoration: none;
 }
 
 .stu-panel-link:hover {
-  color: #ea580c;
+  color: #1d6fb8;
   text-decoration: underline;
 }
 
@@ -247,7 +247,7 @@
 .stu-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: #f97316;
+  background: #2b84d8;
   transition: width 0.25s ease;
 }
 
@@ -277,17 +277,17 @@
 }
 
 .stu-quick-item:hover {
-  border-color: #f97316;
-  background: #fff7ed;
-  color: #ea580c;
+  border-color: #2b84d8;
+  background: #f0f7ff;
+  color: #1d6fb8;
 }
 
 .stu-quick-icon {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #fff7ed;
-  color: #f97316;
+  background: #f0f7ff;
+  color: #2b84d8;
   display: grid;
   place-items: center;
   font-size: 15px;
@@ -296,7 +296,7 @@
 /* 6. Smart AI Recommendation */
 .stu-ai-panel {
   padding: 20px;
-  border-left: 4px solid #f97316;
+  border-left: 4px solid #2b84d8;
 }
 
 .stu-ai-summary {
@@ -331,7 +331,7 @@
 }
 
 .stu-ai-action-card:hover {
-  border-color: #f97316;
+  border-color: #2b84d8;
 }
 
 /* 7. Courses Grid */
@@ -384,7 +384,7 @@
 }
 
 .stu-course-card:hover {
-  border-color: #fdba74;
+  border-color: #7cc4fa;
 }
 
 .stu-course-top {
@@ -486,7 +486,7 @@
 
 .stu-chart-bar-fill {
   width: 100%;
-  background: #f97316;
+  background: #2b84d8;
   border-radius: 7px 7px 0 0;
   min-height: 0;
 }
@@ -508,7 +508,7 @@
 }
 
 .stu-list-item:hover .stu-list-title {
-  color: #f97316;
+  color: #2b84d8;
 }
 
 /* Skeleton & States */

@@ -119,7 +119,7 @@ export default function InstructorAssessmentsPage() {
       {/* 6 KPI Stat Cards */}
       <div className="ca-kpi-grid">
         <div className="ca-kpi-card">
-          <span className="ca-kpi-label"><i className="fa-solid fa-clipboard-list" style={{ color: '#f97316' }} /> Tổng số bài đánh giá</span>
+          <span className="ca-kpi-label"><i className="fa-solid fa-clipboard-list" style={{ color: '#2b84d8' }} /> Tổng số bài đánh giá</span>
           <span className="ca-kpi-value">{stats.totalAssessments ?? 0}</span>
         </div>
         <div className="ca-kpi-card">

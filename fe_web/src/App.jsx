@@ -122,7 +122,7 @@ const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 function PageLoader() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', color: '#fb923c', fontSize: 15, fontWeight: 600, gap: 10 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', color: '#4a9dec', fontSize: 15, fontWeight: 600, gap: 10 }}>
       <i className="fa-solid fa-spinner fa-spin" /> Đang tải trang...
     </div>
   );

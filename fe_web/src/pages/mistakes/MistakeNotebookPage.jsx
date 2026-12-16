@@ -14,7 +14,7 @@ const STATUS_META = {
 
 const PRIORITY_META = {
   HIGH: { label: 'Ưu tiên cao', color: '#dc2626' },
-  MEDIUM: { label: 'Ưu tiên vừa', color: '#ea580c' },
+  MEDIUM: { label: 'Ưu tiên vừa', color: '#1d6fb8' },
   LOW: { label: 'Ưu tiên thấp', color: '#64748b' },
 };
 
@@ -171,7 +171,7 @@ export default function MistakeNotebookPage() {
           </div>
           <div className="lp-card" style={{ marginBottom: 0 }}>
             <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Chưa khắc phục</div>
-            <div style={{ fontSize: 26, fontWeight: 800, color: '#ea580c' }}>{stats.unresolvedCount ?? 0}</div>
+            <div style={{ fontSize: 26, fontWeight: 800, color: '#1d6fb8' }}>{stats.unresolvedCount ?? 0}</div>
           </div>
           <div className="lp-card" style={{ marginBottom: 0 }}>
             <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Đang ôn tập</div>
@@ -298,7 +298,7 @@ export default function MistakeNotebookPage() {
                     <div style={{ color: '#64748b', fontSize: 13.5 }}>Nhấn "Phân tích AI" ở trên để tạo giải thích chi tiết từ dữ liệu chấm và giáo trình RAG.</div>
                   ) : (
                     <div style={{ display: 'grid', gap: 10, fontSize: 13.5 }}>
-                      <div style={{ padding: 12, borderRadius: 10, background: '#fff7ed', border: '1px solid #fed7aa' }}>
+                      <div style={{ padding: 12, borderRadius: 10, background: '#f0f7ff', border: '1px solid #bae0fd' }}>
                         <strong>Tóm tắt:</strong> {detail.aiExplanation.summaryText}
                       </div>
                       {detail.aiExplanation.verifiedCause && (

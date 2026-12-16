@@ -485,7 +485,7 @@ export default function ClassDetailHeader({
                           onSendCodeEmail();
                         }}
                       >
-                        <i className="fa-regular fa-envelope" style={{ color: '#f97316', width: 16 }} />
+                        <i className="fa-regular fa-envelope" style={{ color: '#2b84d8', width: 16 }} />
                         Mời học viên qua Email
                       </button>
                     )}

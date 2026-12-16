@@ -185,7 +185,7 @@ export default function AdminCategoriesPage() {
                       <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '10px 8px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#ffedd5', color: '#fb923c', display: 'grid', placeItems: 'center' }}>
+                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#e0effe', color: '#4a9dec', display: 'grid', placeItems: 'center' }}>
                               <i className={`fa-solid ${c.icon || 'fa-folder'}`} />
                             </span>
                             <div>
@@ -195,7 +195,7 @@ export default function AdminCategoriesPage() {
                           </div>
                         </td>
                         <td style={{ padding: '10px 8px', fontFamily: 'monospace', fontSize: '0.82rem' }}>{c.slug}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#fb923c' }}>{c.courseCount ?? 0}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 700, color: '#4a9dec' }}>{c.courseCount ?? 0}</td>
                         <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => handleEditCategory(c)} style={{ marginRight: 6 }}>
                             <i className="fa-solid fa-pen" />

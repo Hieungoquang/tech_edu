@@ -18,9 +18,9 @@ function getNotifIconStyle(type) {
     case 'EXAM':
       return { bg: '#fef3c7', color: '#d97706', icon: 'fa-solid fa-trophy' };
     case 'LESSON':
-      return { bg: '#ffedd5', color: '#fb923c', icon: 'fa-solid fa-book-open' };
+      return { bg: '#e0effe', color: '#4a9dec', icon: 'fa-solid fa-book-open' };
     case 'COURSE':
-      return { bg: '#ffedd5', color: '#f97316', icon: 'fa-solid fa-graduation-cap' };
+      return { bg: '#e0effe', color: '#2b84d8', icon: 'fa-solid fa-graduation-cap' };
     case 'SYSTEM':
       return { bg: '#f3e8ff', color: '#7e22ce', icon: 'fa-solid fa-gear' };
     default:
@@ -175,7 +175,7 @@ export default function NotificationsPage() {
                 border: '1px dashed var(--line)',
               }}
             >
-              <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#fb923c' }}>
+              <div className="empty-icon" style={{ fontSize: 52, marginBottom: 12, color: '#4a9dec' }}>
                 <i className="fa-solid fa-bell" />
               </div>
               <h3 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
@@ -214,8 +214,8 @@ export default function NotificationsPage() {
                   <div
                     key={n.id}
                     style={{
-                      background: unread ? '#fff7ed' : '#ffffff',
-                      border: `1px solid ${unread ? '#fb923c' : 'var(--line, #e5e7eb)'}`,
+                      background: unread ? '#f0f7ff' : '#ffffff',
+                      border: `1px solid ${unread ? '#4a9dec' : 'var(--line, #e5e7eb)'}`,
                       borderRadius: 12,
                       padding: '18px 20px',
                       marginBottom: 12,
@@ -260,7 +260,7 @@ export default function NotificationsPage() {
                               width: 9,
                               height: 9,
                               borderRadius: '50%',
-                              background: '#fdba74',
+                              background: '#7cc4fa',
                               display: 'inline-block',
                               flexShrink: 0,
                             }}

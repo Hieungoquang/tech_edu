@@ -6,18 +6,18 @@
     max-width: 1060px;
     margin: 24px auto 60px;
     padding: 0 16px;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* --- Hero Banner --- */
 .typing-hero {
-    background: #fff7ed;
+    background: #f0f7ff;
     border: 1px solid #e5e7eb;
     color: #111111;
     border-radius: 20px;
     padding: 32px 28px;
     margin-bottom: 24px;
-    box-shadow: 0 10px 28px -5px rgba(251, 146, 60, 0.16);
+    box-shadow: 0 10px 28px -5px rgba(74, 157, 236, 0.16);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -34,7 +34,7 @@
 
 .typing-hero p {
     margin: 0;
-    color: #f97316;
+    color: #2b84d8;
     font-size: 14.5px;
     max-width: 600px;
     line-height: 1.5;
@@ -84,7 +84,7 @@
 
 .pill-btn.active {
     background: #ffffff;
-    color: #fb923c;
+    color: #4a9dec;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
@@ -125,7 +125,7 @@
     font-weight: 900;
     color: #111111;
     line-height: 1.1;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Lexend', sans-serif;
 }
 
 .stat-box-val.timer {
@@ -133,11 +133,11 @@
 }
 
 .stat-box-val.wpm {
-    color: #fb923c;
+    color: #4a9dec;
 }
 
 .stat-box-val.accuracy {
-    color: #fb923c;
+    color: #4a9dec;
 }
 
 .stat-box-val.errors {
@@ -160,8 +160,8 @@
 
 .typing-arena-card:focus-within,
 .typing-arena-card.active-focus {
-    border-color: #fb923c;
-    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
+    border-color: #4a9dec;
+    box-shadow: 0 0 0 3px rgba(74, 157, 236, 0.15);
 }
 
 .typing-doc-header {
@@ -212,7 +212,7 @@
 }
 
 .typing-words-display .char.correct {
-    color: #fb923c;
+    color: #4a9dec;
     font-weight: 600;
 }
 
@@ -232,7 +232,7 @@
     display: inline-block;
     width: 2.5px;
     height: 22px;
-    background: #fb923c;
+    background: #4a9dec;
     position: absolute;
     top: 6px;
     animation: caretBlink 1s infinite;
@@ -314,7 +314,7 @@
 }
 
 .typing-modal-header {
-    background: #fff7ed;
+    background: #f0f7ff;
     border-bottom: 1px solid #93c5fd;
     color: #111111;
     padding: 28px 24px;
@@ -333,7 +333,7 @@
 }
 
 .result-item-box {
-    background: #fff7ed;
+    background: #f0f7ff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 12px 16px;
@@ -418,4 +418,4 @@
 }
 .rank-badge-1 { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 .rank-badge-2 { background: #edf6ff; color: #2b5b7c; border: 1px solid #cbd5e1; }
-.rank-badge-3 { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+.rank-badge-3 { background: #e0effe; color: #165996; border: 1px solid #bae0fd; }

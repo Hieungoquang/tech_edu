@@ -55,7 +55,7 @@ export default function AdminLearningPathsPage() {
             </div>
             <div className="lp-card" style={{ marginBottom: 0 }}>
               <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Tiến độ trung bình</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#f97316' }}>{data.averageProgress}%</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: '#2b84d8' }}>{data.averageProgress}%</div>
             </div>
             <div className="lp-card" style={{ marginBottom: 0 }}>
               <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 700 }}>Cảnh báo / Lỗi RAG</div>

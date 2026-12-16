@@ -170,8 +170,8 @@ export default function ClassroomsPage() {
                     fontSize: 13,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    border: tab === item.key ? '1.5px solid #fb923c' : '1.5px solid #e5e7eb',
-                    background: tab === item.key ? '#fb923c' : '#fff',
+                    border: tab === item.key ? '1.5px solid #4a9dec' : '1.5px solid #e5e7eb',
+                    background: tab === item.key ? '#4a9dec' : '#fff',
                     color: tab === item.key ? '#fff' : '#1e4e68',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -181,7 +181,7 @@ export default function ClassroomsPage() {
                   {item.icon && <i className={item.icon} />}
                   <span>{item.label}</span>
                   {item.count !== undefined && (
-                    <span style={{ background: tab === item.key ? 'rgba(255,255,255,0.22)' : '#ffedd5', color: tab === item.key ? '#fff' : '#f97316', fontSize: 11, padding: '1px 7px', borderRadius: 999 }}>
+                    <span style={{ background: tab === item.key ? 'rgba(255,255,255,0.22)' : '#e0effe', color: tab === item.key ? '#fff' : '#2b84d8', fontSize: 11, padding: '1px 7px', borderRadius: 999 }}>
                       {item.count}
                     </span>
                   )}
@@ -253,12 +253,12 @@ export default function ClassroomsPage() {
           {/* Classrooms Grid */}
           {loading ? (
             <div style={{ textAlign: 'center', padding: 60, color: '#64748b' }}>
-              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#fb923c' }} />
+              <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 28, marginBottom: 10, color: '#4a9dec' }} />
               <div>Đang tải danh sách lớp học...</div>
             </div>
           ) : filteredClassrooms.length === 0 ? (
             <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 16, padding: '56px 20px', textAlign: 'center' }}>
-              <div style={{ fontSize: 44, marginBottom: 10, color: '#fb923c' }}><i className="fa-solid fa-graduation-cap" /></div>
+              <div style={{ fontSize: 44, marginBottom: 10, color: '#4a9dec' }}><i className="fa-solid fa-graduation-cap" /></div>
               <h3 style={{ margin: '0 0 6px', color: '#111111' }}>Chưa tìm thấy lớp học phù hợp</h3>
               <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
                 Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm để xem các lớp học khác.
@@ -283,7 +283,7 @@ export default function ClassroomsPage() {
                   <div
                     style={{
                       padding: '12px 16px',
-                      background: cls.platform === 'MS_TEAMS' ? 'linear-gradient(135deg, #ffedd5 0%, #e0e7ff 100%)' : 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
+                      background: cls.platform === 'MS_TEAMS' ? 'linear-gradient(135deg, #e0effe 0%, #e0e7ff 100%)' : 'linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%)',
                       borderBottom: '1px solid #e5e7eb',
                       display: 'flex',
                       alignItems: 'center',
@@ -298,7 +298,7 @@ export default function ClassroomsPage() {
                         gap: 6,
                         fontSize: 12,
                         fontWeight: 700,
-                        color: cls.platform === 'MS_TEAMS' ? '#4338ca' : '#fb923c',
+                        color: cls.platform === 'MS_TEAMS' ? '#4338ca' : '#4a9dec',
                       }}
                     >
                       <i className={cls.platform === 'MS_TEAMS' ? 'fa-solid fa-users-rectangle' : 'fa-solid fa-video'} />
@@ -332,7 +332,7 @@ export default function ClassroomsPage() {
                   <div style={{ padding: '16px 18px', flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {cls.subject && (
-                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff7ed', color: '#f97316', border: '1px solid #e5e7eb', padding: '2px 8px', borderRadius: 6 }}>
+                        <span style={{ fontSize: 11.5, fontWeight: 700, background: '#f0f7ff', color: '#2b84d8', border: '1px solid #e5e7eb', padding: '2px 8px', borderRadius: 6 }}>
                           {cls.subject}
                         </span>
                       )}
@@ -371,11 +371,11 @@ export default function ClassroomsPage() {
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 13, color: '#334155', marginTop: 'auto', paddingTop: 6 }}>
                       <div>
-                        <i className="fa-solid fa-chalkboard-user" style={{ width: 18, color: '#fb923c' }} />
+                        <i className="fa-solid fa-chalkboard-user" style={{ width: 18, color: '#4a9dec' }} />
                         Giảng viên: <strong>{cls.instructorName}</strong>
                       </div>
                       <div>
-                        <i className="fa-regular fa-clock" style={{ width: 18, color: '#fb923c' }} />
+                        <i className="fa-regular fa-clock" style={{ width: 18, color: '#4a9dec' }} />
                         {cls.scheduleText || (cls.startTime ? formatDateTime(cls.startTime) : 'Theo lịch trực tuyến')}
                       </div>
                     </div>

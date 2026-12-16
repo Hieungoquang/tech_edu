@@ -106,9 +106,9 @@
 }
 
 .cdh-badge-platform {
-  background: #fff7ed;
-  color: #c2410c;
-  border: 1px solid #fed7aa;
+  background: #f0f7ff;
+  color: #165996;
+  border: 1px solid #bae0fd;
 }
 
 .cdh-badge-subject {
@@ -147,7 +147,7 @@
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1.5px solid #fed7aa;
+  border: 1.5px solid #bae0fd;
 }
 
 .cdh-avatar img {
@@ -191,7 +191,7 @@
   border-radius: 9px;
   background: #f8fafc;
   border: 1px solid #e5e7eb;
-  color: #f97316;
+  color: #2b84d8;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -235,7 +235,7 @@
 
 .cdh-progress-fill {
   height: 100%;
-  background: #f97316;
+  background: #2b84d8;
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -246,14 +246,14 @@
   gap: 7px;
   font-size: 13px;
   font-weight: 600;
-  color: #f97316;
+  color: #2b84d8;
   text-decoration: none;
   align-self: flex-start;
   transition: color 0.15s ease;
 }
 
 .cdh-linked-course:hover {
-  color: #ea580c;
+  color: #1d6fb8;
   text-decoration: underline;
 }
 
@@ -431,9 +431,9 @@
 
 .cdh-copy-btn:hover,
 .cdh-copy-btn:focus-visible {
-  border-color: #fdba74;
-  background: #fff7ed;
-  color: #c2410c;
+  border-color: #7cc4fa;
+  background: #f0f7ff;
+  color: #165996;
   outline: none;
 }
 
@@ -449,7 +449,7 @@
   height: 42px;
   border-radius: 10px;
   border: none;
-  background: #f97316;
+  background: #2b84d8;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -464,12 +464,12 @@
 }
 
 .cdh-btn-primary:hover:not(:disabled) {
-  background: #ea580c;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.24);
+  background: #1d6fb8;
+  box-shadow: 0 4px 12px rgba(43, 132, 216, 0.24);
 }
 
 .cdh-btn-primary:focus-visible {
-  outline: 2px solid #f97316;
+  outline: 2px solid #2b84d8;
   outline-offset: 2px;
 }
 

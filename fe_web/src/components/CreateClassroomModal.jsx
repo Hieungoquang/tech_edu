@@ -301,8 +301,8 @@ export default function CreateClassroomModal({
     gap: 10,
     padding: '12px 14px',
     borderRadius: 12,
-    border: active ? '1.5px solid #fb923c' : '1.5px solid #e2e8f0',
-    background: active ? '#fff7ed' : '#fff',
+    border: active ? '1.5px solid #4a9dec' : '1.5px solid #e2e8f0',
+    background: active ? '#f0f7ff' : '#fff',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
   });
@@ -333,7 +333,7 @@ export default function CreateClassroomModal({
           alignItems: 'flex-start',
           justifyContent: 'space-between',
           gap: 12,
-          background: 'linear-gradient(135deg, #f8fafc 0%, #fff7ed 100%)',
+          background: 'linear-gradient(135deg, #f8fafc 0%, #f0f7ff 100%)',
         }}
       >
         <div>
@@ -391,7 +391,7 @@ export default function CreateClassroomModal({
           {/* Section 1: Thông tin cơ bản */}
           <section>
             <h3 style={sectionTitleStyle}>
-              <i className="fa-solid fa-circle-info" style={{ color: '#fb923c' }} />
+              <i className="fa-solid fa-circle-info" style={{ color: '#4a9dec' }} />
               Thông tin cơ bản
             </h3>
 
@@ -527,8 +527,8 @@ export default function CreateClassroomModal({
                           width: 44,
                           height: 44,
                           borderRadius: 12,
-                          background: '#ffedd5',
-                          color: '#fb923c',
+                          background: '#e0effe',
+                          color: '#4a9dec',
                           display: 'grid',
                           placeItems: 'center',
                           fontSize: 18,
@@ -546,9 +546,9 @@ export default function CreateClassroomModal({
                       style={{
                         padding: '7px 14px',
                         borderRadius: 9,
-                        border: '1px solid #fed7aa',
+                        border: '1px solid #bae0fd',
                         background: '#fff',
-                        color: '#fb923c',
+                        color: '#4a9dec',
                         fontSize: 13,
                         fontWeight: 700,
                       }}
@@ -565,8 +565,8 @@ export default function CreateClassroomModal({
                       gap: 14,
                       padding: 10,
                       borderRadius: 12,
-                      border: '1.5px solid #fed7aa',
-                      background: '#fff7ed',
+                      border: '1.5px solid #bae0fd',
+                      background: '#f0f7ff',
                     }}
                   >
                     <img
@@ -612,7 +612,7 @@ export default function CreateClassroomModal({
           {/* Section 2: Thời gian học */}
           <section>
             <h3 style={sectionTitleStyle}>
-              <i className="fa-regular fa-calendar-days" style={{ color: '#fb923c' }} />
+              <i className="fa-regular fa-calendar-days" style={{ color: '#4a9dec' }} />
               Thời gian học
             </h3>
 
@@ -689,8 +689,8 @@ export default function CreateClassroomModal({
                           minWidth: 46,
                           height: 38,
                           borderRadius: 10,
-                          border: active ? '1.5px solid #fb923c' : '1.5px solid #cbd5e1',
-                          background: active ? '#fb923c' : '#fff',
+                          border: active ? '1.5px solid #4a9dec' : '1.5px solid #cbd5e1',
+                          background: active ? '#4a9dec' : '#fff',
                           color: active ? '#fff' : '#334155',
                           fontWeight: 700,
                           fontSize: 13.5,
@@ -727,7 +727,7 @@ export default function CreateClassroomModal({
           {/* Section 3: Cấu hình lớp học */}
           <section>
             <h3 style={sectionTitleStyle}>
-              <i className="fa-solid fa-sliders" style={{ color: '#fb923c' }} />
+              <i className="fa-solid fa-sliders" style={{ color: '#4a9dec' }} />
               Cấu hình lớp học
             </h3>
 
@@ -742,7 +742,7 @@ export default function CreateClassroomModal({
                       name="meetingMode"
                       checked={meetingMode === 'GOOGLE_MEET'}
                       onChange={() => setMeetingMode('GOOGLE_MEET')}
-                      style={{ marginTop: 3, accentColor: '#fb923c' }}
+                      style={{ marginTop: 3, accentColor: '#4a9dec' }}
                     />
                     <div>
                       <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>Google Meet</div>
@@ -758,7 +758,7 @@ export default function CreateClassroomModal({
                       name="meetingMode"
                       checked={meetingMode === 'CUSTOM'}
                       onChange={() => setMeetingMode('CUSTOM')}
-                      style={{ marginTop: 3, accentColor: '#fb923c' }}
+                      style={{ marginTop: 3, accentColor: '#4a9dec' }}
                     />
                     <div>
                       <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
@@ -795,7 +795,7 @@ export default function CreateClassroomModal({
                       name="accessType"
                       checked={accessType === 'PUBLIC'}
                       onChange={() => setAccessType('PUBLIC')}
-                      style={{ marginTop: 3, accentColor: '#fb923c' }}
+                      style={{ marginTop: 3, accentColor: '#4a9dec' }}
                     />
                     <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', lineHeight: 1.4 }}>
                       <strong>Công khai</strong> – Học viên có thể tìm kiếm và vào lớp trực tiếp
@@ -808,7 +808,7 @@ export default function CreateClassroomModal({
                       name="accessType"
                       checked={accessType === 'PRIVATE'}
                       onChange={() => setAccessType('PRIVATE')}
-                      style={{ marginTop: 3, accentColor: '#fb923c' }}
+                      style={{ marginTop: 3, accentColor: '#4a9dec' }}
                     />
                     <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', lineHeight: 1.4 }}>
                       <strong>Riêng tư</strong> – Học viên bấm Yêu cầu tham gia và chờ giảng viên duyệt
@@ -822,18 +822,18 @@ export default function CreateClassroomModal({
                       marginTop: 12,
                       padding: '12px 14px',
                       borderRadius: 12,
-                      background: '#fff7ed',
-                      border: '1px solid #fed7aa',
+                      background: '#f0f7ff',
+                      border: '1px solid #bae0fd',
                     }}
                   >
-                    <div style={{ fontSize: 13, color: '#9a3412', fontWeight: 600, lineHeight: 1.5 }}>
-                      <i className="fa-solid fa-user-shield" style={{ color: '#ea580c', marginRight: 6 }} />
+                    <div style={{ fontSize: 13, color: '#134878', fontWeight: 600, lineHeight: 1.5 }}>
+                      <i className="fa-solid fa-user-shield" style={{ color: '#1d6fb8', marginRight: 6 }} />
                       Chế độ riêng tư không sử dụng mật khẩu. Học viên sẽ bấm nút <strong>Yêu cầu tham gia lớp học</strong> và chỉ được vào lớp sau khi bạn duyệt trong tab Thành viên.
                     </div>
 
                     <div style={{ marginTop: 12 }}>
                       <label style={{ ...labelStyle, marginBottom: 6 }}>
-                        <i className="fa-solid fa-envelope" style={{ color: '#ea580c', marginRight: 6 }} />
+                        <i className="fa-solid fa-envelope" style={{ color: '#1d6fb8', marginRight: 6 }} />
                         Mời học viên qua Email ngay khi tạo lớp <span style={{ fontWeight: 500, color: '#64748b' }}>(tùy chọn)</span>
                       </label>
                       <input
@@ -865,7 +865,7 @@ export default function CreateClassroomModal({
                     type="checkbox"
                     checked={requireApproval}
                     onChange={(e) => setRequireApproval(e.target.checked)}
-                    style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                    style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                   />
                   <span>
                     Yêu cầu giảng viên duyệt học viên tham gia{' '}
@@ -880,7 +880,7 @@ export default function CreateClassroomModal({
                     type="checkbox"
                     checked={enableAttendance}
                     onChange={(e) => setEnableAttendance(e.target.checked)}
-                    style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                    style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                   />
                   Bật chức năng điểm danh
                 </label>
@@ -890,7 +890,7 @@ export default function CreateClassroomModal({
                     type="checkbox"
                     checked={enableAiAssistant}
                     onChange={(e) => setEnableAiAssistant(e.target.checked)}
-                    style={{ width: 17, height: 17, accentColor: '#fb923c' }}
+                    style={{ width: 17, height: 17, accentColor: '#4a9dec' }}
                   />
                   Bật trợ lý AI hỗ trợ học tập (LLM + RAG)
                 </label>
@@ -904,9 +904,9 @@ export default function CreateClassroomModal({
                   gap: 10,
                   padding: '12px 14px',
                   borderRadius: 12,
-                  background: '#fff7ed',
-                  border: '1px solid #fed7aa',
-                  color: '#f97316',
+                  background: '#f0f7ff',
+                  border: '1px solid #bae0fd',
+                  color: '#2b84d8',
                   fontSize: 13,
                   lineHeight: 1.5,
                   fontWeight: 500,

@@ -185,13 +185,13 @@ export default function Header() {
                   }}
                 >
                   <Link to="/courses" style={{ padding: '9px 12px', borderRadius: 8, height: 'auto', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 9 }}>
-                    <i className="fa-solid fa-book-open" style={{ color: '#f97316', width: 16 }} /> Khóa học
+                    <i className="fa-solid fa-book-open" style={{ color: '#2b84d8', width: 16 }} /> Khóa học
                   </Link>
                   <Link to="/learning-path" style={{ padding: '9px 12px', borderRadius: 8, height: 'auto', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 9 }}>
-                    <i className="fa-solid fa-route" style={{ color: '#f97316', width: 16 }} /> Lộ trình của tôi
+                    <i className="fa-solid fa-route" style={{ color: '#2b84d8', width: 16 }} /> Lộ trình của tôi
                   </Link>
                   <Link to="/classrooms" style={{ padding: '9px 12px', borderRadius: 8, height: 'auto', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 9 }}>
-                    <i className="fa-solid fa-video" style={{ color: '#f97316', width: 16 }} /> Lớp học online
+                    <i className="fa-solid fa-video" style={{ color: '#2b84d8', width: 16 }} /> Lớp học online
                   </Link>
                 </div>
               )}
@@ -234,13 +234,13 @@ export default function Header() {
                   }}
                 >
                   <Link to="/practice" style={{ padding: '9px 12px', borderRadius: 8, height: 'auto', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 9 }}>
-                    <i className="fa-solid fa-list-check" style={{ color: '#f97316', width: 16 }} /> Luyện tập
+                    <i className="fa-solid fa-list-check" style={{ color: '#2b84d8', width: 16 }} /> Luyện tập
                   </Link>
                   <Link to="/coding" style={{ padding: '9px 12px', borderRadius: 8, height: 'auto', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 9 }}>
-                    <i className="fa-solid fa-code" style={{ color: '#f97316', width: 16 }} /> Lập trình
+                    <i className="fa-solid fa-code" style={{ color: '#2b84d8', width: 16 }} /> Lập trình
                   </Link>
                   <Link to="/mistakes" style={{ padding: '9px 12px', borderRadius: 8, height: 'auto', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 9 }}>
-                    <i className="fa-solid fa-book-medical" style={{ color: '#f97316', width: 16 }} /> Sổ tay lỗi sai
+                    <i className="fa-solid fa-book-medical" style={{ color: '#2b84d8', width: 16 }} /> Sổ tay lỗi sai
                   </Link>
                 </div>
               )}
@@ -323,7 +323,7 @@ export default function Header() {
                     <div
                       style={{
                         padding: '12px 16px',
-                        background: '#fff7ed',
+                        background: '#f0f7ff',
                         borderBottom: '1px solid #e5e7eb',
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -334,7 +334,7 @@ export default function Header() {
                       <button
                         type="button"
                         onClick={markAllRead}
-                        style={{ background: 'none', border: 'none', fontSize: 12, color: '#fb923c', fontWeight: 600, cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', fontSize: 12, color: '#4a9dec', fontWeight: 600, cursor: 'pointer' }}
                       >
                         Đã đọc tất cả
                       </button>
@@ -364,7 +364,7 @@ export default function Header() {
                               padding: '11px 16px',
                               borderBottom: '1px solid #f1f5f9',
                               cursor: 'pointer',
-                              background: n.isRead ? '#fff' : '#fff7ed',
+                              background: n.isRead ? '#fff' : '#f0f7ff',
                             }}
                           >
                             <div style={{ fontWeight: n.isRead ? 600 : 700, fontSize: 13, color: '#0f172a' }}>{n.title}</div>
@@ -373,8 +373,8 @@ export default function Header() {
                         ))
                       )}
                     </div>
-                    <div style={{ padding: '10px 16px', background: '#fff7ed', borderTop: '1px solid #e5e7eb', textAlign: 'center' }}>
-                      <Link to="/notifications" style={{ fontSize: 13, fontWeight: 700, color: '#fb923c', textDecoration: 'none' }}>
+                    <div style={{ padding: '10px 16px', background: '#f0f7ff', borderTop: '1px solid #e5e7eb', textAlign: 'center' }}>
+                      <Link to="/notifications" style={{ fontSize: 13, fontWeight: 700, color: '#4a9dec', textDecoration: 'none' }}>
                         Xem tất cả thông báo <i className="fa-solid fa-arrow-right" style={{ marginLeft: 4 }} />
                       </Link>
                     </div>
@@ -409,7 +409,7 @@ export default function Header() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      background: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
+                      background: 'linear-gradient(135deg, #7cc4fa 0%, #4a9dec 100%)',
                       color: '#fff',
                       fontWeight: 700,
                       fontSize: '0.9rem',
@@ -450,12 +450,12 @@ export default function Header() {
                     }}
                   >
                     {isAdmin && (
-                      <Link className="dropdown-item" to="/admin/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#f97316', fontWeight: 700, textDecoration: 'none', fontSize: 13.5 }}>
+                      <Link className="dropdown-item" to="/admin/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#2b84d8', fontWeight: 700, textDecoration: 'none', fontSize: 13.5 }}>
                         <i className="fa-solid fa-shield-halved" /> Quản trị Hệ thống
                       </Link>
                     )}
                     {isInstructor && (
-                      <Link className="dropdown-item" to="/instructor/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#fb923c', fontWeight: 700, textDecoration: 'none', fontSize: 13.5 }}>
+                      <Link className="dropdown-item" to="/instructor/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#4a9dec', fontWeight: 700, textDecoration: 'none', fontSize: 13.5 }}>
                         <i className="fa-solid fa-chalkboard-user" /> Cổng Giảng viên
                       </Link>
                     )}
@@ -468,13 +468,13 @@ export default function Header() {
                     {!isAdmin && !isInstructor && (
                       <>
                         <Link className="dropdown-item" to="/progress/achievements" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#111111', textDecoration: 'none', fontSize: 13.5 }}>
-                          <i className="fa-solid fa-trophy" style={{ color: '#F58B35' }} /> Tiến độ &amp; Thành tích
+                          <i className="fa-solid fa-trophy" style={{ color: '#2B84D8' }} /> Tiến độ &amp; Thành tích
                         </Link>
                         <Link className="dropdown-item" to="/competency-profile" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#111111', textDecoration: 'none', fontSize: 13.5 }}>
-                          <i className="fa-solid fa-chart-pie" style={{ color: '#f97316' }} /> Hồ sơ năng lực
+                          <i className="fa-solid fa-chart-pie" style={{ color: '#2b84d8' }} /> Hồ sơ năng lực
                         </Link>
                         <Link className="dropdown-item" to="/mistakes" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#111111', textDecoration: 'none', fontSize: 13.5 }}>
-                          <i className="fa-solid fa-book-medical" style={{ color: '#ea580c' }} /> Sổ tay lỗi sai
+                          <i className="fa-solid fa-book-medical" style={{ color: '#1d6fb8' }} /> Sổ tay lỗi sai
                         </Link>
                         <Link className="dropdown-item" to="/practice/history" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, color: '#111111', textDecoration: 'none', fontSize: 13.5 }}>
                           <i className="fa-solid fa-clock-rotate-left" /> Lịch sử học tập
@@ -552,7 +552,7 @@ export default function Header() {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid #e2e8f0', gap: 12 }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ color: '#fb923c', fontSize: 16 }} />
+              <i className="fa-solid fa-magnifying-glass" style={{ color: '#4a9dec', fontSize: 16 }} />
               <input
                 type="text"
                 autoFocus
@@ -595,10 +595,10 @@ export default function Header() {
                             navigate(`/courses/${c.id}`);
                           }}
                           style={{ padding: '10px 12px', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = '#fff7ed')}
+                          onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f7ff')}
                           onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                         >
-                          <i className="fa-solid fa-book-open" style={{ color: '#fb923c' }} />
+                          <i className="fa-solid fa-book-open" style={{ color: '#4a9dec' }} />
                           <div>
                             <div style={{ fontWeight: 600, fontSize: 14, color: '#0f172a' }}>{c.title}</div>
                             <div style={{ fontSize: 12, color: '#64748b' }}>{c.category || 'Khóa học'}</div>
@@ -620,10 +620,10 @@ export default function Header() {
                             navigate(`/courses/${l.courseId}/lessons/${l.id}`);
                           }}
                           style={{ padding: '10px 12px', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = '#fff7ed')}
+                          onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f7ff')}
                           onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                         >
-                          <i className="fa-solid fa-play-circle" style={{ color: '#fb923c' }} />
+                          <i className="fa-solid fa-play-circle" style={{ color: '#4a9dec' }} />
                           <div>
                             <div style={{ fontWeight: 600, fontSize: 14, color: '#0f172a' }}>{l.title}</div>
                             <div style={{ fontSize: 12, color: '#64748b' }}>{l.courseTitle}</div>

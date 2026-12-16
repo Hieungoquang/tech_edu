@@ -38,14 +38,14 @@ export function ToastProvider({ children }) {
     if (type === 'info') {
       return { background: '#eff6ff', border: '1px solid #bfdbfe', borderLeft: '5px solid #3b82f6', color: '#1e40af' };
     }
-    return { background: '#fff7ed', border: '1px solid #e5e7eb', borderLeft: '5px solid #fdba74', color: '#f97316' };
+    return { background: '#f0f7ff', border: '1px solid #e5e7eb', borderLeft: '5px solid #7cc4fa', color: '#2b84d8' };
   };
 
   const getIcon = (type) => {
     if (type === 'error') return <i className="fa-solid fa-circle-exclamation" style={{ fontSize: 20, color: '#ef4444', flexShrink: 0 }} />;
     if (type === 'warning') return <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: 20, color: '#f59e0b', flexShrink: 0 }} />;
     if (type === 'info') return <i className="fa-solid fa-circle-info" style={{ fontSize: 20, color: '#3b82f6', flexShrink: 0 }} />;
-    return <i className="fa-solid fa-circle-check" style={{ fontSize: 20, color: '#fdba74', flexShrink: 0 }} />;
+    return <i className="fa-solid fa-circle-check" style={{ fontSize: 20, color: '#7cc4fa', flexShrink: 0 }} />;
   };
 
   const toastApi = useMemo(

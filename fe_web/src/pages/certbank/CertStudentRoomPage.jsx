@@ -155,9 +155,9 @@ export default function CertStudentRoomPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff7ed', color: '#111111' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f7ff', color: '#111111' }}>
         <div style={{ textAlign: 'center' }}>
-          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: '#fb923c' }} />
+          <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: '#4a9dec' }} />
           <div style={{ marginTop: 12, fontWeight: 600 }}>Đang chuẩn bị phòng thi...</div>
         </div>
       </div>
@@ -168,7 +168,7 @@ export default function CertStudentRoomPage() {
   const isWarningTime = remaining !== null && remaining <= 300;
 
   return (
-    <div style={{ minHeight: '100vh', background: '#fff7ed', color: '#111111' }}>
+    <div style={{ minHeight: '100vh', background: '#f0f7ff', color: '#111111' }}>
       {/* Sticky Header */}
       <header
         style={{
@@ -210,9 +210,9 @@ export default function CertStudentRoomPage() {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              background: isWarningTime ? '#fff1f2' : '#fff7ed',
-              border: `1.5px solid ${isWarningTime ? '#fca5a5' : '#fed7aa'}`,
-              color: isWarningTime ? '#e11d48' : '#f97316',
+              background: isWarningTime ? '#fff1f2' : '#f0f7ff',
+              border: `1.5px solid ${isWarningTime ? '#fca5a5' : '#bae0fd'}`,
+              color: isWarningTime ? '#e11d48' : '#2b84d8',
               padding: '6px 16px',
               borderRadius: 30,
               fontFamily: 'monospace',
@@ -230,8 +230,8 @@ export default function CertStudentRoomPage() {
               fontWeight: 600,
               padding: '4px 10px',
               borderRadius: 20,
-              background: saveState === 'error' ? '#fef2f2' : '#fff7ed',
-              color: saveState === 'error' ? '#dc2626' : '#fb923c',
+              background: saveState === 'error' ? '#fef2f2' : '#f0f7ff',
+              color: saveState === 'error' ? '#dc2626' : '#4a9dec',
               border: '1px solid #e5e7eb',
             }}
           >
@@ -246,7 +246,7 @@ export default function CertStudentRoomPage() {
               padding: '9px 20px',
               borderRadius: 10,
               border: 'none',
-              background: '#fb923c',
+              background: '#4a9dec',
               color: '#fff',
               fontWeight: 800,
               fontSize: 14,
@@ -276,14 +276,14 @@ export default function CertStudentRoomPage() {
                     style={{
                       background: '#fff',
                       borderRadius: 14,
-                      border: ans.answered ? '1.5px solid #fed7aa' : '1px solid #e5e7eb',
+                      border: ans.answered ? '1.5px solid #bae0fd' : '1px solid #e5e7eb',
                       padding: 20,
                       marginBottom: 14,
                       scrollMarginTop: 84,
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <span style={{ fontWeight: 800, fontSize: 14, color: '#fb923c' }}>
+                      <span style={{ fontWeight: 800, fontSize: 14, color: '#4a9dec' }}>
                         Câu {ans.orderIndex}
                       </span>
                       <span style={{ fontSize: 12, color: '#64748b' }}>
@@ -305,8 +305,8 @@ export default function CertStudentRoomPage() {
                               gap: 10,
                               padding: '10px 14px',
                               borderRadius: 10,
-                              border: selected ? '1.5px solid #fb923c' : '1px solid #e2e8f0',
-                              background: selected ? '#fff7ed' : '#fff',
+                              border: selected ? '1.5px solid #4a9dec' : '1px solid #e2e8f0',
+                              background: selected ? '#f0f7ff' : '#fff',
                               cursor: 'pointer',
                               fontSize: 14,
                             }}
@@ -317,7 +317,7 @@ export default function CertStudentRoomPage() {
                               checked={selected}
                               onChange={() => handleSelectOption(ans, opt.id)}
                             />
-                            <b style={{ color: '#f97316' }}>{opt.letter}.</b>
+                            <b style={{ color: '#2b84d8' }}>{opt.letter}.</b>
                             <span>{opt.content}</span>
                           </label>
                         );
@@ -449,8 +449,8 @@ export default function CertStudentRoomPage() {
                     style={{
                       height: 36,
                       borderRadius: 8,
-                      border: ans.answered ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-                      background: ans.answered ? '#fb923c' : '#fff',
+                      border: ans.answered ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+                      background: ans.answered ? '#4a9dec' : '#fff',
                       color: ans.answered ? '#fff' : '#334155',
                       fontWeight: 700,
                       fontSize: 13,
@@ -483,7 +483,7 @@ export default function CertStudentRoomPage() {
             type="button"
             disabled={submitting}
             onClick={handleManualSubmit}
-            style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: 'none', background: '#fb923c', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}
+            style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: 'none', background: '#4a9dec', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}
           >
             <i className="fa-solid fa-check-double" /> Nộp bài & Chấm điểm
           </button>

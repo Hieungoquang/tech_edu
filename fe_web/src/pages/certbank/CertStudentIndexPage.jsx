@@ -48,7 +48,7 @@ export default function CertStudentIndexPage() {
         {/* Hero */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #fb923c 0%, #f97316 100%)',
+            background: 'linear-gradient(135deg, #4a9dec 0%, #2b84d8 100%)',
             borderRadius: 18,
             padding: '32px 28px',
             color: '#fff',
@@ -91,9 +91,9 @@ export default function CertStudentIndexPage() {
             style={{
               padding: '9px 18px',
               borderRadius: 24,
-              border: !subjectId ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-              background: !subjectId ? '#ffedd5' : '#fff',
-              color: !subjectId ? '#f97316' : '#334155',
+              border: !subjectId ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+              background: !subjectId ? '#e0effe' : '#fff',
+              color: !subjectId ? '#2b84d8' : '#334155',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -110,9 +110,9 @@ export default function CertStudentIndexPage() {
                 style={{
                   padding: '9px 18px',
                   borderRadius: 24,
-                  border: active ? '1.5px solid #fb923c' : '1px solid #cbd5e1',
-                  background: active ? '#ffedd5' : '#fff',
-                  color: active ? '#f97316' : '#334155',
+                  border: active ? '1.5px solid #4a9dec' : '1px solid #cbd5e1',
+                  background: active ? '#e0effe' : '#fff',
+                  color: active ? '#2b84d8' : '#334155',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -151,7 +151,7 @@ export default function CertStudentIndexPage() {
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#f97316', background: '#ffedd5', padding: '4px 10px', borderRadius: 20 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#2b84d8', background: '#e0effe', padding: '4px 10px', borderRadius: 20 }}>
                       {exam.subjectName}
                     </span>
                     <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>{exam.formatLabel}</span>
@@ -164,11 +164,11 @@ export default function CertStudentIndexPage() {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13, color: '#334155', background: '#f8fafc', padding: 12, borderRadius: 10, marginBottom: 14 }}>
                     <div>
-                      <i className="fa-regular fa-clock" style={{ color: '#f97316', marginRight: 6 }} />
+                      <i className="fa-regular fa-clock" style={{ color: '#2b84d8', marginRight: 6 }} />
                       {exam.enableTimeLimit === false ? 'Không giới hạn' : `${exam.durationMinutes} phút`}
                     </div>
                     <div>
-                      <i className="fa-solid fa-bullseye" style={{ color: '#f97316', marginRight: 6 }} />
+                      <i className="fa-solid fa-bullseye" style={{ color: '#2b84d8', marginRight: 6 }} />
                       {exam.passScore !== null && exam.passScore !== undefined
                         ? `Điểm đạt: ${formatScore10(exam.passScore)} / 10`
                         : 'Thang điểm 10'}

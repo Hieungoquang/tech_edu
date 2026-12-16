@@ -157,7 +157,7 @@ export default function AdminQuestionBankPage() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14, marginBottom: 20 }}>
         {[
-          { label: 'Tổng câu hỏi', value: stats.totalQuestions, color: '#fb923c' },
+          { label: 'Tổng câu hỏi', value: stats.totalQuestions, color: '#4a9dec' },
           { label: 'Mức độ Dễ', value: stats.easyCount, color: '#16a34a' },
           { label: 'Mức độ Trung bình', value: stats.mediumCount, color: '#d97706' },
           { label: 'Mức độ Khó', value: stats.hardCount, color: '#dc2626' },
@@ -210,7 +210,7 @@ export default function AdminQuestionBankPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#ffedd5', color: '#f97316', fontSize: '0.72rem', fontWeight: 700 }}>
+                      <span style={{ padding: '2px 8px', borderRadius: 999, background: '#e0effe', color: '#2b84d8', fontSize: '0.72rem', fontWeight: 700 }}>
                         {q.category}
                       </span>
                       <span

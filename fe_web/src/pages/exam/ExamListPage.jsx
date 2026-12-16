@@ -122,12 +122,12 @@ export default function ExamListPage() {
                   <div>
                     <div className="exam-card-meta">
                       <div className="exam-card-meta-item">
-                        <i className="fa-solid fa-clock" style={{ color: '#fb923c' }} />
+                        <i className="fa-solid fa-clock" style={{ color: '#4a9dec' }} />
                         <span>{e.durationMinutes || 60} phút</span>
                       </div>
                       <div style={{ width: 1, height: 16, background: '#cbd5e1' }} />
                       <div className="exam-card-meta-item">
-                        <i className="fa-solid fa-circle-question" style={{ color: '#fb923c' }} />
+                        <i className="fa-solid fa-circle-question" style={{ color: '#4a9dec' }} />
                         <span>{e.totalQuestions || 0} câu hỏi</span>
                       </div>
                       <div style={{ width: 1, height: 16, background: '#cbd5e1' }} />
