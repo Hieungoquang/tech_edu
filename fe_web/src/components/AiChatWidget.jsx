@@ -718,7 +718,8 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
   /* ---------- Proactive tips per page ---------- */
   useEffect(() => {
-    if (!user || !tipsEnabled || onboardingStep !== null || pageType === 'HOME' || isActiveExamRoom(location.pathname)) {
+    const isProgressPage = location.pathname.startsWith('/progress');
+    if (!user || !tipsEnabled || onboardingStep !== null || pageType === 'HOME' || isProgressPage || isActiveExamRoom(location.pathname)) {
       return undefined;
     }
     const pageKey = `${pageType}:${location.pathname}`;
