@@ -2,6 +2,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { formatRecDuration, useVoiceTutor } from './voice/useVoiceTutor';
 import './AiChatWidget.css';
 
 const CLIPPY_SRC = '/images/clippy.webp';
@@ -430,8 +431,10 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   const [activeExercise, setActiveExercise] = useState(null);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
-  const [wakeWordEnabled, setWakeWordEnabled] = useState(() => localStorage.getItem(WAKE_WORD_KEY) !== 'false');
+  // Opt-in only: never enable background wake-word mic by default
+  const [wakeWordEnabled, setWakeWordEnabled] = useState(() => localStorage.getItem(WAKE_WORD_KEY) === 'true');
   const [wakeListening, setWakeListening] = useState(false);
+  const [attachedFile, setAttachedFile] = useState(null);
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
@@ -447,6 +450,34 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   openRef.current = open;
   const bubbleRef = useRef(bubble);
   bubbleRef.current = bubble;
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
+  const getConversationHistory = useCallback(() => {
+    return (messagesRef.current || [])
+      .filter((m) => !m.isWelcome && !m.error && m.text)
+      .slice(-8)
+      .map((m) => ({ role: m.role, text: String(m.text).slice(0, 600) }));
+  }, []);
+
+  const handleVoiceTranscriptReady = useCallback((transcript, { autoSend }) => {
+    const clean = String(transcript || '').trim();
+    if (!clean) return;
+    if (autoSend) {
+      askRef.current?.(clean);
+    } else {
+      setInput((prev) => (prev ? `${prev.trim()} ${clean}` : clean));
+      setTimeout(() => inputRef.current?.focus(), 60);
+    }
+  }, []);
+
+  const voiceTutor = useVoiceTutor({
+    enabled: Boolean(user && open),
+    onTranscriptReady: handleVoiceTranscriptReady,
+  });
+
+  const voiceTutorRef = useRef(voiceTutor);
+  voiceTutorRef.current = voiceTutor;
 
   const onboardingSteps = useMemo(
     () => getOnboardingSteps(displayName, user?.role),
@@ -579,15 +610,20 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     async (question) => {
       const text = String(question || '').trim();
       if (!text || loading) return;
-      setMessages((prev) => [...prev, { role: 'user', text, createdAt: new Date().toISOString() }]);
+      voiceTutorRef.current?.stopSpeaking();
+      const attachedNote = attachedFile ? `\n\n📎 Đính kèm: ${attachedFile.name}` : '';
+      const fullPrompt = attachedFile ? `${text} (Tệp đính kèm: ${attachedFile.name})` : text;
+      setMessages((prev) => [...prev, { role: 'user', text: `${text}${attachedNote}`, createdAt: new Date().toISOString() }]);
       setInput('');
+      setAttachedFile(null);
       setLoading(true);
       try {
         const res = await api.post('/api/ai/ask', {
-          question: text,
+          question: fullPrompt,
           courseId: contextMode !== 'ALL' ? courseId : null,
           lessonId: contextMode === 'LESSON' ? lessonId : null,
           contextMode,
+          history: getConversationHistory(),
         });
         const d = res.data || {};
         if (d.success === false && !d.answer) {
@@ -598,11 +634,16 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
           if (exerciseObj) {
             setActiveExercise(exerciseObj);
           }
+          const nextMsgKey = `msg-${Date.now()}`;
           pushAssistant({
+            id: nextMsgKey,
             text: parsed.cleanText,
             sources: d.sources || [],
             exercise: exerciseObj,
           });
+          if (voiceTutorRef.current?.autoSpeak && parsed.cleanText) {
+            voiceTutorRef.current.speakMessage(parsed.cleanText, nextMsgKey);
+          }
         }
       } catch (err) {
         pushAssistant({
@@ -613,7 +654,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
         setLoading(false);
       }
     },
-    [loading, contextMode, courseId, lessonId, pushAssistant]
+    [loading, attachedFile, contextMode, courseId, lessonId, getConversationHistory, pushAssistant]
   );
 
   /* ---------- Submit & Grade Practice Exercise ---------- */
@@ -917,9 +958,16 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     }
   }, [wakeWordEnabled]);
 
-  // Chế độ lắng nghe nền lệnh đánh thức "Hey Clippy" (hoạt động cả khi khung chat đang đóng)
+  // Chế độ lắng nghe nền lệnh đánh thức "Hey Clippy" (chỉ bật khi người dùng chủ động kích hoạt; tạm dừng khi AI đang nói để chống vọng âm)
   useEffect(() => {
-    if (!user || !wakeWordEnabled || listening || isActiveExamRoom(location.pathname)) {
+    if (
+      !user ||
+      !wakeWordEnabled ||
+      listening ||
+      voiceTutor.isSpeaking ||
+      voiceTutor.isListening ||
+      isActiveExamRoom(location.pathname)
+    ) {
       try {
         wakeRecognitionRef.current?.abort();
       } catch {
@@ -1045,7 +1093,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       wakeRecognitionRef.current = null;
       setWakeListening(false);
     };
-  }, [user, wakeWordEnabled, listening, location.pathname, startCommandListening]);
+  }, [user, wakeWordEnabled, listening, voiceTutor.isSpeaking, voiceTutor.isListening, location.pathname, startCommandListening]);
 
   useEffect(() => {
     if (!open && listening) {
@@ -1081,11 +1129,15 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   };
 
   const statusLabel = useMemo(() => {
+    if (voiceTutor.voiceState === 'listening') return { color: '#ef4444', text: 'Đang lắng nghe...' };
+    if (voiceTutor.voiceState === 'processing' || loading) return { color: '#f59e0b', text: 'Đang xử lý...' };
+    if (voiceTutor.voiceState === 'speaking') return { color: '#10b981', text: 'Đang trả lời bằng giọng nói' };
+    if (voiceTutor.voiceState === 'disconnected') return { color: '#ef4444', text: 'Mất kết nối' };
     if (!status.checked) return { color: '#f59e0b', text: 'Đang kết nối...' };
     return status.online
       ? { color: '#22c55e', text: 'Sẵn sàng hỗ trợ' }
       : { color: '#ef4444', text: 'AI đang ngoại tuyến' };
-  }, [status]);
+  }, [status, loading, voiceTutor.voiceState]);
 
   const regenerateAt = (assistantIdx) => {
     for (let i = assistantIdx - 1; i >= 0; i -= 1) {
@@ -1130,17 +1182,86 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 type="button"
                 className="clippy-header-btn"
                 onClick={() => setMoreMenuOpen((v) => !v)}
-                title="Tùy chọn khác"
+                title="Cài đặt giọng nói & tùy chọn"
               >
-                <i className="fa-solid fa-ellipsis" />
+                <i className="fa-solid fa-sliders" />
               </button>
-              <button type="button" className="clippy-header-btn" onClick={() => setOpen(false)} title="Đóng">
+              <button
+                type="button"
+                className="clippy-header-btn"
+                onClick={() => {
+                  voiceTutor.cancelRecording();
+                  voiceTutor.stopSpeaking();
+                  setOpen(false);
+                }}
+                title="Đóng"
+              >
                 <i className="fa-solid fa-xmark" />
               </button>
             </div>
 
             {moreMenuOpen && (
-              <div className="clippy-more-menu" role="menu">
+              <div className="clippy-more-menu clippy-settings-menu" role="menu">
+                <div className="clippy-settings-section">
+                  <span className="clippy-settings-label">Giọng đọc tiếng Việt</span>
+                  <select
+                    className="clippy-settings-select"
+                    value={voiceTutor.selectedVoice}
+                    onChange={(e) => voiceTutor.setSelectedVoice(e.target.value)}
+                  >
+                    {voiceTutor.voices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="clippy-settings-section">
+                  <span className="clippy-settings-label">Tốc độ đọc</span>
+                  <div className="clippy-speed-group">
+                    {[0.75, 1.0, 1.25, 1.5].map((spd) => (
+                      <button
+                        key={spd}
+                        type="button"
+                        className={`clippy-speed-pill${voiceTutor.playbackRate === spd ? ' active' : ''}`}
+                        onClick={() => voiceTutor.setPlaybackRate(spd)}
+                      >
+                        {spd}x
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="clippy-settings-toggle">
+                  <span>Tự động đọc câu trả lời</span>
+                  <input
+                    type="checkbox"
+                    checked={voiceTutor.autoSpeak}
+                    onChange={(e) => voiceTutor.setAutoSpeak(e.target.checked)}
+                  />
+                </label>
+
+                <label className="clippy-settings-toggle">
+                  <span>Trò chuyện liên tục (tự gửi)</span>
+                  <input
+                    type="checkbox"
+                    checked={voiceTutor.continuousMode}
+                    onChange={(e) => voiceTutor.setContinuousMode(e.target.checked)}
+                  />
+                </label>
+
+                <label className="clippy-settings-toggle">
+                  <span>Nhận diện &ldquo;Hey Clippy&rdquo;</span>
+                  <input
+                    type="checkbox"
+                    checked={wakeWordEnabled}
+                    onChange={() => toggleWakeWord()}
+                  />
+                </label>
+
+                <div className="clippy-settings-divider" />
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1152,16 +1273,6 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 >
                   <i className="fa-regular fa-circle-question" style={{ color: '#2b84d8' }} />
                   Hướng dẫn người mới
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    toggleWakeWord();
-                  }}
-                >
-                  <i className="fa-solid fa-microphone-lines" style={{ color: wakeWordEnabled ? '#16a34a' : '#2b84d8' }} />
-                  {wakeWordEnabled ? 'Tắt gọi "Hey Clippy"' : 'Bật gọi "Hey Clippy"'}
                 </button>
                 <button
                   type="button"
@@ -1196,7 +1307,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
             </div>
           )}
 
-          {/* Chat Body */}
+          {/* Unified Chat Body */}
           <div className="clippy-messages" onClick={() => moreMenuOpen && setMoreMenuOpen(false)}>
             <div className="clippy-date-divider">Hôm nay</div>
 
@@ -1454,46 +1565,99 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                     )}
                   </div>
 
-                  {m.role === 'assistant' && !m.isWelcome && !m.error && (
-                    <div className="clippy-msg-tools">
-                      <button
-                        type="button"
-                        onClick={() => copyText(m.text, idx)}
-                        title={copiedIdx === idx ? 'Đã sao chép' : 'Sao chép'}
-                        className={copiedIdx === idx ? 'active' : ''}
-                      >
-                        <i className={`fa-${copiedIdx === idx ? 'solid fa-check' : 'regular fa-copy'}`} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFeedbackMap((prev) => ({ ...prev, [idx]: prev[idx] === 'up' ? null : 'up' }))}
-                        title="Hữu ích"
-                        className={feedbackMap[idx] === 'up' ? 'active' : ''}
-                      >
-                        <i className={`fa-${feedbackMap[idx] === 'up' ? 'solid' : 'regular'} fa-thumbs-up`} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFeedbackMap((prev) => ({ ...prev, [idx]: prev[idx] === 'down' ? null : 'down' }))}
-                        title="Chưa hữu ích"
-                        className={feedbackMap[idx] === 'down' ? 'active' : ''}
-                      >
-                        <i className={`fa-${feedbackMap[idx] === 'down' ? 'solid' : 'regular'} fa-thumbs-down`} />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => regenerateAt(idx)}
-                        title="Tạo lại câu trả lời"
-                      >
-                        <i className="fa-solid fa-rotate" />
-                      </button>
-                      <span className="clippy-msg-time">{formatMsgTime(m.createdAt)}</span>
-                    </div>
-                  )}
+                  {m.role === 'assistant' && !m.isWelcome && !m.error && (() => {
+                    const msgKey = m.id || `idx-${idx}`;
+                    const isThisSpeaking = voiceTutor.isSpeaking && voiceTutor.speakingMessageKey === msgKey;
+                    return (
+                      <div className="clippy-msg-tools">
+                        {isThisSpeaking ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={voiceTutor.togglePausePlayback}
+                              title={voiceTutor.isPaused ? 'Tiếp tục phát' : 'Tạm dừng'}
+                              className="active"
+                            >
+                              <i className={`fa-solid ${voiceTutor.isPaused ? 'fa-play' : 'fa-pause'}`} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={voiceTutor.stopSpeaking}
+                              title="Dừng phát"
+                              className="active"
+                            >
+                              <i className="fa-solid fa-stop" />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => voiceTutor.speakMessage(m.text, msgKey)}
+                            title="Nghe / Nghe lại câu trả lời"
+                          >
+                            <i className="fa-solid fa-volume-high" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => copyText(m.text, idx)}
+                          title={copiedIdx === idx ? 'Đã sao chép' : 'Sao chép'}
+                          className={copiedIdx === idx ? 'active' : ''}
+                        >
+                          <i className={`fa-${copiedIdx === idx ? 'solid fa-check' : 'regular fa-copy'}`} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFeedbackMap((prev) => ({ ...prev, [idx]: prev[idx] === 'up' ? null : 'up' }))}
+                          title="Hữu ích"
+                          className={feedbackMap[idx] === 'up' ? 'active' : ''}
+                        >
+                          <i className={`fa-${feedbackMap[idx] === 'up' ? 'solid' : 'regular'} fa-thumbs-up`} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFeedbackMap((prev) => ({ ...prev, [idx]: prev[idx] === 'down' ? null : 'down' }))}
+                          title="Chưa hữu ích"
+                          className={feedbackMap[idx] === 'down' ? 'active' : ''}
+                        >
+                          <i className={`fa-${feedbackMap[idx] === 'down' ? 'solid' : 'regular'} fa-thumbs-down`} />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => regenerateAt(idx)}
+                          title="Tạo lại câu trả lời"
+                        >
+                          <i className="fa-solid fa-rotate" />
+                        </button>
+                        <span className="clippy-msg-time">{formatMsgTime(m.createdAt)}</span>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             ))}
+
+            {/* Welcome Suggested Questions (inside chat body, auto-hidden once conversation begins) */}
+            {messages.length <= 1 && !loading && (
+              <div className="clippy-welcome-suggest">
+                <div className="clippy-suggest-label">Gợi ý bắt đầu nhanh</div>
+                <div className="clippy-suggest-grid">
+                  {SUGGESTION_CARDS.map((card) => (
+                    <button
+                      key={card.label}
+                      type="button"
+                      className="clippy-suggest-btn"
+                      disabled={loading}
+                      onClick={() => ask(card.prompt)}
+                    >
+                      <i className={card.icon} />
+                      <span>{card.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {loading && (
               <div className="clippy-msg-row assistant">
@@ -1514,102 +1678,171 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
             <div ref={endRef} />
           </div>
 
-          {/* Bottom: Suggestion Grid (shown only before conversation starts) + Unified Input Box */}
+          {/* Fixed Unified Multimodal Composer */}
           <div className="clippy-bottom">
-            {messages.length <= 1 && (
-              <>
-                <div className="clippy-suggest-label">Câu hỏi gợi ý</div>
-                <div className="clippy-suggest-grid">
-                  {SUGGESTION_CARDS.map((card) => (
-                    <button
-                      key={card.label}
-                      type="button"
-                      className="clippy-suggest-btn"
-                      disabled={loading}
-                      onClick={() => ask(card.prompt)}
-                    >
-                      <i className={card.icon} />
-                      <span>{card.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
+            {(voiceTutor.errorMsg || voiceError) && (
+              <div className="clippy-inline-error">
+                <span>
+                  <i className="fa-solid fa-circle-exclamation" /> {voiceTutor.errorMsg || voiceError}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    voiceTutor.clearError();
+                    setVoiceError('');
+                  }}
+                  aria-label="Ẩn thông báo lỗi"
+                >
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              </div>
             )}
 
-            <form className="clippy-input-box" onSubmit={onSubmit}>
+            {attachedFile && (
+              <div className="clippy-attached-chip">
+                <i className="fa-solid fa-paperclip" />
+                <span>{attachedFile.name}</span>
+                <button type="button" onClick={() => setAttachedFile(null)} aria-label="Bỏ đính kèm">
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              </div>
+            )}
+
+            <form
+              className={`clippy-input-box${voiceTutor.isListening ? ' is-recording' : ''}`}
+              onSubmit={onSubmit}
+            >
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".docx,.xlsx,.pptx,.pdf,.txt"
+                accept=".png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.pdf,.txt"
                 style={{ display: 'none' }}
-                onChange={handleFilePicked}
-              />
-              <textarea
-                ref={inputRef}
-                rows={1}
-                value={input}
                 onChange={(e) => {
-                  setInput(e.target.value);
-                  if (voiceError) setVoiceError('');
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (pendingExerciseRef.current || activeExercise) {
+                    handleFilePicked(e);
+                  } else {
+                    setAttachedFile(file);
+                    e.target.value = '';
+                  }
                 }}
-                onKeyDown={onKeyDown}
-                placeholder={listening ? 'Đang nghe... hãy nói câu hỏi của bạn' : 'Hỏi Clippy về bài học của bạn...'}
               />
-              <div className="clippy-input-bar">
-                <div className="clippy-input-icons">
-                  <button
-                    type="button"
-                    className="clippy-input-icon-btn"
-                    title={activeExercise ? `Nộp bài tập: ${activeExercise.title}` : 'Tạo bài tập thực hành PDF'}
-                    onClick={() => {
-                      if (activeExercise) {
-                        triggerSubmitForExercise(activeExercise);
-                      } else {
-                        ask('Tạo bài tập thực hành cho bài học này');
-                      }
+
+              {voiceTutor.isListening ? (
+                <div className="clippy-rec-inline">
+                  <div className="clippy-rec-top">
+                    <div className="clippy-rec-left">
+                      <span className="clippy-rec-dot" />
+                      <span className="clippy-rec-status">Đang lắng nghe</span>
+                      <span className="clippy-rec-timer">{formatRecDuration(voiceTutor.recordingSeconds)}</span>
+                    </div>
+                    <div className="clippy-rec-waves" aria-hidden="true">
+                      {voiceTutor.waveLevels.map((lvl, idx) => (
+                        <span
+                          key={idx}
+                          className="clippy-rec-bar"
+                          style={{ height: `${Math.round(lvl * 24)}px` }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {voiceTutor.liveCaption && (
+                    <div className="clippy-rec-caption">{voiceTutor.liveCaption}</div>
+                  )}
+
+                  <div className="clippy-rec-actions">
+                    <button
+                      type="button"
+                      className="clippy-rec-cancel"
+                      onClick={voiceTutor.cancelRecording}
+                    >
+                      <i className="fa-solid fa-xmark" /> Hủy
+                    </button>
+                    <button
+                      type="button"
+                      className="clippy-rec-done"
+                      onClick={voiceTutor.finishRecording}
+                    >
+                      <i className="fa-solid fa-check" /> Hoàn tất
+                    </button>
+                  </div>
+                </div>
+              ) : voiceTutor.isProcessing ? (
+                <div className="clippy-rec-processing">
+                  <i className="fa-solid fa-spinner fa-spin" />
+                  <span>Đang chuyển giọng nói tiếng Việt thành văn bản...</span>
+                </div>
+              ) : (
+                <>
+                  <textarea
+                    ref={inputRef}
+                    rows={1}
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      if (voiceError) setVoiceError('');
+                      if (voiceTutor.errorMsg) voiceTutor.clearError();
                     }}
-                  >
-                    <i className="fa-solid fa-paperclip" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`clippy-input-icon-btn${listening ? ' is-listening' : ''}`}
-                    title={listening ? 'Dừng ghi âm giọng nói' : 'Nhập liệu bằng giọng nói (Tiếng Việt)'}
-                    aria-label="Nhập liệu bằng giọng nói"
-                    onClick={toggleVoiceInput}
-                  >
-                    <i className={`fa-solid ${listening ? 'fa-stop' : 'fa-microphone'}`} />
-                  </button>
-                  <button
-                    type="button"
-                    className="clippy-input-icon-btn"
-                    title="Gợi ý câu hỏi mẫu"
-                    onClick={() => {
-                      const nextPrompt = quickPrompts?.[0] || 'Nên bắt đầu học từ khóa nào?';
-                      setInput(nextPrompt);
-                      inputRef.current?.focus();
-                    }}
-                  >
-                    <i className="fa-regular fa-image" />
-                  </button>
-                </div>
-                <button type="submit" className="clippy-send-btn" disabled={loading || !input.trim()} title="Gửi (Enter)">
-                  <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
-                </button>
-              </div>
-              {listening && (
-                <div className="clippy-voice-hint" style={{ color: '#dc2626', fontWeight: 600 }}>
-                  <i className="fa-solid fa-wave-square" /> Đang nghe... Nói xong sẽ tự động gửi câu hỏi!
-                </div>
+                    onKeyDown={onKeyDown}
+                    placeholder="Nhập câu hỏi hoặc nhấn Micro để nói..."
+                  />
+                  <div className="clippy-input-bar">
+                    <div className="clippy-input-icons">
+                      <button
+                        type="button"
+                        className="clippy-input-icon-btn"
+                        title={activeExercise ? `Nộp bài tập: ${activeExercise.title}` : 'Đính kèm hình ảnh / tài liệu'}
+                        onClick={() => {
+                          if (activeExercise) {
+                            triggerSubmitForExercise(activeExercise);
+                          } else if (fileInputRef.current) {
+                            pendingExerciseRef.current = null;
+                            fileInputRef.current.accept = '.png,.jpg,.jpeg,.webp,.pdf,.docx,.xlsx,.pptx,.txt';
+                            fileInputRef.current.value = '';
+                            fileInputRef.current.click();
+                          }
+                        }}
+                      >
+                        <i className="fa-solid fa-paperclip" />
+                      </button>
+
+                      {voiceTutor.isSpeaking && (
+                        <button
+                          type="button"
+                          className="clippy-interrupt-chip"
+                          onClick={voiceTutor.stopSpeaking}
+                          title="Ngắt lời AI"
+                        >
+                          <i className="fa-solid fa-stop" /> Ngắt lời
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="clippy-input-right">
+                      <button
+                        type="button"
+                        className={`clippy-mic-prominent${voiceTutor.isSpeaking ? ' is-interrupt' : ''}`}
+                        title={voiceTutor.isSpeaking ? 'Ngắt lời AI và nói ngay' : 'Đặt câu hỏi bằng giọng nói'}
+                        aria-label="Đặt câu hỏi bằng giọng nói"
+                        onClick={voiceTutor.startRecording}
+                        disabled={loading}
+                      >
+                        <i className="fa-solid fa-microphone" />
+                      </button>
+
+                      <button type="submit" className="clippy-send-btn" disabled={loading || !input.trim()} title="Gửi (Enter)">
+                        <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
+                      </button>
+                    </div>
+                  </div>
+                </>
               )}
-              {!listening && wakeListening && (
-                <div className="clippy-voice-hint" style={{ color: '#16a34a', fontWeight: 600 }}>
-                  <i className="fa-solid fa-microphone-lines" /> Đang chờ lệnh &ldquo;Hey Clippy&rdquo;...
-                </div>
-              )}
-              {!listening && voiceError && (
-                <div className="clippy-voice-hint" style={{ color: '#dc2626' }}>
-                  <i className="fa-solid fa-circle-exclamation" /> {voiceError}
+
+              {!voiceTutor.isListening && wakeListening && (
+                <div className="clippy-voice-hint" style={{ color: '#059669', fontWeight: 600 }}>
+                  <i className="fa-solid fa-ear-listen" /> Đang lắng nghe lệnh &ldquo;Hey Clippy&rdquo;...
                 </div>
               )}
             </form>
