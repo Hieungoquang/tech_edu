@@ -34,7 +34,7 @@ export function StatusDistributionBar({
       </View>
       <View style={[styles.distTrack, { backgroundColor: theme.surfaceSoft }]}>
         {pPct > 0 ? <View style={{ width: `${pPct}%`, backgroundColor: '#16A34A', height: '100%' }} /> : null}
-        {nPct > 0 ? <View style={{ width: `${nPct}%`, backgroundColor: '#EA580C', height: '100%' }} /> : null}
+        {nPct > 0 ? <View style={{ width: `${nPct}%`, backgroundColor: '#1D6FB8', height: '100%' }} /> : null}
         {uPct > 0 ? <View style={{ width: `${uPct}%`, backgroundColor: '#CBD5E1', height: '100%' }} /> : null}
       </View>
       <View style={styles.legendRow}>
@@ -43,7 +43,7 @@ export function StatusDistributionBar({
           <Text style={[styles.legendText, { color: theme.textSecondary }]}>Đạt ngưỡng ({proficient})</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: '#EA580C' }]} />
+          <View style={[styles.legendDot, { backgroundColor: '#1D6FB8' }]} />
           <Text style={[styles.legendText, { color: theme.textSecondary }]}>Cần cải thiện ({needsImprovement})</Text>
         </View>
         <View style={styles.legendItem}>
@@ -303,12 +303,12 @@ export function CompetencyHistoryChart({
               style={[
                 styles.histChip,
                 {
-                  backgroundColor: selectedSkillId === 'ALL' ? '#FFF7ED' : theme.surfaceSoft,
+                  backgroundColor: selectedSkillId === 'ALL' ? '#F0F7FF' : theme.surfaceSoft,
                   borderColor: selectedSkillId === 'ALL' ? Palette.primary : theme.border,
                 },
               ]}
             >
-              <Text style={{ fontSize: 12, fontWeight: '700', color: selectedSkillId === 'ALL' ? '#C2410C' : theme.text }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: selectedSkillId === 'ALL' ? '#165996' : theme.text }}>
                 Tất cả kỹ năng
               </Text>
             </Pressable>
@@ -321,12 +321,12 @@ export function CompetencyHistoryChart({
                   style={[
                     styles.histChip,
                     {
-                      backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                      backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                       borderColor: active ? Palette.primary : theme.border,
                     },
                   ]}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: active ? '#C2410C' : theme.text }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: active ? '#165996' : theme.text }}>
                     {sk.name}
                   </Text>
                 </Pressable>
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12, fontWeight: '600' },
+  legendText: { fontFamily: 'Lexend', fontSize: 12, fontWeight: '600' },
   emptyBox: {
     borderRadius: 12,
     borderWidth: 1,

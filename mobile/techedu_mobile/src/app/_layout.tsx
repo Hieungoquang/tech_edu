@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -6,7 +7,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CollapsibleGroupedSidebar } from '@/components/ui/sidebar';
-import { Colors, Palette } from '@/constants/theme';
+import { Colors, Fonts, Palette } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { useResponsive } from '@/hooks/use-responsive';
@@ -23,23 +24,28 @@ function RootNavigator() {
   const inAuthGroup = segments[0] === '(auth)';
   const showSidebar = isTablet && Boolean(user) && !inAuthGroup;
 
-  useEffect(() => {
-    if (!isLoading) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [isLoading]);
+  const [fontsLoaded, fontError] = useFonts({
+    Lexend: require('../../assets/fonts/Lexend.ttf'),
+  });
+  const appReady = !isLoading && (fontsLoaded || Boolean(fontError));
 
   useEffect(() => {
-    if (isLoading) return;
+    if (appReady) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [appReady]);
+
+  useEffect(() => {
+    if (!appReady) return;
     const inAuthGroup = segments[0] === '(auth)';
     if (!user && !inAuthGroup) {
       router.replace('/(auth)/login');
     } else if (user && inAuthGroup) {
       router.replace('/');
     }
-  }, [user, isLoading, segments, router]);
+  }, [user, appReady, segments, router]);
 
-  if (isLoading) {
+  if (!appReady) {
     return (
       <View
         style={{
@@ -63,6 +69,7 @@ function RootNavigator() {
             screenOptions={{
               headerStyle: { backgroundColor: theme.surface },
               headerTintColor: theme.text,
+              headerTitleStyle: { fontFamily: Fonts?.sans, fontWeight: '700' },
               headerShadowVisible: false,
               headerBackTitle: t('back'),
               contentStyle: { backgroundColor: theme.background },

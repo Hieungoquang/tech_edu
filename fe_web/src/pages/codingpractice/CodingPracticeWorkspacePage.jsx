@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
 import { formatScore10 } from '../../utils/scoreFormat';
 import AiChatWidget, { Markdown } from '../../components/AiChatWidget';
+import { formatRecDuration, useVoiceTutor } from '../../components/voice/useVoiceTutor';
 import '../../components/AiChatWidget.css';
 import './CodingPractice.css';
 
@@ -68,39 +69,28 @@ export default function CodingPracticeWorkspacePage() {
   const [aiInput, setAiInput] = useState('');
   const [aiCopiedIdx, setAiCopiedIdx] = useState(null);
   const [aiFeedbackMap, setAiFeedbackMap] = useState({});
-  const [aiListening, setAiListening] = useState(false);
 
   const pollTimerRef = useRef(null);
   const draftTimerRef = useRef(null);
   const aiEndRef = useRef(null);
   const aiInputRef = useRef(null);
-  const aiRecognitionRef = useRef(null);
+  const askAiRef = useRef(null);
 
-  const toggleAiVoice = () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      toast.warning('Trình duyệt chưa hỗ trợ nhập liệu bằng giọng nói.');
-      return;
-    }
-    if (aiListening && aiRecognitionRef.current) {
-      aiRecognitionRef.current.stop();
-      setAiListening(false);
-      return;
-    }
-    const rec = new SR();
-    rec.lang = 'vi-VN';
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.onresult = (e) => {
-      const text = Array.from(e.results).map((r) => r[0].transcript).join(' ').trim();
-      setAiInput(text);
-    };
-    rec.onerror = () => setAiListening(false);
-    rec.onend = () => setAiListening(false);
-    aiRecognitionRef.current = rec;
-    setAiListening(true);
-    rec.start();
-  };
+  const codingVoice = useVoiceTutor({
+    enabled: leftTab === 'AI',
+    onTranscriptReady: ({ transcript, autoSend }) => {
+      const cleaned = String(transcript || '').trim();
+      if (!cleaned) return;
+      if (autoSend) {
+        askAiRef.current?.('CUSTOM', cleaned, { fromVoice: true });
+      } else {
+        setAiInput(cleaned);
+        aiInputRef.current?.focus();
+      }
+    },
+  });
+  const codingVoiceRef = useRef(codingVoice);
+  codingVoiceRef.current = codingVoice;
 
   useEffect(() => {
     if (leftTab === 'AI') {
@@ -281,17 +271,26 @@ export default function CodingPracticeWorkspacePage() {
     }
   };
 
-  const askAi = async (mode, customQ = '') => {
+  const askAi = async (mode, customQ = '', opts = {}) => {
+    const fromVoice = Boolean(opts?.fromVoice);
     setLeftTab('AI');
+    codingVoiceRef.current?.stopSpeaking();
     setAiLoading(true);
     const labelMap = {
       HINT: 'Cho mình gợi ý từng bước để giải bài này',
       EXPLAIN_ERROR: 'Giải thích lỗi trong lần chạy gần nhất giúp mình',
-      REVIEW_CODE: 'Phân tích và gợi ý tối ưu đoạn code hiện tại',
+      REVIEW_CODE: 'Phân tích độ phức tạp và gợi ý tối ưu đoạn code hiện tại',
+      TRACE_EXAMPLE: 'Chạy tay từng bước (dry-run) minh họa trên ví dụ mẫu giúp mình',
+      EDGE_CASES: 'Gợi ý các test case biên dễ sai cho bài này',
       STUDY_DOCS: 'Gợi ý tài liệu học tập liên quan đến bài này',
       CUSTOM: customQ,
     };
     const userMsg = labelMap[mode] || customQ;
+    const historyPayload = aiMessages.slice(-6).map((m) => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: String(m.text || '').slice(0, 600),
+    }));
+
     setAiMessages((prev) => [...prev, { role: 'user', text: userMsg }]);
     if (mode === 'CUSTOM') setAiInput('');
 
@@ -304,24 +303,41 @@ export default function CodingPracticeWorkspacePage() {
       .filter(Boolean)
       .join('\n');
 
+    const failedCases = (activeSubmission?.results || [])
+      .filter((r) => !r.passed && !r.hidden)
+      .slice(0, 3)
+      .map(
+        (r, i) =>
+          `Case #${i + 1} (${r.status || 'FAIL'}): Input=${JSON.stringify(r.stdin ?? r.input ?? '')} | Kỳ vọng=${JSON.stringify(r.expectedOutput ?? '')} | Thực tế=${JSON.stringify(r.actualOutput ?? r.stdout ?? '')}`
+      )
+      .join('\n');
+
     try {
       const res = await api.post(`/api/coding-practice/problems/${id}/ai-assist`, {
         mode,
         languageCode: selectedLang,
         sourceCode: currentCode,
         errorLog,
+        failedCases,
         question: customQ,
+        history: historyPayload,
       });
+      const answerText = res.data.answer || 'AI chưa trả về nội dung.';
+      const msgKey = `cp-ai-${Date.now()}`;
       setAiMessages((prev) => [
         ...prev,
-        { role: 'ai', text: res.data.answer || 'AI chưa trả về nội dung.', sources: res.data.sources || [] },
+        { id: msgKey, role: 'ai', text: answerText, sources: res.data.sources || [] },
       ]);
+      if ((fromVoice || codingVoiceRef.current?.autoSpeak) && answerText) {
+        codingVoiceRef.current?.speakMessage(answerText, msgKey);
+      }
     } catch (err) {
       toast.error(err.response?.data?.error || 'Không thể kết nối AI Trợ giảng.');
     } finally {
       setAiLoading(false);
     }
   };
+  askAiRef.current = askAi;
 
   if (loading || !problem) {
     return (
@@ -447,17 +463,31 @@ export default function CodingPracticeWorkspacePage() {
                     </div>
                     <div className="clippy-header-title">
                       <strong>Clippy AI</strong>
-                      <span className="clippy-header-subtitle">Trợ giảng lập trình · TechEdu</span>
-                      <span className="clippy-header-status" style={{ color: '#16a34a' }}>
-                        <i className="clippy-status-dot" style={{ background: '#16a34a' }} />
-                        Sẵn sàng hỗ trợ
+                      <span className="clippy-header-subtitle">Trợ giảng lập trình · {selectedLang === 'java' ? 'Java' : 'Python'}</span>
+                      <span className="clippy-header-status" style={{ color: codingVoice.statusMeta?.color || '#16a34a' }}>
+                        <i className="clippy-status-dot" style={{ background: codingVoice.statusMeta?.color || '#16a34a' }} />
+                        {aiLoading ? 'Đang phân tích code...' : codingVoice.statusMeta?.label || 'Sẵn sàng hỗ trợ'}
                       </span>
                     </div>
                     <div className="clippy-header-actions">
                       <button
                         type="button"
                         className="clippy-header-btn"
-                        onClick={() => setAiMessages([])}
+                        onClick={() => {
+                          codingVoice.setAutoSpeak((v) => !v);
+                          if (codingVoice.isSpeaking) codingVoice.stopSpeaking();
+                        }}
+                        title={codingVoice.autoSpeak ? 'Đang bật tự đọc câu trả lời (nhấn để tắt)' : 'Đang tắt tự đọc câu trả lời (nhấn để bật)'}
+                      >
+                        <i className={`fa-solid ${codingVoice.autoSpeak ? 'fa-volume-high' : 'fa-volume-xmark'}`} />
+                      </button>
+                      <button
+                        type="button"
+                        className="clippy-header-btn"
+                        onClick={() => {
+                          codingVoice.stopSpeaking();
+                          setAiMessages([]);
+                        }}
                         title="Cuộc trò chuyện mới"
                       >
                         <i className="fa-regular fa-pen-to-square" />
@@ -519,8 +549,41 @@ export default function CodingPracticeWorkspacePage() {
                               )}
                             </div>
 
-                            {!isUser && (
+                            {!isUser && (() => {
+                              const msgKey = m.id || `cp-ai-${idx}`;
+                              const isThisSpeaking = codingVoice.isSpeaking && codingVoice.speakingMessageKey === msgKey;
+                              const isThisLoading = codingVoice.loadingAudioKey === msgKey;
+                              return (
                               <div className="clippy-msg-tools">
+                                {isThisSpeaking ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={codingVoice.togglePausePlayback}
+                                      title={codingVoice.isPaused ? 'Tiếp tục phát' : 'Tạm dừng'}
+                                      className="active"
+                                    >
+                                      <i className={`fa-solid ${codingVoice.isPaused ? 'fa-play' : 'fa-pause'}`} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={codingVoice.stopSpeaking}
+                                      title="Dừng phát"
+                                      className="active"
+                                    >
+                                      <i className="fa-solid fa-stop" />
+                                    </button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => codingVoice.speakMessage(m.text, msgKey)}
+                                    title={isThisLoading ? 'Đang tạo giọng nói...' : 'Nghe câu trả lời'}
+                                    className={isThisLoading ? 'active' : ''}
+                                  >
+                                    <i className={`fa-solid ${isThisLoading ? 'fa-spinner fa-spin' : 'fa-volume-high'}`} />
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -565,7 +628,8 @@ export default function CodingPracticeWorkspacePage() {
                                   <i className="fa-solid fa-rotate" />
                                 </button>
                               </div>
-                            )}
+                              );
+                            })()}
                           </div>
                         </div>
                       );
@@ -591,85 +655,116 @@ export default function CodingPracticeWorkspacePage() {
                   </div>
 
                   <div className="clippy-bottom">
-                    <div className="clippy-suggest-label">Câu hỏi gợi ý</div>
-                    <div className="clippy-suggest-grid">
+                    <div className="clippy-suggest-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginBottom: 8 }}>
                       <button type="button" className="clippy-suggest-btn" disabled={aiLoading} onClick={() => askAi('HINT')}>
                         <i className="fa-regular fa-lightbulb" />
-                        <span>Gợi ý từng bước</span>
+                        <span>Gợi ý bước</span>
                       </button>
                       <button type="button" className="clippy-suggest-btn" disabled={aiLoading} onClick={() => askAi('EXPLAIN_ERROR')}>
                         <i className="fa-solid fa-bug" />
-                        <span>Giải thích lỗi</span>
+                        <span>Sửa lỗi</span>
                       </button>
                       <button type="button" className="clippy-suggest-btn" disabled={aiLoading} onClick={() => askAi('REVIEW_CODE')}>
                         <i className="fa-solid fa-magnifying-glass-chart" />
-                        <span>Phân tích &amp; Tối ưu</span>
+                        <span>Tối ưu Big-O</span>
+                      </button>
+                      <button type="button" className="clippy-suggest-btn" disabled={aiLoading} onClick={() => askAi('TRACE_EXAMPLE')}>
+                        <i className="fa-solid fa-shoe-prints" />
+                        <span>Chạy tay</span>
+                      </button>
+                      <button type="button" className="clippy-suggest-btn" disabled={aiLoading} onClick={() => askAi('EDGE_CASES')}>
+                        <i className="fa-solid fa-shield-halved" />
+                        <span>Test biên</span>
                       </button>
                       <button type="button" className="clippy-suggest-btn" disabled={aiLoading} onClick={() => askAi('STUDY_DOCS')}>
                         <i className="fa-solid fa-book" />
-                        <span>Tài liệu học (RAG)</span>
+                        <span>Tài liệu RAG</span>
                       </button>
                     </div>
 
                     <form
-                      className="clippy-input-box"
+                      className={`clippy-input-box${codingVoice.isListening ? ' is-recording' : ''}`}
                       onSubmit={(e) => {
                         e.preventDefault();
                         if (aiInput.trim() && !aiLoading) askAi('CUSTOM', aiInput.trim());
                       }}
                     >
-                      <textarea
-                        ref={aiInputRef}
-                        rows={1}
-                        placeholder={aiListening ? 'Đang nghe... hãy nói câu hỏi của bạn' : 'Hỏi Clippy về bài học của bạn...'}
-                        value={aiInput}
-                        onChange={(e) => setAiInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            if (aiInput.trim() && !aiLoading) askAi('CUSTOM', aiInput.trim());
-                          }
-                        }}
-                      />
-                      <div className="clippy-input-bar">
-                        <div className="clippy-input-icons">
-                          <button
-                            type="button"
-                            className="clippy-input-icon-btn"
-                            title="Phân tích đoạn code hiện tại"
-                            disabled={aiLoading}
-                            onClick={() => askAi('REVIEW_CODE')}
-                          >
-                            <i className="fa-solid fa-paperclip" />
-                          </button>
-                          <button
-                            type="button"
-                            className={`clippy-input-icon-btn${aiListening ? ' is-listening' : ''}`}
-                            title={aiListening ? 'Dừng ghi âm' : 'Nhập liệu bằng giọng nói (Tiếng Việt)'}
-                            onClick={toggleAiVoice}
-                          >
-                            <i className={`fa-solid ${aiListening ? 'fa-stop' : 'fa-microphone'}`} />
-                          </button>
-                          <button
-                            type="button"
-                            className="clippy-input-icon-btn"
-                            title="Điền nhanh câu hỏi gợi ý"
-                            onClick={() => {
-                              setAiInput('Hãy gợi ý thuật toán tối ưu cho bài này');
-                              aiInputRef.current?.focus();
-                            }}
-                          >
-                            <i className="fa-regular fa-image" />
-                          </button>
+                      {codingVoice.isListening ? (
+                        <div className="clippy-siri-dock">
+                          <div className="clippy-siri-header">
+                            <span className="clippy-siri-label">
+                              <span className="clippy-rec-dot" />
+                              Đang lắng nghe · {formatRecDuration(codingVoice.recordingSeconds)}
+                            </span>
+                            <button type="button" className="clippy-siri-close" onClick={codingVoice.cancelRecording} title="Hủy">
+                              <i className="fa-solid fa-xmark" />
+                            </button>
+                          </div>
+                          <div className="clippy-siri-stage">
+                            <button
+                              type="button"
+                              className="clippy-siri-orb is-listening"
+                              style={{ transform: `scale(${(0.96 + codingVoice.orbIntensity * 0.22).toFixed(2)})` }}
+                              onClick={codingVoice.finishRecording}
+                              title="Nhấn để gửi ngay (hoặc ngừng nói sẽ tự gửi)"
+                            >
+                              <span className="clippy-siri-orb-core" />
+                              <i className="fa-solid fa-microphone" />
+                            </button>
+                            <div className="clippy-siri-caption">
+                              {codingVoice.liveCaption || 'Hãy nói câu hỏi lập trình của bạn...'}
+                            </div>
+                          </div>
                         </div>
-                        <button type="submit" className="clippy-send-btn" disabled={aiLoading || !aiInput.trim()} title="Gửi (Enter)">
-                          <i className={`fa-solid ${aiLoading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
-                        </button>
-                      </div>
+                      ) : (
+                        <>
+                          <textarea
+                            ref={aiInputRef}
+                            rows={1}
+                            placeholder="Hỏi AI về thuật toán, lỗi code hoặc nhấn Micro để nói..."
+                            value={aiInput}
+                            onChange={(e) => setAiInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                if (aiInput.trim() && !aiLoading) askAi('CUSTOM', aiInput.trim());
+                              }
+                            }}
+                          />
+                          <div className="clippy-input-bar">
+                            <div className="clippy-input-icons">
+                              {codingVoice.isSpeaking && (
+                                <button
+                                  type="button"
+                                  className="clippy-interrupt-chip"
+                                  onClick={codingVoice.stopSpeaking}
+                                  title="Ngắt lời AI"
+                                >
+                                  <i className="fa-solid fa-stop" /> Ngắt lời
+                                </button>
+                              )}
+                            </div>
+                            <div className="clippy-input-right">
+                              <button
+                                type="button"
+                                className={`clippy-mic-prominent${codingVoice.isSpeaking ? ' is-interrupt' : ''}`}
+                                title={codingVoice.isSpeaking ? 'Ngắt lời AI và nói ngay' : 'Đặt câu hỏi bằng giọng nói'}
+                                onClick={codingVoice.startRecording}
+                                disabled={aiLoading}
+                              >
+                                <i className="fa-solid fa-microphone" />
+                              </button>
+                              <button type="submit" className="clippy-send-btn" disabled={aiLoading || !aiInput.trim()} title="Gửi (Enter)">
+                                <i className={`fa-solid ${aiLoading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
+                              </button>
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </form>
 
                     <div className="clippy-footer-note">
-                      AI có thể sai sót. Hãy đối chiếu với kết quả chạy test case.
+                      AI đọc trực tiếp đề bài, mã nguồn &amp; test case lỗi của bạn.
                     </div>
                   </div>
                 </div>
@@ -924,6 +1019,25 @@ export default function CodingPracticeWorkspacePage() {
                     <b style={{ color: '#2b84d8', fontSize: 13.5 }}>
                       {formatScore10(activeSubmission.score)} / {formatScore10(activeSubmission.maxScore || 10)} đ
                     </b>
+                  )}
+                  {activeSubmission.terminal && activeSubmission.status !== 'ACCEPTED' && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      disabled={aiLoading}
+                      onClick={() => askAi('EXPLAIN_ERROR')}
+                      style={{
+                        background: '#eff6ff',
+                        color: '#1d4ed8',
+                        border: '1px solid #93c5fd',
+                        fontWeight: 700,
+                        fontSize: 12,
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                      }}
+                    >
+                      <i className="fa-solid fa-wand-magic-sparkles" /> Hỏi AI sửa lỗi này
+                    </button>
                   )}
                 </div>
               )}

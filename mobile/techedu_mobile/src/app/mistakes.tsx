@@ -211,8 +211,8 @@ export default function MistakesScreen() {
         label: 'Tổng số lỗi sai',
         value: totalCount,
         icon: 'layer-group' as const,
-        color: '#EA580C',
-        bg: '#FFF7ED',
+        color: '#1D6FB8',
+        bg: '#F0F7FF',
       },
       {
         key: 'UNRESOLVED',
@@ -257,14 +257,14 @@ export default function MistakesScreen() {
         style={({ pressed }) => [
           styles.itemCard,
           {
-            backgroundColor: isSelected ? '#FFF7ED' : theme.surface,
+            backgroundColor: isSelected ? '#F0F7FF' : theme.surface,
             borderColor: isSelected ? Palette.primary : theme.border,
             opacity: pressed ? 0.92 : 1,
           },
         ]}
       >
         <View style={styles.itemTopRow}>
-          <Text style={[styles.itemTitle, { color: isSelected ? '#9A3412' : theme.text }]} numberOfLines={2}>
+          <Text style={[styles.itemTitle, { color: isSelected ? '#134878' : theme.text }]} numberOfLines={2}>
             {title}
           </Text>
           <View style={[styles.statusBadge, { backgroundColor: st.bg, borderColor: st.border }]}>
@@ -283,7 +283,7 @@ export default function MistakesScreen() {
             <Text style={styles.itemTagText}>{subjectLabel}</Text>
           </View>
           <Text style={[styles.itemMetaText, { color: theme.textMuted }]}>{typeLabel}</Text>
-          <Text style={[styles.itemMetaText, { color: '#EA580C', fontWeight: '700' }]}>
+          <Text style={[styles.itemMetaText, { color: '#1D6FB8', fontWeight: '700' }]}>
             Sai {item.occurrenceCount ?? 1} lần
           </Text>
           {lastAt ? <Text style={[styles.itemMetaText, { color: theme.textMuted }]}>{lastAt}</Text> : null}
@@ -385,7 +385,7 @@ export default function MistakesScreen() {
           style={[
             styles.filterToggleBtn,
             {
-              backgroundColor: filtersOpen || hasActiveFilters ? '#FFF7ED' : theme.surface,
+              backgroundColor: filtersOpen || hasActiveFilters ? '#F0F7FF' : theme.surface,
               borderColor: filtersOpen || hasActiveFilters ? Palette.primary : theme.border,
             },
           ]}
@@ -400,7 +400,7 @@ export default function MistakesScreen() {
             style={{
               fontSize: 13,
               fontWeight: '700',
-              color: filtersOpen || hasActiveFilters ? '#C2410C' : theme.text,
+              color: filtersOpen || hasActiveFilters ? '#165996' : theme.text,
             }}
           >
             Bộ lọc
@@ -420,12 +420,12 @@ export default function MistakesScreen() {
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: subjectFilter === 'ALL' ? '#FFF7ED' : theme.surfaceSoft,
+                    backgroundColor: subjectFilter === 'ALL' ? '#F0F7FF' : theme.surfaceSoft,
                     borderColor: subjectFilter === 'ALL' ? Palette.primary : theme.border,
                   },
                 ]}
               >
-                <Text style={[styles.chipText, { color: subjectFilter === 'ALL' ? '#C2410C' : theme.text }]}>
+                <Text style={[styles.chipText, { color: subjectFilter === 'ALL' ? '#165996' : theme.text }]}>
                   Tất cả môn
                 </Text>
               </Pressable>
@@ -438,12 +438,12 @@ export default function MistakesScreen() {
                     style={[
                       styles.filterChip,
                       {
-                        backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                        backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                         borderColor: active ? Palette.primary : theme.border,
                       },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? '#C2410C' : theme.text }]}>{sub}</Text>
+                    <Text style={[styles.chipText, { color: active ? '#165996' : theme.text }]}>{sub}</Text>
                   </Pressable>
                 );
               })}
@@ -463,12 +463,12 @@ export default function MistakesScreen() {
                     style={[
                       styles.filterChip,
                       {
-                        backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                        backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                         borderColor: active ? Palette.primary : theme.border,
                       },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? '#C2410C' : theme.text }]}>{tf.label}</Text>
+                    <Text style={[styles.chipText, { color: active ? '#165996' : theme.text }]}>{tf.label}</Text>
                   </Pressable>
                 );
               })}
@@ -488,12 +488,12 @@ export default function MistakesScreen() {
                     style={[
                       styles.filterChip,
                       {
-                        backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                        backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                         borderColor: active ? Palette.primary : theme.border,
                       },
                     ]}
                   >
-                    <Text style={[styles.chipText, { color: active ? '#C2410C' : theme.text }]}>{sf.label}</Text>
+                    <Text style={[styles.chipText, { color: active ? '#165996' : theme.text }]}>{sf.label}</Text>
                   </Pressable>
                 );
               })}
@@ -699,8 +699,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  pageTitle: { fontSize: 22, fontWeight: '900' },
-  pageSub: { fontSize: 13.5, marginTop: 3, lineHeight: 19 },
+  pageTitle: { fontFamily: 'Lexend', fontSize: 22, fontWeight: '900' },
+  pageSub: { fontFamily: 'Lexend', fontSize: 13.5, marginTop: 3, lineHeight: 19 },
   reviewCta: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 12,
   },
-  reviewCtaText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 },
+  reviewCtaText: { color: '#FFFFFF', fontWeight: '800', fontFamily: 'Lexend', fontSize: 13.5 },
 
   statsGrid: {
     flexDirection: 'row',
@@ -733,8 +733,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statNum: { fontSize: 19, fontWeight: '900' },
-  statLbl: { fontSize: 12, fontWeight: '700' },
+  statNum: { fontFamily: 'Lexend', fontSize: 19, fontWeight: '900' },
+  statLbl: { fontFamily: 'Lexend', fontSize: 12, fontWeight: '700' },
   progressTrack: { height: 8, borderRadius: 999, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: '#16A34A', borderRadius: 999 },
 
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 42,
   },
-  searchInput: { flex: 1, fontSize: 13.5 },
+  searchInput: { flex: 1, fontFamily: 'Lexend', fontSize: 13.5 },
   filterToggleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 4,
   },
-  filterGroupLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, marginBottom: 6 },
+  filterGroupLabel: { fontFamily: 'Lexend', fontSize: 11, fontWeight: '800', letterSpacing: 0.6, marginBottom: 6 },
   chipRow: { flexDirection: 'row', gap: 8 },
   filterChip: {
     paddingHorizontal: 12,
@@ -773,7 +773,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     borderWidth: 1,
   },
-  chipText: { fontSize: 12.5, fontWeight: '700' },
+  chipText: { fontFamily: 'Lexend', fontSize: 12.5, fontWeight: '700' },
 
   itemCard: {
     borderRadius: 14,
@@ -783,26 +783,26 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   itemTopRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
-  itemTitle: { flex: 1, fontSize: 15, fontWeight: '800', lineHeight: 21 },
+  itemTitle: { flex: 1, fontFamily: 'Lexend', fontSize: 15, fontWeight: '800', lineHeight: 21 },
   statusBadge: {
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radius.full,
     borderWidth: 1,
   },
-  statusBadgeText: { fontSize: 11, fontWeight: '700' },
-  itemSnippet: { fontSize: 13, lineHeight: 18 },
+  statusBadgeText: { fontFamily: 'Lexend', fontSize: 11, fontWeight: '700' },
+  itemSnippet: { fontFamily: 'Lexend', fontSize: 13, lineHeight: 18 },
   itemMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 2 },
   itemTag: {
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FDBA74',
+    backgroundColor: '#F0F7FF',
+    borderColor: '#7CC4FA',
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
-  itemTagText: { fontSize: 11.5, fontWeight: '700', color: '#C2410C' },
-  itemMetaText: { fontSize: 12 },
+  itemTagText: { fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '700', color: '#165996' },
+  itemMetaText: { fontFamily: 'Lexend', fontSize: 12 },
 
   centerState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40 },
   stateCard: {
@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 10,
   },
-  retryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  retryBtnText: { color: '#FFFFFF', fontWeight: '700', fontFamily: 'Lexend', fontSize: 13 },
   loadMoreBtn: {
     borderRadius: 12,
     borderWidth: 1,

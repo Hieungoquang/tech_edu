@@ -544,6 +544,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   paneTitle: {
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '800',
     flex: 1,
@@ -585,6 +586,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   toolbarChapter: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '600',
     flex: 1,
@@ -599,6 +601,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   toolBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -612,6 +615,7 @@ const styles = StyleSheet.create({
   },
   aiBtnText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -635,6 +639,7 @@ const styles = StyleSheet.create({
   },
   floatingAiText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '800',
   },
@@ -648,12 +653,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   courseTitle: {
+    fontFamily: 'Lexend',
     fontSize: 17,
     fontWeight: '800',
     lineHeight: 23,
     marginTop: 8,
   },
   instructor: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     marginTop: 4,
   },
@@ -662,19 +669,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   progressText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '500',
   },
   progressPct: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
   readerTitle: {
+    fontFamily: 'Lexend',
     fontSize: 24,
     fontWeight: '800',
     lineHeight: 32,
   },
   readerDesc: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     lineHeight: 22,
   },
@@ -697,6 +708,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   navBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -712,6 +724,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   completeBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },

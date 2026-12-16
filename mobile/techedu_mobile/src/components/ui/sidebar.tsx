@@ -249,6 +249,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   groupTitle: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
@@ -273,6 +274,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   navLabel: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '600',
     flex: 1,
@@ -303,14 +305,17 @@ const styles = StyleSheet.create({
   },
   userAvatarText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '800',
   },
   userName: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
   },
   userRole: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
   },
 });

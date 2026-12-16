@@ -194,11 +194,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   title: {
+    fontFamily: 'Lexend',
     fontSize: 24,
     fontWeight: '800',
     textAlign: 'center',
   },
   subtitle: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     textAlign: 'center',
     marginTop: 6,
@@ -207,6 +209,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   label: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -215,6 +218,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     paddingHorizontal: 14,
+    fontFamily: 'Lexend',
     fontSize: 15,
   },
   footerRow: {

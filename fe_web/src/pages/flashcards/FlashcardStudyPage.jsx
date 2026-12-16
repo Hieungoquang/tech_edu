@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { loadSavedAiFlashcardSets } from '../../components/voice/ClippyRichCards';
 
 export default function FlashcardStudyPage() {
   const { id } = useParams();
@@ -23,6 +24,22 @@ export default function FlashcardStudyPage() {
   const loadSet = useCallback(async () => {
     setLoading(true);
     try {
+      if (id && id.startsWith('ai-')) {
+        const aiDeck = loadSavedAiFlashcardSets().find((s) => s.id === id);
+        if (aiDeck) {
+          const list = aiDeck.cards || [];
+          setSetInfo(aiDeck);
+          setCards(list);
+          setQueue(list);
+          setCurrentIdx(0);
+          setFlipped(false);
+          setShowHint(false);
+          setRatings({});
+          setFinished(false);
+          setLoading(false);
+          return;
+        }
+      }
       const res = await api.get(`/api/web/flashcards/study/${id || 'today'}`);
       const list = res.data?.cards || [];
       setSetInfo(res.data?.set || null);

@@ -564,6 +564,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   brandSmall: {
+    fontFamily: 'Lexend',
     fontSize: 9.5,
     fontWeight: '700',
     letterSpacing: 1.1,
@@ -609,6 +610,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   mainNavText: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '600',
   },
@@ -651,6 +653,7 @@ const styles = StyleSheet.create({
   },
   notifBadgeText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 9.5,
     fontWeight: '800',
   },
@@ -669,10 +672,12 @@ const styles = StyleSheet.create({
   },
   headerAvatarText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '800',
   },
   headerUserName: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
     maxWidth: 130,
@@ -687,6 +692,7 @@ const styles = StyleSheet.create({
   },
   headerLoginText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -713,6 +719,7 @@ const styles = StyleSheet.create({
   },
   floatingAiText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '800',
   },
@@ -751,6 +758,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   coverCategory: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '800',
     textTransform: 'uppercase',
@@ -767,6 +775,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   statusPillText: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '700',
   },
@@ -785,6 +794,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   levelBadgeText: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '700',
   },
@@ -794,16 +804,19 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   lessonCountText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '600',
   },
   courseTitle: {
+    fontFamily: 'Lexend',
     fontSize: 16,
     fontWeight: '700',
     lineHeight: 22,
     marginBottom: 6,
   },
   courseDesc: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
     marginBottom: 12,
@@ -815,6 +828,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   instructorText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
   },
   courseFooter: {
@@ -825,6 +839,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   freeLabel: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
     color: Palette.success,
@@ -835,6 +850,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   ctaText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
     color: Palette.primary,
@@ -886,17 +902,20 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   modalLevelText: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '700',
     color: Palette.primary,
   },
   modalCatText: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
   modalTitle: {
+    fontFamily: 'Lexend',
     fontSize: 20,
     fontWeight: '800',
     lineHeight: 27,
@@ -918,17 +937,21 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   modalStatLabel: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
   },
   modalStatVal: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '700',
   },
   modalSectionTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '700',
   },
   modalDesc: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 21,
   },
@@ -946,6 +969,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   modalOutlineText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '600',
   },
@@ -960,6 +984,7 @@ const styles = StyleSheet.create({
   },
   modalPrimaryText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
   },
@@ -983,17 +1008,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   footerDesc: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 21,
     marginTop: 4,
     maxWidth: 340,
   },
   footerHeading: {
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '700',
     marginBottom: 4,
   },
   footerLink: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '500',
     paddingVertical: 2,
@@ -1004,6 +1032,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   footerInfoText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
   },
   footerBottom: {
@@ -1015,6 +1044,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   footerCopy: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
   },
 });

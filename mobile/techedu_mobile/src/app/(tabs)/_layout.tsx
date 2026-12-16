@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ClippyFloatingLauncher } from '@/components/ui/clippy-launcher';
-import { Palette } from '@/constants/theme';
+import { Fonts, Palette } from '@/constants/theme';
 import { type TranslationKey, useSettings } from '@/context/SettingsContext';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,6 +46,7 @@ export default function TabsLayout() {
                   paddingTop: 6,
                 },
             tabBarLabelStyle: {
+              fontFamily: Fonts?.sans,
               fontSize: 11,
               fontWeight: '600',
             },

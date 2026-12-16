@@ -391,18 +391,18 @@ export default function AssessmentFlowScreen() {
                     style={[
                       styles.flagBtn,
                       {
-                        backgroundColor: currentQ.flagged ? '#fff7ed' : 'transparent',
-                        borderColor: currentQ.flagged ? '#f97316' : theme.border,
+                        backgroundColor: currentQ.flagged ? '#f0f7ff' : 'transparent',
+                        borderColor: currentQ.flagged ? '#2b84d8' : theme.border,
                       },
                     ]}>
                     <FontAwesome6
                       name="flag"
                       size={13}
-                      color={currentQ.flagged ? '#f97316' : theme.textSecondary}
+                      color={currentQ.flagged ? '#2b84d8' : theme.textSecondary}
                       solid={Boolean(currentQ.flagged)}
                       regular={!currentQ.flagged}
                     />
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: currentQ.flagged ? '#f97316' : theme.textSecondary }}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: currentQ.flagged ? '#2b84d8' : theme.textSecondary }}>
                       {currentQ.flagged ? 'Đã đánh dấu' : 'Xem lại'}
                     </Text>
                   </Pressable>
@@ -569,7 +569,7 @@ export default function AssessmentFlowScreen() {
 
                 <View style={styles.paletteGrid}>
                   {questions.map((q, idx) => {
-                    const bg = q.flagged ? '#f97316' : q.answered ? '#2563eb' : '#e2e8f0';
+                    const bg = q.flagged ? '#2b84d8' : q.answered ? '#2563eb' : '#e2e8f0';
                     const txtColor = q.flagged || q.answered ? '#fff' : '#334155';
                     const isCur = idx === currentIndex;
                     return (
@@ -596,7 +596,7 @@ export default function AssessmentFlowScreen() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
                   <Text style={{ fontSize: 12, color: '#64748b' }}>■ Xám: Chưa trả lời</Text>
                   <Text style={{ fontSize: 12, color: '#2563eb' }}>■ Xanh dương: Đã trả lời</Text>
-                  <Text style={{ fontSize: 12, color: '#f97316' }}>■ Cam: Xem lại</Text>
+                  <Text style={{ fontSize: 12, color: '#2b84d8' }}>■ Cam: Xem lại</Text>
                   <Text style={{ fontSize: 12, color: '#1e3a8a' }}>□ Viền xanh đậm: Hiện tại</Text>
                 </View>
               </View>
@@ -651,8 +651,8 @@ export default function AssessmentFlowScreen() {
 
             {/* AI Competency Analysis */}
             {resultData.attempt.allowAiAnalysis && (
-              <Card style={{ borderColor: '#fed7aa' }}>
-                <Text style={{ fontWeight: '800', fontSize: 15.5, color: '#c2410c', marginBottom: 8 }}>
+              <Card style={{ borderColor: '#bae0fd' }}>
+                <Text style={{ fontWeight: '800', fontSize: 15.5, color: '#165996', marginBottom: 8 }}>
                   AI phân tích năng lực (LLM + RAG)
                 </Text>
                 {!aiAnalysis ? (
@@ -719,7 +719,7 @@ export default function AssessmentFlowScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  title: { fontSize: 20, fontWeight: '800', lineHeight: 26 },
+  title: { fontFamily: 'Lexend', fontSize: 20, fontWeight: '800', lineHeight: 26 },
   infoStats: { marginTop: 14, gap: 6 },
   roomHeader: {
     flexDirection: 'row',
@@ -773,6 +773,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: 10,
     padding: 12,
+    fontFamily: 'Lexend',
     fontSize: 15,
   },
   bottomBar: {

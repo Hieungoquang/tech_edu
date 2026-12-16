@@ -27,7 +27,7 @@ export function useVoiceSearch({
     try {
       recognitionRef.current?.stop?.();
     } catch {
-      // ignore
+
     }
     recognitionRef.current = null;
     setListening(false);
@@ -114,7 +114,6 @@ export function useVoiceSearch({
       return;
     }
 
-    // Native iOS / Android: focus input so user can tap the built-in keyboard Dictation microphone
     inputRef.current?.focus();
     setVoiceHint('Hãy nhấn biểu tượng Micro trên bàn phím iOS/Android để đọc câu hỏi bằng giọng nói.');
   }, [listening, currentInput, inputRef, onTranscriptUpdate, onFinalSubmit, stopListening]);

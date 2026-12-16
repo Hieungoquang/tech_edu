@@ -677,6 +677,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   tabLabel: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '600',
   },
@@ -693,10 +694,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   mediaTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '700',
   },
   mediaSub: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     marginTop: 2,
   },
@@ -705,6 +708,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     padding: 12,
+    fontFamily: 'Lexend',
     fontSize: 14,
     textAlignVertical: 'top',
   },
@@ -720,10 +724,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   noteDate: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '600',
   },
   noteBody: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     lineHeight: 21,
   },
@@ -747,24 +753,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   commentAuthor: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '700',
   },
   roleBadge: {
-    backgroundColor: '#FFEDD5',
+    backgroundColor: '#E0EFFE',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Radius.full,
   },
   roleBadgeText: {
-    color: '#F97316',
+    color: '#2B84D8',
+    fontFamily: 'Lexend',
     fontSize: 10.5,
     fontWeight: '700',
   },
   commentTime: {
+    fontFamily: 'Lexend',
     fontSize: 12,
   },
   commentBody: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     lineHeight: 21,
     marginBottom: 10,
@@ -779,6 +789,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   commentActionText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '600',
   },
@@ -794,13 +805,14 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
     borderWidth: 1,
     paddingHorizontal: 10,
+    fontFamily: 'Lexend',
     fontSize: 13.5,
   },
   repliesWrap: {
     marginTop: 12,
     paddingLeft: 14,
     borderLeftWidth: 2,
-    borderLeftColor: '#FED7AA',
+    borderLeftColor: '#BAE0FD',
     gap: 8,
   },
   replyCard: {

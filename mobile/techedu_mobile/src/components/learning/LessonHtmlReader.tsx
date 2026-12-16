@@ -388,6 +388,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   paragraph: {
+    fontFamily: 'Lexend',
     fontSize: 15.5,
     lineHeight: 25,
   },
@@ -401,6 +402,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   listMarker: {
+    fontFamily: 'Lexend',
     fontSize: 15.5,
     fontWeight: '700',
     lineHeight: 24,
@@ -408,6 +410,7 @@ const styles = StyleSheet.create({
   },
   listText: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 15.5,
     lineHeight: 24,
   },
@@ -419,6 +422,7 @@ const styles = StyleSheet.create({
   },
   codeText: {
     color: '#F4F4F5',
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 20,
   },
@@ -436,6 +440,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   tableCellText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 19,
   },
@@ -459,10 +464,12 @@ const styles = StyleSheet.create({
   },
   zoomHintText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '600',
   },
   imageAlt: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     textAlign: 'center',
     paddingHorizontal: 10,

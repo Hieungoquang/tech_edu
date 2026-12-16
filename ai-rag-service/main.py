@@ -1,19 +1,22 @@
+import asyncio
 import base64
 import os
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+import agent_features
 import competency_insight_engine
 import db
 import exercise_engine
 import learning_path_engine
 import mistake_explainer_engine
 import rag_engine
+import voice_engine
 from practical_engine.exam_analyzer import analyze_exam_file
 from practical_engine.rag_remediator import generate_rag_remediation
 from practical_engine.rag_remediator import grade_office_submission
@@ -43,7 +46,10 @@ class AskRequest(BaseModel):
     question: str
     courseId: Optional[int] = None
     lessonId: Optional[int] = None
+    userId: Optional[int] = None
     history: Optional[List[Dict[str, str]]] = None
+    imageBase64: Optional[str] = None
+    imageMimeType: Optional[str] = None
 
 
 class ExplainErrorRequest(BaseModel):
@@ -58,6 +64,8 @@ class ProactiveTipRequest(BaseModel):
     title: Optional[str] = None
     courseId: Optional[int] = None
     lessonId: Optional[int] = None
+    userId: Optional[int] = None
+    triggerReason: Optional[str] = None
 
 
 class GenerateQuizRequest(BaseModel):
@@ -122,6 +130,9 @@ def ask(req: AskRequest):
         course_id=req.courseId,
         lesson_id=req.lessonId,
         history=req.history,
+        user_id=req.userId,
+        image_base64=req.imageBase64,
+        image_mime_type=req.imageMimeType,
     )
 
 
@@ -138,6 +149,13 @@ def explain_error(req: ExplainErrorRequest):
 
 @app.post("/api/rag/proactive-tip")
 def proactive_tip(req: ProactiveTipRequest):
+    if req.triggerReason:
+        return agent_features.build_behavioral_proactive_tip(
+            page_context=req.pageContext,
+            title=req.title,
+            user_id=req.userId,
+            trigger_reason=req.triggerReason,
+        )
     return rag_engine.generate_proactive_tip(page_context=req.pageContext, title=req.title)
 
 
@@ -309,6 +327,226 @@ def suggest_skill_tags_endpoint(payload: Dict[str, Any]):
 @app.post("/api/rag/explain-mistake")
 def explain_mistake_endpoint(payload: Dict[str, Any]):
     return mistake_explainer_engine.explain_mistake_with_rag(payload, rag_engine)
+
+
+# ==================== AI VOICE TUTOR (STT + RAG + TTS + WEBSOCKET) ====================
+class VoiceSttRequest(BaseModel):
+    audioBase64: str
+    mimeType: Optional[str] = "audio/webm"
+    language: Optional[str] = "vi-VN"
+
+
+class VoiceTtsRequest(BaseModel):
+    text: str
+    voice: Optional[str] = voice_engine.DEFAULT_VOICE
+    rate: Optional[float] = 1.0
+
+
+class VoiceAskRequest(BaseModel):
+    audioBase64: Optional[str] = None
+    mimeType: Optional[str] = "audio/webm"
+    language: Optional[str] = "vi-VN"
+    question: Optional[str] = None
+    courseId: Optional[int] = None
+    lessonId: Optional[int] = None
+    userId: Optional[int] = None
+    history: Optional[List[Dict[str, str]]] = None
+    voice: Optional[str] = voice_engine.DEFAULT_VOICE
+    rate: Optional[float] = 1.0
+    includeAudio: Optional[bool] = True
+
+
+@app.get("/api/rag/voice/voices")
+def list_voice_capabilities():
+    return {"success": True, **voice_engine.get_voice_capabilities()}
+
+
+@app.post("/api/rag/voice/stt")
+async def voice_stt_endpoint(req: VoiceSttRequest):
+    try:
+        raw_b64 = req.audioBase64.split(",", 1)[-1].strip()
+        audio_bytes = base64.b64decode(raw_b64)
+    except Exception:
+        return {"success": False, "transcript": "", "error": "Dữ liệu âm thanh base64 không hợp lệ."}
+    return await asyncio.to_thread(
+        voice_engine.transcribe_audio, audio_bytes, req.mimeType, req.language or "vi-VN"
+    )
+
+
+@app.post("/api/rag/voice/tts")
+async def voice_tts_endpoint(req: VoiceTtsRequest):
+    return await voice_engine.synthesize_speech_async(
+        text=req.text,
+        voice=req.voice,
+        rate=req.rate,
+    )
+
+
+@app.post("/api/rag/voice/ask")
+async def voice_ask_endpoint(req: VoiceAskRequest):
+    transcript = (req.question or "").strip()
+    stt_provider = "text"
+
+    if not transcript and req.audioBase64:
+        try:
+            raw_b64 = req.audioBase64.split(",", 1)[-1].strip()
+            audio_bytes = base64.b64decode(raw_b64)
+        except Exception:
+            return {"success": False, "error": "Dữ liệu âm thanh không hợp lệ."}
+
+        stt_res = await asyncio.to_thread(
+            voice_engine.transcribe_audio, audio_bytes, req.mimeType, req.language or "vi-VN"
+        )
+        if not stt_res.get("success") or not (stt_res.get("transcript") or "").strip():
+            return {
+                "success": False,
+                "stage": "stt",
+                "transcript": "",
+                "error": stt_res.get("error") or "Không nghe rõ giọng nói. Bạn hãy nói lại hoặc nhập bằng văn bản.",
+            }
+        transcript = stt_res["transcript"].strip()
+        stt_provider = stt_res.get("provider", "gemini-multimodal")
+
+    if not transcript:
+        return {"success": False, "stage": "input", "error": "Vui lòng nói hoặc nhập câu hỏi."}
+
+    rag_res = await asyncio.to_thread(
+        rag_engine.ask_with_rag,
+        question=transcript,
+        course_id=req.courseId,
+        lesson_id=req.lessonId,
+        history=req.history,
+        user_id=req.userId,
+    )
+    answer = rag_res.get("answer") or ""
+    sources = rag_res.get("sources") or []
+
+    tts_res: Dict[str, Any] = {}
+    if req.includeAudio and answer:
+        tts_res = await voice_engine.synthesize_speech_async(
+            text=answer,
+            voice=req.voice,
+            rate=req.rate,
+        )
+
+    return {
+        "success": True,
+        "transcript": transcript,
+        "sttProvider": stt_provider,
+        "answer": answer,
+        "sources": sources,
+        "hasContext": rag_res.get("hasContext", False),
+        "audioBase64": tts_res.get("audioBase64"),
+        "mimeType": tts_res.get("mimeType"),
+        "voice": tts_res.get("voice") or req.voice or voice_engine.DEFAULT_VOICE,
+        "rate": tts_res.get("rate") or req.rate or 1.0,
+        "ttsFallback": bool(req.includeAudio and not tts_res.get("success")),
+        "ttsError": tts_res.get("error") if req.includeAudio and not tts_res.get("success") else None,
+    }
+
+
+@app.websocket("/ws/voice")
+async def voice_websocket_endpoint(websocket: WebSocket):
+    """Real-time bidirectional AI Voice Tutor WebSocket session."""
+    await websocket.accept()
+    await websocket.send_json({"type": "state", "state": "ready", **voice_engine.get_voice_capabilities()})
+    try:
+        while True:
+            payload = await websocket.receive_json()
+            msg_type = str(payload.get("type") or "").lower()
+
+            if msg_type == "ping":
+                await websocket.send_json({"type": "pong"})
+                continue
+
+            if msg_type == "cancel":
+                await websocket.send_json({"type": "state", "state": "ready"})
+                continue
+
+            if msg_type not in ("audio_turn", "text_turn"):
+                await websocket.send_json({"type": "error", "error": f"Loại thông điệp không hỗ trợ: {msg_type}"})
+                continue
+
+            await websocket.send_json({"type": "state", "state": "processing"})
+
+            transcript = str(payload.get("question") or "").strip()
+            if msg_type == "audio_turn" and not transcript:
+                raw_b64 = str(payload.get("audioBase64") or "").split(",", 1)[-1].strip()
+                if not raw_b64:
+                    await websocket.send_json({"type": "error", "stage": "stt", "error": "Thiếu dữ liệu âm thanh."})
+                    await websocket.send_json({"type": "state", "state": "ready"})
+                    continue
+                try:
+                    audio_bytes = base64.b64decode(raw_b64)
+                except Exception:
+                    await websocket.send_json({"type": "error", "stage": "stt", "error": "Dữ liệu âm thanh không hợp lệ."})
+                    await websocket.send_json({"type": "state", "state": "ready"})
+                    continue
+
+                stt_res = await asyncio.to_thread(
+                    voice_engine.transcribe_audio,
+                    audio_bytes,
+                    payload.get("mimeType") or "audio/webm",
+                    payload.get("language") or "vi-VN",
+                )
+                if not stt_res.get("success") or not (stt_res.get("transcript") or "").strip():
+                    await websocket.send_json({
+                        "type": "error",
+                        "stage": "stt",
+                        "error": stt_res.get("error") or "Không nghe rõ giọng nói.",
+                    })
+                    await websocket.send_json({"type": "state", "state": "ready"})
+                    continue
+                transcript = stt_res["transcript"].strip()
+                await websocket.send_json({"type": "transcript", "text": transcript})
+
+            rag_res = await asyncio.to_thread(
+                rag_engine.ask_with_rag,
+                question=transcript,
+                course_id=payload.get("courseId"),
+                lesson_id=payload.get("lessonId"),
+                history=payload.get("history"),
+                user_id=payload.get("userId"),
+            )
+            answer = rag_res.get("answer") or ""
+            sources = rag_res.get("sources") or []
+            await websocket.send_json({
+                "type": "answer",
+                "transcript": transcript,
+                "answer": answer,
+                "sources": sources,
+                "hasContext": rag_res.get("hasContext", False),
+            })
+
+            include_audio = payload.get("includeAudio", True)
+            if include_audio and answer:
+                tts_res = await voice_engine.synthesize_speech_async(
+                    text=answer,
+                    voice=payload.get("voice"),
+                    rate=payload.get("rate", 1.0),
+                )
+                if tts_res.get("success"):
+                    await websocket.send_json({
+                        "type": "audio",
+                        "audioBase64": tts_res.get("audioBase64"),
+                        "mimeType": tts_res.get("mimeType", "audio/mpeg"),
+                        "voice": tts_res.get("voice"),
+                        "rate": tts_res.get("rate"),
+                    })
+                else:
+                    await websocket.send_json({
+                        "type": "tts_fallback",
+                        "error": tts_res.get("error"),
+                    })
+
+            await websocket.send_json({"type": "state", "state": "ready"})
+    except WebSocketDisconnect:
+        return
+    except Exception as exc:
+        try:
+            await websocket.send_json({"type": "error", "error": str(exc)})
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

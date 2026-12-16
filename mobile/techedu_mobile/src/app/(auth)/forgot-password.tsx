@@ -279,11 +279,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
+    fontFamily: 'Lexend',
     fontSize: 24,
     fontWeight: '800',
     marginTop: 18,
   },
   subtitle: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     textAlign: 'center',
     marginTop: 6,
@@ -292,6 +294,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   label: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -300,6 +303,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     paddingHorizontal: 14,
+    fontFamily: 'Lexend',
     fontSize: 15,
   },
   passwordWrap: {
@@ -312,6 +316,7 @@ const styles = StyleSheet.create({
   },
   passwordInput: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 15,
     height: '100%',
   },
@@ -323,6 +328,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   linkText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
     color: Palette.primary,

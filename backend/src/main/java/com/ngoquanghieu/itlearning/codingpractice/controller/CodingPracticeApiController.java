@@ -565,28 +565,62 @@ public class CodingPracticeApiController {
         prompt.append("Bài tập: [").append(p.getCode()).append("] ").append(p.getTitle()).append("\n");
         prompt.append("Ngôn ngữ hiện tại: ").append(langLabel).append(" | Chủ đề: ").append(topicLabel).append(" | Độ khó: ").append(p.getDifficulty()).append("\n");
         prompt.append("Đề bài: ").append(p.getDescription()).append("\n");
+        if (p.getInputFormat() != null && !p.getInputFormat().isBlank()) {
+            prompt.append("Định dạng đầu vào (Input): ").append(p.getInputFormat()).append("\n");
+        }
+        if (p.getOutputFormat() != null && !p.getOutputFormat().isBlank()) {
+            prompt.append("Định dạng đầu ra (Output): ").append(p.getOutputFormat()).append("\n");
+        }
         if (p.getConstraintsText() != null && !p.getConstraintsText().isBlank()) {
             prompt.append("Ràng buộc: ").append(p.getConstraintsText()).append("\n");
         }
+        if (p.getExamplesJson() != null && !p.getExamplesJson().isBlank()) {
+            String ex = p.getExamplesJson().length() > 900 ? p.getExamplesJson().substring(0, 900) : p.getExamplesJson();
+            prompt.append("Ví dụ mẫu: ").append(ex).append("\n");
+        }
         if (!code.isBlank()) {
-            String trimmedCode = code.length() > 3000 ? code.substring(0, 3000) : code;
+            String trimmedCode = code.length() > 3500 ? code.substring(0, 3500) : code;
             prompt.append("Mã nguồn hiện tại của học viên:\n```").append(lang).append("\n").append(trimmedCode).append("\n```\n");
         }
         if (!errorLog.isBlank()) {
-            prompt.append("Thông báo lỗi / kết quả chạy gần nhất:\n").append(errorLog).append("\n");
+            String trimmedErr = errorLog.length() > 1500 ? errorLog.substring(0, 1500) : errorLog;
+            prompt.append("Thông báo lỗi / kết quả chạy gần nhất:\n").append(trimmedErr).append("\n");
+        }
+        String failedCasesText = body.get("failedCases") != null ? body.get("failedCases").toString() : "";
+        if (!failedCasesText.isBlank()) {
+            String trimmedFc = failedCasesText.length() > 1200 ? failedCasesText.substring(0, 1200) : failedCasesText;
+            prompt.append("Các test case mẫu bị sai (Input / Kỳ vọng / Thực tế):\n").append(trimmedFc).append("\n");
         }
 
         switch (mode) {
-            case "EXPLAIN_ERROR" -> prompt.append("Yêu cầu: Giải thích nguyên nhân lỗi biên dịch hoặc lỗi thực thi ở trên một cách dễ hiểu và gợi ý cách tự sửa.");
-            case "REVIEW_CODE" -> prompt.append("Yêu cầu: Phân tích mã nguồn của học viên, chỉ ra điểm tốt, các trường hợp biên có thể sai và đề xuất cách tối ưu độ phức tạp thời gian/bộ nhớ.");
+            case "EXPLAIN_ERROR" -> prompt.append("Yêu cầu: Phân tích chính xác nguyên nhân gây lỗi biên dịch, lỗi thực thi hoặc Wrong Answer ở các test case trên, chỉ ra dòng/logic đang sai và gợi ý cách tự sửa.");
+            case "REVIEW_CODE" -> prompt.append("Yêu cầu: Phân tích mã nguồn hiện tại của học viên, nêu điểm tốt, các lỗi logic/trường hợp biên tiềm ẩn và đề xuất cách tối ưu độ phức tạp thời gian/bộ nhớ (Big-O).");
+            case "TRACE_EXAMPLE" -> prompt.append("Yêu cầu: Chạy tay (dry-run) từng bước đoạn code hiện tại (hoặc thuật toán chuẩn) với ví dụ mẫu của đề bài, trình bày bảng/gạch đầu dòng giá trị biến sau từng bước để học viên dễ hình dung.");
+            case "EDGE_CASES" -> prompt.append("Yêu cầu: Liệt kê 4-5 test case biên quan trọng dễ gây sai (như giá trị nhỏ nhất, lớn nhất, rỗng, trùng lặp, số âm...) kèm giải thích vì sao cần kiểm tra chúng.");
             case "STUDY_DOCS" -> prompt.append("Yêu cầu: Gợi ý các kiến thức nền tảng và tài liệu học tập liên quan (ưu tiên từ kho tài liệu RAG) giúp giải bài tập này.");
             case "CUSTOM" -> prompt.append("Câu hỏi của học viên: ").append(customQuestion.isBlank() ? "Hãy gợi ý bước tiếp theo." : customQuestion);
-            default -> prompt.append("Yêu cầu: Đưa ra gợi ý từng bước ngắn gọn để học viên tự xây dựng thuật toán giải bài này.");
+            default -> prompt.append("Yêu cầu: Đưa ra gợi ý từng bước ngắn gọn (không viết sẵn toàn bộ lời giải) để học viên tự xây dựng thuật toán giải bài này.");
         }
 
         AiChatRequest aiReq = new AiChatRequest();
         aiReq.setQuestion(prompt.toString());
         aiReq.setCourseId(p.getCourseId());
+        aiReq.setUserId(user.id());
+        if (body.get("history") instanceof List<?> rawHist) {
+            List<Map<String, String>> cleanHist = new ArrayList<>();
+            for (Object item : rawHist) {
+                if (item instanceof Map<?, ?> m) {
+                    Object roleObj = m.get("role");
+                    Object contentObj = m.get("content");
+                    if (roleObj != null && contentObj != null) {
+                        cleanHist.add(Map.of("role", roleObj.toString(), "content", contentObj.toString()));
+                    }
+                }
+            }
+            if (!cleanHist.isEmpty()) {
+                aiReq.setHistory(cleanHist);
+            }
+        }
 
         AiChatResponse aiResp = pythonRagClient.askWithRag(aiReq);
         Map<String, Object> res = new LinkedHashMap<>();

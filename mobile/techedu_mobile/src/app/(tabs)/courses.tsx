@@ -225,6 +225,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   title: {
+    fontFamily: 'Lexend',
     fontSize: 26,
     fontWeight: '700',
     letterSpacing: -0.5,
@@ -246,6 +247,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   chipText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '600',
   },

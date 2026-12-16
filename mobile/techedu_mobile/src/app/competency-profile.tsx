@@ -182,8 +182,8 @@ export default function CompetencyProfileScreen() {
           : isProvisionalOverall
             ? `Tính trên ${assessedCount}/${totalSkills} kỹ năng`
             : 'Đánh giá đầy đủ',
-      color: '#EA580C',
-      bg: '#FFF7ED',
+      color: '#1D6FB8',
+      bg: '#F0F7FF',
       icon: 'gauge-high' as const,
     },
     {
@@ -227,7 +227,7 @@ export default function CompetencyProfileScreen() {
         style={({ pressed }) => [
           styles.skillCard,
           {
-            backgroundColor: isSelected ? '#FFF7ED' : theme.surface,
+            backgroundColor: isSelected ? '#F0F7FF' : theme.surface,
             borderColor: isSelected ? Palette.primary : theme.border,
             opacity: pressed ? 0.92 : 1,
           },
@@ -238,7 +238,7 @@ export default function CompetencyProfileScreen() {
             <FontAwesome6 name={visual.icon} size={16} color={visual.color} solid />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontWeight: '800', color: isSelected ? '#9A3412' : theme.text }}>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: isSelected ? '#134878' : theme.text }}>
               {sk.name}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
@@ -379,11 +379,11 @@ export default function CompetencyProfileScreen() {
                   styles.groupTab,
                   {
                     borderColor: active ? Palette.primary : theme.border,
-                    backgroundColor: active ? '#FFF7ED' : theme.surface,
+                    backgroundColor: active ? '#F0F7FF' : theme.surface,
                   },
                 ]}
               >
-                <Text style={{ color: active ? '#C2410C' : theme.text, fontWeight: '700', fontSize: 13.5 }}>
+                <Text style={{ color: active ? '#165996' : theme.text, fontWeight: '700', fontSize: 13.5 }}>
                   {g.name}
                 </Text>
               </Pressable>
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  pageTitle: { fontSize: 22, fontWeight: '900' },
+  pageTitle: { fontFamily: 'Lexend', fontSize: 22, fontWeight: '900' },
   aiBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 12,
   },
-  aiBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 },
+  aiBtnText: { color: '#FFFFFF', fontWeight: '800', fontFamily: 'Lexend', fontSize: 13.5 },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -572,8 +572,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 6,
   },
-  sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 10 },
-  chartTitle: { fontSize: 15, fontWeight: '800', marginBottom: 12 },
+  sectionTitle: { fontFamily: 'Lexend', fontSize: 16, fontWeight: '800', marginBottom: 10 },
+  chartTitle: { fontFamily: 'Lexend', fontSize: 15, fontWeight: '800', marginBottom: 12 },
   skillCard: {
     borderWidth: 1,
     borderRadius: 14,

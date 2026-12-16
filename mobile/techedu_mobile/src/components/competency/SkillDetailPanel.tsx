@@ -250,13 +250,13 @@ export function SkillDetailPanel({
 
       {/* Related Mistakes */}
       {relatedMistakes.length > 0 ? (
-        <View style={[styles.sectionCard, { backgroundColor: '#FFF7ED', borderColor: '#FDBA74' }]}>
+        <View style={[styles.sectionCard, { backgroundColor: '#F0F7FF', borderColor: '#7CC4FA' }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <Text style={[styles.sectionTitle, { color: '#9A3412', marginBottom: 0 }]}>
+            <Text style={[styles.sectionTitle, { color: '#134878', marginBottom: 0 }]}>
               LỖI SAI LIÊN QUAN ({relatedMistakes.length})
             </Text>
             <Pressable onPress={() => router.push('/mistakes' as any)}>
-              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#EA580C' }}>Mở Sổ tay lỗi sai →</Text>
+              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#1D6FB8' }}>Mở Sổ tay lỗi sai →</Text>
             </Pressable>
           </View>
           <View style={{ gap: 6 }}>
@@ -269,7 +269,7 @@ export function SkillDetailPanel({
                 <Text style={{ flex: 1, fontSize: 13, color: '#431407', fontWeight: '600' }} numberOfLines={1}>
                   • {m.title}
                 </Text>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: '#C2410C' }}>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: '#165996' }}>
                   Sai {m.occurrenceCount ?? 1} lần
                 </Text>
               </Pressable>
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 12,
   },
-  sectionTitle: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
+  sectionTitle: { fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
   subRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   evScoreBadge: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: '#F0F7FF',
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     minWidth: 140,
   },
-  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13.5 },
+  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontFamily: 'Lexend', fontSize: 13.5 },
   secondaryBtn: {
     flex: 1,
     flexDirection: 'row',

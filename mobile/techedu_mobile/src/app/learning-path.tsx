@@ -655,11 +655,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   pageTitle: {
+    fontFamily: 'Lexend',
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: -0.3,
   },
   goalSubtitle: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
   },
   headerActions: {
@@ -685,11 +687,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statLabel: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '600',
     flex: 1,
   },
   statValue: {
+    fontFamily: 'Lexend',
     fontSize: 20,
     fontWeight: '800',
   },
@@ -719,6 +723,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -738,10 +743,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   continueStage: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
   continueTitle: {
+    fontFamily: 'Lexend',
     fontSize: 17,
     fontWeight: '800',
     lineHeight: 23,
@@ -752,6 +759,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   continueSub: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -777,10 +785,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalTitle: {
+    fontFamily: 'Lexend',
     fontSize: 17,
     fontWeight: '800',
   },
   fieldLabel: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -801,6 +811,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: 12,
     height: 44,
+    fontFamily: 'Lexend',
     fontSize: 14.5,
   },
   modalFooter: {

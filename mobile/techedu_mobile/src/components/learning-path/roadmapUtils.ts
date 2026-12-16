@@ -48,7 +48,7 @@ export function getItemTypeMeta(itemType?: string): {
       return { label: 'Bài trắc nghiệm', icon: 'circle-question', color: '#7C3AED' };
     case 'OFFICE_PRACTICE':
     case 'PRACTICE':
-      return { label: 'Bài luyện tập', icon: 'laptop-code', color: '#EA580C' };
+      return { label: 'Bài luyện tập', icon: 'laptop-code', color: '#1D6FB8' };
     case 'CODING_PRACTICE':
       return { label: 'Bài luyện tập', icon: 'code', color: '#2563EB' };
     case 'ASSESSMENT':
@@ -71,7 +71,7 @@ export function getStageVisual(title?: string): { icon: string; color: string; i
   if (lower.includes('powerpoint') || lower.includes('ppt') || lower.includes('trình chiếu')) {
     return {
       icon: 'file-powerpoint',
-      color: '#F97316',
+      color: '#2B84D8',
       image: require('@/assets/images/courses/powerpoint-icon.svg'),
     };
   }

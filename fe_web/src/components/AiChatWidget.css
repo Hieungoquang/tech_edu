@@ -1405,3 +1405,597 @@
   font-weight: 600;
   color: #1d6fb8;
 }
+
+
+/* ==================== Siri-Style Glowing Voice Orb ==================== */
+.clippy-siri-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px 6px;
+}
+
+.clippy-siri-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clippy-siri-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1d6fb8;
+  font-variant-numeric: tabular-nums;
+}
+
+.clippy-siri-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #64748b;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.clippy-siri-close:hover {
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.clippy-siri-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+
+.clippy-siri-orb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 18px;
+  background: conic-gradient(from 0deg, #38bdf8, #2563eb, #8b5cf6, #06b6d4, #38bdf8);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.55), 0 0 44px rgba(139, 92, 246, 0.28);
+  transition: transform 0.09s ease;
+  overflow: hidden;
+}
+
+.clippy-siri-orb.is-mini {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.clippy-siri-orb-core {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), rgba(37, 99, 235, 0.72) 55%, rgba(124, 58, 237, 0.85));
+  animation: siriOrbSpin 2.6s linear infinite;
+}
+
+.clippy-siri-orb i {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes siriOrbSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.clippy-siri-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: center;
+  line-height: 1.45;
+  max-width: 100%;
+  padding: 0 6px;
+}
+
+
+/* ==================== Voice Picker with Preview Button ==================== */
+.clippy-voice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.clippy-voice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.clippy-voice-row.active {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.clippy-voice-select-btn {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #1e293b !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clippy-voice-row.active .clippy-voice-select-btn {
+  color: #1d6fb8 !important;
+  font-weight: 700 !important;
+}
+
+.clippy-voice-select-btn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clippy-voice-preview-btn {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 7px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #2b84d8 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-size: 11.5px !important;
+}
+
+.clippy-voice-preview-btn:hover,
+.clippy-voice-preview-btn.is-playing {
+  background: #2b84d8 !important;
+  border-color: #2b84d8 !important;
+  color: #ffffff !important;
+}
+
+
+/* ==================== 6 ADVANCED AI FEATURE RICH CARDS ==================== */
+.clippy-msg-image-wrap {
+  margin-bottom: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.clippy-msg-image {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.clippy-attached-image-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.clippy-attached-image-chip img {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #93c5fd;
+  flex-shrink: 0;
+}
+
+.clippy-attached-image-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.clippy-attached-image-meta strong {
+  font-size: 12px;
+  color: #1e3a8a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clippy-attached-image-meta span {
+  font-size: 11px;
+  color: #3b82f6;
+}
+
+.clippy-attached-image-chip button {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.clippy-attached-image-chip button:hover {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.clippy-rich-card {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.clippy-rich-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.clippy-rich-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.clippy-rich-badge--blue { background: #e0f2fe; color: #0369a1; }
+.clippy-rich-badge--indigo { background: #e0e7ff; color: #4338ca; }
+.clippy-rich-badge--teal { background: #ccfbf1; color: #0f766e; }
+.clippy-rich-badge--amber { background: #fef3c7; color: #b45309; }
+
+.clippy-rich-counter {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.clippy-rich-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.clippy-rich-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clippy-rich-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.clippy-rich-btn--primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.clippy-rich-btn--primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.clippy-rich-btn--success {
+  background: #059669;
+  color: #ffffff;
+}
+
+.clippy-rich-btn--ghost {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+
+.clippy-rich-btn--ghost:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* Action Card */
+.clippy-action-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.clippy-action-card__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Socratic Quiz Card */
+.clippy-quiz-q {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.clippy-quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clippy-quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12.5px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clippy-quiz-opt:hover:not(:disabled) {
+  border-color: #60a5fa;
+  background: #eff6ff;
+}
+
+.clippy-quiz-opt__letter {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clippy-quiz-opt.is-correct {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #065f46;
+}
+
+.clippy-quiz-opt.is-correct .clippy-quiz-opt__letter {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.clippy-quiz-opt.is-wrong {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
+}
+
+.clippy-quiz-opt.is-wrong .clippy-quiz-opt__letter {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.clippy-quiz-feedback {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.clippy-quiz-feedback.is-correct {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.clippy-quiz-feedback.is-wrong {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.clippy-quiz-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.clippy-xp-pill {
+  font-style: normal;
+  background: #fef3c7;
+  color: #b45309;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Flashcard Set Card */
+.clippy-fc-face {
+  width: 100%;
+  min-height: 98px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #99f6e4;
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.clippy-fc-face.is-back {
+  border-color: #93c5fd;
+  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+}
+
+.clippy-fc-side {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.clippy-fc-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.45;
+}
+
+.clippy-fc-hint {
+  font-size: 11.5px;
+  color: #0f766e;
+}
+
+.clippy-fc-nav {
+  display: flex;
+  gap: 6px;
+}
+
+/* Step-by-Step Guide Card */
+.clippy-guide-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.clippy-guide-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #10b981);
+  transition: width 0.25s ease;
+}
+
+.clippy-guide-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.clippy-guide-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clippy-guide-dot.is-active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.clippy-guide-dot.is-done {
+  border-color: #10b981;
+  background: #10b981;
+  color: #ffffff;
+}
+
+.clippy-guide-body {
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.clippy-guide-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.clippy-guide-step-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.clippy-guide-tip {
+  margin-top: 7px;
+  font-size: 11.5px;
+  color: #b45309;
+  background: #fffbeb;
+  padding: 5px 8px;
+  border-radius: 6px;
+}

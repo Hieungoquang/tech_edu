@@ -104,7 +104,7 @@ export default function SettingsScreen() {
     icon: 'palette' | 'language' | 'bell' | 'book-open-reader' | 'wand-magic-sparkles';
     color: string;
   }[] = [
-    { key: 'appearance', title: t('appearanceTitle'), icon: 'palette', color: '#EA580C' },
+    { key: 'appearance', title: t('appearanceTitle'), icon: 'palette', color: '#1D6FB8' },
     { key: 'language', title: t('languageTitle'), icon: 'language', color: '#2563EB' },
     { key: 'notifications', title: t('notificationsTitle'), icon: 'bell', color: '#D97706' },
     { key: 'study', title: t('studyExpTitle'), icon: 'book-open-reader', color: '#16A34A' },
@@ -209,7 +209,7 @@ export default function SettingsScreen() {
             title: t('themeLight'),
             desc: t('themeLightDesc'),
             previewBg: '#FFFFFF',
-            previewBar: '#FB923C',
+            previewBar: '#4A9DEC',
             previewText: '#111827',
           },
           {
@@ -217,7 +217,7 @@ export default function SettingsScreen() {
             title: t('themeDark'),
             desc: t('themeDarkDesc'),
             previewBg: '#18181B',
-            previewBar: '#FB923C',
+            previewBar: '#4A9DEC',
             previewText: '#F4F4F5',
           },
         ];
@@ -237,7 +237,7 @@ export default function SettingsScreen() {
                       styles.themeCard,
                       !isCompact && { flex: 1 },
                       {
-                        backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                        backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                         borderColor: active ? Palette.primary : theme.border,
                       },
                     ]}
@@ -248,7 +248,7 @@ export default function SettingsScreen() {
                       <View style={{ height: 6, width: '80%', borderRadius: 3, backgroundColor: opt.previewText, opacity: 0.2 }} />
                       <View style={{ height: 6, width: '65%', borderRadius: 3, backgroundColor: opt.previewText, opacity: 0.15 }} />
                     </View>
-                    <Text style={{ fontSize: 14.5, fontWeight: '800', color: active ? '#C2410C' : theme.text }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '800', color: active ? '#165996' : theme.text }}>
                       {opt.title}
                     </Text>
                     <Text style={{ fontSize: 12, color: theme.textSecondary, lineHeight: 17 }}>{opt.desc}</Text>
@@ -278,7 +278,7 @@ export default function SettingsScreen() {
                   style={[
                     styles.selectRow,
                     {
-                      backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                      backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                       borderColor: active ? Palette.primary : theme.border,
                     },
                   ]}
@@ -287,7 +287,7 @@ export default function SettingsScreen() {
                     <Text style={{ fontWeight: '900', color: active ? '#FFFFFF' : theme.text }}>{l.code}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: active ? '#C2410C' : theme.text }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: active ? '#165996' : theme.text }}>
                       {l.title}
                     </Text>
                     <Text style={{ fontSize: 12, color: theme.textSecondary }}>{l.sub}</Text>
@@ -335,7 +335,7 @@ export default function SettingsScreen() {
                 <Switch
                   value={notificationPrefs[it.key]}
                   onValueChange={(v) => setNotificationPrefs({ [it.key]: v })}
-                  trackColor={{ false: '#CBD5E1', true: '#FDBA74' }}
+                  trackColor={{ false: '#CBD5E1', true: '#7CC4FA' }}
                   thumbColor={notificationPrefs[it.key] ? Palette.primary : '#F8FAFC'}
                 />
               </View>
@@ -433,7 +433,7 @@ export default function SettingsScreen() {
               <Switch
                 value={focusReadingMode}
                 onValueChange={(v) => setStudyPrefs({ focusReadingMode: v })}
-                trackColor={{ false: '#CBD5E1', true: '#FDBA74' }}
+                trackColor={{ false: '#CBD5E1', true: '#7CC4FA' }}
                 thumbColor={focusReadingMode ? Palette.primary : '#F8FAFC'}
               />
             </View>
@@ -459,7 +459,7 @@ export default function SettingsScreen() {
               <Switch
                 value={clippyPrefs.visible}
                 onValueChange={(v) => setClippyPrefs({ visible: v })}
-                trackColor={{ false: '#CBD5E1', true: '#FDBA74' }}
+                trackColor={{ false: '#CBD5E1', true: '#7CC4FA' }}
                 thumbColor={clippyPrefs.visible ? Palette.primary : '#F8FAFC'}
               />
             </View>
@@ -474,7 +474,7 @@ export default function SettingsScreen() {
               <Switch
                 value={clippyPrefs.autoGreet}
                 onValueChange={(v) => setClippyPrefs({ autoGreet: v })}
-                trackColor={{ false: '#CBD5E1', true: '#FDBA74' }}
+                trackColor={{ false: '#CBD5E1', true: '#7CC4FA' }}
                 thumbColor={clippyPrefs.autoGreet ? Palette.primary : '#F8FAFC'}
               />
             </View>
@@ -489,7 +489,7 @@ export default function SettingsScreen() {
               <Switch
                 value={clippyPrefs.lessonSuggestions}
                 onValueChange={(v) => setClippyPrefs({ lessonSuggestions: v })}
-                trackColor={{ false: '#CBD5E1', true: '#FDBA74' }}
+                trackColor={{ false: '#CBD5E1', true: '#7CC4FA' }}
                 thumbColor={clippyPrefs.lessonSuggestions ? Palette.primary : '#F8FAFC'}
               />
             </View>
@@ -610,15 +610,15 @@ export default function SettingsScreen() {
             <Text style={[styles.detailTitle, { color: theme.text }]}>{t('appInfoTitle')}</Text>
             <Text style={[styles.detailSub, { color: theme.textSecondary }]}>{t('appInfoSub')}</Text>
 
-            <View style={[styles.aboutHero, { backgroundColor: '#FFF7ED', borderColor: '#FDBA74' }]}>
+            <View style={[styles.aboutHero, { backgroundColor: '#F0F7FF', borderColor: '#7CC4FA' }]}>
               <Image
                 source={require('../../assets/images/icon.png')}
                 style={{ width: 52, height: 52, borderRadius: 14 }}
                 contentFit="cover"
               />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 17, fontWeight: '900', color: '#9A3412' }}>TechEdu Learning Hub</Text>
-                <Text style={{ fontSize: 12.5, color: '#7C2D12', marginTop: 2 }}>
+                <Text style={{ fontSize: 17, fontWeight: '900', color: '#134878' }}>TechEdu Learning Hub</Text>
+                <Text style={{ fontSize: 12.5, color: '#0F385E', marginTop: 2 }}>
                   Hệ thống học tập Tin học &amp; Luyện thi chứng chỉ thông minh
                 </Text>
               </View>
@@ -692,7 +692,7 @@ export default function SettingsScreen() {
                 {idx > 0 ? <View style={[styles.divider, { backgroundColor: theme.borderSubtle }]} /> : null}
                 <Pressable
                   onPress={() => handleSelectSection(c.key)}
-                  style={[styles.catItem, active && { backgroundColor: '#FFF7ED' }]}
+                  style={[styles.catItem, active && { backgroundColor: '#F0F7FF' }]}
                 >
                   <View style={[styles.catIcon, { backgroundColor: active ? Palette.primary : theme.surfaceSoft }]}>
                     <FontAwesome6 name={c.icon} size={14} color={active ? '#FFFFFF' : c.color} solid />
@@ -702,7 +702,7 @@ export default function SettingsScreen() {
                       flex: 1,
                       fontSize: 14,
                       fontWeight: active ? '800' : '600',
-                      color: active ? '#C2410C' : theme.text,
+                      color: active ? '#165996' : theme.text,
                     }}
                   >
                     {c.title}
@@ -725,7 +725,7 @@ export default function SettingsScreen() {
                 {idx > 0 ? <View style={[styles.divider, { backgroundColor: theme.borderSubtle }]} /> : null}
                 <Pressable
                   onPress={() => handleSelectSection(c.key)}
-                  style={[styles.catItem, active && { backgroundColor: '#FFF7ED' }]}
+                  style={[styles.catItem, active && { backgroundColor: '#F0F7FF' }]}
                 >
                   <View style={[styles.catIcon, { backgroundColor: active ? Palette.primary : theme.surfaceSoft }]}>
                     <FontAwesome6 name={c.icon} size={14} color={active ? '#FFFFFF' : c.color} solid />
@@ -735,7 +735,7 @@ export default function SettingsScreen() {
                       flex: 1,
                       fontSize: 14,
                       fontWeight: active ? '800' : '600',
-                      color: active ? '#C2410C' : theme.text,
+                      color: active ? '#165996' : theme.text,
                     }}
                   >
                     {c.title}
@@ -806,9 +806,9 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  pageTitle: { fontSize: 24, fontWeight: '900' },
+  pageTitle: { fontFamily: 'Lexend', fontSize: 24, fontWeight: '900' },
   masterDetailRow: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
-  groupLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, marginBottom: 6 },
+  groupLabel: { fontFamily: 'Lexend', fontSize: 11, fontWeight: '800', letterSpacing: 0.6, marginBottom: 6 },
   catCard: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
   catItem: {
     flexDirection: 'row',
@@ -820,8 +820,8 @@ const styles = StyleSheet.create({
   catIcon: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   divider: { height: 1, marginLeft: 58 },
   detailCard: { borderRadius: 16, borderWidth: 1, padding: 20 },
-  detailTitle: { fontSize: 19, fontWeight: '800' },
-  detailSub: { fontSize: 13, lineHeight: 18 },
+  detailTitle: { fontFamily: 'Lexend', fontSize: 19, fontWeight: '800' },
+  detailSub: { fontFamily: 'Lexend', fontSize: 13, lineHeight: 18 },
 
   themeCard: {
     borderRadius: 14,
@@ -893,6 +893,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 14,
+    fontFamily: 'Lexend',
     fontSize: 14,
   },
   primaryBtn: {
@@ -903,7 +904,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 8,
   },
-  primaryBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
+  primaryBtnText: { color: '#FFFFFF', fontWeight: '800', fontFamily: 'Lexend', fontSize: 14 },
   aboutHero: {
     flexDirection: 'row',
     alignItems: 'center',

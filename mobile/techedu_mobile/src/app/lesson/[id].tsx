@@ -402,6 +402,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   toolbarChapter: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '600',
     flex: 1,
@@ -416,6 +417,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   toolBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -429,6 +431,7 @@ const styles = StyleSheet.create({
   },
   aiBtnText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -452,6 +455,7 @@ const styles = StyleSheet.create({
   },
   floatingAiText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '800',
   },
@@ -461,11 +465,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
+    fontFamily: 'Lexend',
     fontSize: 23,
     fontWeight: '800',
     lineHeight: 30,
   },
   desc: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     lineHeight: 22,
   },
@@ -488,6 +494,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   navBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -503,6 +510,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   completeBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -526,6 +534,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   sheetTitle: {
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '800',
   },

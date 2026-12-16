@@ -19,17 +19,17 @@ export const COMPETENCY_LEVEL_META: Record<string, CompetencyLevelMeta> = {
   NEEDS_IMPROVEMENT: {
     label: 'Cần cải thiện',
     shortLabel: 'Cần cải thiện',
-    color: '#EA580C',
-    bg: '#FFF7ED',
-    border: '#FDBA74',
+    color: '#1D6FB8',
+    bg: '#F0F7FF',
+    border: '#7CC4FA',
     icon: 'triangle-exclamation',
   },
   BASIC: {
     label: 'Cơ bản (Cần cải thiện)',
     shortLabel: 'Cơ bản',
-    color: '#EA580C',
-    bg: '#FFF7ED',
-    border: '#FDBA74',
+    color: '#1D6FB8',
+    bg: '#F0F7FF',
+    border: '#7CC4FA',
     icon: 'triangle-exclamation',
   },
   INTERMEDIATE: {
@@ -106,7 +106,7 @@ export function getSkillVisual(code?: string | null, name?: string | null): Skil
     return { icon: 'file-excel', color: '#16A34A', bg: '#F0FDF4' };
   }
   if (txt.includes('POWERPOINT') || txt.includes('PPT')) {
-    return { icon: 'file-powerpoint', color: '#EA580C', bg: '#FFF7ED' };
+    return { icon: 'file-powerpoint', color: '#1D6FB8', bg: '#F0F7FF' };
   }
   if (txt.includes('PYTHON') || txt.includes('JAVA') || txt.includes('PROG')) {
     return { icon: 'laptop-code', color: '#7C3AED', bg: '#F5F3FF' };
@@ -114,7 +114,7 @@ export function getSkillVisual(code?: string | null, name?: string | null): Skil
   if (txt.includes('NETWORK') || txt.includes('MẠNG') || txt.includes('INTERNET')) {
     return { icon: 'globe', color: '#0284C7', bg: '#F0F9FF' };
   }
-  return { icon: 'microchip', color: '#EA580C', bg: '#FFF7ED' };
+  return { icon: 'microchip', color: '#1D6FB8', bg: '#F0F7FF' };
 }
 
 export function isWebOnlyPracticalSkill(code?: string | null, name?: string | null): boolean {

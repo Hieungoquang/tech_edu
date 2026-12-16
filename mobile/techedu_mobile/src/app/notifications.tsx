@@ -23,9 +23,9 @@ function getNotifIconStyle(type?: string) {
     case 'EXAM':
       return { bg: '#fef3c7', color: '#d97706', icon: 'trophy' };
     case 'LESSON':
-      return { bg: '#ffedd5', color: '#fb923c', icon: 'book-open' };
+      return { bg: '#e0effe', color: '#4a9dec', icon: 'book-open' };
     case 'COURSE':
-      return { bg: '#ffedd5', color: '#f97316', icon: 'graduation-cap' };
+      return { bg: '#e0effe', color: '#2b84d8', icon: 'graduation-cap' };
     case 'SYSTEM':
       return { bg: '#f3e8ff', color: '#7e22ce', icon: 'gear' };
     default:
@@ -174,15 +174,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   itemTitle: {
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '700',
     marginBottom: 2,
   },
   itemMsg: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     lineHeight: 20,
   },
   itemDate: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     marginTop: 6,
   },

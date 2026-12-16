@@ -92,8 +92,8 @@ export default function ProfileScreen() {
       label: 'Khóa học đã đăng ký',
       value: stats?.enrolledCoursesCount ?? 0,
       icon: 'book-open' as const,
-      color: '#EA580C',
-      bg: '#FFF7ED',
+      color: '#1D6FB8',
+      bg: '#F0F7FF',
       route: '/(tabs)/courses',
     },
     {
@@ -127,8 +127,8 @@ export default function ProfileScreen() {
       title: 'Thông tin cá nhân',
       sub: 'Cập nhật họ tên, số điện thoại và ảnh đại diện',
       icon: 'user-pen' as const,
-      color: '#EA580C',
-      bg: '#FFF7ED',
+      color: '#1D6FB8',
+      bg: '#F0F7FF',
       onPress: () => setEditOpen(true),
     },
     {
@@ -204,8 +204,8 @@ export default function ProfileScreen() {
             style={[
               styles.profileHeaderCard,
               {
-                backgroundColor: isDark ? '#291A0E' : '#FFF7ED',
-                borderColor: isDark ? '#9A3412' : '#FDBA74',
+                backgroundColor: isDark ? '#291A0E' : '#F0F7FF',
+                borderColor: isDark ? '#134878' : '#7CC4FA',
               },
             ]}
           >
@@ -225,11 +225,11 @@ export default function ProfileScreen() {
                   <Text style={[styles.userName, { color: isDark ? '#FFFFFF' : '#111111' }]}>
                     {user ? user.fullName : 'Khách (Chưa đăng nhập)'}
                   </Text>
-                  <Text style={[styles.userEmail, { color: isDark ? '#FED7AA' : '#7C2D12' }]}>
+                  <Text style={[styles.userEmail, { color: isDark ? '#BAE0FD' : '#0F385E' }]}>
                     {user ? user.email : 'Đăng nhập để đồng bộ tiến độ học tập'}
                   </Text>
                   {user?.phone ? (
-                    <Text style={{ fontSize: 12.5, color: isDark ? '#FDBA74' : '#9A3412', marginTop: 2 }}>
+                    <Text style={{ fontSize: 12.5, color: isDark ? '#7CC4FA' : '#134878', marginTop: 2 }}>
                       {user.phone}
                     </Text>
                   ) : null}
@@ -384,7 +384,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  pageTitle: { fontSize: 24, fontWeight: '900', letterSpacing: -0.3 },
+  pageTitle: { fontFamily: 'Lexend', fontSize: 24, fontWeight: '900', letterSpacing: -0.3 },
   profileHeaderCard: {
     borderRadius: 16,
     borderWidth: 1,
@@ -404,18 +404,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarImg: { width: 64, height: 64, borderRadius: 32 },
-  avatarText: { color: '#FFFFFF', fontSize: 25, fontWeight: '900' },
-  userName: { fontSize: 18, fontWeight: '800' },
-  userEmail: { fontSize: 13, marginTop: 2 },
+  avatarText: { color: '#FFFFFF', fontFamily: 'Lexend', fontSize: 25, fontWeight: '900' },
+  userName: { fontFamily: 'Lexend', fontSize: 18, fontWeight: '800' },
+  userEmail: { fontFamily: 'Lexend', fontSize: 13, marginTop: 2 },
   rolePill: {
     alignSelf: 'flex-start',
     marginTop: 6,
-    backgroundColor: '#EA580C',
+    backgroundColor: '#1D6FB8',
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: Radius.full,
   },
-  rolePillText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
+  rolePillText: { color: '#FFFFFF', fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '700' },
   editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -425,10 +425,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
   },
-  editBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  editBtnText: { color: '#FFFFFF', fontWeight: '700', fontFamily: 'Lexend', fontSize: 13 },
   authBtns: { flexDirection: 'row', gap: 10, marginTop: 14 },
 
-  groupHeading: { fontSize: 15.5, fontWeight: '800' },
+  groupHeading: { fontFamily: 'Lexend', fontSize: 15.5, fontWeight: '800' },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   statCard: {
     flex: 1,
@@ -463,8 +463,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuTitle: { fontSize: 14.5, fontWeight: '700' },
-  menuSub: { fontSize: 12, marginTop: 2, lineHeight: 17 },
+  menuTitle: { fontFamily: 'Lexend', fontSize: 14.5, fontWeight: '700' },
+  menuSub: { fontFamily: 'Lexend', fontSize: 12, marginTop: 2, lineHeight: 17 },
   divider: { height: 1, marginLeft: 66 },
 
   logoutBtn: {
@@ -479,5 +479,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     marginTop: 4,
   },
-  logoutBtnText: { color: '#DC2626', fontSize: 14.5, fontWeight: '800' },
+  logoutBtnText: { color: '#DC2626', fontFamily: 'Lexend', fontSize: 14.5, fontWeight: '800' },
 });

@@ -293,6 +293,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
+    fontFamily: 'Lexend',
     fontSize: 16,
     fontWeight: '800',
   },
@@ -306,6 +307,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   refreshText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '700',
     color: Palette.primary,
@@ -322,6 +324,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   contextText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     lineHeight: 18,
     flex: 1,
@@ -335,6 +338,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -349,11 +353,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   recTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '800',
     lineHeight: 20,
   },
   recReason: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -373,6 +379,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   previewBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -386,6 +393,7 @@ const styles = StyleSheet.create({
   },
   acceptBtnText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -398,6 +406,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dismissBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '600',
   },
@@ -423,10 +432,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalTitle: {
+    fontFamily: 'Lexend',
     fontSize: 16.5,
     fontWeight: '800',
   },
   previewLabel: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -440,6 +451,7 @@ const styles = StyleSheet.create({
   },
   safeNoteText: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '600',
     lineHeight: 18,

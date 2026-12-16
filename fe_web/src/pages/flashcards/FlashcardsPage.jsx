@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { loadSavedAiFlashcardSets } from '../../components/voice/ClippyRichCards';
 
 export default function FlashcardsPage() {
   const toast = useToast();
@@ -18,8 +19,12 @@ export default function FlashcardsPage() {
       setLoading(true);
       try {
         const res = await api.get('/api/web/flashcards/sets');
-        setSets(res.data?.sets || []);
-        setTotalCards(res.data?.totalCards || 0);
+        const aiSets = loadSavedAiFlashcardSets();
+        const serverSets = res.data?.sets || [];
+        const merged = [...aiSets, ...serverSets];
+        const aiCardsCount = aiSets.reduce((sum, s) => sum + (s.cardCount || s.cards?.length || 0), 0);
+        setSets(merged);
+        setTotalCards((res.data?.totalCards || 0) + aiCardsCount);
         setTodayCount(res.data?.todayCount || 0);
       } catch (err) {
         toast.error(err.response?.data?.error || 'Không thể tải danh sách bộ Flashcard.');

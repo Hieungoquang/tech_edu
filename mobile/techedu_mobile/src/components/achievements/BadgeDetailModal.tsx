@@ -95,8 +95,8 @@ export function BadgeDetailModal({ badge, onClose }: BadgeDetailModalProps) {
 
             <Text style={[styles.badgeTitle, { color: theme.text }]}>{name}</Text>
 
-            <View style={[styles.catPill, { backgroundColor: '#FFF7ED', borderColor: '#FDBA74' }]}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#C2410C' }}>{category}</Text>
+            <View style={[styles.catPill, { backgroundColor: '#F0F7FF', borderColor: '#7CC4FA' }]}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#165996' }}>{category}</Text>
             </View>
 
             {desc ? (
@@ -208,6 +208,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   badgeTitle: {
+    fontFamily: 'Lexend',
     fontSize: 20,
     fontWeight: '900',
     textAlign: 'center',
@@ -228,12 +229,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   infoLabel: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
     marginBottom: 4,
   },
   infoText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 20,
   },
@@ -269,6 +272,7 @@ const styles = StyleSheet.create({
   navBtnText: {
     color: '#FFFFFF',
     fontWeight: '800',
+    fontFamily: 'Lexend',
     fontSize: 14,
   },
 });

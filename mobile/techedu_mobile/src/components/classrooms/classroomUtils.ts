@@ -85,8 +85,8 @@ export function getClassroomSubjectVisual(subject?: string, title?: string): {
   if (hay.includes('powerpoint') || hay.includes('ppt')) {
     return {
       image: require('@/assets/images/courses/powerpoint-icon.svg'),
-      bg: '#FFF7ED',
-      accent: '#F97316',
+      bg: '#F0F7FF',
+      accent: '#2B84D8',
     };
   }
   if (hay.includes('python') || hay.includes('java') || hay.includes('code') || hay.includes('lập trình')) {
@@ -98,7 +98,7 @@ export function getClassroomSubjectVisual(subject?: string, title?: string): {
   }
   return {
     image: require('@/assets/images/courses/cntt-icon.svg'),
-    bg: '#FFF7ED',
+    bg: '#F0F7FF',
     accent: Palette.primary,
   };
 }

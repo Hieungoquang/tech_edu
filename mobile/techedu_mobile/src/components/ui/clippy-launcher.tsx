@@ -202,7 +202,7 @@ export function ClippyFloatingLauncher({
               {
                 backgroundColor: isDark ? '#291A0E' : '#FFF6EC',
                 borderBottomWidth: 1,
-                borderBottomColor: isDark ? '#7C2D12' : '#F1E4D6',
+                borderBottomColor: isDark ? '#0F385E' : '#F1E4D6',
               },
             ]}>
             <View style={[styles.headerAvatar, { borderColor: '#FDE68A', backgroundColor: '#FEF3C7' }]}>
@@ -218,7 +218,7 @@ export function ClippyFloatingLauncher({
               </Text>
               <View style={styles.statusRow}>
                 <View style={styles.statusDot} />
-                <Text style={[styles.statusText, { color: isDark ? '#FDBA74' : '#64748B' }]}>Trực tuyến 24/7</Text>
+                <Text style={[styles.statusText, { color: isDark ? '#7CC4FA' : '#64748B' }]}>Trực tuyến 24/7</Text>
               </View>
             </View>
 
@@ -309,7 +309,7 @@ export function ClippyFloatingLauncher({
                           Nguồn tham chiếu:
                         </Text>
                         {item.sources.slice(0, 3).map((s: any, sIdx: number) => (
-                          <Text key={`s-${sIdx}`} style={{ fontSize: 11, color: '#EA580C', fontWeight: '600' }} numberOfLines={2}>
+                          <Text key={`s-${sIdx}`} style={{ fontSize: 11, color: '#1D6FB8', fontWeight: '600' }} numberOfLines={2}>
                             • {typeof s === 'string' ? s : s.title || s.source || `Tài liệu #${sIdx + 1}`}
                           </Text>
                         ))}
@@ -323,7 +323,7 @@ export function ClippyFloatingLauncher({
               <>
                 {sending ? (
                   <View style={styles.typingRow}>
-                    <ActivityIndicator size="small" color="#FB923C" />
+                    <ActivityIndicator size="small" color="#4A9DEC" />
                     <Text style={{ color: theme.textMuted, fontSize: 12.5 }}>
                       Clippy đang suy nghĩ...
                     </Text>
@@ -344,7 +344,7 @@ export function ClippyFloatingLauncher({
                             styles.suggestChip,
                             {
                               backgroundColor: theme.surface,
-                              borderColor: '#FED7AA',
+                              borderColor: '#BAE0FD',
                               opacity: pressed ? 0.78 : 1,
                             },
                           ]}>
@@ -428,7 +428,7 @@ export function ClippyFloatingLauncher({
             ) : voiceError ? (
               <Text style={{ fontSize: 11, color: '#DC2626', textAlign: 'center' }}>{voiceError}</Text>
             ) : voiceHint ? (
-              <Text style={{ fontSize: 11, color: '#C2410C', textAlign: 'center' }}>{voiceHint}</Text>
+              <Text style={{ fontSize: 11, color: '#165996', textAlign: 'center' }}>{voiceHint}</Text>
             ) : null}
           </View>
         </View>
@@ -538,6 +538,7 @@ const styles = StyleSheet.create({
   },
   headerName: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -555,6 +556,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     color: 'rgba(255,255,255,0.9)',
+    fontFamily: 'Lexend',
     fontSize: 11,
   },
   headerActions: {
@@ -598,6 +600,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   msgText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 20,
   },
@@ -613,6 +616,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   suggestLabel: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '600',
   },
@@ -628,9 +632,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   suggestText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '600',
-    color: '#EA580C',
+    color: '#1D6FB8',
   },
   composer: {
     flexDirection: 'row',
@@ -646,6 +651,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     borderWidth: 1,
     paddingHorizontal: 14,
+    fontFamily: 'Lexend',
     fontSize: 13.5,
   },
   sendBtn: {
@@ -686,6 +692,7 @@ const styles = StyleSheet.create({
     padding: 2,
   },
   bubbleText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
     color: '#3F3A1E',
@@ -707,6 +714,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   bubbleBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '700',
     color: '#6B5A12',
@@ -717,7 +725,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    backgroundColor: '#FFEDD5',
+    backgroundColor: '#E0EFFE',
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
@@ -753,6 +761,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 10.5,
     fontWeight: '800',
   },

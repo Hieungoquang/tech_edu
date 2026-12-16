@@ -294,11 +294,13 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 21,
     fontWeight: '800',
   },
   heroSub: {
     color: 'rgba(255,255,255,0.88)',
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     marginTop: 4,
     lineHeight: 19,
@@ -315,15 +317,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   certCode: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '600',
   },
   certTitle: {
+    fontFamily: 'Lexend',
     fontSize: 16,
     fontWeight: '700',
     lineHeight: 22,
   },
   certMeta: {
+    fontFamily: 'Lexend',
     fontSize: 13,
   },
   certBtns: {

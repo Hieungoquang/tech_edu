@@ -3,7 +3,36 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { formatRecDuration, useVoiceTutor } from './voice/useVoiceTutor';
+import {
+  AgentActionCard,
+  FlashcardSetCard,
+  SocraticQuizCard,
+  StepGuideCard,
+  parseClippyRichCards,
+} from './voice/ClippyRichCards';
 import './AiChatWidget.css';
+
+function readImageFileToAttachment(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type?.startsWith('image/')) {
+      reject(new Error('Không phải tệp hình ảnh.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const dataUrl = String(reader.result || '');
+      const commaIdx = dataUrl.indexOf(',');
+      resolve({
+        name: file.name || `screenshot-${Date.now()}.png`,
+        mimeType: file.type || 'image/png',
+        base64: commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl,
+        previewUrl: dataUrl,
+      });
+    };
+    reader.onerror = () => reject(new Error('Không thể đọc hình ảnh.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 const CLIPPY_SRC = '/images/clippy.webp';
 const STORAGE_KEY = 'techedu_ai_chat_v2';
@@ -14,7 +43,8 @@ const ONBOARDING_DONE_PREFIX = 'techedu_onboarding_done_';
 const JUST_REGISTERED_KEY = 'techedu_just_registered_email';
 const WAKE_WORD_KEY = 'techedu_hey_clippy_enabled';
 
-const WAKE_WORD_REGEX = /(?:hey|hây|hê|ê|ok|okay|này)?\s*(?:clippy|clip\s*py|clip\s*bi|clip\s*pi|cờ\s*líp\s*pi|clip)(?:\s+ơi)?[\s,.:!?-]*/i;
+const WAKE_WORD_REGEX =
+  /(?:(?:hey|hây|hê|hay|hãy|ê|ok|okay|này|ơi|chào)\s*(?:clippy|clipy|clip\s*py|clip\s*bi|clip\s*pi|clip\s*đi|cờ\s*líp\s*pi|cờ\s*líp\s*bi|cờ\s*líp|líp\s*pi|líp\s*bi|creepy|grippy|lippy|clip)|(?:clippy|clipy|clip\s*py|clip\s*bi|clip\s*pi|cờ\s*líp\s*pi|cờ\s*líp\s*bi|clip\s+ơi))(?:\s+ơi)?[\s,.:!?-]*/i;
 
 function extractWakeWordCommand(transcript) {
   const raw = String(transcript || '').trim();
@@ -435,6 +465,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   const [wakeWordEnabled, setWakeWordEnabled] = useState(() => localStorage.getItem(WAKE_WORD_KEY) === 'true');
   const [wakeListening, setWakeListening] = useState(false);
   const [attachedFile, setAttachedFile] = useState(null);
+  const [attachedImage, setAttachedImage] = useState(null);
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
@@ -460,11 +491,11 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       .map((m) => ({ role: m.role, text: String(m.text).slice(0, 600) }));
   }, []);
 
-  const handleVoiceTranscriptReady = useCallback((transcript, { autoSend }) => {
+  const handleVoiceTranscriptReady = useCallback((transcript, { autoSend, fromVoice }) => {
     const clean = String(transcript || '').trim();
     if (!clean) return;
     if (autoSend) {
-      askRef.current?.(clean);
+      askRef.current?.(clean, { fromVoice: Boolean(fromVoice) });
     } else {
       setInput((prev) => (prev ? `${prev.trim()} ${clean}` : clean));
       setTimeout(() => inputRef.current?.focus(), 60);
@@ -605,17 +636,55 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     if (!openRef.current) setUnread((u) => u + 1);
   }, []);
 
-  /* ---------- Core: ask AI (RAG) ---------- */
+  /* ---------- Feature 1: Execute AI Agent Action (Navigate / Complete Lesson) ---------- */
+  const executeAgentAction = useCallback(
+    async (action) => {
+      if (!action) return;
+      if (action.type === 'NAVIGATE' && action.path) {
+        navigate(action.path);
+        return;
+      }
+      if (action.type === 'COMPLETE_LESSON' && action.lessonId) {
+        try {
+          await api.post(`/api/web/lessons/${action.lessonId}/complete`);
+          pushAssistant({
+            text: 'Đã đánh dấu **hoàn thành bài học** thành công và cập nhật tiến độ + XP của bạn!',
+          });
+          window.dispatchEvent(new CustomEvent('app:lesson-completed', { detail: { lessonId: action.lessonId } }));
+        } catch (err) {
+          pushAssistant({
+            text: err.response?.data?.error || 'Không thể đánh dấu hoàn thành bài học lúc này.',
+            error: true,
+          });
+        }
+      }
+    },
+    [navigate, pushAssistant]
+  );
+
+  /* ---------- Core: ask AI (RAG + 6 Agent Features + Multimodal Vision) ---------- */
   const ask = useCallback(
-    async (question) => {
-      const text = String(question || '').trim();
-      if (!text || loading) return;
+    async (question, opts = {}) => {
+      const rawText = String(question || '').trim();
+      const pendingImg = attachedImage;
+      if ((!rawText && !pendingImg) || loading) return;
+      const text = rawText || 'Hãy xem ảnh chụp màn hình này, chỉ ra lỗi và hướng dẫn mình cách sửa từng bước nhé!';
+      const fromVoice = Boolean(opts?.fromVoice);
       voiceTutorRef.current?.stopSpeaking();
       const attachedNote = attachedFile ? `\n\n📎 Đính kèm: ${attachedFile.name}` : '';
       const fullPrompt = attachedFile ? `${text} (Tệp đính kèm: ${attachedFile.name})` : text;
-      setMessages((prev) => [...prev, { role: 'user', text: `${text}${attachedNote}`, createdAt: new Date().toISOString() }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'user',
+          text: `${text}${attachedNote}`,
+          imagePreviewUrl: pendingImg?.previewUrl || null,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
       setInput('');
       setAttachedFile(null);
+      setAttachedImage(null);
       setLoading(true);
       try {
         const res = await api.post('/api/ai/ask', {
@@ -624,25 +693,38 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
           lessonId: contextMode === 'LESSON' ? lessonId : null,
           contextMode,
           history: getConversationHistory(),
+          imageBase64: pendingImg?.base64 || null,
+          imageMimeType: pendingImg?.mimeType || null,
         });
         const d = res.data || {};
         if (d.success === false && !d.answer) {
           pushAssistant({ text: d.errorMessage || 'Mình chưa trả lời được câu này, bạn thử hỏi lại nhé.', error: true });
         } else {
-          const parsed = parseExerciseCard(d.answer || 'Mình chưa có câu trả lời phù hợp.');
-          const exerciseObj = d.exercise || parsed.exercise || null;
+          const parsedEx = parseExerciseCard(d.answer || 'Mình chưa có câu trả lời phù hợp.');
+          const parsedRich = parseClippyRichCards(parsedEx.cleanText);
+          const exerciseObj = d.exercise || parsedEx.exercise || null;
           if (exerciseObj) {
             setActiveExercise(exerciseObj);
           }
           const nextMsgKey = `msg-${Date.now()}`;
           pushAssistant({
             id: nextMsgKey,
-            text: parsed.cleanText,
+            text: parsedRich.cleanText,
             sources: d.sources || [],
             exercise: exerciseObj,
+            agentAction: d.agentAction || parsedRich.agentAction || null,
+            quizCard: d.quiz || parsedRich.quizCard || null,
+            flashcardSet: d.flashcardSet || parsedRich.flashcardSet || null,
+            stepGuide: d.stepGuide || parsedRich.stepGuide || null,
           });
-          if (voiceTutorRef.current?.autoSpeak && parsed.cleanText) {
-            voiceTutorRef.current.speakMessage(parsed.cleanText, nextMsgKey);
+          // Feature 1: Auto-execute navigation or lesson completion right away
+          const actionToRun = d.agentAction || parsedRich.agentAction;
+          if (actionToRun?.autoExecute) {
+            setTimeout(() => executeAgentAction(actionToRun), 450);
+          }
+          // Siri-like behavior: always speak back when user asked by voice (or when autoSpeak is enabled)
+          if ((fromVoice || voiceTutorRef.current?.autoSpeak) && parsedRich.cleanText) {
+            voiceTutorRef.current.speakMessage(parsedRich.cleanText, nextMsgKey);
           }
         }
       } catch (err) {
@@ -654,7 +736,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
         setLoading(false);
       }
     },
-    [loading, attachedFile, contextMode, courseId, lessonId, getConversationHistory, pushAssistant]
+    [loading, attachedFile, attachedImage, contextMode, courseId, lessonId, getConversationHistory, pushAssistant, executeAgentAction]
   );
 
   /* ---------- Submit & Grade Practice Exercise ---------- */
@@ -820,6 +902,68 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     };
   }, [user, displayName, location.pathname, lessonId, courseId, pageType, contextTitle, tipsEnabled, onboardingStep]);
 
+  /* ---------- Feature 5: Behavioral Proactive Coach (linger on lesson / mistakes / post-exam) ---------- */
+  useEffect(() => {
+    if (!user || !tipsEnabled || onboardingStep !== null || isActiveExamRoom(location.pathname)) {
+      return undefined;
+    }
+    const isMistakes = location.pathname.startsWith('/mistakes');
+    const isPostExam = location.pathname.startsWith('/assessments/result') || location.pathname.startsWith('/exam/result');
+    const isLesson = pageType === 'LESSON' && Boolean(lessonId || courseId);
+
+    if (!isLesson && !isMistakes && !isPostExam) return undefined;
+
+    const triggerReason = isMistakes ? 'mistakes' : isPostExam ? 'post_exam' : 'linger';
+    const coachKey = `coach:${triggerReason}:${location.pathname}`;
+    try {
+      const done = JSON.parse(sessionStorage.getItem('techedu_coach_shown') || '[]');
+      if (done.includes(coachKey)) return undefined;
+    } catch {
+      /* ignore */
+    }
+
+    let cancelled = false;
+    let hideTimer = null;
+    const delayMs = triggerReason === 'linger' ? 90000 : 4500;
+    const timer = setTimeout(async () => {
+      if (cancelled || openRef.current || bubbleRef.current?.isWelcome) return;
+      try {
+        const res = await api.post('/api/ai/proactive-tip', {
+          lessonId,
+          courseId,
+          pageType,
+          contextTitle: contextTitle || document.title,
+          studentName: displayName,
+          triggerReason,
+        });
+        const d = res.data || {};
+        const tipText = d.speechBubble || d.tip;
+        if (!cancelled && !openRef.current && tipText) {
+          setBubble({
+            text: tipText,
+            tasks: [],
+            prompts: (d.quickPrompts || []).slice(0, 2),
+          });
+          try {
+            const done = JSON.parse(sessionStorage.getItem('techedu_coach_shown') || '[]');
+            sessionStorage.setItem('techedu_coach_shown', JSON.stringify([...done, coachKey].slice(-30)));
+          } catch {
+            /* ignore */
+          }
+          hideTimer = setTimeout(() => setBubble(null), 16000);
+        }
+      } catch {
+        /* non-blocking */
+      }
+    }, delayMs);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      clearTimeout(hideTimer);
+    };
+  }, [user, tipsEnabled, onboardingStep, location.pathname, pageType, lessonId, courseId, contextTitle, displayName]);
+
   const toggleTips = () => {
     const next = !tipsEnabled;
     setTipsEnabled(next);
@@ -942,6 +1086,11 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       return;
     }
     const next = !wakeWordEnabled;
+    if (next) {
+      // Unlock persistent audio element inside this click gesture so hands-free "Hey Clippy" replies can speak immediately
+      voiceTutorRef.current?.ensureAudioUnlocked?.();
+      setVoiceError('');
+    }
     setWakeWordEnabled(next);
     try {
       localStorage.setItem(WAKE_WORD_KEY, String(next));
@@ -954,18 +1103,21 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       } catch {
         /* ignore */
       }
+      wakeRecognitionRef.current = null;
       setWakeListening(false);
     }
   }, [wakeWordEnabled]);
 
-  // Chế độ lắng nghe nền lệnh đánh thức "Hey Clippy" (chỉ bật khi người dùng chủ động kích hoạt; tạm dừng khi AI đang nói để chống vọng âm)
+  // Chế độ lắng nghe nền lệnh đánh thức "Hey Clippy" (chỉ bật khi người dùng chủ động kích hoạt; tự tạm dừng khi đang nghe/xử lý/đọc để chống vọng âm & tự khôi phục sau khi trả lời xong)
   useEffect(() => {
     if (
       !user ||
       !wakeWordEnabled ||
       listening ||
+      loading ||
       voiceTutor.isSpeaking ||
       voiceTutor.isListening ||
+      voiceTutor.isProcessing ||
       isActiveExamRoom(location.pathname)
     ) {
       try {
@@ -973,6 +1125,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       } catch {
         /* ignore */
       }
+      wakeRecognitionRef.current = null;
       setWakeListening(false);
       return undefined;
     }
@@ -983,31 +1136,52 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     let cancelled = false;
     let restartTimer = null;
     let interimTriggerTimer = null;
+    let handoffTimer = null;
     let needsGesture = false;
 
     const triggerWake = (rec, commandText) => {
-      try { rec.abort(); } catch { /* ignore */ }
+      try {
+        rec.abort();
+      } catch {
+        /* ignore */
+      }
+      wakeRecognitionRef.current = null;
+      setWakeListening(false);
       clearTimeout(interimTriggerTimer);
+      clearTimeout(restartTimer);
       playWakeChime();
       setOpen(true);
       setBubble(null);
       setOnboardingStep(null);
       const cleanCmd = (commandText || '').trim();
       if (cleanCmd.length >= 2) {
-        setTimeout(() => askRef.current?.(cleanCmd), 120);
+        handoffTimer = setTimeout(() => {
+          askRef.current?.(cleanCmd, { fromVoice: true });
+        }, 180);
       } else {
-        setTimeout(() => startCommandListening(''), 220);
+        // Chờ Chrome giải phóng micro hoàn toàn (~380ms) rồi mới bật Siri Voice Tutor nghe câu hỏi
+        handoffTimer = setTimeout(() => {
+          voiceTutorRef.current?.startRecording?.();
+        }, 380);
       }
     };
 
     const startWakeListener = () => {
       if (cancelled) return;
       try {
+        if (wakeRecognitionRef.current) {
+          try {
+            wakeRecognitionRef.current.abort();
+          } catch {
+            /* ignore */
+          }
+          wakeRecognitionRef.current = null;
+        }
         const rec = new SpeechRecognition();
         rec.lang = 'vi-VN';
         rec.continuous = true;
         rec.interimResults = true;
-        rec.maxAlternatives = 1;
+        rec.maxAlternatives = 3;
 
         let triggeredInSession = false;
 
@@ -1018,27 +1192,54 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
         rec.onresult = (event) => {
           if (cancelled || triggeredInSession) return;
-          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+
+          // Kiểm tra cả câu hiện tại lẫn ghép 2 segment gần nhất (phòng khi "Hey" và "Clippy" tách 2 kết quả)
+          const startIdx = Math.max(0, event.resultIndex - 1);
+          let combinedRecent = '';
+          let matchedParsed = null;
+          let matchedIsFinal = false;
+
+          for (let i = startIdx; i < event.results.length; i += 1) {
             const res = event.results[i];
-            const text = (res[0]?.transcript || '').trim();
-            const parsed = extractWakeWordCommand(text);
-            if (!parsed) continue;
-
-            if (res.isFinal) {
-              triggeredInSession = true;
-              triggerWake(rec, parsed.command);
-              return;
+            if (i >= event.resultIndex) {
+              for (let a = 0; a < res.length; a += 1) {
+                const altText = (res[a]?.transcript || '').trim();
+                const parsed = extractWakeWordCommand(altText);
+                if (parsed) {
+                  matchedParsed = parsed;
+                  matchedIsFinal = Boolean(res.isFinal);
+                  break;
+                }
+              }
             }
-
-            // Nếu đã nghe rõ "Hey Clippy" ở kết quả tạm, chờ nhẹ 1.1s xem có nói tiếp câu hỏi không rồi kích hoạt luôn
-            clearTimeout(interimTriggerTimer);
-            const capturedCmd = parsed.command;
-            interimTriggerTimer = setTimeout(() => {
-              if (cancelled || triggeredInSession) return;
-              triggeredInSession = true;
-              triggerWake(rec, capturedCmd);
-            }, capturedCmd.length >= 2 ? 1200 : 850);
+            combinedRecent = `${combinedRecent} ${(res[0]?.transcript || '').trim()}`.trim();
           }
+
+          if (!matchedParsed && combinedRecent) {
+            const parsedCombined = extractWakeWordCommand(combinedRecent);
+            if (parsedCombined) {
+              matchedParsed = parsedCombined;
+              const lastRes = event.results[event.results.length - 1];
+              matchedIsFinal = Boolean(lastRes?.isFinal);
+            }
+          }
+
+          if (!matchedParsed) return;
+
+          if (matchedIsFinal) {
+            triggeredInSession = true;
+            triggerWake(rec, matchedParsed.command);
+            return;
+          }
+
+          // Nếu đã nghe rõ "Hey Clippy" ở kết quả tạm, chờ nhẹ để gom tiếp câu hỏi (nếu có) rồi kích hoạt
+          clearTimeout(interimTriggerTimer);
+          const capturedCmd = matchedParsed.command;
+          interimTriggerTimer = setTimeout(() => {
+            if (cancelled || triggeredInSession) return;
+            triggeredInSession = true;
+            triggerWake(rec, capturedCmd);
+          }, capturedCmd.length >= 2 ? 1100 : 750);
         };
 
         rec.onerror = (event) => {
@@ -1046,15 +1247,19 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
           if (code === 'not-allowed' || code === 'service-not-allowed') {
             needsGesture = true;
             setWakeListening(false);
+            setVoiceError('Chưa có quyền Micro để nghe lệnh "Hey Clippy". Hãy cho phép Micro trên thanh địa chỉ.');
             return;
           }
           setWakeListening(false);
         };
 
         rec.onend = () => {
+          if (wakeRecognitionRef.current === rec) {
+            wakeRecognitionRef.current = null;
+          }
           setWakeListening(false);
           if (!cancelled && !triggeredInSession && !needsGesture) {
-            restartTimer = setTimeout(startWakeListener, 450);
+            restartTimer = setTimeout(startWakeListener, 500);
           }
         };
 
@@ -1067,9 +1272,8 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
     };
 
     const onFirstUserGesture = () => {
-      if (!cancelled && !wakeRecognitionRef.current) {
-        startWakeListener();
-      } else if (!cancelled && needsGesture) {
+      voiceTutorRef.current?.ensureAudioUnlocked?.();
+      if (!cancelled && (!wakeRecognitionRef.current || needsGesture)) {
         needsGesture = false;
         startWakeListener();
       }
@@ -1083,6 +1287,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       cancelled = true;
       clearTimeout(restartTimer);
       clearTimeout(interimTriggerTimer);
+      clearTimeout(handoffTimer);
       window.removeEventListener('pointerdown', onFirstUserGesture);
       window.removeEventListener('keydown', onFirstUserGesture);
       try {
@@ -1093,7 +1298,16 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       wakeRecognitionRef.current = null;
       setWakeListening(false);
     };
-  }, [user, wakeWordEnabled, listening, voiceTutor.isSpeaking, voiceTutor.isListening, location.pathname, startCommandListening]);
+  }, [
+    user,
+    wakeWordEnabled,
+    listening,
+    loading,
+    voiceTutor.isSpeaking,
+    voiceTutor.isListening,
+    voiceTutor.isProcessing,
+    location.pathname,
+  ]);
 
   useEffect(() => {
     if (!open && listening) {
@@ -1203,18 +1417,50 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
             {moreMenuOpen && (
               <div className="clippy-more-menu clippy-settings-menu" role="menu">
                 <div className="clippy-settings-section">
-                  <span className="clippy-settings-label">Giọng đọc tiếng Việt</span>
-                  <select
-                    className="clippy-settings-select"
-                    value={voiceTutor.selectedVoice}
-                    onChange={(e) => voiceTutor.setSelectedVoice(e.target.value)}
-                  >
-                    {voiceTutor.voices.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.label}
-                      </option>
-                    ))}
-                  </select>
+                  <span className="clippy-settings-label">Giọng đọc tiếng Việt (100% vi-VN)</span>
+                  <div className="clippy-voice-list">
+                    {voiceTutor.voices.map((v) => {
+                      const isSelected = voiceTutor.selectedVoice === v.id;
+                      const isPreviewLoading = voiceTutor.previewingVoiceId === v.id;
+                      const isPreviewPlaying =
+                        voiceTutor.isSpeaking && voiceTutor.speakingMessageKey === `preview:${v.id}`;
+                      return (
+                        <div key={v.id} className={`clippy-voice-row${isSelected ? ' active' : ''}`}>
+                          <button
+                            type="button"
+                            className="clippy-voice-select-btn"
+                            onClick={() => voiceTutor.setSelectedVoice(v.id)}
+                          >
+                            <i
+                              className={
+                                isSelected ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'
+                              }
+                            />
+                            <span>{v.label}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`clippy-voice-preview-btn${isPreviewPlaying ? ' is-playing' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              voiceTutor.previewVoice(v.id);
+                            }}
+                            title={isPreviewPlaying ? 'Dừng nghe thử' : 'Nghe thử giọng này'}
+                          >
+                            <i
+                              className={
+                                isPreviewLoading
+                                  ? 'fa-solid fa-spinner fa-spin'
+                                  : isPreviewPlaying
+                                  ? 'fa-solid fa-stop'
+                                  : 'fa-solid fa-volume-high'
+                              }
+                            />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="clippy-settings-section">
@@ -1320,7 +1566,41 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 )}
                 <div className="clippy-msg-col">
                   <div className={`clippy-msg ${m.role}${m.error ? ' error' : ''}`}>
+                    {m.role === 'user' && m.imagePreviewUrl && (
+                      <div className="clippy-msg-image-wrap">
+                        <img src={m.imagePreviewUrl} alt="Ảnh chụp màn hình đã gửi" className="clippy-msg-image" />
+                      </div>
+                    )}
                     {m.role === 'assistant' ? <Markdown text={m.text} /> : <Markdown text={m.text} />}
+
+                    {m.role === 'assistant' && m.agentAction && (
+                      <AgentActionCard action={m.agentAction} onRunAction={executeAgentAction} />
+                    )}
+
+                    {m.role === 'assistant' && m.quizCard && (
+                      <SocraticQuizCard
+                        quiz={m.quizCard}
+                        onSpeakText={(txt) => {
+                          if (voiceTutor.autoSpeak) voiceTutor.speakMessage(txt, `quiz-${idx}`);
+                        }}
+                      />
+                    )}
+
+                    {m.role === 'assistant' && m.flashcardSet && (
+                      <FlashcardSetCard
+                        deck={m.flashcardSet}
+                        onNavigate={(path) => {
+                          navigate(path);
+                        }}
+                      />
+                    )}
+
+                    {m.role === 'assistant' && m.stepGuide && (
+                      <StepGuideCard
+                        guide={m.stepGuide}
+                        onSpeakText={(txt) => voiceTutor.speakMessage(txt, `guide-${idx}`)}
+                      />
+                    )}
 
                     {m.role === 'assistant' && m.exercise && (
                       <div
@@ -1567,6 +1847,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
 
                   {m.role === 'assistant' && !m.isWelcome && !m.error && (() => {
                     const msgKey = m.id || `idx-${idx}`;
+                    const isThisLoading = voiceTutor.loadingAudioKey === msgKey;
                     const isThisSpeaking = voiceTutor.isSpeaking && voiceTutor.speakingMessageKey === msgKey;
                     return (
                       <div className="clippy-msg-tools">
@@ -1593,9 +1874,10 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                           <button
                             type="button"
                             onClick={() => voiceTutor.speakMessage(m.text, msgKey)}
-                            title="Nghe / Nghe lại câu trả lời"
+                            title={isThisLoading ? 'Đang tạo giọng nói...' : 'Nghe / Nghe lại câu trả lời'}
+                            className={isThisLoading ? 'active' : ''}
                           >
-                            <i className="fa-solid fa-volume-high" />
+                            <i className={`fa-solid ${isThisLoading ? 'fa-spinner fa-spin' : 'fa-volume-high'}`} />
                           </button>
                         )}
                         <button
@@ -1698,6 +1980,19 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
               </div>
             )}
 
+            {attachedImage && (
+              <div className="clippy-attached-image-chip">
+                <img src={attachedImage.previewUrl} alt="Ảnh đính kèm" />
+                <div className="clippy-attached-image-meta">
+                  <strong>{attachedImage.name}</strong>
+                  <span>Sẵn sàng phân tích ảnh bằng AI Vision</span>
+                </div>
+                <button type="button" onClick={() => setAttachedImage(null)} aria-label="Bỏ ảnh đính kèm">
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              </div>
+            )}
+
             {attachedFile && (
               <div className="clippy-attached-chip">
                 <i className="fa-solid fa-paperclip" />
@@ -1717,62 +2012,67 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                 type="file"
                 accept=".png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.pdf,.txt"
                 style={{ display: 'none' }}
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
                   if (pendingExerciseRef.current || activeExercise) {
                     handleFilePicked(e);
+                  } else if (file.type?.startsWith('image/')) {
+                    try {
+                      const imgObj = await readImageFileToAttachment(file);
+                      setAttachedImage(imgObj);
+                      setAttachedFile(null);
+                    } catch {
+                      setVoiceError('Không thể đọc tệp ảnh này.');
+                    }
+                    e.target.value = '';
                   } else {
                     setAttachedFile(file);
+                    setAttachedImage(null);
                     e.target.value = '';
                   }
                 }}
               />
 
               {voiceTutor.isListening ? (
-                <div className="clippy-rec-inline">
-                  <div className="clippy-rec-top">
-                    <div className="clippy-rec-left">
+                <div className="clippy-siri-dock">
+                  <div className="clippy-siri-header">
+                    <span className="clippy-siri-label">
                       <span className="clippy-rec-dot" />
-                      <span className="clippy-rec-status">Đang lắng nghe</span>
-                      <span className="clippy-rec-timer">{formatRecDuration(voiceTutor.recordingSeconds)}</span>
-                    </div>
-                    <div className="clippy-rec-waves" aria-hidden="true">
-                      {voiceTutor.waveLevels.map((lvl, idx) => (
-                        <span
-                          key={idx}
-                          className="clippy-rec-bar"
-                          style={{ height: `${Math.round(lvl * 24)}px` }}
-                        />
-                      ))}
-                    </div>
+                      Đang lắng nghe · {formatRecDuration(voiceTutor.recordingSeconds)}
+                    </span>
+                    <button
+                      type="button"
+                      className="clippy-siri-close"
+                      onClick={voiceTutor.cancelRecording}
+                      title="Hủy"
+                    >
+                      <i className="fa-solid fa-xmark" />
+                    </button>
                   </div>
 
-                  {voiceTutor.liveCaption && (
-                    <div className="clippy-rec-caption">{voiceTutor.liveCaption}</div>
-                  )}
-
-                  <div className="clippy-rec-actions">
+                  <div className="clippy-siri-stage">
                     <button
                       type="button"
-                      className="clippy-rec-cancel"
-                      onClick={voiceTutor.cancelRecording}
-                    >
-                      <i className="fa-solid fa-xmark" /> Hủy
-                    </button>
-                    <button
-                      type="button"
-                      className="clippy-rec-done"
+                      className="clippy-siri-orb is-listening"
+                      style={{ transform: `scale(${(0.96 + voiceTutor.orbIntensity * 0.24).toFixed(2)})` }}
                       onClick={voiceTutor.finishRecording}
+                      title="Nhấn để gửi ngay (hoặc ngừng nói 1.4 giây để tự gửi)"
                     >
-                      <i className="fa-solid fa-check" /> Hoàn tất
+                      <span className="clippy-siri-orb-core" />
+                      <i className="fa-solid fa-microphone" />
                     </button>
+                    <div className="clippy-siri-caption">
+                      {voiceTutor.liveCaption || 'Hãy nói câu hỏi của bạn... (ngừng nói sẽ tự gửi)'}
+                    </div>
                   </div>
                 </div>
               ) : voiceTutor.isProcessing ? (
                 <div className="clippy-rec-processing">
-                  <i className="fa-solid fa-spinner fa-spin" />
-                  <span>Đang chuyển giọng nói tiếng Việt thành văn bản...</span>
+                  <span className="clippy-siri-orb is-mini is-thinking">
+                    <span className="clippy-siri-orb-core" />
+                  </span>
+                  <span>Clippy đang xử lý câu hỏi của bạn...</span>
                 </div>
               ) : (
                 <>
@@ -1786,7 +2086,28 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                       if (voiceTutor.errorMsg) voiceTutor.clearError();
                     }}
                     onKeyDown={onKeyDown}
-                    placeholder="Nhập câu hỏi hoặc nhấn Micro để nói..."
+                    onPaste={async (e) => {
+                      const items = e.clipboardData?.items;
+                      if (!items) return;
+                      for (let i = 0; i < items.length; i += 1) {
+                        const item = items[i];
+                        if (item.type && item.type.startsWith('image/')) {
+                          e.preventDefault();
+                          const blob = item.getAsFile();
+                          if (blob) {
+                            try {
+                              const imgObj = await readImageFileToAttachment(blob);
+                              setAttachedImage(imgObj);
+                              setAttachedFile(null);
+                            } catch {
+                              setVoiceError('Không thể dán ảnh từ clipboard.');
+                            }
+                          }
+                          break;
+                        }
+                      }
+                    }}
+                    placeholder="Nhập câu hỏi, dán ảnh lỗi (Ctrl+V) hoặc nhấn Micro để nói..."
                   />
                   <div className="clippy-input-bar">
                     <div className="clippy-input-icons">
@@ -1832,7 +2153,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
                         <i className="fa-solid fa-microphone" />
                       </button>
 
-                      <button type="submit" className="clippy-send-btn" disabled={loading || !input.trim()} title="Gửi (Enter)">
+                      <button type="submit" className="clippy-send-btn" disabled={loading || (!input.trim() && !attachedImage)} title="Gửi (Enter)">
                         <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} />
                       </button>
                     </div>

@@ -208,8 +208,8 @@ export function MistakeDetailPanel({
       <View style={styles.headerRow}>
         <View style={{ flex: 1, gap: 6 }}>
           <View style={styles.badgeRow}>
-            <View style={[styles.pill, { backgroundColor: '#FFF7ED', borderColor: '#FDBA74' }]}>
-              <Text style={[styles.pillText, { color: '#C2410C' }]}>{subjectLabel}</Text>
+            <View style={[styles.pill, { backgroundColor: '#F0F7FF', borderColor: '#7CC4FA' }]}>
+              <Text style={[styles.pillText, { color: '#165996' }]}>{subjectLabel}</Text>
             </View>
             <View style={[styles.pill, { backgroundColor: statusMeta.bg, borderColor: statusMeta.border }]}>
               <Text style={[styles.pillText, { color: statusMeta.color }]}>{statusMeta.label}</Text>
@@ -233,7 +233,7 @@ export function MistakeDetailPanel({
       {/* Metrics row */}
       <View style={[styles.metaStrip, { backgroundColor: theme.surfaceSoft, borderColor: theme.border }]}>
         <View style={styles.metaItem}>
-          <FontAwesome6 name="rotate-left" size={13} color="#EA580C" solid />
+          <FontAwesome6 name="rotate-left" size={13} color="#1D6FB8" solid />
           <Text style={[styles.metaLabel, { color: theme.textSecondary }]}>
             Sai <Text style={{ fontWeight: '800', color: theme.text }}>{m.occurrenceCount ?? 1}</Text> lần
           </Text>
@@ -342,8 +342,8 @@ export function MistakeDetailPanel({
         )}
 
         {qd?.officialExplanation ? (
-          <View style={[styles.officialExpBox, { borderColor: '#FDBA74', backgroundColor: '#FFF7ED' }]}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#9A3412' }}>Giải thích từ ngân hàng câu hỏi:</Text>
+          <View style={[styles.officialExpBox, { borderColor: '#7CC4FA', backgroundColor: '#F0F7FF' }]}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: '#134878' }}>Giải thích từ ngân hàng câu hỏi:</Text>
             <Text style={{ fontSize: 13, color: '#431407', marginTop: 4, lineHeight: 19 }}>
               {stripHtmlText(qd.officialExplanation)}
             </Text>
@@ -365,11 +365,11 @@ export function MistakeDetailPanel({
         </Pressable>
 
         <Pressable
-          style={[styles.secondaryBtn, { borderColor: Palette.primary, backgroundColor: '#FFF7ED' }]}
+          style={[styles.secondaryBtn, { borderColor: Palette.primary, backgroundColor: '#F0F7FF' }]}
           onPress={() => setChatOpen((v) => !v)}
         >
-          <FontAwesome6 name="comments" size={14} color="#EA580C" solid />
-          <Text style={[styles.secondaryBtnText, { color: '#C2410C' }]}>Hỏi AI</Text>
+          <FontAwesome6 name="comments" size={14} color="#1D6FB8" solid />
+          <Text style={[styles.secondaryBtnText, { color: '#165996' }]}>Hỏi AI</Text>
         </Pressable>
 
         {!webOnlyOffice ? (
@@ -406,11 +406,11 @@ export function MistakeDetailPanel({
 
       {/* AI + RAG Explanation Card */}
       {aiExp ? (
-        <View style={[styles.aiCard, { borderColor: '#FDBA74', backgroundColor: '#FFF7ED' }]}>
+        <View style={[styles.aiCard, { borderColor: '#7CC4FA', backgroundColor: '#F0F7FF' }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <FontAwesome6 name="wand-magic-sparkles" size={14} color="#EA580C" solid />
-              <Text style={{ fontWeight: '800', fontSize: 14.5, color: '#9A3412' }}>
+              <FontAwesome6 name="wand-magic-sparkles" size={14} color="#1D6FB8" solid />
+              <Text style={{ fontWeight: '800', fontSize: 14.5, color: '#134878' }}>
                 Phân tích từ Trợ lý AI &amp; RAG
               </Text>
             </View>
@@ -479,11 +479,11 @@ export function MistakeDetailPanel({
                     }
                   }}
                 >
-                  <FontAwesome6 name="book-open-reader" size={13} color="#EA580C" solid />
+                  <FontAwesome6 name="book-open-reader" size={13} color="#1D6FB8" solid />
                   <Text style={styles.lessonLinkText} numberOfLines={2}>
                     {lesson.title || `Bài giảng #${lesson.lessonId}`}
                   </Text>
-                  <FontAwesome6 name="chevron-right" size={12} color="#9A3412" solid />
+                  <FontAwesome6 name="chevron-right" size={12} color="#134878" solid />
                 </Pressable>
               ))}
             </View>
@@ -493,8 +493,8 @@ export function MistakeDetailPanel({
 
       {/* Follow-up Chat AI Panel */}
       {chatOpen ? (
-        <View style={[styles.sectionCard, { backgroundColor: theme.surface, borderColor: '#FDBA74' }]}>
-          <Text style={[styles.sectionHeading, { color: '#C2410C' }]}>HỎI TIẾP TRỢ LÝ AI</Text>
+        <View style={[styles.sectionCard, { backgroundColor: theme.surface, borderColor: '#7CC4FA' }]}>
+          <Text style={[styles.sectionHeading, { color: '#165996' }]}>HỎI TIẾP TRỢ LÝ AI</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
             {[
               'Tại sao đáp án của mình sai?',
@@ -513,7 +513,7 @@ export function MistakeDetailPanel({
               style={[
                 styles.chatMsg,
                 msg.role === 'user'
-                  ? { alignSelf: 'flex-end', backgroundColor: '#EA580C' }
+                  ? { alignSelf: 'flex-end', backgroundColor: '#1D6FB8' }
                   : { alignSelf: 'flex-start', backgroundColor: theme.surfaceSoft, borderWidth: 1, borderColor: theme.border },
               ]}
             >
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
     paddingHorizontal: 20,
   },
-  mutedText: { fontSize: 14, lineHeight: 20 },
+  mutedText: { fontFamily: 'Lexend', fontSize: 14, lineHeight: 20 },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -605,8 +605,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     borderWidth: 1,
   },
-  pillText: { fontSize: 11.5, fontWeight: '700' },
-  title: { fontSize: 18, fontWeight: '800', lineHeight: 25 },
+  pillText: { fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '700' },
+  title: { fontFamily: 'Lexend', fontSize: 18, fontWeight: '800', lineHeight: 25 },
   iconCloseBtn: {
     width: 34,
     height: 34,
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  metaLabel: { fontSize: 12.5 },
+  metaLabel: { fontFamily: 'Lexend', fontSize: 12.5 },
   webNotice: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -637,24 +637,24 @@ const styles = StyleSheet.create({
     borderColor: '#FCD34D',
     marginBottom: 12,
   },
-  webNoticeText: { flex: 1, fontSize: 12.5, lineHeight: 18, color: '#78350F', fontWeight: '600' },
+  webNoticeText: { flex: 1, fontFamily: 'Lexend', fontSize: 12.5, lineHeight: 18, color: '#78350F', fontWeight: '600' },
   sectionCard: {
     borderRadius: 14,
     borderWidth: 1,
     padding: 16,
     marginBottom: 12,
   },
-  sectionHeading: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
-  questionText: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
+  sectionHeading: { fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
+  questionText: { fontFamily: 'Lexend', fontSize: 15, lineHeight: 22, fontWeight: '600' },
   optionBox: {
     borderRadius: 12,
     borderWidth: 1,
     padding: 12,
     gap: 4,
   },
-  optionLetter: { fontSize: 14, fontWeight: '800', minWidth: 20 },
-  optionContent: { flex: 1, fontSize: 14, lineHeight: 20 },
-  optionTag: { fontSize: 11.5, fontWeight: '700', marginLeft: 28 },
+  optionLetter: { fontFamily: 'Lexend', fontSize: 14, fontWeight: '800', minWidth: 20 },
+  optionContent: { flex: 1, fontFamily: 'Lexend', fontSize: 14, lineHeight: 20 },
+  optionTag: { fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '700', marginLeft: 28 },
   answerSummaryBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
   },
-  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13.5 },
+  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontFamily: 'Lexend', fontSize: 13.5 },
   secondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  secondaryBtnText: { fontWeight: '700', fontSize: 13 },
+  secondaryBtnText: { fontWeight: '700', fontFamily: 'Lexend', fontSize: 13 },
   aiErrorBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -719,15 +719,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   ragBadge: {
-    backgroundColor: '#EA580C',
+    backgroundColor: '#1D6FB8',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
   },
-  ragBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  ragBadgeText: { color: '#FFFFFF', fontFamily: 'Lexend', fontSize: 11, fontWeight: '700' },
   aiSubBlock: { marginTop: 10 },
-  aiSubTitle: { fontSize: 12.5, fontWeight: '800', color: '#9A3412', marginBottom: 3 },
-  aiBody: { fontSize: 13.5, lineHeight: 20, color: '#1E293B' },
+  aiSubTitle: { fontFamily: 'Lexend', fontSize: 12.5, fontWeight: '800', color: '#134878', marginBottom: 3 },
+  aiBody: { fontFamily: 'Lexend', fontSize: 13.5, lineHeight: 20, color: '#1E293B' },
   lessonLinkRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -736,18 +736,18 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#FED7AA',
+    borderColor: '#BAE0FD',
   },
-  lessonLinkText: { flex: 1, fontSize: 13, fontWeight: '700', color: '#7C2D12' },
+  lessonLinkText: { flex: 1, fontFamily: 'Lexend', fontSize: 13, fontWeight: '700', color: '#0F385E' },
   promptChip: {
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FDBA74',
+    backgroundColor: '#F0F7FF',
+    borderColor: '#7CC4FA',
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
   },
-  promptChipText: { fontSize: 12, fontWeight: '600', color: '#C2410C' },
+  promptChipText: { fontFamily: 'Lexend', fontSize: 12, fontWeight: '600', color: '#165996' },
   chatMsg: {
     maxWidth: '88%',
     paddingHorizontal: 12,
@@ -762,6 +762,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 12,
+    fontFamily: 'Lexend',
     fontSize: 13.5,
   },
   chatSendBtn: {

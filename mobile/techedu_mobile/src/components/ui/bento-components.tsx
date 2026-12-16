@@ -168,7 +168,7 @@ function getBentoCardTheme(course: CourseSummary, colorIndex: number) {
   }
   if (key.includes('powerpoint') || key.includes('ppt')) {
     return {
-      bg: '#F97316',
+      bg: '#2B84D8',
       pillBg: 'rgba(255, 255, 255, 0.2)',
       pillText: '#FFFFFF',
       titleColor: '#FFFFFF',
@@ -176,7 +176,7 @@ function getBentoCardTheme(course: CourseSummary, colorIndex: number) {
       trackBg: 'rgba(255, 255, 255, 0.24)',
       fillBg: '#FFFFFF',
       ctaBg: '#FFFFFF',
-      ctaText: '#C2410C',
+      ctaText: '#165996',
     };
   }
   if (key.includes('word')) {
@@ -295,16 +295,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   wordmark: {
+    fontFamily: 'Lexend',
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: -0.5,
   },
   greetingTitle: {
+    fontFamily: 'Lexend',
     fontSize: 20,
     fontWeight: '800',
     letterSpacing: -0.4,
   },
   greetingDate: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '500',
     marginTop: 2,
@@ -322,6 +325,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 14,
   },
   searchCircleBtn: {
@@ -368,15 +372,18 @@ const styles = StyleSheet.create({
   },
   userAvatarText: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 16,
     fontWeight: '800',
   },
   userName: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '700',
     maxWidth: 145,
   },
   userHandle: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     maxWidth: 145,
   },
@@ -401,10 +408,12 @@ const styles = StyleSheet.create({
     maxWidth: '78%',
   },
   catPillText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '700',
   },
   cardTitle: {
+    fontFamily: 'Lexend',
     fontSize: 19,
     fontWeight: '700',
     lineHeight: 26,
@@ -418,6 +427,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   progressText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
   },
   progressTrack: {
@@ -445,6 +455,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   learnerPillText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -454,6 +465,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   limeCtaText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '800',
   },

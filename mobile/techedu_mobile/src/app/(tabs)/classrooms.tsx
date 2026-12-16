@@ -452,11 +452,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pageTitle: {
+    fontFamily: 'Lexend',
     fontSize: 24,
     fontWeight: '800',
     letterSpacing: -0.3,
   },
   pageSub: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     lineHeight: 20,
   },
@@ -469,10 +471,12 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   upcomingEmptyTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '700',
   },
   upcomingEmptySub: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     marginTop: 2,
   },
@@ -489,6 +493,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   upcomingPlatform: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '700',
   },
@@ -505,11 +510,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   upcomingTitle: {
+    fontFamily: 'Lexend',
     fontSize: 16.5,
     fontWeight: '800',
     lineHeight: 22,
   },
   upcomingMeta: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 18,
   },
@@ -529,6 +536,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -554,6 +562,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
+    fontFamily: 'Lexend',
     fontSize: 15.5,
     fontWeight: '800',
     lineHeight: 21,
@@ -568,6 +577,7 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   cardMetaText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     flex: 1,
   },

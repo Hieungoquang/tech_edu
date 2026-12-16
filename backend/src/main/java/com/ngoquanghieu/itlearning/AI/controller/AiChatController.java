@@ -7,6 +7,8 @@ import com.ngoquanghieu.itlearning.document.repository.DocumentRepository;
 import com.ngoquanghieu.itlearning.course.repository.EnrollmentRepository;
 import com.ngoquanghieu.itlearning.course.repository.LessonRepository;
 import com.ngoquanghieu.itlearning.exam.repository.MockExamRepository;
+import com.ngoquanghieu.itlearning.gamification.entity.UserXpLog;
+import com.ngoquanghieu.itlearning.gamification.repository.UserXpLogRepository;
 import com.ngoquanghieu.itlearning.security.AuthenticatedUser;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +42,7 @@ public class AiChatController {
     private final DocumentRepository documentRepository;
     private final MockExamRepository mockExamRepository;
     private final CourseRepository courseRepository;
+    private final UserXpLogRepository userXpLogRepository;
 
     private AuthenticatedUser getPrincipal() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -243,8 +246,74 @@ public class AiChatController {
             }
         }
 
+        request.setUserId(userId);
         AiChatResponse response = pythonRagClient.askWithRag(request);
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Danh sách giọng đọc tiếng Việt & khả năng STT/TTS của AI Voice Tutor (dùng chung Web & Mobile).
+     */
+    @GetMapping("/voice/voices")
+    public ResponseEntity<Map<String, Object>> getVoiceCapabilities() {
+        return ResponseEntity.ok(pythonRagClient.getVoiceCapabilities());
+    }
+
+    /**
+     * Speech-to-Text tiếng Việt (nhận audio base64, xử lý trong bộ nhớ, không lưu file).
+     */
+    @PostMapping("/voice/stt")
+    public ResponseEntity<Map<String, Object>> voiceStt(@RequestBody Map<String, Object> payload, HttpSession session) {
+        Long userId = resolveUserId(session);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "error", "Vui lòng đăng nhập để sử dụng trợ lý giọng nói."
+            ));
+        }
+        return ResponseEntity.ok(pythonRagClient.transcribeVoice(payload));
+    }
+
+    /**
+     * Text-to-Speech tiếng Việt (chuyển văn bản trả lời thành MP3 base64).
+     */
+    @PostMapping("/voice/tts")
+    public ResponseEntity<Map<String, Object>> voiceTts(@RequestBody Map<String, Object> payload, HttpSession session) {
+        Long userId = resolveUserId(session);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "error", "Vui lòng đăng nhập để sử dụng giọng đọc AI."
+            ));
+        }
+        return ResponseEntity.ok(pythonRagClient.synthesizeVoice(payload));
+    }
+
+    /**
+     * Hội thoại AI Voice Tutor trọn gói: STT (nếu gửi audio) -> LLM + RAG -> TTS.
+     * Hỗ trợ đồng thời Web Session và Mobile Bearer Token.
+     */
+    @PostMapping("/voice/ask")
+    public ResponseEntity<Map<String, Object>> voiceAsk(@RequestBody Map<String, Object> payload, HttpSession session) {
+        Long userId = resolveUserId(session);
+        String role = resolveUserRole(session);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "error", "Vui lòng đăng nhập để sử dụng AI Voice Tutor."
+            ));
+        }
+
+        Map<String, Object> safePayload = new LinkedHashMap<>(payload != null ? payload : Map.of());
+        safePayload.put("userId", userId);
+        if ("STUDENT".equalsIgnoreCase(role) && safePayload.get("courseId") instanceof Number num) {
+            Long courseId = num.longValue();
+            if (!enrollmentRepository.existsByUserIdAndCourseId(userId, courseId)) {
+                safePayload.put("courseId", null);
+                safePayload.put("lessonId", null);
+            }
+        }
+        return ResponseEntity.ok(pythonRagClient.askVoiceWithRag(safePayload));
     }
 
     /**
@@ -272,6 +341,10 @@ public class AiChatController {
      */
     @PostMapping("/proactive-tip")
     public ResponseEntity<ProactiveTipResponse> getProactiveTip(@RequestBody ProactiveTipRequest request, HttpSession session) {
+        Long userId = resolveUserId(session);
+        if (userId != null) {
+            request.setUserId(userId);
+        }
         AuthenticatedUser au = getPrincipal();
         String studentName = (au != null && au.fullName() != null)
                 ? au.fullName()
@@ -283,6 +356,41 @@ public class AiChatController {
                 request.getPageType(), request.getLessonId(), request.getContextTitle(), request.getStudentName());
         ProactiveTipResponse response = pythonRagClient.generateProactiveTip(request);
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Cộng XP thật (+15 XP) khi học viên hoàn thành bài kiểm tra nhanh Socratic Voice Quiz của Clippy AI.
+     */
+    @PostMapping("/mini-quiz-reward")
+    public ResponseEntity<Map<String, Object>> rewardMiniQuiz(@RequestBody Map<String, Object> payload, HttpSession session) {
+        Long userId = resolveUserId(session);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "success", false,
+                    "error", "Vui lòng đăng nhập để nhận thưởng XP."
+            ));
+        }
+        int correct = payload != null && payload.get("correct") instanceof Number n ? n.intValue() : 0;
+        int total = payload != null && payload.get("total") instanceof Number n ? n.intValue() : 0;
+        String title = payload != null && payload.get("title") != null ? String.valueOf(payload.get("title")) : "Kiểm tra nhanh Clippy AI";
+
+        if (total <= 0 || correct * 2 < total) {
+            return ResponseEntity.ok(Map.of("success", true, "xpAwarded", 0, "message", "Cần trả lời đúng ít nhất 50% để nhận XP."));
+        }
+
+        int xp = correct == total ? 20 : 15;
+        UserXpLog xpLog = new UserXpLog();
+        xpLog.setUserId(userId);
+        xpLog.setXpAmount(xp);
+        xpLog.setActionType("AI_QUIZ_PASS");
+        xpLog.setActionDescription("Hoàn thành " + title + " (" + correct + "/" + total + " câu đúng)");
+        userXpLogRepository.save(xpLog);
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "xpAwarded", xp,
+                "message", "Chúc mừng! Bạn vừa nhận được +" + xp + " XP."
+        ));
     }
 
     /**

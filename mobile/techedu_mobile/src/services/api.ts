@@ -396,7 +396,12 @@ export const mobileApi = {
   // AI Tutor
   askAi: (
     question: string,
-    context?: { courseId?: number; lessonId?: number; contextMode?: 'ALL' | 'COURSE' | 'LESSON' }
+    context?: {
+      courseId?: number;
+      lessonId?: number;
+      contextMode?: 'ALL' | 'COURSE' | 'LESSON';
+      history?: { role: string; text: string }[];
+    }
   ) =>
     request<AiChatResponse>('/api/ai/ask', {
       method: 'POST',
@@ -405,8 +410,69 @@ export const mobileApi = {
         courseId: context?.courseId ?? null,
         lessonId: context?.lessonId ?? null,
         contextMode: context?.contextMode ?? (context?.lessonId ? 'LESSON' : context?.courseId ? 'COURSE' : 'ALL'),
+        history: context?.history ?? undefined,
       },
       timeoutMs: 60000,
+    }),
+
+  getVoiceCapabilities: () =>
+    request<{
+      success?: boolean;
+      sttAvailable?: boolean;
+      ttsAvailable?: boolean;
+      defaultVoice?: string;
+      voices?: { id: string; label: string; gender: string }[];
+    }>('/api/ai/voice/voices', { method: 'GET', timeoutMs: 12000 }),
+
+  askAiVoice: (payload: {
+    audioBase64?: string | null;
+    mimeType?: string;
+    question?: string | null;
+    courseId?: number | null;
+    lessonId?: number | null;
+    history?: { role: string; text: string }[];
+    voice?: string;
+    rate?: number;
+    includeAudio?: boolean;
+  }) =>
+    request<{
+      success?: boolean;
+      transcript?: string;
+      answer?: string;
+      sources?: { title?: string; sourceTitle?: string; pageNumber?: number; snippet?: string }[];
+      audioBase64?: string | null;
+      mimeType?: string;
+      voice?: string;
+      rate?: number;
+      ttsFallback?: boolean;
+      error?: string;
+    }>('/api/ai/voice/ask', {
+      method: 'POST',
+      body: payload,
+      timeoutMs: 75000,
+    }),
+
+  synthesizeAiVoice: (payload: { text: string; voice?: string; rate?: number }) =>
+    request<{
+      success?: boolean;
+      audioBase64?: string;
+      mimeType?: string;
+      error?: string;
+    }>('/api/ai/voice/tts', {
+      method: 'POST',
+      body: payload,
+      timeoutMs: 35000,
+    }),
+
+  transcribeAiVoice: (payload: { audioBase64: string; mimeType?: string; language?: string }) =>
+    request<{
+      success?: boolean;
+      transcript?: string;
+      error?: string;
+    }>('/api/ai/voice/stt', {
+      method: 'POST',
+      body: payload,
+      timeoutMs: 40000,
     }),
 
   // Lesson Notes (Ghi chú cá nhân)

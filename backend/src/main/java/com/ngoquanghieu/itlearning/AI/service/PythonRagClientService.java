@@ -82,6 +82,16 @@ public class PythonRagClientService {
             body.put("question", request.getQuestion());
             body.put("courseId", request.getCourseId());
             body.put("lessonId", request.getLessonId());
+            if (request.getUserId() != null) {
+                body.put("userId", request.getUserId());
+            }
+            if (request.getImageBase64() != null && !request.getImageBase64().isBlank()) {
+                body.put("imageBase64", request.getImageBase64());
+                body.put("imageMimeType", request.getImageMimeType() != null ? request.getImageMimeType() : "image/png");
+            }
+            if (request.getHistory() != null && !request.getHistory().isEmpty()) {
+                body.put("history", request.getHistory());
+            }
 
             String json = postJson("/api/rag/ask", body, 50);
             if (json != null) {
@@ -253,18 +263,34 @@ public class PythonRagClientService {
             body.put("title", request.getContextTitle());
             body.put("courseId", request.getCourseId());
             body.put("lessonId", request.getLessonId());
+            if (request.getUserId() != null) {
+                body.put("userId", request.getUserId());
+            }
+            if (request.getTriggerReason() != null && !request.getTriggerReason().isBlank()) {
+                body.put("triggerReason", request.getTriggerReason());
+            }
 
             String json = postJson("/api/rag/proactive-tip", body, 20);
             if (json != null) {
                 JsonNode root = objectMapper.readTree(json);
                 String tip = root.path("tip").asText("Mình luôn sẵn sàng hỗ trợ bạn học tập!");
-                String suggested = root.path("suggestedPrompt").asText("Tóm tắt kiến thức trọng tâm giúp mình!");
+                List<String> prompts = new ArrayList<>();
+                JsonNode qa = root.path("quickActions");
+                if (qa.isArray() && qa.size() > 0) {
+                    for (JsonNode item : qa) {
+                        String p = item.path("prompt").asText("");
+                        if (!p.isBlank()) prompts.add(p);
+                    }
+                }
+                if (prompts.isEmpty()) {
+                    prompts.add(root.path("suggestedPrompt").asText("Tóm tắt kiến thức trọng tâm giúp mình!"));
+                }
                 return ProactiveTipResponse.builder()
                         .success(true)
                         .tip(tip)
                         .speechBubble(tip)
                         .emotion("idle")
-                        .quickPrompts(List.of(suggested))
+                        .quickPrompts(prompts)
                         .build();
             }
         } catch (Exception e) {
@@ -492,6 +518,64 @@ public class PythonRagClientService {
         baos.write(fileBytes);
         baos.write(("\r\n--" + boundary + "--\r\n").getBytes(utf8));
         return baos.toByteArray();
+    }
+
+    public Map<String, Object> getVoiceCapabilities() {
+        try {
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint("/api/rag/voice/voices")))
+                    .timeout(Duration.ofSeconds(8))
+                    .GET()
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(java.nio.charset.StandardCharsets.UTF_8));
+            if (resp.statusCode() == 200) {
+                return objectMapper.readValue(resp.body(), new TypeReference<Map<String, Object>>() {});
+            }
+        } catch (Exception e) {
+            log.debug("getVoiceCapabilities unreachable: {}", e.getMessage());
+        }
+        Map<String, Object> fallback = new LinkedHashMap<>();
+        fallback.put("success", false);
+        fallback.put("sttAvailable", false);
+        fallback.put("ttsAvailable", false);
+        fallback.put("voices", List.of());
+        return fallback;
+    }
+
+    public Map<String, Object> transcribeVoice(Map<String, Object> payload) {
+        try {
+            String json = postJson("/api/rag/voice/stt", payload, 40);
+            if (json != null) {
+                return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            }
+        } catch (Exception e) {
+            log.warn("transcribeVoice failed: {}", e.getMessage());
+        }
+        return Map.of("success", false, "transcript", "", "error", "Không thể kết nối dịch vụ nhận diện giọng nói.");
+    }
+
+    public Map<String, Object> synthesizeVoice(Map<String, Object> payload) {
+        try {
+            String json = postJson("/api/rag/voice/tts", payload, 35);
+            if (json != null) {
+                return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            }
+        } catch (Exception e) {
+            log.warn("synthesizeVoice failed: {}", e.getMessage());
+        }
+        return Map.of("success", false, "fallbackToClientTts", true, "error", "Không thể tổng hợp giọng nói từ máy chủ.");
+    }
+
+    public Map<String, Object> askVoiceWithRag(Map<String, Object> payload) {
+        try {
+            String json = postJson("/api/rag/voice/ask", payload, 75);
+            if (json != null) {
+                return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            }
+        } catch (Exception e) {
+            log.warn("askVoiceWithRag failed: {}", e.getMessage());
+        }
+        return Map.of("success", false, "error", "Dịch vụ AI Voice Tutor tạm thời không phản hồi.");
     }
 
     private String postJson(String path, Object payload, int timeoutSec) throws Exception {

@@ -187,8 +187,8 @@ export default function AchievementsScreen() {
         style={({ pressed }) => [
           styles.badgeCard,
           {
-            backgroundColor: earned ? '#FFF7ED' : theme.surface,
-            borderColor: earned ? '#FDBA74' : theme.border,
+            backgroundColor: earned ? '#F0F7FF' : theme.surface,
+            borderColor: earned ? '#7CC4FA' : theme.border,
             opacity: pressed ? 0.92 : 1,
           },
         ]}
@@ -274,8 +274,8 @@ export default function AchievementsScreen() {
             </Text>
           </View>
           <View style={styles.levelBadgeBox}>
-            <FontAwesome6 name="bolt" size={14} color="#EA580C" solid />
-            <Text style={{ fontSize: 14, fontWeight: '900', color: '#9A3412' }}>
+            <FontAwesome6 name="bolt" size={14} color="#1D6FB8" solid />
+            <Text style={{ fontSize: 14, fontWeight: '900', color: '#134878' }}>
               Cấp {level} · {totalXp} XP
             </Text>
           </View>
@@ -284,10 +284,10 @@ export default function AchievementsScreen() {
         {/* XP Progress */}
         <View style={styles.xpBox}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-            <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#9A3412' }}>
+            <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#134878' }}>
               Tiến độ lên Cấp {level + 1}
             </Text>
-            <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#EA580C' }}>
+            <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#1D6FB8' }}>
               {levelProgress}/200 XP
             </Text>
           </View>
@@ -316,8 +316,8 @@ export default function AchievementsScreen() {
 
           <View style={[styles.statCard, { backgroundColor: theme.surfaceSoft, borderColor: theme.border, minWidth: isCompact ? '47%' : 150 }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <FontAwesome6 name="fire" size={16} color="#EA580C" solid />
-              <Text style={[styles.statVal, { color: '#EA580C' }]}>{currentStreak} ngày</Text>
+              <FontAwesome6 name="fire" size={16} color="#1D6FB8" solid />
+              <Text style={[styles.statVal, { color: '#1D6FB8' }]}>{currentStreak} ngày</Text>
             </View>
             <Text style={[styles.statLbl, { color: theme.text }]}>Chuỗi ngày học</Text>
             <Text style={[styles.statSub, { color: theme.textSecondary }]}>
@@ -403,7 +403,7 @@ export default function AchievementsScreen() {
                   style={[
                     styles.filterChip,
                     {
-                      backgroundColor: categoryFilter === 'ALL' ? '#FFF7ED' : theme.surface,
+                      backgroundColor: categoryFilter === 'ALL' ? '#F0F7FF' : theme.surface,
                       borderColor: categoryFilter === 'ALL' ? Palette.primary : theme.border,
                     },
                   ]}
@@ -412,7 +412,7 @@ export default function AchievementsScreen() {
                     style={{
                       fontSize: 12.5,
                       fontWeight: '700',
-                      color: categoryFilter === 'ALL' ? '#C2410C' : theme.textSecondary,
+                      color: categoryFilter === 'ALL' ? '#165996' : theme.textSecondary,
                     }}
                   >
                     Tất cả danh mục
@@ -427,7 +427,7 @@ export default function AchievementsScreen() {
                       style={[
                         styles.filterChip,
                         {
-                          backgroundColor: active ? '#FFF7ED' : theme.surface,
+                          backgroundColor: active ? '#F0F7FF' : theme.surface,
                           borderColor: active ? Palette.primary : theme.border,
                         },
                       ]}
@@ -436,7 +436,7 @@ export default function AchievementsScreen() {
                         style={{
                           fontSize: 12.5,
                           fontWeight: '700',
-                          color: active ? '#C2410C' : theme.textSecondary,
+                          color: active ? '#165996' : theme.textSecondary,
                         }}
                       >
                         {cat}
@@ -486,7 +486,7 @@ export default function AchievementsScreen() {
                   style={[
                     styles.filterChip,
                     {
-                      backgroundColor: actionFilter === 'ALL' ? '#FFF7ED' : theme.surface,
+                      backgroundColor: actionFilter === 'ALL' ? '#F0F7FF' : theme.surface,
                       borderColor: actionFilter === 'ALL' ? Palette.primary : theme.border,
                     },
                   ]}
@@ -495,7 +495,7 @@ export default function AchievementsScreen() {
                     style={{
                       fontSize: 12.5,
                       fontWeight: '700',
-                      color: actionFilter === 'ALL' ? '#C2410C' : theme.textSecondary,
+                      color: actionFilter === 'ALL' ? '#165996' : theme.textSecondary,
                     }}
                   >
                     Tất cả hoạt động
@@ -510,7 +510,7 @@ export default function AchievementsScreen() {
                       style={[
                         styles.filterChip,
                         {
-                          backgroundColor: active ? '#FFF7ED' : theme.surface,
+                          backgroundColor: active ? '#F0F7FF' : theme.surface,
                           borderColor: active ? Palette.primary : theme.border,
                         },
                       ]}
@@ -519,7 +519,7 @@ export default function AchievementsScreen() {
                         style={{
                           fontSize: 12.5,
                           fontWeight: '700',
-                          color: active ? '#C2410C' : theme.textSecondary,
+                          color: active ? '#165996' : theme.textSecondary,
                         }}
                       >
                         {at.label}
@@ -599,7 +599,7 @@ export default function AchievementsScreen() {
               return (
                 <View style={styles.timelineRow}>
                   <View style={styles.timelineRail}>
-                    <View style={[styles.timelineDot, { backgroundColor: '#FFF7ED', borderColor: meta.color }]}>
+                    <View style={[styles.timelineDot, { backgroundColor: '#F0F7FF', borderColor: meta.color }]}>
                       <FontAwesome6 name={meta.icon} size={13} color={meta.color} solid />
                     </View>
                     {!isLast ? <View style={[styles.timelineLine, { backgroundColor: theme.border }]} /> : null}
@@ -652,13 +652,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  pageTitle: { fontSize: 22, fontWeight: '900' },
+  pageTitle: { fontFamily: 'Lexend', fontSize: 22, fontWeight: '900' },
   levelBadgeBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FDBA74',
+    backgroundColor: '#F0F7FF',
+    borderColor: '#7CC4FA',
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -666,8 +666,8 @@ const styles = StyleSheet.create({
   },
   xpBox: {
     marginTop: 14,
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FED7AA',
+    backgroundColor: '#F0F7FF',
+    borderColor: '#BAE0FD',
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   xpTrack: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: '#FFEDD5',
+    backgroundColor: '#E0EFFE',
     overflow: 'hidden',
   },
   xpFill: {
@@ -695,9 +695,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 12,
   },
-  statVal: { fontSize: 19, fontWeight: '900' },
-  statLbl: { fontSize: 12.5, fontWeight: '700', marginTop: 4 },
-  statSub: { fontSize: 11.5, marginTop: 2 },
+  statVal: { fontFamily: 'Lexend', fontSize: 19, fontWeight: '900' },
+  statLbl: { fontFamily: 'Lexend', fontSize: 12.5, fontWeight: '700', marginTop: 4 },
+  statSub: { fontFamily: 'Lexend', fontSize: 11.5, marginTop: 2 },
   segmentBar: {
     flexDirection: 'row',
     padding: 4,
@@ -744,8 +744,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     borderWidth: 1,
   },
-  badgeName: { fontSize: 14.5, fontWeight: '800', lineHeight: 20 },
-  badgeDesc: { fontSize: 12.5, lineHeight: 17, marginTop: 4 },
+  badgeName: { fontFamily: 'Lexend', fontSize: 14.5, fontWeight: '800', lineHeight: 20 },
+  badgeDesc: { fontFamily: 'Lexend', fontSize: 12.5, lineHeight: 17, marginTop: 4 },
   miniTrack: { height: 6, borderRadius: 999, overflow: 'hidden' },
   miniFill: { height: '100%', borderRadius: 999 },
   timelineRow: {

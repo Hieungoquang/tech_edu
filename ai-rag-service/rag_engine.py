@@ -11,6 +11,8 @@ import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
+import agent_features
+import context_provider
 import db
 import exercise_engine
 
@@ -391,6 +393,9 @@ def ask_with_rag(
     course_id: Optional[int] = None,
     lesson_id: Optional[int] = None,
     history: Optional[List[Dict[str, str]]] = None,
+    user_id: Optional[int] = None,
+    image_base64: Optional[str] = None,
+    image_mime_type: Optional[str] = None,
 ) -> Dict[str, Any]:
     skip_rag = is_general_guidance_question(question) and lesson_id is None and course_id is None
     context_blocks = []
@@ -404,6 +409,52 @@ def ask_with_rag(
             current_lesson = db.fetch_lesson(lesson_id)
         except Exception:
             current_lesson = None
+
+    resolved_course_id = course_id
+    if resolved_course_id is None and current_lesson is not None:
+        resolved_course_id = current_lesson.get("course_id")
+
+    lesson_title_str = (current_lesson.get("title") if current_lesson else None)
+    lesson_plain_text = ""
+    if current_lesson:
+        l_desc_tmp = strip_html(current_lesson.get("description"))
+        l_cont_tmp = strip_html(current_lesson.get("content"))
+        lesson_plain_text = "\n\n".join(p for p in [f"Tiêu đề: {lesson_title_str}", l_desc_tmp, l_cont_tmp] if p)
+
+    # Feature 3: Multimodal Vision — phân tích ảnh chụp màn hình lỗi Excel/Word/PowerPoint/Code (Ctrl+V hoặc đính kèm)
+    if image_base64:
+        enriched_vis = context_provider.build_enriched_context(
+            question=question or "phân tích ảnh lỗi",
+            course_id=resolved_course_id,
+            lesson_id=lesson_id,
+            user_id=user_id,
+        )
+        vis_answer, vis_err = agent_features.ask_gemini_with_image(
+            question=question,
+            image_base64=image_base64,
+            image_mime_type=image_mime_type or "image/png",
+            lesson_text=lesson_plain_text,
+            enriched_text=enriched_vis.get("context_text") or "",
+            get_key_fn=get_gemini_key,
+            get_model_fn=get_gemini_model,
+        )
+        if vis_answer:
+            return {
+                "answer": vis_answer,
+                "sources": [],
+                "hasContext": True,
+                "engine": "python-rag-vision",
+            }
+        print(f"[Python-RAG] Vision fallback: {vis_err}")
+
+    # Feature 1: AI Agent Navigation & Direct Web Actions (mở bài tiếp theo, hoàn thành bài, mở trang...)
+    agent_res = agent_features.try_handle_agent_action(
+        question=question,
+        course_id=resolved_course_id,
+        lesson_id=lesson_id,
+    )
+    if agent_res:
+        return agent_res
 
     # Nếu học viên yêu cầu tạo bài tập thực hành -> tự động sinh đề + xuất file PDF để tải về & nộp bài chấm điểm
     if exercise_engine.is_exercise_request(question):
@@ -445,6 +496,36 @@ def ask_with_rag(
         # Nếu sinh PDF gặp lỗi, fallback tiếp về trả lời text bình thường
         print(f"[Python-RAG] Exercise PDF fallback: {ex_err}")
 
+    # Feature 2: Socratic Voice Quiz tương tác ngay trong khung chat
+    quiz_res = agent_features.try_handle_socratic_quiz(
+        question=question,
+        lesson_text=lesson_plain_text,
+        lesson_title=lesson_title_str,
+        call_gemini_fn=call_gemini,
+    )
+    if quiz_res:
+        return quiz_res
+
+    # Feature 4: Tự động tạo bộ Flashcards kèm nút Lưu vào Flashcards của tôi
+    fc_res = agent_features.try_handle_flashcards(
+        question=question,
+        lesson_text=lesson_plain_text,
+        lesson_title=lesson_title_str,
+        call_gemini_fn=call_gemini,
+    )
+    if fc_res:
+        return fc_res
+
+    # Feature 6: Chế độ Dạy từng bước (Step-by-Step Guided Practice)
+    guide_res = agent_features.try_handle_step_guide(
+        question=question,
+        lesson_text=lesson_plain_text,
+        lesson_title=lesson_title_str,
+        call_gemini_fn=call_gemini,
+    )
+    if guide_res:
+        return guide_res
+
     if current_lesson:
             l_title = current_lesson.get("title") or f"Bài học #{lesson_id}"
             l_desc = strip_html(current_lesson.get("description"))
@@ -484,16 +565,33 @@ def ask_with_rag(
             }
         )
 
+    resolved_course_id = course_id
+    if resolved_course_id is None and current_lesson is not None:
+        resolved_course_id = current_lesson.get("course_id")
+
+    enriched = context_provider.build_enriched_context(
+        question=question,
+        course_id=resolved_course_id,
+        lesson_id=lesson_id,
+        user_id=user_id,
+    )
+    enriched_text = enriched.get("context_text") or ""
+    enriched_intents = enriched.get("intents") or {}
+
     system_prompt = (
-        "Bạn là Clippy — trợ giảng AI thân thiện của nền tảng học tập TechEdu Learning Hub. "
+        "Bạn là Clippy — trợ giảng AI thông minh, thân thiện của nền tảng học tập TechEdu Learning Hub. "
         "Hãy trả lời tự nhiên, ngắn gọn, rõ ràng và dễ hiểu bằng tiếng Việt. "
         "Nguyên tắc quan trọng:\n"
-        "1. Nếu học viên hỏi về lộ trình học hoặc chọn khóa học, hãy tư vấn dựa trên DANH SÁCH KHÓA HỌC THỰC TẾ trên hệ thống TechEdu.\n"
-        "2. Chỉ sử dụng các đoạn NGỮ CẢNH TÀI LIỆU nếu chúng thực sự liên quan đến câu hỏi; tuyệt đối không nhắc các nhãn kỹ thuật như 'Tài liệu 1, Tài liệu 2' hay bịa thông tin từ đoạn trích lạc đề.\n"
-        "3. Nếu có ví dụ hoặc các bước thực hành, trình bày gọn gàng bằng gạch đầu dòng."
+        "1. Khi học viên hỏi về bài tiếp theo, bài trước đó, mục lục hay số lượng bài trong khóa, hãy trả lời CHÍNH XÁC dựa trên khối [MỤC LỤC & VỊ TRÍ BÀI HỌC TRONG KHÓA].\n"
+        "2. Khi học viên hỏi về tiến độ, lỗi sai cần ôn, điểm thi, XP, huy hiệu hoặc lộ trình cá nhân, hãy dựa trên khối [HỒ SƠ & TIẾN ĐỘ HỌC TẬP CỦA HỌC VIÊN HIỆN TẠI]; nếu không có dữ liệu cá nhân (chưa đăng nhập), hãy nhắc học viên đăng nhập để xem thông tin cá nhân hóa.\n"
+        "3. Khi học viên hỏi về khóa học hoặc tính năng hệ thống TechEdu, hãy tư vấn dựa trên khối [THÔNG TIN HỆ THỐNG TECHEDU LEARNING HUB].\n"
+        "4. Chỉ sử dụng các đoạn NGỮ CẢNH TÀI LIỆU nếu chúng thực sự liên quan đến câu hỏi; tuyệt đối không nhắc các nhãn kỹ thuật như 'Tài liệu 1, Tài liệu 2' hay bịa thông tin không có trong dữ liệu.\n"
+        "5. Nếu có ví dụ hoặc các bước thực hành, trình bày gọn gàng bằng gạch đầu dòng."
     )
     user_prompt_parts = []
-    if lesson_id is None:
+    if enriched_text:
+        user_prompt_parts.append(enriched_text)
+    elif lesson_id is None and not enriched_intents.get("catalog"):
         catalog = format_courses_catalog()
         if catalog:
             user_prompt_parts.append("DANH SÁCH KHÓA HỌC HIỆN CÓ TRÊN HỆ THỐNG TECHEDU:\n" + catalog)

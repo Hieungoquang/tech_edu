@@ -217,7 +217,7 @@ export default function DashboardScreen() {
                 },
               ]}>
               <View style={[styles.statIconBox, { backgroundColor: isDark ? '#292524' : '#111111' }]}>
-                <FontAwesome6 name="book-open" size={16} color="#FB923C" solid />
+                <FontAwesome6 name="book-open" size={16} color="#4A9DEC" solid />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.statValue, { color: theme.ink }]}>{enrolledCount}</Text>
@@ -238,8 +238,8 @@ export default function DashboardScreen() {
                   opacity: pressed ? 0.85 : 1,
                 },
               ]}>
-              <View style={[styles.statIconBox, { backgroundColor: '#FFEDD5' }]}>
-                <FontAwesome6 name="list-check" size={16} color="#EA580C" solid />
+              <View style={[styles.statIconBox, { backgroundColor: '#E0EFFE' }]}>
+                <FontAwesome6 name="list-check" size={16} color="#1D6FB8" solid />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.statValue, { color: theme.ink }]}>{completedLessonsCount}</Text>
@@ -277,12 +277,12 @@ export default function DashboardScreen() {
                 styles.statCard,
                 {
                   width: statWidthPercent,
-                  backgroundColor: isDark ? '#292524' : '#FFF7ED',
-                  borderColor: '#FB923C',
+                  backgroundColor: isDark ? '#292524' : '#F0F7FF',
+                  borderColor: '#4A9DEC',
                   opacity: pressed ? 0.85 : 1,
                 },
               ]}>
-              <View style={[styles.statIconBox, { backgroundColor: '#FB923C' }]}>
+              <View style={[styles.statIconBox, { backgroundColor: '#4A9DEC' }]}>
                 <FontAwesome6 name="trophy" size={16} color="#111111" solid />
               </View>
               <View style={{ flex: 1 }}>
@@ -293,8 +293,8 @@ export default function DashboardScreen() {
                   </Text>
                   {streakValue > 0 ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                      <FontAwesome6 name="fire" size={11} color="#EA580C" solid />
-                      <Text style={[styles.statLabel, { color: '#EA580C', fontWeight: '700' }]}>
+                      <FontAwesome6 name="fire" size={11} color="#1D6FB8" solid />
+                      <Text style={[styles.statLabel, { color: '#1D6FB8', fontWeight: '700' }]}>
                         {streakValue}
                       </Text>
                     </View>
@@ -440,7 +440,7 @@ export default function DashboardScreen() {
                   <View style={styles.panelHeader}>
                     <View style={styles.panelTitleGroup}>
                       <View style={styles.panelBadgeIcon}>
-                        <FontAwesome6 name="calendar-days" size={15} color="#FB923C" solid />
+                        <FontAwesome6 name="calendar-days" size={15} color="#4A9DEC" solid />
                       </View>
                       <Text style={[styles.panelTitle, { color: theme.ink }]}>
                         Lớp trực tuyến &amp; Đề thi thử
@@ -472,19 +472,19 @@ export default function DashboardScreen() {
                               styles.activityRow,
                               {
                                 backgroundColor: theme.surface,
-                                borderColor: isLive ? '#FB923C' : theme.border,
+                                borderColor: isLive ? '#4A9DEC' : theme.border,
                                 opacity: pressed ? 0.85 : 1,
                               },
                             ]}>
                             <View
                               style={[
                                 styles.activityIcon,
-                                { backgroundColor: isLive ? '#FB923C' : '#111111' },
+                                { backgroundColor: isLive ? '#4A9DEC' : '#111111' },
                               ]}>
                               <FontAwesome6
                                 name="video"
                                 size={16}
-                                color={isLive ? '#111111' : '#FB923C'}
+                                color={isLive ? '#111111' : '#4A9DEC'}
                                 solid
                               />
                             </View>
@@ -493,12 +493,12 @@ export default function DashboardScreen() {
                                 <View
                                   style={[
                                     styles.miniTag,
-                                    { backgroundColor: isLive ? '#FEE2E2' : '#FFEDD5' },
+                                    { backgroundColor: isLive ? '#FEE2E2' : '#E0EFFE' },
                                   ]}>
                                   <Text
                                     style={[
                                       styles.miniTagText,
-                                      { color: isLive ? '#DC2626' : '#C2410C' },
+                                      { color: isLive ? '#DC2626' : '#165996' },
                                     ]}>
                                     {isLive ? '● ĐANG LIVE' : 'LỚP TRỰC TUYẾN'}
                                   </Text>
@@ -544,9 +544,9 @@ export default function DashboardScreen() {
                           <View
                             style={[
                               styles.activityIcon,
-                              { backgroundColor: isDark ? '#292524' : '#FFF7ED' },
+                              { backgroundColor: isDark ? '#292524' : '#F0F7FF' },
                             ]}>
-                            <FontAwesome6 name="file-lines" size={16} color="#F97316" solid />
+                            <FontAwesome6 name="file-lines" size={16} color="#2B84D8" solid />
                           </View>
                           <View style={{ flex: 1, gap: 3 }}>
                             <View style={styles.activityTagRow}>
@@ -567,7 +567,7 @@ export default function DashboardScreen() {
                           <View
                             style={[
                               styles.examBtn,
-                              { backgroundColor: isDark ? '#FB923C' : '#111111' },
+                              { backgroundColor: isDark ? '#4A9DEC' : '#111111' },
                             ]}>
                             <Text
                               style={[
@@ -595,14 +595,14 @@ export default function DashboardScreen() {
                       styles.lbPrimaryBtn,
                       {
                         flex: isWideContent ? 1 : undefined,
-                        backgroundColor: isDark ? '#FB923C' : '#111111',
+                        backgroundColor: isDark ? '#4A9DEC' : '#111111',
                         opacity: pressed ? 0.88 : 1,
                       },
                     ]}>
                     <FontAwesome6
                       name="medal"
                       size={15}
-                      color={isDark ? '#111111' : '#FB923C'}
+                      color={isDark ? '#111111' : '#4A9DEC'}
                       solid
                     />
                     <Text
@@ -650,9 +650,9 @@ export default function DashboardScreen() {
                 </Text>
                 <View style={{ flexDirection: isWideContent ? 'row' : 'column', gap: 12 }}>
                   {[
-                    { title: 'Lộ trình học tập', sub: 'Timeline cá nhân hóa LLM + RAG', icon: 'route' as const, route: '/learning-path', color: '#F97316' },
+                    { title: 'Lộ trình học tập', sub: 'Timeline cá nhân hóa LLM + RAG', icon: 'route' as const, route: '/learning-path', color: '#2B84D8' },
                     { title: 'Hồ sơ năng lực', sub: 'Phân tích kỹ năng đa nguồn', icon: 'chart-pie' as const, route: '/competency-profile', color: '#2563EB' },
-                    { title: 'Sổ tay lỗi sai', sub: 'Ôn tập & giải thích lỗi thông minh', icon: 'book-medical' as const, route: '/mistakes', color: '#EA580C' },
+                    { title: 'Sổ tay lỗi sai', sub: 'Ôn tập & giải thích lỗi thông minh', icon: 'book-medical' as const, route: '/mistakes', color: '#1D6FB8' },
                   ].map((item) => (
                     <Pressable
                       key={item.route}
@@ -714,11 +714,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statValue: {
+    fontFamily: 'Lexend',
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.3,
   },
   statLabel: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '500',
     marginTop: 1,
@@ -730,6 +732,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -744,6 +747,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loaderText: {
+    fontFamily: 'Lexend',
     fontSize: 14,
   },
   coursesHeader: {
@@ -759,6 +763,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   sectionTitle: {
+    fontFamily: 'Lexend',
     fontSize: 24,
     fontWeight: '800',
     letterSpacing: -0.5,
@@ -774,6 +779,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterPillText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '600',
   },
@@ -817,10 +823,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   panelTitle: {
+    fontFamily: 'Lexend',
     fontSize: 17.5,
     fontWeight: '800',
   },
   viewAllLink: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
     color: Palette.orange,
@@ -852,29 +860,34 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   miniTagText: {
+    fontFamily: 'Lexend',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.3,
   },
   activityMetaSmall: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '600',
   },
   activityTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '700',
   },
   activitySub: {
+    fontFamily: 'Lexend',
     fontSize: 12,
   },
   joinBtn: {
-    backgroundColor: '#FB923C',
+    backgroundColor: '#4A9DEC',
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 10,
   },
   joinBtnText: {
     color: '#111111',
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '800',
   },
@@ -884,6 +897,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   examBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '800',
   },
@@ -902,11 +916,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   lbEyebrow: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.6,
   },
   lbTitle: {
+    fontFamily: 'Lexend',
     fontSize: 20,
     fontWeight: '800',
     marginTop: 2,
@@ -917,6 +933,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   myRankText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -926,6 +943,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   lbEmptyText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 19,
@@ -947,18 +965,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rankBadgeText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '800',
   },
   lbName: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
   },
   lbSub: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '500',
   },
   lbXp: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '800',
   },
@@ -975,6 +997,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   lbPrimaryBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '800',
   },
@@ -987,6 +1010,7 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   lbSecondaryBtnText: {
+    fontFamily: 'Lexend',
     fontSize: 13,
     fontWeight: '700',
   },

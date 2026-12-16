@@ -453,6 +453,7 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   title: {
+    fontFamily: 'Lexend',
     fontSize: 20,
     fontWeight: '800',
     lineHeight: 27,
@@ -468,10 +469,12 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   metaText: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     flex: 1,
   },
   desc: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     lineHeight: 21,
   },
@@ -482,6 +485,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   sectionTitle: {
+    fontFamily: 'Lexend',
     fontSize: 16,
     fontWeight: '800',
   },
@@ -494,10 +498,12 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
   },
   subTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '700',
   },
   subMeta: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     lineHeight: 18,
   },

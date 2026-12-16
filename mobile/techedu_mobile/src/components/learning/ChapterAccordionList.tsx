@@ -245,6 +245,7 @@ const styles = StyleSheet.create({
   },
   chapterTitle: {
     flex: 1,
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
     lineHeight: 19,
@@ -255,6 +256,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   chapterCountText: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '700',
   },
@@ -276,10 +278,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   lessonIndexText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '700',
   },
   lessonTitle: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 19,
@@ -297,6 +301,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metaText: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '600',
   },

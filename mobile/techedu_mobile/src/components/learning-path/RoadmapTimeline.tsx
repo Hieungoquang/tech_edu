@@ -260,10 +260,12 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   sectionTitle: {
+    fontFamily: 'Lexend',
     fontSize: 17,
     fontWeight: '800',
   },
   sectionHint: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '500',
   },
@@ -288,6 +290,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   nodeNum: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -323,6 +326,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   stageTitle: {
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '800',
     lineHeight: 21,
@@ -334,6 +338,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   stageMetaText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '500',
   },
@@ -344,6 +349,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
   },
   stagePct: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     fontWeight: '800',
     minWidth: 36,
@@ -361,6 +367,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
   },
   reasonText: {
+    fontFamily: 'Lexend',
     fontSize: 12.5,
     lineHeight: 18,
   },
@@ -380,6 +387,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   itemTitle: {
+    fontFamily: 'Lexend',
     fontSize: 13.5,
     fontWeight: '700',
     lineHeight: 19,
@@ -391,9 +399,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   itemMetaText: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
   },
   itemScore: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '700',
   },

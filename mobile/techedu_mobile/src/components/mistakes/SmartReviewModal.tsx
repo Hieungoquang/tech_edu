@@ -178,7 +178,7 @@ export function SmartReviewModal({
                       style={[
                         styles.modeCard,
                         {
-                          backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                          backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                           borderColor: active ? Palette.primary : theme.border,
                         },
                       ]}
@@ -187,7 +187,7 @@ export function SmartReviewModal({
                         <FontAwesome6 name={m.icon} size={14} color={active ? '#FFFFFF' : theme.textSecondary} solid />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontWeight: '700', fontSize: 14, color: active ? '#C2410C' : theme.text }}>
+                        <Text style={{ fontWeight: '700', fontSize: 14, color: active ? '#165996' : theme.text }}>
                           {m.label}
                         </Text>
                         <Text style={{ fontSize: 12, color: theme.textSecondary, marginTop: 2 }}>{m.desc}</Text>
@@ -210,12 +210,12 @@ export function SmartReviewModal({
                           style={[
                             styles.chip,
                             {
-                              backgroundColor: active ? '#FFF7ED' : theme.surfaceSoft,
+                              backgroundColor: active ? '#F0F7FF' : theme.surfaceSoft,
                               borderColor: active ? Palette.primary : theme.border,
                             },
                           ]}
                         >
-                          <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#C2410C' : theme.text }}>
+                          <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#165996' : theme.text }}>
                             {sub}
                           </Text>
                         </Pressable>
@@ -284,7 +284,7 @@ export function SmartReviewModal({
                               style={[
                                 styles.quizOption,
                                 {
-                                  backgroundColor: picked ? '#FFF7ED' : theme.surface,
+                                  backgroundColor: picked ? '#F0F7FF' : theme.surface,
                                   borderColor: picked ? Palette.primary : theme.border,
                                 },
                               ]}
@@ -337,7 +337,7 @@ export function SmartReviewModal({
               {/* Result Summary */}
               <View style={styles.resultHero}>
                 <Text style={styles.scoreText}>{score10.toFixed(1)} / 10</Text>
-                <Text style={{ color: '#9A3412', fontWeight: '700', fontSize: 14, marginTop: 4 }}>
+                <Text style={{ color: '#134878', fontWeight: '700', fontSize: 14, marginTop: 4 }}>
                   Hoàn thành phiên ôn tập!
                 </Text>
                 <View style={styles.resultStatsRow}>
@@ -350,7 +350,7 @@ export function SmartReviewModal({
                     <Text style={styles.resultStatLbl}>Câu sai</Text>
                   </View>
                   <View style={styles.resultStatItem}>
-                    <Text style={[styles.resultStatVal, { color: '#EA580C' }]}>{resolvedNum}</Text>
+                    <Text style={[styles.resultStatVal, { color: '#1D6FB8' }]}>{resolvedNum}</Text>
                     <Text style={styles.resultStatLbl}>Lỗi đã khắc phục</Text>
                   </View>
                 </View>
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 17, fontWeight: '800' },
+  headerTitle: { fontFamily: 'Lexend', fontSize: 17, fontWeight: '800' },
   closeBtn: {
     width: 34,
     height: 34,
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
   centerBox: { padding: 48, alignItems: 'center', justifyContent: 'center' },
   scrollBody: { padding: 18 },
-  sectionLabel: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
+  sectionLabel: { fontFamily: 'Lexend', fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
   modeCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginTop: 6,
   },
-  primaryFullBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14.5 },
+  primaryFullBtnText: { color: '#FFFFFF', fontWeight: '800', fontFamily: 'Lexend', fontSize: 14.5 },
   qCard: {
     borderRadius: 14,
     borderWidth: 1,
@@ -505,24 +505,25 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    fontFamily: 'Lexend',
     fontSize: 14,
   },
   resultHero: {
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FDBA74',
+    backgroundColor: '#F0F7FF',
+    borderColor: '#7CC4FA',
     borderWidth: 1,
     borderRadius: 14,
     padding: 18,
     alignItems: 'center',
     marginBottom: 14,
   },
-  scoreText: { fontSize: 32, fontWeight: '900', color: '#EA580C' },
+  scoreText: { fontFamily: 'Lexend', fontSize: 32, fontWeight: '900', color: '#1D6FB8' },
   resultStatsRow: {
     flexDirection: 'row',
     gap: 24,
     marginTop: 14,
   },
   resultStatItem: { alignItems: 'center' },
-  resultStatVal: { fontSize: 20, fontWeight: '800' },
-  resultStatLbl: { fontSize: 12, color: '#78350F', fontWeight: '600', marginTop: 2 },
+  resultStatVal: { fontFamily: 'Lexend', fontSize: 20, fontWeight: '800' },
+  resultStatLbl: { fontFamily: 'Lexend', fontSize: 12, color: '#78350F', fontWeight: '600', marginTop: 2 },
 });

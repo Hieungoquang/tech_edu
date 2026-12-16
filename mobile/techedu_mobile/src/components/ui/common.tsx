@@ -266,6 +266,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   badgeText: {
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -279,6 +280,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   buttonText: {
+    fontFamily: 'Lexend',
     fontSize: 15,
     fontWeight: '600',
   },
@@ -289,10 +291,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   sectionTitle: {
+    fontFamily: 'Lexend',
     fontSize: 18,
     fontWeight: '700',
   },
   sectionAction: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -319,11 +323,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   emptyTitle: {
+    fontFamily: 'Lexend',
     fontSize: 17,
     fontWeight: '700',
     textAlign: 'center',
   },
   emptySub: {
+    fontFamily: 'Lexend',
     fontSize: 14,
     textAlign: 'center',
     marginTop: 6,

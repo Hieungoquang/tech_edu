@@ -107,7 +107,7 @@ export function LessonAiPanel({
       style={[styles.root, { backgroundColor: theme.surface, borderLeftColor: theme.border }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <LinearGradient
-        colors={['#111111', '#EA580C']}
+        colors={['#111111', '#1D6FB8']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.header}>
@@ -253,11 +253,13 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: '#FFFFFF',
+    fontFamily: 'Lexend',
     fontSize: 14.5,
     fontWeight: '800',
   },
   headerSub: {
     color: 'rgba(255,255,255,0.82)',
+    fontFamily: 'Lexend',
     fontSize: 11.5,
   },
   closeBtn: {
@@ -280,6 +282,7 @@ const styles = StyleSheet.create({
   },
   quickChipText: {
     color: Palette.primaryDark,
+    fontFamily: 'Lexend',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -295,10 +298,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   sourcesTitle: {
+    fontFamily: 'Lexend',
     fontSize: 11,
     fontWeight: '700',
   },
   sourceItem: {
+    fontFamily: 'Lexend',
     fontSize: 11.5,
     fontWeight: '600',
   },
@@ -323,6 +328,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 8,
+    fontFamily: 'Lexend',
     fontSize: 13.5,
   },
   sendBtn: {

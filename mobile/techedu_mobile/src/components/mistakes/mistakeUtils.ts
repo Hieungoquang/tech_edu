@@ -8,9 +8,9 @@ export interface MistakeStatusMeta {
 export const MISTAKE_STATUS_META: Record<string, MistakeStatusMeta> = {
   UNRESOLVED: {
     label: 'Chưa khắc phục',
-    color: '#C2410C',
-    bg: '#FFF7ED',
-    border: '#FDBA74',
+    color: '#165996',
+    bg: '#F0F7FF',
+    border: '#7CC4FA',
   },
   REOPENED: {
     label: 'Cần ôn lại',

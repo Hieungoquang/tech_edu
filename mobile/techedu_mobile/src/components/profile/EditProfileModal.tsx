@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 17, fontWeight: '800' },
+  headerTitle: { fontFamily: 'Lexend', fontSize: 17, fontWeight: '800' },
   closeBtn: {
     width: 34,
     height: 34,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarFallbackText: { color: '#FFFFFF', fontSize: 24, fontWeight: '900' },
+  avatarFallbackText: { color: '#FFFFFF', fontFamily: 'Lexend', fontSize: 24, fontWeight: '900' },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -279,12 +279,13 @@ const styles = StyleSheet.create({
     borderColor: '#FCA5A5',
     marginBottom: 12,
   },
-  label: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5, marginBottom: 6, marginTop: 8 },
+  label: { fontFamily: 'Lexend', fontSize: 11, fontWeight: '800', letterSpacing: 0.5, marginBottom: 6, marginTop: 8 },
   input: {
     height: 44,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 14,
+    fontFamily: 'Lexend',
     fontSize: 14,
     marginBottom: 4,
   },
