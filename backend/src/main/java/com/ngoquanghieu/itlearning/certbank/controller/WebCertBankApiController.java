@@ -2148,7 +2148,10 @@ public class WebCertBankApiController {
         if (!sub.hasFile()) return WebApiHelper.badRequest("Bài nộp không có tệp đính kèm.");
 
         try {
-            byte[] fileBytes = fileStorageService.read(sub.getStoredPath());
+            byte[] fileBytes = readSubmissionBytes(sub);
+            if (fileBytes == null || fileBytes.length == 0) {
+                return WebApiHelper.badRequest("Không tìm thấy tệp bài làm trên máy chủ.");
+            }
             var summary = officeGradingDispatcherService.gradeSubmission(sub, fileBytes);
             sub.getResults().clear();
             sub.getResults().addAll(summary.results);
@@ -2638,6 +2641,19 @@ public class WebCertBankApiController {
         }
     }
 
+    private byte[] readSubmissionBytes(TaskSubmission sub) {
+        if (sub == null) return null;
+        if (sub.getStoredPath() != null && !sub.getStoredPath().isBlank()) {
+            try {
+                byte[] diskBytes = fileStorageService.read(sub.getStoredPath());
+                if (diskBytes != null && diskBytes.length > 0) return diskBytes;
+            } catch (Exception ignored) {
+                // Fallback sang DB (trường hợp Render ephemeral disk bị xóa sau khi redeploy)
+            }
+        }
+        return sub.getFileContent();
+    }
+
     /**
      * Tải tệp bài làm thực hành Office (.docx / .xlsx / .pptx) của học viên để giảng viên mở kiểm tra.
      */
@@ -2655,7 +2671,10 @@ public class WebCertBankApiController {
             return ResponseEntity.status(403).build();
         }
 
-        byte[] bytes = fileStorageService.read(sub.getStoredPath());
+        byte[] bytes = readSubmissionBytes(sub);
+        if (bytes == null || bytes.length == 0) {
+            return ResponseEntity.notFound().build();
+        }
         String fileName = (sub.getOriginalFileName() != null && !sub.getOriginalFileName().isBlank())
                 ? sub.getOriginalFileName() : ("bai_lam_" + submissionId + ".docx");
         ContentDisposition disp = ContentDisposition.attachment()
@@ -2684,7 +2703,10 @@ public class WebCertBankApiController {
             return ResponseEntity.status(403).build();
         }
 
-        byte[] rawBytes = fileStorageService.read(sub.getStoredPath());
+        byte[] rawBytes = readSubmissionBytes(sub);
+        if (rawBytes == null || rawBytes.length == 0) {
+            return ResponseEntity.notFound().build();
+        }
         String origName = sub.getOriginalFileName() != null ? sub.getOriginalFileName() : "";
         String lower = origName.toLowerCase(Locale.ROOT);
         String ext = lower.endsWith(".xlsx") ? ".xlsx"

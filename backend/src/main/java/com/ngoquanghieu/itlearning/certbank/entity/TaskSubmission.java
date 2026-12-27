@@ -40,6 +40,11 @@ public class TaskSubmission {
     private Long fileSize;
     private LocalDateTime uploadedAt;
 
+    /** Lưu bản sao nội dung file trong DB để không bị mất khi deploy trên Render (ephemeral disk). */
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "file_content", columnDefinition = "BYTEA")
+    private byte[] fileContent;
+
     /** Điểm theo tiêu chí (thang maxScore của bài thực hành). */
     @Column(precision = 8, scale = 2)
     private BigDecimal rawScore = BigDecimal.ZERO;
@@ -76,7 +81,7 @@ public class TaskSubmission {
     private List<SubmissionGradingResult> results = new ArrayList<>();
 
     public boolean hasFile() {
-        return storedPath != null && !storedPath.isBlank();
+        return (storedPath != null && !storedPath.isBlank()) || (fileContent != null && fileContent.length > 0);
     }
 
     public long getPassedCount() {

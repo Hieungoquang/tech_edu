@@ -410,6 +410,7 @@ public class ExamRoomExecutionService {
         String storedPath = fileStorageService.store(file, "submissions/" + attemptId, exts);
         sub.setOriginalFileName(file.getOriginalFilename());
         sub.setStoredPath(storedPath);
+        sub.setFileContent(file.getBytes());
         sub.setFileSize(file.getSize());
         sub.setUploadedAt(LocalDateTime.now());
         submissionRepository.save(sub);
