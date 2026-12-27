@@ -33,6 +33,12 @@ public class Judge0ClientService {
     @Value("${judge0.auth-token:itlearning-judge0-secret}")
     private String authToken;
 
+    @Value("${judge0.rapidapi-key:}")
+    private String rapidApiKey;
+
+    @Value("${judge0.rapidapi-host:judge0-ce.p.rapidapi.com}")
+    private String rapidApiHost;
+
     @Value("${judge0.connect-timeout-ms:5000}")
     private int connectTimeoutMs;
 
@@ -64,9 +70,7 @@ public class Judge0ClientService {
                     .uri(URI.create(cleanBaseUrl() + "/about"))
                     .timeout(Duration.ofSeconds(3))
                     .GET();
-            if (authToken != null && !authToken.isBlank()) {
-                req.header("X-Auth-Token", authToken);
-            }
+            applyAuthHeaders(req);
             HttpResponse<String> resp = client.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             return resp.statusCode() >= 200 && resp.statusCode() < 300;
         } catch (Exception e) {
@@ -94,6 +98,10 @@ public class Judge0ClientService {
             payload.put("wall_time_limit", Math.min(15.0, cpuLimitSec + 5.0));
             payload.put("memory_limit", memLimit);
             payload.put("max_file_size", 4096);
+            if (judge0LanguageId == CodingPracticeConstants.JUDGE0_JAVA_ID) {
+                payload.put("compiler_options", "-J-Xmx256m -J-Xms32m");
+                payload.put("max_processes_and_or_threads", 64);
+            }
             payload.put("enable_per_process_and_thread_time_limit", true);
             payload.put("enable_per_process_and_thread_memory_limit", true);
             payload.put("enable_network", false);
@@ -107,9 +115,7 @@ public class Judge0ClientService {
                     .timeout(Duration.ofMillis(readTimeoutMs))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8));
-            if (authToken != null && !authToken.isBlank()) {
-                req.header("X-Auth-Token", authToken);
-            }
+            applyAuthHeaders(req);
 
             HttpResponse<String> resp = client.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
@@ -172,6 +178,17 @@ public class Judge0ClientService {
             return CodingPracticeConstants.STATUS_RUNTIME_ERROR;
         }
         return CodingPracticeConstants.STATUS_INTERNAL_ERROR;
+    }
+
+    private void applyAuthHeaders(HttpRequest.Builder req) {
+        if (rapidApiKey != null && !rapidApiKey.isBlank()) {
+            req.header("X-RapidAPI-Key", rapidApiKey);
+            if (rapidApiHost != null && !rapidApiHost.isBlank()) {
+                req.header("X-RapidAPI-Host", rapidApiHost);
+            }
+        } else if (authToken != null && !authToken.isBlank()) {
+            req.header("X-Auth-Token", authToken);
+        }
     }
 
     private String cleanBaseUrl() {

@@ -8,18 +8,29 @@ from psycopg2.extras import RealDictCursor
 
 
 def get_db_config() -> Dict[str, Any]:
-    return {
+    database_url = os.getenv("DATABASE_URL")
+    if database_url:
+        return {"dsn": database_url}
+    cfg: Dict[str, Any] = {
         "host": os.getenv("DB_HOST", "localhost"),
         "port": int(os.getenv("DB_PORT", "5432")),
         "dbname": os.getenv("DB_NAME", "aitutor_db"),
         "user": os.getenv("DB_USER", "postgres"),
         "password": os.getenv("DB_PASSWORD", "12345"),
     }
+    sslmode = os.getenv("DB_SSLMODE")
+    if sslmode:
+        cfg["sslmode"] = sslmode
+    return cfg
 
 
 @contextmanager
 def get_conn():
-    conn = psycopg2.connect(**get_db_config(), cursor_factory=RealDictCursor)
+    cfg = get_db_config()
+    if "dsn" in cfg:
+        conn = psycopg2.connect(cfg["dsn"], cursor_factory=RealDictCursor)
+    else:
+        conn = psycopg2.connect(**cfg, cursor_factory=RealDictCursor)
     try:
         yield conn
         conn.commit()
