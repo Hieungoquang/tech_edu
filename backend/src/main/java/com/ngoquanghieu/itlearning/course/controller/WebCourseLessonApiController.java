@@ -497,7 +497,7 @@ public class WebCourseLessonApiController {
         if (opt.isEmpty()) return WebApiHelper.notFound("Không tìm thấy khóa học.");
 
         Course c = opt.get();
-        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireInstructorOwnerOrAdmin(
+        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, c.getInstructorId(), "Bạn không có quyền chỉnh sửa khóa học của giảng viên khác.");
         if (ownerErr != null) return ownerErr;
 
@@ -538,7 +538,7 @@ public class WebCourseLessonApiController {
         if (opt.isEmpty()) {
             return WebApiHelper.notFound("Không tìm thấy khóa học.");
         }
-        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireInstructorOwnerOrAdmin(
+        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, opt.get().getInstructorId(), "Bạn không có quyền xóa khóa học của giảng viên khác.");
         if (ownerErr != null) return ownerErr;
 
@@ -995,7 +995,7 @@ public class WebCourseLessonApiController {
         if (targetCourseOpt.isEmpty()) {
             return WebApiHelper.notFound("Không tìm thấy khóa học đã chọn.");
         }
-        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireInstructorOwnerOrAdmin(
+        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, targetCourseOpt.get().getInstructorId(), "Bạn không có quyền thêm bài học vào khóa học của giảng viên khác.");
         if (ownerErr != null) return ownerErr;
 
@@ -1172,7 +1172,7 @@ public class WebCourseLessonApiController {
 
         Lesson lesson = opt.get();
         Course currentCourse = lesson.getCourseId() != null ? courseRepository.findById(lesson.getCourseId()).orElse(null) : null;
-        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireInstructorOwnerOrAdmin(
+        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, currentCourse != null ? currentCourse.getInstructorId() : null,
                 "Bạn không có quyền chỉnh sửa bài học của giảng viên khác.");
         if (ownerErr != null) return ownerErr;
@@ -1180,7 +1180,7 @@ public class WebCourseLessonApiController {
         if (courseId != null && !courseId.equals(lesson.getCourseId())) {
             Optional<Course> newCourseOpt = courseRepository.findById(courseId);
             if (newCourseOpt.isEmpty()) return WebApiHelper.notFound("Không tìm thấy khóa học đích.");
-            ResponseEntity<Map<String, Object>> newOwnerErr = WebApiHelper.requireInstructorOwnerOrAdmin(
+            ResponseEntity<Map<String, Object>> newOwnerErr = WebApiHelper.requireCourseOwnerOrAdmin(
                     session, newCourseOpt.get().getInstructorId(),
                     "Bạn không có quyền chuyển bài học sang khóa học của giảng viên khác.");
             if (newOwnerErr != null) return newOwnerErr;
@@ -1329,7 +1329,7 @@ public class WebCourseLessonApiController {
 
         Long courseId = opt.get().getCourseId();
         Course parentCourse = courseId != null ? courseRepository.findById(courseId).orElse(null) : null;
-        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireInstructorOwnerOrAdmin(
+        ResponseEntity<Map<String, Object>> ownerErr = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, parentCourse != null ? parentCourse.getInstructorId() : null,
                 "Bạn không có quyền xóa bài học của giảng viên khác.");
         if (ownerErr != null) return ownerErr;

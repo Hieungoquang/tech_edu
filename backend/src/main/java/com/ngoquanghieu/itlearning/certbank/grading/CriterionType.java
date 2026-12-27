@@ -113,14 +113,26 @@ public final class CriterionType {
     }
 
     public static List<Def> forSubject(String subjectCode) {
+        String normalized = com.ngoquanghieu.itlearning.certbank.CertConstants.resolveOfficeSubject(subjectCode, null, null, null);
+        String target = normalized != null ? normalized : (subjectCode == null ? "" : subjectCode);
         List<Def> list = new ArrayList<>();
-        for (Def d : ALL) if (d.subject().equalsIgnoreCase(subjectCode == null ? "" : subjectCode)) list.add(d);
+        for (Def d : ALL) {
+            if (d.subject().equalsIgnoreCase(target)) list.add(d);
+        }
+        if (list.isEmpty()) {
+            return new ArrayList<>(ALL);
+        }
         return list;
     }
 
     public static Def find(String subjectCode, String code) {
+        String normalized = com.ngoquanghieu.itlearning.certbank.CertConstants.resolveOfficeSubject(subjectCode, null, null, null);
+        String target = normalized != null ? normalized : (subjectCode == null ? "" : subjectCode);
         for (Def d : ALL) {
-            if (d.code().equalsIgnoreCase(code) && d.subject().equalsIgnoreCase(subjectCode)) return d;
+            if (d.code().equalsIgnoreCase(code) && d.subject().equalsIgnoreCase(target)) return d;
+        }
+        for (Def d : ALL) {
+            if (d.code().equalsIgnoreCase(code)) return d;
         }
         return null;
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Line, Bar } from 'react-chartjs-2';
 import {
@@ -46,7 +46,6 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const listRef = useRef(null);
 
   const initialMainTab =
     defaultTab === 'HISTORY' || location.pathname.includes('/history')
@@ -61,7 +60,6 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
   const [hasPassedBasic, setHasPassedBasic] = useState(false);
   const [loading, setLoading] = useState(true);
   const [meta, setMeta] = useState({ subjects: [] });
-  const [kpis, setKpis] = useState({});
   const [statusCounts, setStatusCounts] = useState({ all: 0, notStarted: 0, inProgress: 0, completed: 0 });
   const [assessments, setAssessments] = useState([]);
   const [historyData, setHistoryData] = useState(null);
@@ -89,7 +87,6 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
       const results = await Promise.all(reqs);
       if (results[0].data?.success) {
         setHasPassedBasic(Boolean(results[0].data.hasPassedBasic));
-        setKpis(results[0].data.kpis || {});
         setStatusCounts(
           results[0].data.statusCounts || {
             all: (results[0].data.assessments || []).length,
@@ -112,13 +109,6 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  const handleExploreClick = () => {
-    setMainTab('ASSESSMENTS');
-    setTimeout(() => {
-      listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  };
 
   const resetFilters = () => {
     setKeyword('');
@@ -178,87 +168,8 @@ export default function AssessmentHubPage({ defaultTab = 'ALL' }) {
           </div>
         </div>
 
-        {/* 2. Smart Assessment Hero Banner */}
-        <div className="ca-smart-banner">
-          <div style={{ flex: 1 }}>
-            <div className="ca-smart-tag">
-              <i className="fa-solid fa-wand-magic-sparkles" /> ĐÁNH GIÁ THÔNG MINH
-            </div>
-            <h2>Đánh giá năng lực Ứng dụng CNTT</h2>
-            <p>
-              Hệ thống mô phỏng và hỗ trợ ôn tập chứng chỉ Ứng dụng CNTT cơ bản &amp; nâng cao với phần thi Lý thuyết trắc nghiệm và Thực hành Office tự động.
-            </p>
-            <button type="button" className="ca-btn-orange" onClick={handleExploreClick}>
-              Khám phá bài đánh giá
-            </button>
-          </div>
-
-          {/* Clipboard Checklist Illustration */}
-          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="142" height="132" viewBox="0 0 142 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="72" cy="68" r="54" fill="#FDE2C4" />
-              <g transform="rotate(-7 70 64)">
-                <rect x="36" y="18" width="66" height="86" rx="10" fill="#FFFFFF" stroke="#F3D1B0" strokeWidth="1.5" />
-                <rect x="53" y="12" width="32" height="12" rx="5" fill="#E67E22" />
-                {/* Row 1 */}
-                <path d="M47 41L50.5 44.5L56.5 38.5" stroke="#E67E22" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="63" y="39" width="28" height="5" rx="2.5" fill="#E5E7EB" />
-                {/* Row 2 */}
-                <path d="M47 59L50.5 62.5L56.5 56.5" stroke="#E67E22" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="63" y="57" width="28" height="5" rx="2.5" fill="#E5E7EB" />
-                {/* Row 3 */}
-                <path d="M47 77L50.5 80.5L56.5 74.5" stroke="#E67E22" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="63" y="75" width="24" height="5" rx="2.5" fill="#E5E7EB" />
-              </g>
-              <circle cx="107" cy="96" r="18" fill="#E67E22" stroke="#FFF3E3" strokeWidth="3" />
-              <path d="M99.5 96L104.5 101L115 90.5" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-
-        {/* 3. 4 KPI Stat Cards */}
-        <div className="ca-stat-row">
-          <div className="ca-stat-box">
-            <span className="ca-stat-icon" style={{ background: '#ecfdf5', color: '#16a34a' }}>
-              <i className="fa-regular fa-circle-check" />
-            </span>
-            <span className="ca-stat-title">Đã hoàn thành</span>
-            <span className="ca-stat-num">{kpis.completedCount ?? 0}</span>
-            <span className="ca-stat-sub">Bài đánh giá</span>
-          </div>
-
-          <div className="ca-stat-box">
-            <span className="ca-stat-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
-              <i className="fa-solid fa-arrow-trend-up" />
-            </span>
-            <span className="ca-stat-title">Điểm trung bình</span>
-            <span className="ca-stat-num">{formatShortScore(kpis.averageScore)}</span>
-            <span className="ca-stat-sub">Trên thang điểm 10</span>
-          </div>
-
-          <div className="ca-stat-box">
-            <span className="ca-stat-icon" style={{ background: '#fef9c3', color: '#ca8a04' }}>
-              <i className="fa-solid fa-trophy" />
-            </span>
-            <span className="ca-stat-title">Điểm cao nhất</span>
-            <span className="ca-stat-num">{formatShortScore(kpis.highestScore)}</span>
-            <span className="ca-stat-sub">Trên thang điểm 10</span>
-          </div>
-
-          <div className="ca-stat-box">
-            <span className="ca-stat-icon" style={{ background: '#ccfbf1', color: '#0d9488' }}>
-              <i className="fa-solid fa-bullseye" />
-            </span>
-            <span className="ca-stat-title">Tỷ lệ đạt</span>
-            <span className="ca-stat-num">{Math.round(Number(kpis.passRate || 0))}%</span>
-            <span className="ca-stat-sub">
-              {kpis.passedAttempts ?? 0}/{kpis.totalAttempts ?? 0} bài đánh giá
-            </span>
-          </div>
-        </div>
-
-        {/* 4. 3 Underline Main Tabs */}
-        <div className="ca-underline-tabs" ref={listRef}>
+        {/* 2. 3 Underline Main Tabs */}
+        <div className="ca-underline-tabs">
           <button
             type="button"
             className={`ca-underline-tab ${mainTab === 'ASSESSMENTS' ? 'active' : ''}`}

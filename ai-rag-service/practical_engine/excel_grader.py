@@ -270,6 +270,22 @@ def evaluate_excel_criterion(file_bytes: bytes, criterion: Dict[str, Any], cache
 
     if ctype == "CONTAINS_TEXT":
         exp_low = expected.lower()
+        # 1. Kiểm tra trong công thức (wb_f) trước — hỗ trợ các tiêu chí công thức/hàm (VLOOKUP, IF, SUMIF, *, -...) lưu dưới dạng CONTAINS_TEXT
+        matched_formula = None
+        for ws in wb_f.worksheets:
+            for row in ws.iter_rows(values_only=True):
+                for val in row:
+                    if isinstance(val, str) and val.startswith("=") and exp_low in val.lower():
+                        matched_formula = val
+                        break
+                if matched_formula:
+                    break
+            if matched_formula:
+                break
+        if matched_formula:
+            return _res("PASSED", 1.0, matched_formula, f"Đã sử dụng công thức chứa '{expected}': {matched_formula}")
+
+        # 2. Kiểm tra trong giá trị hiển thị (wb_v)
         ok = any(
             exp_low in str(val).lower()
             for ws in wb_v.worksheets

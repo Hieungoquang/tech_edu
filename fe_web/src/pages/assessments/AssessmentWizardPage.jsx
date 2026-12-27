@@ -611,6 +611,9 @@ export default function AssessmentWizardPage() {
       if (!created) return;
     } else if (step === 1 || step === 5) {
       await saveBasicOrConfig(true);
+    } else if (step === 3 && nextStep !== 3 && assessmentId) {
+      const ok = await savePracticalTasks(true);
+      if (!ok && nextStep > 3) return;
     }
     setStep(nextStep);
   };
@@ -634,16 +637,23 @@ export default function AssessmentWizardPage() {
     });
   };
 
-  const savePracticalTasks = async () => {
-    if (!assessmentId) return;
+  const savePracticalTasks = async (silent = false) => {
+    if (!assessmentId) return false;
     setSavingPractical(true);
     try {
       const res = await api.post(`/api/assessments/instructor/${assessmentId}/practical-tasks`, {
         tasks: selectedTasks.map((t) => ({ taskId: t.taskId, examScore: Number(t.examScore) || 0 })),
       });
-      toast.success(res.data?.message || 'Đã lưu danh sách bài thực hành!');
+      if (res.data?.examFormat) {
+        setForm((prev) => ({ ...prev, examFormat: res.data.examFormat }));
+      }
+      if (!silent) {
+        toast.success(res.data?.message || 'Đã lưu danh sách bài thực hành!');
+      }
+      return true;
     } catch (err) {
       toast.error(err.response?.data?.error || 'Lỗi lưu phần thực hành.');
+      return false;
     } finally {
       setSavingPractical(false);
     }
@@ -800,6 +810,10 @@ export default function AssessmentWizardPage() {
 
   const handlePublish = async () => {
     await saveBasicOrConfig(true);
+    if (selectedTasks.length > 0) {
+      const ok = await savePracticalTasks(true);
+      if (!ok) return;
+    }
     try {
       const res = await api.post(`/api/assessments/instructor/${assessmentId}/publish`);
       toast.success(res.data?.message || 'Đã xuất bản bài đánh giá!');
@@ -1321,7 +1335,7 @@ export default function AssessmentWizardPage() {
                   <span style={{ fontWeight: 700, fontSize: 13.5, color: '#2b84d8' }}>
                     Tổng điểm thực hành: {selectedTasks.reduce((a, b) => a + (Number(b.examScore) || 0), 0).toFixed(2)} / 10.00 đ
                   </span>
-                  <button type="button" className="btn btn-outline" disabled={savingPractical || selectedTasks.length === 0} onClick={savePracticalTasks}>
+                  <button type="button" className="btn btn-outline" disabled={savingPractical || selectedTasks.length === 0} onClick={() => savePracticalTasks(false)}>
                     {savingPractical ? 'Đang lưu...' : 'Lưu phần thực hành'}
                   </button>
                   <button type="button" className="btn btn-primary" onClick={() => goStep(4)}>

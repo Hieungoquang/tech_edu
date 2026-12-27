@@ -25,9 +25,6 @@ public class LearningPathAiLog {
     @Column(name = "action_type", length = 30)
     private String actionType = "GENERATE";
 
-    /**
-     * SUCCESS, RAG_EMPTY, AI_ERROR, SCHEMA_INVALID, FALLBACK_USED
-     */
     @Column(length = 30)
     private String status = "SUCCESS";
 

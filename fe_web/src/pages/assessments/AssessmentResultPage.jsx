@@ -19,6 +19,21 @@ export default function AssessmentResultPage() {
   const [aiAnalysis, setAiAnalysis] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [retaking, setRetaking] = useState(false);
+  const [practicalSectionOpen, setPracticalSectionOpen] = useState(true);
+  const [openPracticalIds, setOpenPracticalIds] = useState({});
+
+  const togglePracticalTask = (submissionId) => {
+    setOpenPracticalIds((prev) => ({ ...prev, [submissionId]: !prev[submissionId] }));
+  };
+
+  const toggleAllPracticalTasks = (submissions) => {
+    const allOpen = submissions.length > 0 && submissions.every((ps) => openPracticalIds[ps.submissionId]);
+    const next = {};
+    submissions.forEach((ps) => {
+      next[ps.submissionId] = !allOpen;
+    });
+    setOpenPracticalIds(next);
+  };
 
   const loadResult = useCallback(async () => {
     setLoading(true);
@@ -248,60 +263,151 @@ export default function AssessmentResultPage() {
             </div>
 
             {/* Practical Submissions Breakdown (Word / Excel / PowerPoint) */}
-            {(data.practicalSubmissions || []).length > 0 && (
-              <div className="ca-panel">
-                <h3 style={{ margin: '0 0 14px', fontSize: '1.05rem' }}>
-                  <i className="fa-solid fa-laptop-code" style={{ color: '#2563eb', marginRight: 8 }} />
-                  Chi tiết phần Thực hành Office
-                </h3>
-                <div style={{ display: 'grid', gap: 14 }}>
-                  {data.practicalSubmissions.map((ps) => (
-                    <div key={ps.submissionId} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 16 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                        <div>
-                          <span className="ca-badge ca-badge-blue" style={{ marginRight: 8 }}>{ps.subjectName || ps.subjectCode}</span>
-                          <strong style={{ fontSize: 15 }}>{ps.title}</strong>
-                        </div>
-                        <strong style={{ color: '#2b84d8', fontSize: 15 }}>
-                          {Number(ps.scaledScore || 0).toFixed(2)} / {Number(ps.examScore || 10).toFixed(2)} đ
-                        </strong>
-                      </div>
-                      <div style={{ fontSize: 13, color: '#475569', marginBottom: 10 }}>
-                        {ps.originalFileName ? `File đã nộp: ${ps.originalFileName}` : 'Chưa nộp file bài làm'} · {ps.gradingSummary}
-                      </div>
+            {(data.practicalSubmissions || []).length > 0 && (() => {
+              const allTasksOpen = data.practicalSubmissions.every((ps) => openPracticalIds[ps.submissionId]);
+              return (
+                <div className="ca-panel">
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 10,
+                      flexWrap: 'wrap',
+                      marginBottom: practicalSectionOpen ? 14 : 0,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPracticalSectionOpen((v) => !v)}
+                      aria-expanded={practicalSectionOpen}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        color: 'inherit',
+                        font: 'inherit',
+                      }}
+                    >
+                      <i
+                        className="fa-solid fa-chevron-down"
+                        style={{
+                          fontSize: 13,
+                          color: '#64748b',
+                          transition: 'transform 0.2s ease',
+                          transform: practicalSectionOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                        }}
+                      />
+                      <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
+                        <i className="fa-solid fa-laptop-code" style={{ color: '#2563eb', marginRight: 8 }} />
+                        Chi tiết phần Thực hành Office ({data.practicalSubmissions.length} bài)
+                      </h3>
+                    </button>
 
-                      {(ps.results || []).length > 0 && (
-                        <div style={{ display: 'grid', gap: 8 }}>
-                          {ps.results.map((r) => {
-                            const st = r.status || (r.passed ? 'PASSED' : 'FAILED');
-                            const bg = st === 'PASSED' ? '#f0fdf4' : st === 'PARTIAL' ? '#f0f7ff' : st === 'NEEDS_REVIEW' ? '#eff6ff' : '#fef2f2';
-                            const col = st === 'PASSED' ? '#15803d' : st === 'PARTIAL' ? '#165996' : st === 'NEEDS_REVIEW' ? '#1d4ed8' : '#b91c1c';
-                            return (
-                              <div key={r.id} style={{ padding: '10px 12px', borderRadius: 8, background: bg, fontSize: 13 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: col }}>
-                                  <span>{r.criteriaName} ({st})</span>
-                                  <span>{Number(r.scoreEarned || 0).toFixed(2)}/{Number(r.maxScore || 0).toFixed(2)} đ</span>
+                    {practicalSectionOpen && (
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => toggleAllPracticalTasks(data.practicalSubmissions)}
+                        style={{ fontSize: 12.5, padding: '5px 10px' }}
+                      >
+                        <i className={`fa-solid ${allTasksOpen ? 'fa-compress' : 'fa-expand'}`} style={{ marginRight: 6 }} />
+                        {allTasksOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
+                      </button>
+                    )}
+                  </div>
+
+                  {practicalSectionOpen && (
+                    <div style={{ display: 'grid', gap: 12 }}>
+                      {data.practicalSubmissions.map((ps) => {
+                        const isOpen = Boolean(openPracticalIds[ps.submissionId]);
+                        const criteriaCount = (ps.results || []).length;
+                        return (
+                          <div key={ps.submissionId} style={{ border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
+                            <button
+                              type="button"
+                              onClick={() => togglePracticalTask(ps.submissionId)}
+                              aria-expanded={isOpen}
+                              style={{
+                                width: '100%',
+                                textAlign: 'left',
+                                background: isOpen ? '#f8fafc' : '#ffffff',
+                                border: 'none',
+                                borderBottom: isOpen && criteriaCount > 0 ? '1px solid #e2e8f0' : 'none',
+                                padding: '14px 16px',
+                                cursor: 'pointer',
+                                transition: 'background 0.15s ease',
+                              }}
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                  <i
+                                    className="fa-solid fa-chevron-down"
+                                    style={{
+                                      fontSize: 12,
+                                      color: '#64748b',
+                                      transition: 'transform 0.2s ease',
+                                      transform: isOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                    }}
+                                  />
+                                  <span className="ca-badge ca-badge-blue">{ps.subjectName || ps.subjectCode}</span>
+                                  <strong style={{ fontSize: 15, color: '#0f172a' }}>{ps.title}</strong>
                                 </div>
-                                <div style={{ fontSize: 12, color: '#475569', marginTop: 3 }}>
-                                  {r.expectedValue && <>Mong đợi: <code>{r.expectedValue}</code> · </>}
-                                  {r.actualValue && <>Thực tế: <code>{r.actualValue}</code></>}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                  <strong style={{ color: '#2b84d8', fontSize: 15 }}>
+                                    {Number(ps.scaledScore || 0).toFixed(2)} / {Number(ps.examScore || 10).toFixed(2)} đ
+                                  </strong>
+                                  {criteriaCount > 0 && (
+                                    <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
+                                      {isOpen ? 'Thu gọn' : `Xem ${criteriaCount} tiêu chí`}
+                                    </span>
+                                  )}
                                 </div>
-                                {r.feedback && <div style={{ color: '#334155', marginTop: 3 }}>{r.feedback}</div>}
-                                {r.remediationGuide && (
-                                  <div style={{ marginTop: 5, padding: '6px 8px', borderRadius: 6, background: '#fff', color: '#134878', border: '1px solid #bae0fd' }}>
-                                    <b><i className="fa-solid fa-book-open" /> Hướng dẫn khắc phục:</b> {r.remediationGuide}
-                                  </div>
-                                )}
                               </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                              <div style={{ fontSize: 13, color: '#475569', paddingLeft: 20 }}>
+                                {ps.originalFileName ? `File đã nộp: ${ps.originalFileName}` : 'Chưa nộp file bài làm'} · {ps.gradingSummary}
+                              </div>
+                            </button>
+
+                            {isOpen && criteriaCount > 0 && (
+                              <div style={{ display: 'grid', gap: 8, padding: 14 }}>
+                                {ps.results.map((r) => {
+                                  const st = r.status || (r.passed ? 'PASSED' : 'FAILED');
+                                  const bg = st === 'PASSED' ? '#f0fdf4' : st === 'PARTIAL' ? '#f0f7ff' : st === 'NEEDS_REVIEW' ? '#eff6ff' : '#fef2f2';
+                                  const col = st === 'PASSED' ? '#15803d' : st === 'PARTIAL' ? '#165996' : st === 'NEEDS_REVIEW' ? '#1d4ed8' : '#b91c1c';
+                                  return (
+                                    <div key={r.id} style={{ padding: '10px 12px', borderRadius: 8, background: bg, fontSize: 13 }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: col }}>
+                                        <span>{r.criteriaName} ({st})</span>
+                                        <span>{Number(r.scoreEarned || 0).toFixed(2)}/{Number(r.maxScore || 0).toFixed(2)} đ</span>
+                                      </div>
+                                      <div style={{ fontSize: 12, color: '#475569', marginTop: 3 }}>
+                                        {r.expectedValue && <>Mong đợi: <code>{r.expectedValue}</code> · </>}
+                                        {r.actualValue && <>Thực tế: <code>{r.actualValue}</code></>}
+                                      </div>
+                                      {r.feedback && <div style={{ color: '#334155', marginTop: 3 }}>{r.feedback}</div>}
+                                      {r.remediationGuide && (
+                                        <div style={{ marginTop: 5, padding: '6px 8px', borderRadius: 6, background: '#fff', color: '#134878', border: '1px solid #bae0fd' }}>
+                                          <b><i className="fa-solid fa-book-open" /> Hướng dẫn khắc phục:</b> {r.remediationGuide}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                  ))}
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Recommended Real Lessons from System */}
             {(data.recommendedLessons || []).length > 0 && (

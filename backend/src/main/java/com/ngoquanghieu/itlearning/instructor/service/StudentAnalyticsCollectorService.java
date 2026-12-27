@@ -88,7 +88,6 @@ public class StudentAnalyticsCollectorService {
             enrolledCourses.add(row);
         }
 
-        // Office practical scores by type (WORD, EXCEL, POWERPOINT)
         Map<String, List<Double>> officeScoresByType = new LinkedHashMap<>();
         for (PracticeSubmission ps : practiceSubs) {
             String type = ps.getFileType() != null ? ps.getFileType().toUpperCase(Locale.ROOT) : "OTHER";
@@ -131,7 +130,6 @@ public class StudentAnalyticsCollectorService {
             }
         }
 
-        // Coding progress by language
         Map<String, Map<String, Object>> codingByLang = new LinkedHashMap<>();
         for (CodingProgress cp : codingProgressList) {
             String lang = cp.getLanguageCode() != null ? cp.getLanguageCode().toLowerCase(Locale.ROOT) : "other";
@@ -156,14 +154,12 @@ public class StudentAnalyticsCollectorService {
             v.put("avgBestScore", att > 0 ? Math.round((sum / att) * 100.0) / 100.0 : 0.0);
         });
 
-        // Wrong categories
         Map<String, Integer> wrongTopics = new LinkedHashMap<>();
         for (PracticeWrongQuestion wq : wrongQuestions) {
             String cat = (wq.getCategory() != null && !wq.getCategory().isBlank()) ? wq.getCategory() : "Kiến thức chung";
             wrongTopics.merge(cat, wq.getWrongCount() != null ? wq.getWrongCount() : 1, Integer::sum);
         }
 
-        // Skill classification (NO_DATA when no records exist - never penalize new students)
         List<Map<String, Object>> skillGroups = new ArrayList<>();
         List<String> weakAreas = new ArrayList<>();
         List<String> strongAreas = new ArrayList<>();
@@ -190,7 +186,6 @@ public class StudentAnalyticsCollectorService {
         boolean hasData = !enrollments.isEmpty() || !completions.isEmpty() || !practiceSubs.isEmpty()
                 || !attempts.isEmpty() || !codingProgressList.isEmpty();
 
-        // Recent real activities & today's activity count
         LocalDate today = LocalDate.now();
         int completedTodayCount = 0;
         List<Map<String, Object>> recentActivities = new ArrayList<>();
@@ -291,9 +286,6 @@ public class StudentAnalyticsCollectorService {
         ));
     }
 
-    /**
-     * Thu thập toàn bộ học liệu tồn tại thật và học viên được phép truy cập để kiểm chứng đề xuất của LLM.
-     */
     public AccessibleCatalog collectAccessibleCatalog(Long userId) {
         Set<Long> enrolledIds = enrollmentRepository.findByUserId(userId).stream()
                 .map(Enrollment::getCourseId)

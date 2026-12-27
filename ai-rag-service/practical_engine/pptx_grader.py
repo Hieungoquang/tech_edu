@@ -44,8 +44,8 @@ def evaluate_pptx_criterion(file_bytes: bytes, criterion: Dict[str, Any]) -> Dic
     ctype = (criterion.get("criterionType") or "").upper()
     expected = (criterion.get("expectedValue") or "").strip()
 
-    if grading_mode == "MANUAL" or ctype == "VISUAL_DESIGN":
-        return _res("NEEDS_REVIEW", 0.0, "Cần kiểm tra thẩm mỹ trực quan", "Tiêu chí thiết kế/thẩm mỹ cần giảng viên đánh giá và xác nhận.")
+    if grading_mode == "MANUAL" or ctype in ("VISUAL_DESIGN", "MANUAL_CHECK", "MANUAL", "VISUAL"):
+        return _res("NEEDS_REVIEW", 0.0, "Cần kiểm tra trực quan", "Tiêu chí này yêu cầu giảng viên đánh giá trực tiếp.")
 
     try:
         prs = Presentation(io.BytesIO(file_bytes))

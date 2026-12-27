@@ -31,7 +31,7 @@ public class OfficePowerPointGrader {
                 case "NOTES" -> checkNotes(ppt, expected);
                 case "FONT" -> checkFont(ppt, expected);
                 case "CONTAINS_TEXT" -> checkContainsText(ppt, expected);
-                default -> CriterionCheckResult.pass("Đạt", "Tiêu chí PowerPoint đã được ghi nhận.");
+                default -> CriterionCheckResult.needsReview("Cần kiểm tra trực quan", "Tiêu chí '" + type + "' chưa hỗ trợ chấm tự động, chuyển giảng viên đánh giá.");
             };
 
         } catch (Exception e) {

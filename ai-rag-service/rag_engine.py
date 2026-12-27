@@ -132,6 +132,41 @@ def cosine_similarity(a: List[float], b: List[float]) -> float:
     return dot / (na * nb)
 
 
+def clean_latex_symbols(text: str) -> str:
+    if not text:
+        return text
+    replacements = [
+        (r"\\(?:rightarrow|to)\b", "→"),
+        (r"\\leftarrow\b", "←"),
+        (r"\\leftrightarrow\b", "↔"),
+        (r"\\Rightarrow\b", "⇒"),
+        (r"\\Leftarrow\b", "⇐"),
+        (r"\\Leftrightarrow\b", "⇔"),
+        (r"\\times\b", "×"),
+        (r"\\div\b", "÷"),
+        (r"\\(?:leq|le)\b", "≤"),
+        (r"\\(?:geq|ge)\b", "≥"),
+        (r"\\(?:neq|ne)\b", "≠"),
+        (r"\\approx\b", "≈"),
+        (r"\\pm\b", "±"),
+        (r"\\cdot\b", "·"),
+        (r"\\(?:ldots|dots)\b", "…"),
+    ]
+
+    def _replace_math(m: re.Match) -> str:
+        if m.group(1):
+            return m.group(1)
+        body = m.group(2).strip()
+        updated = body
+        for pat, sym in replacements:
+            updated = re.sub(pat, sym, updated)
+        return updated if updated != body else m.group(0)
+
+    cleaned = re.sub(r"(`[^`]+`)|\$([^$\n]+)\$", _replace_math, text)
+    cleaned = re.sub(r"\\(?:rightarrow|to)\b", "→", cleaned)
+    return cleaned
+
+
 def call_gemini(
     system_prompt: str,
     user_prompt: str,
@@ -586,7 +621,8 @@ def ask_with_rag(
         "2. Khi học viên hỏi về tiến độ, lỗi sai cần ôn, điểm thi, XP, huy hiệu hoặc lộ trình cá nhân, hãy dựa trên khối [HỒ SƠ & TIẾN ĐỘ HỌC TẬP CỦA HỌC VIÊN HIỆN TẠI]; nếu không có dữ liệu cá nhân (chưa đăng nhập), hãy nhắc học viên đăng nhập để xem thông tin cá nhân hóa.\n"
         "3. Khi học viên hỏi về khóa học hoặc tính năng hệ thống TechEdu, hãy tư vấn dựa trên khối [THÔNG TIN HỆ THỐNG TECHEDU LEARNING HUB].\n"
         "4. Chỉ sử dụng các đoạn NGỮ CẢNH TÀI LIỆU nếu chúng thực sự liên quan đến câu hỏi; tuyệt đối không nhắc các nhãn kỹ thuật như 'Tài liệu 1, Tài liệu 2' hay bịa thông tin không có trong dữ liệu.\n"
-        "5. Nếu có ví dụ hoặc các bước thực hành, trình bày gọn gàng bằng gạch đầu dòng."
+        "5. Nếu có ví dụ hoặc các bước thực hành, trình bày gọn gàng bằng gạch đầu dòng.\n"
+        "6. KHÔNG dùng cú pháp LaTeX (như $\\rightarrow$, $\\times$, $...$); hãy dùng ký hiệu Unicode trực tiếp (→, ←, ×, ≤, ≥, ≠) và dùng backtick cho phím tắt hoặc mã nguồn."
     )
     user_prompt_parts = []
     if enriched_text:
@@ -607,6 +643,8 @@ def ask_with_rag(
     full_user_prompt = "\n\n".join(user_prompt_parts)
 
     answer, err = call_gemini(system_prompt, full_user_prompt)
+    if answer is not None:
+        answer = clean_latex_symbols(answer)
     if answer is None:
         if context_blocks:
             bullets = "\n".join(f"- **{s['title']}**: {s['snippet']}" for s in sources[:3])

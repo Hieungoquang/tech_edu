@@ -79,8 +79,6 @@ public class WebInstructorApiController {
     @Autowired private CodeRunnerService codeRunnerService;
     @Autowired private ExcelQuestionImportService excelQuestionImportService;
 
-    // ======================= Helpers =======================
-
     private ResponseEntity<Map<String, Object>> requireInstructor(HttpSession session) {
         return WebApiHelper.requireInstructorOnly(session);
     }
@@ -612,7 +610,7 @@ public class WebInstructorApiController {
     public ResponseEntity<?> updateLesson(@PathVariable Long lessonId,
                                           @RequestBody Map<String, Object> body,
                                           HttpSession session) {
-        var deny = requireInstructor(session);
+        var deny = WebApiHelper.requireInstructorOrAdmin(session);
         if (deny != null) return deny;
 
         Optional<Lesson> lOpt = lessonRepository.findById(lessonId);
@@ -620,7 +618,7 @@ public class WebInstructorApiController {
 
         Lesson lesson = lOpt.get();
         Course parentCourse = lesson.getCourseId() != null ? courseRepository.findById(lesson.getCourseId()).orElse(null) : null;
-        var ownerDeny = WebApiHelper.requireInstructorOwnerOrAdmin(
+        var ownerDeny = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, parentCourse != null ? parentCourse.getInstructorId() : null,
                 "Bạn không có quyền chỉnh sửa bài học của giảng viên khác.");
         if (ownerDeny != null) return ownerDeny;
@@ -666,7 +664,7 @@ public class WebInstructorApiController {
     @DeleteMapping("/lessons/{lessonId}")
     @Transactional
     public ResponseEntity<?> deleteLesson(@PathVariable Long lessonId, HttpSession session) {
-        var deny = requireInstructor(session);
+        var deny = WebApiHelper.requireInstructorOrAdmin(session);
         if (deny != null) return deny;
 
         Optional<Lesson> lOpt = lessonRepository.findById(lessonId);
@@ -674,7 +672,7 @@ public class WebInstructorApiController {
 
         Long courseId = lOpt.get().getCourseId();
         Course parentCourse = courseId != null ? courseRepository.findById(courseId).orElse(null) : null;
-        var ownerDeny = WebApiHelper.requireInstructorOwnerOrAdmin(
+        var ownerDeny = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, parentCourse != null ? parentCourse.getInstructorId() : null,
                 "Bạn không có quyền xóa bài học của giảng viên khác.");
         if (ownerDeny != null) return ownerDeny;
@@ -694,12 +692,12 @@ public class WebInstructorApiController {
     public ResponseEntity<?> reorderLessons(@PathVariable Long courseId,
                                             @RequestBody Map<String, Object> body,
                                             HttpSession session) {
-        var deny = requireInstructor(session);
+        var deny = WebApiHelper.requireInstructorOrAdmin(session);
         if (deny != null) return deny;
 
         Optional<Course> cOpt = courseRepository.findById(courseId);
         if (cOpt.isEmpty()) return WebApiHelper.notFound("Không tìm thấy khóa học.");
-        var ownerDeny = WebApiHelper.requireInstructorOwnerOrAdmin(
+        var ownerDeny = WebApiHelper.requireCourseOwnerOrAdmin(
                 session, cOpt.get().getInstructorId(), "Bạn không có quyền sắp xếp bài học của khóa học khác.");
         if (ownerDeny != null) return ownerDeny;
 

@@ -322,7 +322,42 @@ function getPageBubble(pageType, displayName, role, contextTitle) {
 }
 
 /* ---------- Lightweight safe Markdown renderer (no innerHTML) ---------- */
-function renderInline(text, keyPrefix) {
+function normalizeInlineLatex(text) {
+  if (!text) return '';
+  const latexMap = [
+    [/\\(rightarrow|to)\b/g, '→'],
+    [/\\leftarrow\b/g, '←'],
+    [/\\leftrightarrow\b/g, '↔'],
+    [/\\Rightarrow\b/g, '⇒'],
+    [/\\Leftarrow\b/g, '⇐'],
+    [/\\Leftrightarrow\b/g, '⇔'],
+    [/\\times\b/g, '×'],
+    [/\\div\b/g, '÷'],
+    [/\\(leq|le)\b/g, '≤'],
+    [/\\(geq|ge)\b/g, '≥'],
+    [/\\(neq|ne)\b/g, '≠'],
+    [/\\approx\b/g, '≈'],
+    [/\\pm\b/g, '±'],
+    [/\\cdot\b/g, '·'],
+    [/\\(ldots|dots)\b/g, '…'],
+  ];
+  // Replace inline $...$ blocks containing known LaTeX commands (skipping code spans)
+  return text.replace(/(`[^`]+`)|\$([^$\n]+)\$/g, (match, codeSpan, mathBody) => {
+    if (codeSpan) return codeSpan;
+    let cleaned = mathBody.trim();
+    let changed = false;
+    for (const [pattern, symbol] of latexMap) {
+      if (pattern.test(cleaned)) {
+        cleaned = cleaned.replace(pattern, symbol);
+        changed = true;
+      }
+    }
+    return changed ? cleaned : match;
+  }).replace(/\\(rightarrow|to)\b/g, '→');
+}
+
+function renderInline(rawText, keyPrefix) {
+  const text = normalizeInlineLatex(rawText);
   const out = [];
   const regex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
   let last = 0;

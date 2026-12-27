@@ -133,6 +133,11 @@ public class MistakeAnalysisEngineService {
                     String st = gr.getStatus() != null ? gr.getStatus().toUpperCase(Locale.ROOT) : "FAILED";
                     if (IGNORED_GRADING_STATUSES.contains(st)) continue;
                     if (Boolean.TRUE.equals(gr.getPassed())) continue;
+                    // Bỏ qua các lỗi kỹ thuật khi đọc file XML/POI (không phải lỗi kiến thức của học viên)
+                    String actRaw = gr.getActualValue() != null ? gr.getActualValue() : "";
+                    if (actRaw.contains("XmlException") || actRaw.contains("org.apache.xmlbeans") || actRaw.startsWith("Lỗi đọc tài liệu:")) {
+                        continue;
+                    }
 
                     Long compId = resolveFirstCompetencyId("GRADING_CRITERIA", gr.getCriteriaId(), domain);
                     String conceptKey = gr.getCriteriaId() != null ? "CRIT_" + gr.getCriteriaId() : "CRIT_NAME_" + safeSlug(gr.getCriteriaName());

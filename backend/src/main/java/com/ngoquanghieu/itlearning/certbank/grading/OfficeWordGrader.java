@@ -575,7 +575,7 @@ public class OfficeWordGrader {
     }
 
     private CriterionCheckResult checkFallback(XWPFDocument doc, GradingCriteria c) {
-        return CriterionCheckResult.pass("Đạt", "Tiêu chí đã được ghi nhận.");
+        return CriterionCheckResult.needsReview("Cần kiểm tra trực quan", "Tiêu chí chưa hỗ trợ chấm tự động, chuyển giảng viên đánh giá.");
     }
 
     private Map<String, Double> parseKeyValues(String input) {

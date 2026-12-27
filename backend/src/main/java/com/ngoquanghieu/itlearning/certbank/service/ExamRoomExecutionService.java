@@ -146,6 +146,12 @@ public class ExamRoomExecutionService {
                 ? exam.getPracticalDurationMinutes()
                 : (exam.getDurationMinutes() != null && exam.getDurationMinutes() > 0 ? exam.getDurationMinutes() : 45);
 
+        boolean hasPracticalTasks = exam.getExamTasks() != null && !exam.getExamTasks().isEmpty();
+        if (hasPracticalTasks && exam.isTheoryOnly()) {
+            exam.setExamFormat(CertConstants.FORMAT_COMBINED);
+            examRepository.save(exam);
+        }
+
         if (exam.isPracticeOnly()) {
             LocalDateTime pDl = hasTimeLimit ? now.plusMinutes(practicalDur) : now.plusHours(24);
             if (exam.getCloseAt() != null && exam.getCloseAt().isBefore(pDl) && !user.isManager()) pDl = exam.getCloseAt();
@@ -159,7 +165,7 @@ public class ExamRoomExecutionService {
             attempt.setTheoryStartedAt(now);
             attempt.setTheoryDeadlineAt(tDl);
             attempt.setDeadlineAt(tDl);
-            attempt.setStatus(exam.isTheoryOnly() ? CertConstants.ATTEMPT_IN_PROGRESS : CertConstants.ATTEMPT_THEORY_IN_PROGRESS);
+            attempt.setStatus(hasPracticalTasks ? CertConstants.ATTEMPT_THEORY_IN_PROGRESS : CertConstants.ATTEMPT_IN_PROGRESS);
         }
         attempt = attemptRepository.save(attempt);
 
@@ -238,8 +244,8 @@ public class ExamRoomExecutionService {
             }
         }
 
-        // Chuẩn bị các bài nộp thực hành (Chỉ khi bài đánh giá có phần thực hành)
-        if (!exam.isTheoryOnly()) {
+        // Chuẩn bị các bài nộp thực hành (Chỉ khi bài đánh giá có bài thực hành)
+        if (hasPracticalTasks) {
             for (ExamPracticalTask et : exam.getExamTasks()) {
                 TaskSubmission sub = new TaskSubmission();
                 sub.setAttempt(attempt);
@@ -395,8 +401,10 @@ public class ExamRoomExecutionService {
         TaskSubmission sub = submissionRepository.findByAttemptIdAndTaskId(attemptId, taskId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bài thực hành trong bài đánh giá!"));
 
-        String subjectCode = sub.getTask().getSubject().getCode();
-        String allowedExt = CertConstants.allowedSubmissionExtension(subjectCode);
+        String subjectCode = sub.getTask().getSubject() != null ? sub.getTask().getSubject().getCode() : null;
+        String subjectName = sub.getTask().getSubject() != null ? sub.getTask().getSubject().getName() : null;
+        String allowedExt = CertConstants.allowedSubmissionExtension(
+                subjectCode, subjectName, sub.getTask().getTitle(), sub.getTask().getTemplateFileName());
         Set<String> exts = allowedExt != null ? Set.of(allowedExt) : Set.of(".docx", ".xlsx", ".pptx");
 
         String storedPath = fileStorageService.store(file, "submissions/" + attemptId, exts);
@@ -466,17 +474,46 @@ public class ExamRoomExecutionService {
         attempt.setTheoryScore10(theory10);
 
         CertExam exam = attempt.getExam();
-        if (exam.isTheoryOnly() || exam.getExamTasks().isEmpty()) {
+        boolean hasPracticalTasks = exam.getExamTasks() != null && !exam.getExamTasks().isEmpty();
+        BigDecimal tPass = exam.getTheoryPassScore() != null ? exam.getTheoryPassScore() : CertConstants.DEFAULT_PASS_SCORE;
+        if (!hasPracticalTasks) {
             attempt.setSubmittedAt(now);
             attempt.setStatus(CertConstants.ATTEMPT_GRADED);
             attempt.setTotalScore(theory10);
             attempt.setMaxScore(CertConstants.MAX_SCORE_SCALE_10);
             attempt.setReferenceAverageScore(theory10);
-            BigDecimal tPass = exam.getTheoryPassScore() != null ? exam.getTheoryPassScore() : CertConstants.DEFAULT_PASS_SCORE;
             attempt.setPassScore(tPass);
             boolean ok = theory10.compareTo(tPass) >= 0;
             attempt.setPassed(ok);
             attempt.setEvaluationResult(ok ? CertConstants.EVAL_PASSED : CertConstants.EVAL_FAILED);
+        } else if (theory10.compareTo(tPass) >= 0) {
+            // Đạt điểm ngưỡng phần Lý thuyết -> tự động chuyển thẳng sang phần Thực hành
+            if (exam.isTheoryOnly()) {
+                exam.setExamFormat(CertConstants.FORMAT_COMBINED);
+                examRepository.save(exam);
+            }
+            // Đảm bảo đã tạo TaskSubmission cho tất cả bài thực hành của đề
+            if (submissionRepository.findByAttemptIdOrderByIdAsc(attemptId).isEmpty()) {
+                for (ExamPracticalTask et : exam.getExamTasks()) {
+                    TaskSubmission sub = new TaskSubmission();
+                    sub.setAttempt(attempt);
+                    sub.setTask(et.getTask());
+                    sub.setExamScore(et.getExamScore());
+                    submissionRepository.save(sub);
+                }
+            }
+            boolean hasTimeLimit = !Boolean.FALSE.equals(exam.getEnableTimeLimit());
+            int practicalDur = exam.getPracticalDurationMinutes() != null && exam.getPracticalDurationMinutes() > 0
+                    ? exam.getPracticalDurationMinutes()
+                    : (exam.getDurationMinutes() != null && exam.getDurationMinutes() > 0 ? exam.getDurationMinutes() : 45);
+            LocalDateTime pDl = hasTimeLimit ? now.plusMinutes(practicalDur) : now.plusHours(24);
+            if (exam.getCloseAt() != null && exam.getCloseAt().isBefore(pDl) && (user == null || !user.isManager())) {
+                pDl = exam.getCloseAt();
+            }
+            attempt.setPracticalStartedAt(now);
+            attempt.setPracticalDeadlineAt(pDl);
+            attempt.setDeadlineAt(pDl);
+            attempt.setStatus(CertConstants.ATTEMPT_PRACTICAL_IN_PROGRESS);
         } else {
             attempt.setStatus(CertConstants.ATTEMPT_THEORY_SUBMITTED);
         }
@@ -501,8 +538,11 @@ public class ExamRoomExecutionService {
             throw new IllegalStateException("Bạn cần nộp phần Lý thuyết trước khi bắt đầu phần Thực hành.");
         }
         BigDecimal theoryScore = attempt.getTheoryScore10() != null ? attempt.getTheoryScore10() : BigDecimal.ZERO;
-        if (theoryScore.compareTo(new BigDecimal("5.00")) < 0) {
-            throw new IllegalStateException("Điểm trắc nghiệm dưới 5.0 (" + theoryScore + "/10), không được làm phần thực hành.");
+        BigDecimal tPass = attempt.getExam() != null && attempt.getExam().getTheoryPassScore() != null
+                ? attempt.getExam().getTheoryPassScore()
+                : CertConstants.DEFAULT_PASS_SCORE;
+        if (theoryScore.compareTo(tPass) < 0) {
+            throw new IllegalStateException("Điểm trắc nghiệm dưới " + tPass + " (" + theoryScore + "/10), không được làm phần thực hành.");
         }
 
         LocalDateTime now = LocalDateTime.now();

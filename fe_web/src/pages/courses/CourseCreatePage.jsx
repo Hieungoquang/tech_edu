@@ -20,7 +20,7 @@ const DEFAULT_CATEGORIES = [
 ];
 
 export default function CourseCreatePage() {
-  const { user, globalData, isInstructor } = useAuth();
+  const { user, globalData, isStaff } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -56,7 +56,7 @@ export default function CourseCreatePage() {
     }
   };
 
-  if (!isInstructor) {
+  if (!isStaff) {
     return (
       <MainLayout>
         <div className="container" style={{ padding: '60px 16px', textAlign: 'center' }}>

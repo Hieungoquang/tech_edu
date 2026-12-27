@@ -444,9 +444,15 @@ public class CompetencyAssessmentApiController {
         if (err != null) return WebApiHelper.badRequest(err);
 
         exam.setExamType(CertConstants.EXAM_TYPE_MOCK);
-        exam.setExamFormat(CertConstants.FORMAT_THEORY_ONLY);
+        if (exam.getExamFormat() == null || exam.getExamFormat().isBlank()) {
+            exam.setExamFormat(CertConstants.FORMAT_COMBINED);
+        }
         exam.setMcqTotalScore(CertConstants.MAX_SCORE_SCALE_10);
-        exam.setPracticalTotalScoreConfig(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+        exam.setPracticalTotalScoreConfig(
+                CertConstants.FORMAT_THEORY_ONLY.equals(exam.getExamFormat())
+                        ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
+                        : CertConstants.MAX_SCORE_SCALE_10
+        );
         exam.setTotalScoreConfig(CertConstants.MAX_SCORE_SCALE_10);
         exam.setStatus(CertConstants.EXAM_DRAFT);
         exam.setHiddenByAdmin(false);
@@ -515,13 +521,14 @@ public class CompetencyAssessmentApiController {
             return WebApiHelper.badRequest("Danh sách bài thực hành không hợp lệ.");
         }
 
-        exam.getExamTasks().clear();
+        List<ExamPracticalTask> nextTasks = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
+        Set<Long> seenTaskIds = new HashSet<>();
         int order = 1;
         for (Object obj : list) {
             if (!(obj instanceof Map<?, ?> m)) continue;
             Long taskId = toLong(m.get("taskId"));
-            if (taskId == null) continue;
+            if (taskId == null || !seenTaskIds.add(taskId)) continue;
             PracticalTask pt = practicalTaskRepository.findById(taskId).orElse(null);
             if (pt == null) return WebApiHelper.badRequest("Không tìm thấy bài thực hành #" + taskId);
 
@@ -536,11 +543,29 @@ public class CompetencyAssessmentApiController {
             ept.setTask(pt);
             ept.setExamScore(sc);
             ept.setOrderIndex(order++);
-            exam.getExamTasks().add(ept);
+            nextTasks.add(ept);
         }
 
-        if (!exam.getExamTasks().isEmpty() && total.subtract(CertConstants.MAX_SCORE_SCALE_10).abs().compareTo(new BigDecimal("0.05")) > 0) {
+        if (!nextTasks.isEmpty() && total.subtract(CertConstants.MAX_SCORE_SCALE_10).abs().compareTo(new BigDecimal("0.05")) > 0) {
             return WebApiHelper.badRequest("Tổng điểm phần thực hành phải đúng bằng 10.00 (hiện tại: " + total + ").");
+        }
+
+        // Flush DELETE trước khi INSERT để tránh lỗi UniqueConstraint (exam_id, practical_task_id) của Hibernate
+        exam.getExamTasks().clear();
+        examRepository.saveAndFlush(exam);
+        exam.getExamTasks().addAll(nextTasks);
+
+        // Tự động đồng bộ examFormat theo danh sách bài thực hành đã gắn
+        if (!exam.getExamTasks().isEmpty()) {
+            if (exam.getExamFormat() == null || exam.isTheoryOnly()) {
+                exam.setExamFormat(CertConstants.FORMAT_COMBINED);
+            }
+            exam.setPracticalTotalScoreConfig(total.setScale(2, RoundingMode.HALF_UP));
+        } else {
+            exam.setPracticalTotalScoreConfig(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+            if (CertConstants.FORMAT_COMBINED.equals(exam.getExamFormat())) {
+                exam.setExamFormat(CertConstants.FORMAT_THEORY_ONLY);
+            }
         }
 
         exam.setUpdatedAt(LocalDateTime.now());
@@ -549,6 +574,7 @@ public class CompetencyAssessmentApiController {
                 "success", true,
                 "message", "Đã lưu cấu hình phần thực hành (" + exam.getExamTasks().size() + " bài)!",
                 "taskCount", exam.getExamTasks().size(),
+                "examFormat", exam.getExamFormat(),
                 "practicalTotalScore", total
         ));
     }
@@ -578,9 +604,11 @@ public class CompetencyAssessmentApiController {
         copy.setDurationMinutes(src.getDurationMinutes());
         copy.setPassScore(src.getPassScore());
         copy.setMcqTotalScore(CertConstants.MAX_SCORE_SCALE_10);
-        copy.setPracticalTotalScoreConfig(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+        copy.setPracticalTotalScoreConfig(src.getPracticalTotalScoreConfig() != null
+                ? src.getPracticalTotalScoreConfig()
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
         copy.setTotalScoreConfig(CertConstants.MAX_SCORE_SCALE_10);
-        copy.setExamFormat(CertConstants.FORMAT_THEORY_ONLY);
+        copy.setExamFormat(src.getExamFormat() != null ? src.getExamFormat() : CertConstants.FORMAT_COMBINED);
         copy.setQuestionMode(src.getQuestionMode());
         copy.setRandomCount(src.getRandomCount());
         copy.setEasyPercent(src.getEasyPercent());
@@ -1012,6 +1040,8 @@ public class CompetencyAssessmentApiController {
             am.put("score", sc);
             am.put("passScore", a.getPassScore() != null ? a.getPassScore().doubleValue() : 5.0);
             am.put("passed", Boolean.TRUE.equals(a.getPassed()));
+            am.put("evaluationResult", a.getEvaluationResult());
+            am.put("status", a.getStatus());
             am.put("correctCount", correct);
             am.put("wrongCount", Math.max(0, totalQ - correct - blank));
             am.put("blankCount", blank);
@@ -1364,23 +1394,27 @@ public class CompetencyAssessmentApiController {
         for (TaskSubmission sub : subs) {
             PracticalTask pt = sub.getTask();
             if (pt == null) continue;
-            String subjCode = pt.getSubject() != null ? pt.getSubject().getCode() : "WORD";
+            String subjCode = pt.getSubject() != null ? pt.getSubject().getCode() : null;
+            String subjName = pt.getSubject() != null ? pt.getSubject().getName() : null;
+            String resolvedOffice = CertConstants.resolveOfficeSubject(subjCode, subjName, pt.getTitle(), pt.getTemplateFileName());
             Map<String, Object> pm = new LinkedHashMap<>();
             pm.put("taskId", pt.getId());
             pm.put("submissionId", sub.getId());
             pm.put("title", pt.getTitle());
-            pm.put("subjectCode", subjCode);
-            pm.put("subjectName", pt.getSubject() != null ? pt.getSubject().getName() : subjCode);
+            pm.put("subjectCode", resolvedOffice != null ? resolvedOffice : (subjCode != null ? subjCode : "WORD"));
+            pm.put("subjectName", subjName != null ? subjName : (resolvedOffice != null ? resolvedOffice : "WORD"));
             pm.put("description", pt.getDescription());
             pm.put("instructionText", pt.getInstructionText());
             pm.put("instructionFileName", pt.getInstructionFileName());
             pm.put("instructionFileUrl", pt.getInstructionFile() != null && !pt.getInstructionFile().isBlank()
                     ? "/api/web/certbank/files/task/" + pt.getId() + "/instruction" : null);
+            pm.put("instructionPdfUrl", pt.getInstructionFile() != null && !pt.getInstructionFile().isBlank()
+                    ? "/api/web/certbank/files/task/" + pt.getId() + "/instruction-pdf" : null);
             pm.put("templateFileName", pt.getTemplateFileName());
             pm.put("templateFileUrl", pt.getTemplateFile() != null && !pt.getTemplateFile().isBlank()
                     ? "/api/web/certbank/files/task/" + pt.getId() + "/template" : null);
             pm.put("examScore", sub.getExamScore());
-            pm.put("acceptedExtension", CertConstants.allowedSubmissionExtension(subjCode));
+            pm.put("acceptedExtension", CertConstants.allowedSubmissionExtension(subjCode, subjName, pt.getTitle(), pt.getTemplateFileName()));
             pm.put("uploaded", sub.hasFile());
             pm.put("uploadedFileName", sub.getOriginalFileName());
             pm.put("uploadedAt", sub.getUploadedAt());
@@ -1391,10 +1425,15 @@ public class CompetencyAssessmentApiController {
         examInfo.put("id", exam.getId());
         examInfo.put("title", exam.getTitle());
         examInfo.put("assessmentLevel", exam.getAssessmentLevel());
-        examInfo.put("examFormat", exam.getExamFormat());
+        String effectiveFormat = !exam.getExamTasks().isEmpty() && exam.isTheoryOnly()
+                ? CertConstants.FORMAT_COMBINED
+                : exam.getExamFormat();
+        examInfo.put("examFormat", effectiveFormat);
         examInfo.put("durationMinutes", exam.getDurationMinutes());
         examInfo.put("theoryDurationMinutes", exam.getTheoryDurationMinutes());
         examInfo.put("practicalDurationMinutes", exam.getPracticalDurationMinutes());
+        examInfo.put("theoryPassScore", exam.getTheoryPassScore() != null ? exam.getTheoryPassScore().doubleValue() : 5.0);
+        examInfo.put("practicalPassScore", exam.getPracticalPassScore() != null ? exam.getPracticalPassScore().doubleValue() : 5.0);
         examInfo.put("enableTimeLimit", !Boolean.FALSE.equals(exam.getEnableTimeLimit()));
         examInfo.put("allowBackNavigation", !Boolean.FALSE.equals(exam.getAllowBackNavigation()));
         examInfo.put("allowFlagQuestions", !Boolean.FALSE.equals(exam.getAllowFlagQuestions()));
@@ -1480,13 +1519,22 @@ public class CompetencyAssessmentApiController {
         boolean autoSubmit = body != null && Boolean.TRUE.equals(body.get("autoSubmit"));
         try {
             ExamAttempt att = examRoomService.submitTheory(attemptId, user, autoSubmit);
+            double tScore = att.getTheoryScore10() != null ? att.getTheoryScore10().doubleValue() : 0.0;
+            String msg;
+            if (att.isFinished()) {
+                msg = "Đã hoàn thành bài đánh giá!";
+            } else if (CertConstants.ATTEMPT_PRACTICAL_IN_PROGRESS.equals(att.getStatus())) {
+                msg = String.format("Đạt phần Lý thuyết (%.2f/10)! Đang chuyển sang phần Thực hành...", tScore);
+            } else {
+                msg = String.format("Điểm Lý thuyết (%.2f/10) chưa đạt ngưỡng để vào phần Thực hành.", tScore);
+            }
             return ResponseEntity.ok(Map.of(
                     "success", true,
                     "attemptId", att.getId(),
                     "status", att.getStatus(),
-                    "theoryScore10", att.getTheoryScore10() != null ? att.getTheoryScore10().doubleValue() : 0.0,
+                    "theoryScore10", tScore,
                     "finished", att.isFinished(),
-                    "message", att.isFinished() ? "Đã hoàn thành bài đánh giá!" : "Đã nộp phần Lý thuyết. Bạn có thể chuyển sang phần Thực hành."
+                    "message", msg
             ));
         } catch (SecurityException se) {
             return WebApiHelper.forbidden(se.getMessage());

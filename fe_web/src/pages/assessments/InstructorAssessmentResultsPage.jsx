@@ -23,6 +23,11 @@ export default function InstructorAssessmentResultsPage() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [attemptDetail, setAttemptDetail] = useState(null);
+  const [activeAttemptId, setActiveAttemptId] = useState(null);
+  const [openSubs, setOpenSubs] = useState({});
+  const [theoryOpen, setTheoryOpen] = useState(false);
+  const [editingCrit, setEditingCrit] = useState(null); // { submissionId, resultId, maxScore, scoreEarned, reason }
+  const [savingCrit, setSavingCrit] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -43,9 +48,44 @@ export default function InstructorAssessmentResultsPage() {
   const openAttemptDetail = async (attemptId) => {
     try {
       const res = await api.get(`/api/assessments/student/attempts/${attemptId}/result`);
-      if (res.data?.success) setAttemptDetail(res.data);
+      if (res.data?.success) {
+        setActiveAttemptId(attemptId);
+        setAttemptDetail(res.data);
+        // Auto-expand any practical submission that has NEEDS_REVIEW items
+        const nextOpen = {};
+        (res.data.practicalSubmissions || []).forEach((ps) => {
+          const hasReview = (ps.results || []).some((r) => (r.status || '') === 'NEEDS_REVIEW');
+          if (hasReview) nextOpen[ps.submissionId] = true;
+        });
+        setOpenSubs(nextOpen);
+        setTheoryOpen((res.data.practicalSubmissions || []).length === 0);
+        setEditingCrit(null);
+      }
     } catch (err) {
       toast.error(err.response?.data?.error || 'Không thể tải chi tiết bài làm.');
+    }
+  };
+
+  const handleSaveManualGrade = async (e) => {
+    e.preventDefault();
+    if (!editingCrit || !activeAttemptId) return;
+    setSavingCrit(true);
+    try {
+      const res = await api.post(`/api/web/certbank/practical-submissions/${editingCrit.submissionId}/adjust`, {
+        resultId: editingCrit.resultId,
+        scoreEarned: Number(editingCrit.scoreEarned),
+        reason: editingCrit.reason.trim() || 'Giảng viên đánh giá trực tiếp',
+        feedback: editingCrit.reason.trim() || 'Giảng viên đã chấm điểm trực tiếp.',
+      });
+      if (res.data?.success) {
+        toast.success(res.data.message || 'Đã cập nhật điểm tiêu chí!');
+        setEditingCrit(null);
+        await Promise.all([openAttemptDetail(activeAttemptId), load()]);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể lưu điểm tiêu chí.');
+    } finally {
+      setSavingCrit(false);
     }
   };
 
@@ -209,9 +249,13 @@ export default function InstructorAssessmentResultsPage() {
                         </td>
                         <td>{a.durationText}</td>
                         <td>
-                          <span className={`ca-badge ${a.passed ? 'ca-badge-green' : 'ca-badge-red'}`}>
-                            {a.passed ? 'Đạt' : 'Chưa đạt'}
-                          </span>
+                          {a.evaluationResult === 'PENDING_REVIEW' || a.status === 'NEEDS_REVIEW' ? (
+                            <span className="ca-badge ca-badge-amber">Chờ GV chấm</span>
+                          ) : (
+                            <span className={`ca-badge ${a.passed ? 'ca-badge-green' : 'ca-badge-red'}`}>
+                              {a.passed ? 'Đạt' : 'Chưa đạt'}
+                            </span>
+                          )}
                         </td>
                         <td style={{ fontSize: 12.5, color: '#64748b' }}>
                           {a.submittedAt ? new Date(a.submittedAt).toLocaleString('vi-VN') : '-'}
@@ -232,34 +276,212 @@ export default function InstructorAssessmentResultsPage() {
       )}
 
       {/* Attempt Detail Modal */}
-      {attemptDetail && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setAttemptDetail(null)}>
-          <div style={{ background: '#fff', borderRadius: 16, maxWidth: 760, width: '100%', maxHeight: '86vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <h3 style={{ margin: 0 }}>Chi tiết bài làm: {attemptDetail.attempt?.studentName}</h3>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setAttemptDetail(null)}>Đóng</button>
-            </div>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-              <span className="ca-badge ca-badge-blue">Điểm: {Number(attemptDetail.attempt?.totalScore || 0).toFixed(2)}/10</span>
-              <span className={`ca-badge ${attemptDetail.attempt?.passed ? 'ca-badge-green' : 'ca-badge-red'}`}>
-                {attemptDetail.attempt?.passed ? 'Đạt' : 'Chưa đạt'}
-              </span>
-              <span className="ca-badge ca-badge-slate">Thời gian: {attemptDetail.attempt?.durationText}</span>
-            </div>
-            {(attemptDetail.answers || []).map((ans) => (
-              <div key={ans.orderIndex} style={{ padding: 12, border: '1px solid #e2e8f0', borderRadius: 10, marginBottom: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <strong>Câu {ans.orderIndex}: {ans.content}</strong>
-                  <span className={`ca-badge ${ans.isCorrect ? 'ca-badge-green' : ans.answered ? 'ca-badge-red' : 'ca-badge-slate'}`}>
-                    {ans.isCorrect ? 'Đúng' : ans.answered ? 'Sai' : 'Bỏ trống'}
-                  </span>
-                </div>
-                {ans.explanation && <div style={{ fontSize: 12.5, color: '#475569', marginTop: 6 }}>Giải thích: {ans.explanation}</div>}
+      {attemptDetail && (() => {
+        const att = attemptDetail.attempt || {};
+        const isPendingReview = att.evaluationResult === 'PENDING_REVIEW' || att.status === 'NEEDS_REVIEW';
+        const practicalSubs = attemptDetail.practicalSubmissions || [];
+        const answers = attemptDetail.answers || [];
+        return (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setAttemptDetail(null)}>
+            <div style={{ background: '#fff', borderRadius: 16, maxWidth: 820, width: '100%', maxHeight: '88vh', overflowY: 'auto', padding: 24 }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <h3 style={{ margin: 0 }}>Chi tiết bài làm: {att.studentName}</h3>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setAttemptDetail(null)}>Đóng</button>
               </div>
-            ))}
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
+                <span className="ca-badge ca-badge-blue">Tổng điểm: {Number(att.totalScore || 0).toFixed(2)}/10</span>
+                {att.theoryScore10 != null && (
+                  <span className="ca-badge ca-badge-slate">Lý thuyết: {Number(att.theoryScore10).toFixed(2)}/10</span>
+                )}
+                {practicalSubs.length > 0 && (
+                  <span className="ca-badge ca-badge-slate">Thực hành: {Number(att.practicalScore10 || 0).toFixed(2)}/10</span>
+                )}
+                {isPendingReview ? (
+                  <span className="ca-badge ca-badge-amber">Chờ GV chấm</span>
+                ) : (
+                  <span className={`ca-badge ${att.passed ? 'ca-badge-green' : 'ca-badge-red'}`}>
+                    {att.passed ? 'Đạt' : 'Chưa đạt'}
+                  </span>
+                )}
+                <span className="ca-badge ca-badge-slate">Thời gian: {att.durationText}</span>
+              </div>
+
+              {/* Practical Office Submissions + Inline Manual Grading */}
+              {practicalSubs.length > 0 && (
+                <div style={{ marginBottom: 18 }}>
+                  <h4 style={{ margin: '0 0 10px', fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+                    <i className="fa-solid fa-laptop-code" style={{ color: '#2563eb', marginRight: 6 }} />
+                    Phần Thực hành Office ({practicalSubs.length} bài)
+                  </h4>
+                  <div style={{ display: 'grid', gap: 10 }}>
+                    {practicalSubs.map((ps) => {
+                      const isOpen = Boolean(openSubs[ps.submissionId]);
+                      const reviewCnt = (ps.results || []).filter((r) => (r.status || '') === 'NEEDS_REVIEW').length;
+                      return (
+                        <div key={ps.submissionId} style={{ border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
+                          <button
+                            type="button"
+                            onClick={() => setOpenSubs((prev) => ({ ...prev, [ps.submissionId]: !prev[ps.submissionId] }))}
+                            style={{
+                              width: '100%',
+                              textAlign: 'left',
+                              background: isOpen ? '#f8fafc' : '#fff',
+                              border: 'none',
+                              borderBottom: isOpen ? '1px solid #e2e8f0' : 'none',
+                              padding: '12px 14px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <i
+                                  className="fa-solid fa-chevron-down"
+                                  style={{ fontSize: 12, color: '#64748b', transition: 'transform 0.2s', transform: isOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }}
+                                />
+                                <span className="ca-badge ca-badge-blue">{ps.subjectName || ps.subjectCode}</span>
+                                <strong style={{ fontSize: 14, color: '#0f172a' }}>{ps.title}</strong>
+                                {reviewCnt > 0 && (
+                                  <span className="ca-badge ca-badge-amber">{reviewCnt} tiêu chí chờ chấm</span>
+                                )}
+                              </div>
+                              <strong style={{ color: '#2b84d8', fontSize: 14 }}>
+                                {Number(ps.scaledScore || 0).toFixed(2)} / {Number(ps.examScore || 10).toFixed(2)} đ
+                              </strong>
+                            </div>
+                            <div style={{ fontSize: 12.5, color: '#475569', marginTop: 4, paddingLeft: 20 }}>
+                              {ps.originalFileName ? `File đã nộp: ${ps.originalFileName}` : 'Chưa nộp file'} · {ps.gradingSummary}
+                            </div>
+                          </button>
+
+                          {isOpen && (
+                            <div style={{ padding: 12, display: 'grid', gap: 8 }}>
+                              {(ps.results || []).map((r) => {
+                                const st = r.status || (r.passed ? 'PASSED' : 'FAILED');
+                                const bg = st === 'PASSED' ? '#f0fdf4' : st === 'PARTIAL' ? '#f0f7ff' : st === 'NEEDS_REVIEW' ? '#fffbeb' : '#fef2f2';
+                                const col = st === 'PASSED' ? '#15803d' : st === 'PARTIAL' ? '#165996' : st === 'NEEDS_REVIEW' ? '#b45309' : '#b91c1c';
+                                const isEditing = editingCrit && editingCrit.resultId === r.id;
+                                return (
+                                  <div key={r.id} style={{ padding: '10px 12px', borderRadius: 8, background: bg, fontSize: 13 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                      <span style={{ fontWeight: 700, color: col }}>{r.criteriaName} ({st})</span>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <strong style={{ color: col }}>
+                                          {Number(r.scoreEarned || 0).toFixed(2)} / {Number(r.maxScore || 0).toFixed(2)} đ
+                                        </strong>
+                                        <button
+                                          type="button"
+                                          className="btn btn-outline btn-sm"
+                                          style={{ padding: '3px 9px', fontSize: 12, background: '#fff' }}
+                                          onClick={() =>
+                                            setEditingCrit({
+                                              submissionId: ps.submissionId,
+                                              resultId: r.id,
+                                              maxScore: Number(r.maxScore || 1),
+                                              scoreEarned: st === 'NEEDS_REVIEW' ? Number(r.maxScore || 1) : Number(r.scoreEarned || 0),
+                                              reason: st === 'NEEDS_REVIEW' ? 'Trình bày cân đối, sạch đẹp — Đạt yêu cầu' : (r.feedback || ''),
+                                            })
+                                          }
+                                        >
+                                          <i className="fa-solid fa-pen" style={{ marginRight: 4 }} />
+                                          {st === 'NEEDS_REVIEW' ? 'Chấm điểm' : 'Sửa điểm'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                    <div style={{ fontSize: 12, color: '#475569', marginTop: 3 }}>
+                                      {r.expectedValue && <>Mong đợi: <code>{r.expectedValue}</code> · </>}
+                                      {r.actualValue && <>Thực tế: <code>{r.actualValue}</code></>}
+                                    </div>
+                                    {r.feedback && <div style={{ color: '#334155', marginTop: 3 }}>{r.feedback}</div>}
+
+                                    {isEditing && (
+                                      <form onSubmit={handleSaveManualGrade} style={{ marginTop: 10, padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #cbd5e1', display: 'grid', gap: 8 }}>
+                                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                                          <label style={{ fontSize: 12.5, fontWeight: 600 }}>
+                                            Điểm (tối đa {editingCrit.maxScore}):
+                                            <input
+                                              type="number"
+                                              step="0.05"
+                                              min={0}
+                                              max={editingCrit.maxScore}
+                                              value={editingCrit.scoreEarned}
+                                              onChange={(e) => setEditingCrit((p) => ({ ...p, scoreEarned: e.target.value }))}
+                                              style={{ marginLeft: 8, width: 84, padding: '4px 8px', borderRadius: 6, border: '1px solid #cbd5e1' }}
+                                              required
+                                            />
+                                          </label>
+                                          <input
+                                            type="text"
+                                            placeholder="Nhận xét / Lý do chấm điểm..."
+                                            value={editingCrit.reason}
+                                            onChange={(e) => setEditingCrit((p) => ({ ...p, reason: e.target.value }))}
+                                            style={{ flex: 1, minWidth: 200, padding: '5px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12.5 }}
+                                            required
+                                          />
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingCrit(null)}>Hủy</button>
+                                          <button type="submit" className="btn btn-primary btn-sm" disabled={savingCrit}>
+                                            {savingCrit ? 'Đang lưu...' : 'Lưu điểm'}
+                                          </button>
+                                        </div>
+                                      </form>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Theory Answers (Collapsible) */}
+              {answers.length > 0 && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setTheoryOpen((v) => !v)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      background: 'transparent',
+                      border: 'none',
+                      padding: '4px 0',
+                      marginBottom: theoryOpen ? 10 : 0,
+                      cursor: 'pointer',
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color: '#0f172a',
+                    }}
+                  >
+                    <i
+                      className="fa-solid fa-chevron-down"
+                      style={{ fontSize: 12, color: '#64748b', transition: 'transform 0.2s', transform: theoryOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }}
+                    />
+                    Phần Trắc nghiệm Lý thuyết ({answers.length} câu)
+                  </button>
+
+                  {theoryOpen && answers.map((ans) => (
+                    <div key={ans.orderIndex} style={{ padding: 12, border: '1px solid #e2e8f0', borderRadius: 10, marginBottom: 10 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                        <strong>Câu {ans.orderIndex}: {ans.content}</strong>
+                        <span className={`ca-badge ${ans.isCorrect ? 'ca-badge-green' : ans.answered ? 'ca-badge-red' : 'ca-badge-slate'}`}>
+                          {ans.isCorrect ? 'Đúng' : ans.answered ? 'Sai' : 'Bỏ trống'}
+                        </span>
+                      </div>
+                      {ans.explanation && <div style={{ fontSize: 12.5, color: '#475569', marginTop: 6 }}>Giải thích: {ans.explanation}</div>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </InstructorLayout>
   );
 }

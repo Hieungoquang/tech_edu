@@ -43,7 +43,7 @@ const ADMIN_NAV_GROUPS = [
       { label: 'Thảo luận', to: '/admin/community/moderation', icon: 'fa-comments' },
       { label: 'AI và nguồn tri thức RAG', to: '/admin/documents', icon: 'fa-brain' },
       { label: 'Lộ trình học tập AI', to: '/admin/learning-paths', icon: 'fa-route' },
-      { label: 'Quản lý năng lực', to: '/admin/competencies', icon: 'fa-chart-radar' },
+      { label: 'Quản lý năng lực', to: '/admin/competencies', icon: 'fa-chart-pie' },
       { label: 'Sổ tay lỗi sai AI', to: '/admin/mistakes', icon: 'fa-book-medical' },
     ],
   },

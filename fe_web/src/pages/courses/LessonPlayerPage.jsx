@@ -79,7 +79,7 @@ export default function LessonPlayerPage() {
   const { courseId: paramCourseId, lessonId: paramLessonId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, isInstructor } = useAuth();
+  const { user, isStaff } = useAuth();
   const toast = useToast();
   const dialog = useDialog();
 
@@ -140,7 +140,7 @@ export default function LessonPlayerPage() {
   };
 
   const handleDropLesson = async (targetLessonId) => {
-    if (!isInstructor || !data?.course || !draggedLessonId || draggedLessonId === targetLessonId || reordering) {
+    if (!isStaff || !canModifyCourse(user, data?.course) || !data?.course || !draggedLessonId || draggedLessonId === targetLessonId || reordering) {
       setDraggedLessonId(null);
       setDragOverLessonId(null);
       return;
@@ -479,7 +479,7 @@ export default function LessonPlayerPage() {
   const unlockedLessonIds = useMemo(() => {
     const allOrdered = groupLessonsByChapter(lessonsList).flatMap((g) => g.items);
     const unlocked = new Set();
-    if (isInstructor) {
+    if (isStaff) {
       allOrdered.forEach((l) => unlocked.add(l.id));
       return unlocked;
     }
@@ -494,12 +494,12 @@ export default function LessonPlayerPage() {
       }
     }
     return unlocked;
-  }, [lessonsList, data?.completedLessonIds, isInstructor]);
+  }, [lessonsList, data?.completedLessonIds, isStaff]);
 
   const handleSelectSidebarLesson = (targetCourseId, targetItem) => {
     if (!targetItem) return;
     if (lesson && targetItem.id === lesson.id) return;
-    if (!isInstructor) {
+    if (!isStaff) {
       const doneSet = new Set(data?.completedLessonIds || []);
       const isCurrentDone = lesson ? doneSet.has(lesson.id) : true;
       const isTargetDone = doneSet.has(targetItem.id);
@@ -704,7 +704,7 @@ export default function LessonPlayerPage() {
                 Nhận chứng chỉ
               </Link>
             )}
-            {isInstructor && canModifyCourse(user, course) && (
+            {isStaff && canModifyCourse(user, course) && (
               <>
                 <Link
                   to={`/lessons/create?courseId=${course.id}`}
@@ -807,7 +807,7 @@ export default function LessonPlayerPage() {
                 >
                   <i className="fa-regular fa-folder-open" style={{ fontSize: 36, color: '#94a3b8', marginBottom: 12 }} />
                   <h3 style={{ margin: '0 0 8px', color: '#0f172a' }}>Khóa học chưa có bài giảng nào</h3>
-                  {isInstructor && canModifyCourse(user, course) && (
+                  {isStaff && canModifyCourse(user, course) && (
                     <Link to={`/lessons/create?courseId=${course.id}`} className="btn btn-primary" style={{ marginTop: 10 }}>
                       <i className="fa-solid fa-plus" style={{ marginRight: 6 }} />
                       Thêm bài giảng đầu tiên
@@ -1464,7 +1464,7 @@ export default function LessonPlayerPage() {
                 ) : (
                   chapterGroups.map((group) => {
                     const isCollapsed = !sidebarSearch.trim() && Boolean(collapsedChapters[group.title]);
-                    const canDrag = isInstructor && !sidebarSearch.trim() && !reordering;
+                    const canDrag = isStaff && canModifyCourse(user, course) && !sidebarSearch.trim() && !reordering;
                     return (
                       <div key={group.title}>
                         <button
@@ -1518,7 +1518,7 @@ export default function LessonPlayerPage() {
                             const isActive = lesson && item.id === lesson.id;
                             const isDone = completedSet.has(item.id);
                             const isLocked =
-                              !isInstructor &&
+                              !isStaff &&
                               !isActive &&
                               (!unlockedLessonIds.has(item.id) || (!isCompleted && !isDone));
                             const isDragging = draggedLessonId === item.id;
@@ -1612,7 +1612,7 @@ export default function LessonPlayerPage() {
                                   )}
                                 </span>
                                 <span style={{ flex: 1, lineHeight: 1.4 }}>{item.title}</span>
-                                {isInstructor && canModifyCourse(user, course) && (
+                                {isStaff && canModifyCourse(user, course) && (
                                   <button
                                     type="button"
                                     title="Chỉnh sửa bài học"

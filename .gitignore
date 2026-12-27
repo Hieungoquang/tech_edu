@@ -43,3 +43,4 @@ ai-rag-service/generated_exercises/
 
 # Logs
 *.log
+.neon

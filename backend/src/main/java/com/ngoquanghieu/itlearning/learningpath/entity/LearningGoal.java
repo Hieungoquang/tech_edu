@@ -20,18 +20,12 @@ public class LearningGoal {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    /**
-     * TIN_HOC_CO_BAN, TIN_HOC_NANG_CAO, PYTHON, JAVA, SKILL_IMPROVEMENT
-     */
     @Column(name = "goal_type", length = 40)
     private String goalType;
 
     @Column(name = "target_skill", length = 160)
     private String targetSkill;
 
-    /**
-     * BEGINNER, BASIC, INTERMEDIATE, ADVANCED
-     */
     @Column(name = "current_level", length = 30)
     private String currentLevel = "BEGINNER";
 

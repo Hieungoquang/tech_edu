@@ -210,10 +210,57 @@ public final class CertConstants {
         return map.getOrDefault(key, key);
     }
 
+    /** Chuẩn hóa loại ứng dụng Office (WORD / EXCEL / POWERPOINT) ưu tiên theo đuôi tệp -> tiêu đề bài -> mã/tên môn. */
+    public static String resolveOfficeSubject(String subjectCode, String subjectName, String title, String fileName) {
+        // 1. Ưu tiên tuyệt đối đuôi tệp thực tế (file bài làm đã nộp hoặc file mẫu)
+        String fn = fileName != null ? fileName.trim().toLowerCase() : "";
+        if (fn.endsWith(".xlsx") || fn.endsWith(".xls")) {
+            return SUBJECT_EXCEL;
+        }
+        if (fn.endsWith(".pptx") || fn.endsWith(".ppt")) {
+            return SUBJECT_POWERPOINT;
+        }
+        if (fn.endsWith(".docx") || fn.endsWith(".doc")) {
+            return SUBJECT_WORD;
+        }
+
+        // 2. Ưu tiên tiêu đề bài thực hành (tránh trường hợp bài Excel/PowerPoint gán nhầm môn Tin học cơ bản / WORD)
+        String t = title != null ? title.trim().toUpperCase() : "";
+        if (t.contains("EXCEL") || t.contains("BẢNG TÍNH")) {
+            return SUBJECT_EXCEL;
+        }
+        if (t.contains("POWERPOINT") || t.contains("PPTX") || t.contains("PPT")
+                || t.contains("TRÌNH CHIẾU") || t.contains("SLIDE")) {
+            return SUBJECT_POWERPOINT;
+        }
+        if (t.contains("WORD") || t.contains("VĂN BẢN")) {
+            return SUBJECT_WORD;
+        }
+
+        // 3. Cuối cùng xét mã môn & tên môn
+        String sub = ((subjectCode != null ? subjectCode : "") + " " + (subjectName != null ? subjectName : "")).toUpperCase();
+        if (sub.contains("EXCEL") || sub.contains("XLS") || sub.contains("BẢNG TÍNH")) {
+            return SUBJECT_EXCEL;
+        }
+        if (sub.contains("POWERPOINT") || sub.contains("PPT") || sub.contains("TRÌNH CHIẾU")) {
+            return SUBJECT_POWERPOINT;
+        }
+        if (sub.contains("WORD") || sub.contains("DOC") || sub.contains("VĂN BẢN")) {
+            return SUBJECT_WORD;
+        }
+        return null;
+    }
+
     /** Phần mở rộng file bài làm hợp lệ theo môn học. */
     public static String allowedSubmissionExtension(String subjectCode) {
-        if (subjectCode == null) return null;
-        return switch (subjectCode) {
+        return allowedSubmissionExtension(subjectCode, null, null, null);
+    }
+
+    /** Phần mở rộng file bài làm hợp lệ suy luận từ môn học, tiêu đề bài và tên tệp mẫu. */
+    public static String allowedSubmissionExtension(String subjectCode, String subjectName, String title, String fileName) {
+        String office = resolveOfficeSubject(subjectCode, subjectName, title, fileName);
+        if (office == null) return null;
+        return switch (office) {
             case SUBJECT_WORD -> ".docx";
             case SUBJECT_EXCEL -> ".xlsx";
             case SUBJECT_POWERPOINT -> ".pptx";

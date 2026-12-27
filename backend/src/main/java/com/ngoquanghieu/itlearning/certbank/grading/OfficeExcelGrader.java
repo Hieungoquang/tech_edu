@@ -37,7 +37,7 @@ public class OfficeExcelGrader {
                 case "DATA_VALIDATION" -> checkDataValidation(workbook, expected);
                 case "PIVOT_TABLE" -> checkPivotTable(workbook, expected);
                 case "CONTAINS_TEXT" -> checkContainsText(workbook, expected);
-                default -> CriterionCheckResult.pass("Đạt", "Tiêu chí đã được ghi nhận.");
+                default -> CriterionCheckResult.needsReview("Cần kiểm tra trực quan", "Tiêu chí '" + type + "' chưa hỗ trợ chấm tự động, chuyển giảng viên đánh giá.");
             };
 
         } catch (Exception e) {
@@ -327,6 +327,12 @@ public class OfficeExcelGrader {
             Sheet sheet = wb.getSheetAt(s);
             for (Row row : sheet) {
                 for (Cell cell : row) {
+                    if (cell.getCellType() == CellType.FORMULA) {
+                        String formula = cell.getCellFormula();
+                        if (formula != null && formula.toLowerCase().contains(search)) {
+                            return CriterionCheckResult.pass("=" + formula, "Đã dùng công thức tại ô: " + cell.getAddress());
+                        }
+                    }
                     if (cell.getCellType() == CellType.STRING) {
                         if (cell.getStringCellValue().toLowerCase().contains(search)) {
                             return CriterionCheckResult.pass("Tìm thấy \"" + expected + "\"", "Tại ô: " + cell.getAddress());

@@ -151,6 +151,12 @@ export default function MyCertificatesPage() {
                       <h3 style={{ margin: '12px 0 0', fontSize: 17, fontWeight: 800, lineHeight: 1.4, color: '#111111' }}>
                         {c.courseTitle}
                       </h3>
+                      {c.studentName && (
+                        <div style={{ marginTop: 6, fontSize: 13, fontWeight: 600, color: '#2b5b7c' }}>
+                          <i className="fa-regular fa-user" style={{ marginRight: 6, color: '#4a9dec' }} />
+                          {c.studentName}
+                        </div>
+                      )}
                     </div>
 
                     <div className="my-cert-card-body">

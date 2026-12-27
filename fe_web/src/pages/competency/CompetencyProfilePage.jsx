@@ -136,17 +136,28 @@ export default function CompetencyProfilePage() {
   return (
     <MainLayout>
       <div className="lp-wrap">
-        <div className="lp-hero">
-          <div>
+        <div
+          className="lp-overview-card"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 20,
+            flexWrap: 'wrap',
+            marginBottom: 20,
+          }}
+        >
+          <div style={{ flex: '1 1 360px', minWidth: 0 }}>
             <span className="lp-badge lp-badge-orange" style={{ marginBottom: 8 }}>
               <i className="fa-solid fa-chart-radar" /> Đánh giá đa nguồn · Thang điểm 10
             </span>
-            <h1 className="lp-hero-title">Hồ sơ năng lực học viên</h1>
-            <p className="lp-hero-sub">
+            <h1 className="lp-overview-title">Hồ sơ năng lực học viên</h1>
+            <p className="lp-overview-desc" style={{ marginTop: 6 }}>
               Tổng hợp năng lực thực tế từ bài luyện tập, thực hành Office, lập trình và kỳ thi đánh giá.
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 }}>
             <button type="button" className="btn btn-primary" disabled={insightLoading} onClick={() => handleAnalyzeAi(false)}>
               <i className={`fa-solid ${insightLoading ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'}`} />{' '}
               {insightLoading ? 'Đang phân tích...' : 'AI phân tích năng lực'}
@@ -157,18 +168,47 @@ export default function CompetencyProfilePage() {
           </div>
         </div>
 
-        {/* Group Selector */}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
-          {groups.map((g) => (
-            <button
-              key={g.code}
-              type="button"
-              className={`btn ${groupCode === g.code ? 'btn-primary' : 'btn-outline'}`}
-              onClick={() => setGroupCode(g.code)}
-            >
-              {g.name}
-            </button>
-          ))}
+        {/* Group Selector Tabs */}
+        <div
+          role="tablist"
+          aria-label="Nhóm năng lực"
+          style={{
+            display: 'inline-flex',
+            gap: 6,
+            flexWrap: 'wrap',
+            padding: 5,
+            borderRadius: 12,
+            background: '#f1f5f9',
+            border: '1px solid #e2e8f0',
+            marginBottom: 20,
+          }}
+        >
+          {groups.map((g) => {
+            const active = groupCode === g.code;
+            return (
+              <button
+                key={g.code}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setGroupCode(g.code)}
+                style={{
+                  border: 'none',
+                  borderRadius: 9,
+                  padding: '9px 18px',
+                  fontSize: 14,
+                  fontWeight: active ? 700 : 600,
+                  cursor: 'pointer',
+                  background: active ? '#2b84d8' : 'transparent',
+                  color: active ? '#ffffff' : '#475569',
+                  boxShadow: active ? '0 2px 8px rgba(43, 132, 216, 0.25)' : 'none',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {g.name}
+              </button>
+            );
+          })}
         </div>
 
         {/* KPI Cards */}

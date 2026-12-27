@@ -93,6 +93,19 @@ public final class WebApiHelper {
         return isInstructorOnly(session) && isOwner(uid, ownerId);
     }
 
+    /**
+     * Course & Lesson authorization: ADMIN may manage/edit courses and lessons;
+     * INSTRUCTOR may only edit/delete their own courses and lessons.
+     */
+    public static boolean canModifyCourse(HttpSession session, Long ownerId) {
+        Long uid = getUserId(session);
+        if (uid == null) return false;
+        if (isAdmin(session)) {
+            return true;
+        }
+        return isInstructorOnly(session) && isOwner(uid, ownerId);
+    }
+
     public static boolean isCoursePubliclyAccessible(Course course) {
         if (course == null || !Boolean.TRUE.equals(course.getIsActive())) {
             return false;
@@ -164,6 +177,16 @@ public final class WebApiHelper {
         }
         if (!canModifyInstructorResource(session, ownerId)) {
             return forbidden(forbiddenMsg != null ? forbiddenMsg : "Bạn chỉ có quyền thao tác với nội dung do chính mình tạo.");
+        }
+        return null;
+    }
+
+    public static ResponseEntity<Map<String, Object>> requireCourseOwnerOrAdmin(HttpSession session, Long ownerId, String forbiddenMsg) {
+        if (getUserId(session) == null) {
+            return unauthorized();
+        }
+        if (!canModifyCourse(session, ownerId)) {
+            return forbidden(forbiddenMsg != null ? forbiddenMsg : "Bạn chỉ có quyền thao tác với khóa học do chính mình tạo.");
         }
         return null;
     }
@@ -264,7 +287,7 @@ public final class WebApiHelper {
         m.put("rejectionReason", c.getRejectionReason());
         m.put("hasPassword", c.getPassword() != null && !c.getPassword().isBlank());
         if (session != null) {
-            boolean canMod = canModifyInstructorResource(session, c.getInstructorId());
+            boolean canMod = canModifyCourse(session, c.getInstructorId());
             m.put("canEdit", canMod);
             m.put("canDelete", canMod);
             m.put("canModify", canMod);

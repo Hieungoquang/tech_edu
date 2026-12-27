@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function LessonCreatePage() {
-  const { isInstructor } = useAuth();
+  const { isStaff } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -69,7 +69,7 @@ export default function LessonCreatePage() {
     };
   }, [editLessonId, toast]);
 
-  if (!isInstructor) {
+  if (!isStaff) {
     return (
       <MainLayout>
         <div className="container" style={{ padding: '60px 16px', textAlign: 'center' }}>

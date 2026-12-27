@@ -189,12 +189,12 @@ export default function App() {
 
         {/* Courses & Lessons */}
         <Route path="/courses" element={<CoursesPage />} />
-        <Route path="/courses/create" element={<RouteGuard roles={['INSTRUCTOR']}><CourseCreatePage /></RouteGuard>} />
+        <Route path="/courses/create" element={<RouteGuard roles={['INSTRUCTOR', 'ADMIN']}><CourseCreatePage /></RouteGuard>} />
         <Route path="/courses/lesson" element={<RouteGuard requireAuth><LessonPlayerPage /></RouteGuard>} />
         <Route path="/courses/:courseId" element={<LessonPlayerPage />} />
         <Route path="/courses/:courseId/lessons" element={<RouteGuard requireAuth><LessonPlayerPage /></RouteGuard>} />
         <Route path="/courses/:courseId/lessons/:lessonId" element={<RouteGuard requireAuth><LessonPlayerPage /></RouteGuard>} />
-        <Route path="/lessons/create" element={<RouteGuard roles={['INSTRUCTOR']}><LessonCreatePage /></RouteGuard>} />
+        <Route path="/lessons/create" element={<RouteGuard roles={['INSTRUCTOR', 'ADMIN']}><LessonCreatePage /></RouteGuard>} />
         <Route path="/lessons/:lessonId" element={<RouteGuard requireAuth><LessonPlayerPage /></RouteGuard>} />
         <Route path="/lesson" element={<RouteGuard requireAuth><LessonPlayerPage /></RouteGuard>} />
 

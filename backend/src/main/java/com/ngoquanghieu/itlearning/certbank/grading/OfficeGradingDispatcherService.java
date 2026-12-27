@@ -43,8 +43,15 @@ public class OfficeGradingDispatcherService {
     public EvaluationSummary gradeSubmission(TaskSubmission submission, byte[] fileBytes) {
         EvaluationSummary summary = new EvaluationSummary();
         var task = submission.getTask();
-        String subjectCode = (task != null && task.getSubject() != null)
-                ? task.getSubject().getCode().toUpperCase() : CertConstants.SUBJECT_WORD;
+        String rawCode = (task != null && task.getSubject() != null) ? task.getSubject().getCode() : null;
+        String rawName = (task != null && task.getSubject() != null) ? task.getSubject().getName() : null;
+        String resolvedSubject = CertConstants.resolveOfficeSubject(
+                rawCode,
+                rawName,
+                task != null ? task.getTitle() : null,
+                submission.getOriginalFileName() != null ? submission.getOriginalFileName() : (task != null ? task.getTemplateFileName() : null)
+        );
+        String subjectCode = resolvedSubject != null ? resolvedSubject : CertConstants.SUBJECT_WORD;
         String taskMethod = (task != null && task.getGradingMethod() != null)
                 ? task.getGradingMethod().toUpperCase() : CertConstants.GRADING_METHOD_HYBRID;
 

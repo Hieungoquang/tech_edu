@@ -23,6 +23,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.concurrent.TimeUnit;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
@@ -1703,7 +1707,10 @@ public class WebCertBankApiController {
         PracticalTask task = practicalTaskRepository.findById(id).orElse(null);
         if (task == null) return WebApiHelper.notFound("Không tìm thấy bài thực hành.");
 
-        String subCode = task.getSubject() != null ? task.getSubject().getCode() : "WORD";
+        String rawSubCode = task.getSubject() != null ? task.getSubject().getCode() : null;
+        String rawSubName = task.getSubject() != null ? task.getSubject().getName() : null;
+        String resolvedSub = CertConstants.resolveOfficeSubject(rawSubCode, rawSubName, task.getTitle(), task.getTemplateFileName());
+        String subCode = resolvedSub != null ? resolvedSub : (rawSubCode != null ? rawSubCode : "WORD");
         List<GradingCriteria> criteriaList = criteriaRepository.findByPracticalTaskIdOrderByOrderIndexAsc(id);
 
         Map<String, Object> res = new LinkedHashMap<>();
@@ -2070,6 +2077,55 @@ public class WebCertBankApiController {
 
         recalculateSubmissionTotals(sub);
         taskSubmissionRepository.save(sub);
+
+        // Đồng bộ lại điểm tổng & trạng thái của ExamAttempt cha khi giảng viên chấm tiêu chí NEEDS_REVIEW
+        ExamAttempt parentAttempt = sub.getAttempt();
+        if (parentAttempt != null) {
+            List<TaskSubmission> allSubs = taskSubmissionRepository.findByAttemptIdOrderByIdAsc(parentAttempt.getId());
+            BigDecimal sumScaled = BigDecimal.ZERO;
+            BigDecimal sumMax = BigDecimal.ZERO;
+            int totalNeedsReview = 0;
+            for (TaskSubmission ts : allSubs) {
+                if (ts.getScaledScore() != null) sumScaled = sumScaled.add(ts.getScaledScore());
+                if (ts.getExamScore() != null) sumMax = sumMax.add(ts.getExamScore());
+                if (ts.getNeedsReviewCount() != null) totalNeedsReview += ts.getNeedsReviewCount();
+            }
+            BigDecimal maxRounded = sumMax.setScale(2, RoundingMode.HALF_UP);
+            BigDecimal scaledRounded = sumScaled.setScale(2, RoundingMode.HALF_UP);
+            if (scaledRounded.compareTo(maxRounded) > 0) scaledRounded = maxRounded;
+            BigDecimal practical10 = maxRounded.compareTo(BigDecimal.ZERO) > 0
+                    ? sumScaled.multiply(CertConstants.MAX_SCORE_SCALE_10).divide(maxRounded, 2, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            if (practical10.compareTo(CertConstants.MAX_SCORE_SCALE_10) > 0) practical10 = CertConstants.MAX_SCORE_SCALE_10;
+
+            parentAttempt.setPracticalScore(scaledRounded);
+            parentAttempt.setPracticalMaxScore(maxRounded);
+            parentAttempt.setPracticalScore10(practical10);
+
+            CertExam exam = parentAttempt.getExam();
+            BigDecimal theory10 = parentAttempt.getTheoryScore10() != null ? parentAttempt.getTheoryScore10() : BigDecimal.ZERO;
+            BigDecimal refAvg = (exam != null && exam.isPracticeOnly())
+                    ? practical10
+                    : theory10.add(practical10).divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP);
+            parentAttempt.setReferenceAverageScore(refAvg);
+            parentAttempt.setTotalScore(refAvg);
+
+            BigDecimal tPass = (exam != null && exam.getTheoryPassScore() != null) ? exam.getTheoryPassScore() : CertConstants.DEFAULT_PASS_SCORE;
+            BigDecimal pPass = (exam != null && exam.getPracticalPassScore() != null) ? exam.getPracticalPassScore() : CertConstants.DEFAULT_PASS_SCORE;
+            if (totalNeedsReview > 0) {
+                parentAttempt.setStatus(CertConstants.ATTEMPT_NEEDS_REVIEW);
+                parentAttempt.setEvaluationResult(CertConstants.EVAL_PENDING_REVIEW);
+                parentAttempt.setPassed(false);
+            } else {
+                boolean ok = (exam != null && exam.isPracticeOnly())
+                        ? practical10.compareTo(pPass) >= 0
+                        : (theory10.compareTo(tPass) >= 0 && practical10.compareTo(pPass) >= 0);
+                parentAttempt.setStatus(CertConstants.ATTEMPT_COMPLETED);
+                parentAttempt.setEvaluationResult(ok ? CertConstants.EVAL_PASSED : CertConstants.EVAL_FAILED);
+                parentAttempt.setPassed(ok);
+            }
+            attemptRepository.save(parentAttempt);
+        }
 
         Map<String, Object> dto = toPracticalSubmissionSummaryDto(sub);
         dto.put("results", sub.getResults().stream().map(this::toGradingResultDto).toList());
@@ -2469,6 +2525,117 @@ public class WebCertBankApiController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(bar);
+    }
+
+    private static final Object PDF_CONVERT_LOCK = new Object();
+
+    /**
+     * Trả về tệp đề bài dưới dạng PDF (inline) để nhúng xem trực tiếp trong iframe.
+     * Nếu file gốc là .pdf -> trả trực tiếp. Nếu là .docx/.doc -> chuyển đổi sang PDF (Microsoft Word COM / LibreOffice) và cache.
+     */
+    @GetMapping("/files/task/{taskId}/instruction-pdf")
+    public ResponseEntity<Resource> previewTaskInstructionPdf(@PathVariable Long taskId,
+                                                              HttpSession session) throws IOException {
+        CertUser user = CertUser.from(session);
+        if (user == null) return ResponseEntity.status(401).build();
+
+        PracticalTask task = practicalTaskRepository.findById(taskId).orElse(null);
+        if (task == null) return ResponseEntity.notFound().build();
+
+        String storedPath = task.getInstructionFile();
+        String fileName = task.getInstructionFileName();
+        if (storedPath == null || storedPath.isBlank()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        byte[] rawBytes = fileStorageService.read(storedPath);
+        String lowerName = ((fileName != null ? fileName : storedPath)).toLowerCase(Locale.ROOT);
+        String pdfDisplayName = (fileName != null && !fileName.isBlank())
+                ? fileName.replaceAll("(?i)\\.(docx?|pdf)$", "") + ".pdf"
+                : ("de_bai_" + taskId + ".pdf");
+
+        byte[] pdfBytes;
+        if (lowerName.endsWith(".pdf")) {
+            pdfBytes = rawBytes;
+        } else if (lowerName.endsWith(".docx") || lowerName.endsWith(".doc")) {
+            pdfBytes = convertWordBytesToPdfCached(taskId, storedPath, rawBytes, lowerName.endsWith(".doc") ? ".doc" : ".docx");
+            if (pdfBytes == null || pdfBytes.length == 0) {
+                return ResponseEntity.status(422).build();
+            }
+        } else {
+            return ResponseEntity.status(415).build();
+        }
+
+        String disposition = ContentDisposition.inline()
+                .filename(pdfDisplayName, StandardCharsets.UTF_8)
+                .build().toString();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(new ByteArrayResource(pdfBytes));
+    }
+
+    private byte[] convertWordBytesToPdfCached(Long taskId, String storedPath, byte[] wordBytes, String ext) {
+        try {
+            Path cacheDir = Paths.get(System.getProperty("java.io.tmpdir"), "techedu-pdf-cache");
+            Files.createDirectories(cacheDir);
+            String key = "task_" + taskId + "_" + Integer.toHexString((storedPath + "_" + wordBytes.length).hashCode());
+            Path cachedPdf = cacheDir.resolve(key + ".pdf");
+            if (Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                return Files.readAllBytes(cachedPdf);
+            }
+
+            synchronized (PDF_CONVERT_LOCK) {
+                if (Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                    return Files.readAllBytes(cachedPdf);
+                }
+                Path tempInput = cacheDir.resolve(key + ext);
+                Files.write(tempInput, wordBytes);
+
+                boolean isWindows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+                boolean ok = false;
+                if (isWindows) {
+                    String inPath = tempInput.toAbsolutePath().toString().replace("'", "''");
+                    String outPath = cachedPdf.toAbsolutePath().toString().replace("'", "''");
+                    String psScript = "$ErrorActionPreference='Stop'; $word = $null; $doc = $null; try { "
+                            + "$word = New-Object -ComObject Word.Application; $word.Visible = $false; $word.DisplayAlerts = 0; "
+                            + "$doc = $word.Documents.Open('" + inPath + "', $false, $true); "
+                            + "$doc.ExportAsFixedFormat('" + outPath + "', 17); "
+                            + "} finally { if ($doc -ne $null) { $doc.Close($false) }; if ($word -ne $null) { $word.Quit() } }";
+                    ProcessBuilder pb = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", psScript);
+                    pb.redirectErrorStream(true);
+                    Process p = pb.start();
+                    boolean finished = p.waitFor(45, TimeUnit.SECONDS);
+                    if (!finished) {
+                        p.destroyForcibly();
+                    } else if (p.exitValue() == 0 && Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                        ok = true;
+                    }
+                }
+
+                if (!ok) {
+                    // Fallback: LibreOffice headless (Linux / server)
+                    ProcessBuilder pb = new ProcessBuilder(
+                            "soffice", "--headless", "--convert-to", "pdf",
+                            "--outdir", cacheDir.toAbsolutePath().toString(),
+                            tempInput.toAbsolutePath().toString()
+                    );
+                    pb.redirectErrorStream(true);
+                    Process p = pb.start();
+                    boolean finished = p.waitFor(45, TimeUnit.SECONDS);
+                    if (!finished) {
+                        p.destroyForcibly();
+                    } else if (Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                        ok = true;
+                    }
+                }
+
+                Files.deleteIfExists(tempInput);
+                return ok ? Files.readAllBytes(cachedPdf) : null;
+            }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     // =========================================================================

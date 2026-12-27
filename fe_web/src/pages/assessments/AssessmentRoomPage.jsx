@@ -2,7 +2,26 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import OfficePracticalRoom from '../../components/assessments/OfficePracticalRoom';
 import './AssessmentStyles.css';
+
+function resolvePracticalExtension(task) {
+  const ext = String(task?.acceptedExtension || '').trim().toLowerCase();
+  if (ext === '.docx' || ext === '.xlsx' || ext === '.pptx') {
+    return ext;
+  }
+  const hay = `${task?.subjectCode || ''} ${task?.subjectName || ''} ${task?.title || ''} ${task?.templateFileName || ''}`.toUpperCase();
+  if (hay.includes('EXCEL') || hay.includes('BẢNG TÍNH') || hay.includes('.XLSX') || hay.includes('.XLS')) {
+    return '.xlsx';
+  }
+  if (hay.includes('POWERPOINT') || hay.includes('PPTX') || hay.includes('PPT') || hay.includes('TRÌNH CHIẾU') || hay.includes('SLIDE')) {
+    return '.pptx';
+  }
+  if (hay.includes('WORD') || hay.includes('VĂN BẢN') || hay.includes('.DOCX')) {
+    return '.docx';
+  }
+  return ext || '.docx';
+}
 
 function formatClock(sec) {
   const s = Math.max(0, Number(sec) || 0);
@@ -26,6 +45,7 @@ export default function AssessmentRoomPage() {
   const [practicalTasks, setPracticalTasks] = useState([]);
   const [activePracticalTab, setActivePracticalTab] = useState(0);
   const [uploadingTaskId, setUploadingTaskId] = useState(null);
+  const [uploadFeedback, setUploadFeedback] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [remaining, setRemaining] = useState(null);
   const [saveStatus, setSaveStatus] = useState('saved'); // saved | saving | error
@@ -72,12 +92,17 @@ export default function AssessmentRoomPage() {
         const res = await api.post(`/api/assessments/student/attempts/${attemptId}/submit-practical`, { autoSubmit: isAuto });
         toast.success(res.data?.message || (isAuto ? 'Hết giờ thực hành! Hệ thống đã tự động nộp bài.' : 'Đã nộp bài thực hành thành công!'));
         navigate(`/assessments/result/${attemptId}`, { replace: true });
-      } else if (exam?.examFormat !== 'THEORY_ONLY' && (practicalTasks.length > 0 || attemptStatus === 'THEORY_IN_PROGRESS')) {
+      } else if (practicalTasks.length > 0 || attemptStatus === 'THEORY_IN_PROGRESS' || exam?.examFormat === 'COMBINED') {
         const res = await api.post(`/api/assessments/student/attempts/${attemptId}/submit-theory`, { autoSubmit: isAuto });
-        toast.success(res.data?.message || 'Đã nộp phần Lý thuyết!');
+        if (res.data?.status === 'THEORY_SUBMITTED') {
+          toast.warning(res.data?.message || 'Điểm Lý thuyết chưa đạt ngưỡng.');
+        } else {
+          toast.success(res.data?.message || 'Đã nộp phần Lý thuyết!');
+        }
         if (res.data?.finished) {
           navigate(`/assessments/result/${attemptId}`, { replace: true });
         } else {
+          setActivePracticalTab(0);
           setSubmitting(false);
           loadRoom();
         }
@@ -134,24 +159,35 @@ export default function AssessmentRoomPage() {
 
   const handleUploadPractical = async (task, file) => {
     if (!file) return;
-    const reqExt = task.acceptedExtension || '.docx';
+    const reqExt = resolvePracticalExtension(task);
     if (!file.name.toLowerCase().endsWith(reqExt.toLowerCase())) {
-      toast.error(`Bài ${task.subjectName} chỉ chấp nhận tệp định dạng ${reqExt.toUpperCase()}.`);
+      const msg = `Chỉ chấp nhận tệp định dạng ${reqExt.toUpperCase()} cho bài "${task.title}".`;
+      toast.error(msg);
+      setUploadFeedback((prev) => ({ ...prev, [task.taskId]: { type: 'error', message: msg } }));
       return;
     }
     setUploadingTaskId(task.taskId);
+    setUploadFeedback((prev) => {
+      const next = { ...prev };
+      delete next[task.taskId];
+      return next;
+    });
     try {
       const fd = new FormData();
       fd.append('file', file);
       const res = await api.post(`/api/assessments/student/attempts/${attemptId}/practical/${task.taskId}/upload`, fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success(res.data?.message || 'Đã tải lên tệp bài làm!');
+      const okMsg = res.data?.message || `Đã tải lên tệp "${file.name}" thành công!`;
+      toast.success(okMsg);
       setPracticalTasks((prev) =>
         prev.map((t) => (t.taskId === task.taskId ? { ...t, uploaded: true, uploadedFileName: file.name } : t))
       );
+      setUploadFeedback((prev) => ({ ...prev, [task.taskId]: { type: 'success', message: okMsg } }));
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Lỗi tải lên tệp bài làm.');
+      const errMsg = err.response?.data?.error || 'Lỗi tải lên tệp bài làm. Vui lòng thử lại.';
+      toast.error(errMsg);
+      setUploadFeedback((prev) => ({ ...prev, [task.taskId]: { type: 'error', message: errMsg } }));
     } finally {
       setUploadingTaskId(null);
     }
@@ -264,7 +300,8 @@ export default function AssessmentRoomPage() {
   }
 
   if (attemptStatus === 'THEORY_SUBMITTED') {
-    const theoryPassed = theoryScore10 === null || theoryScore10 >= 5;
+    const theoryPassThreshold = Number(exam?.theoryPassScore ?? 5);
+    const theoryPassed = theoryScore10 === null || theoryScore10 >= theoryPassThreshold;
     if (!theoryPassed) {
       return (
         <div className="ca-room-shell" style={{ alignItems: 'center', justifyContent: 'center', padding: 24 }}>
@@ -277,7 +314,7 @@ export default function AssessmentRoomPage() {
               Điểm trắc nghiệm: {theoryScore10.toFixed(2)} / 10
             </div>
             <p style={{ color: '#475569', fontSize: 14.5, lineHeight: 1.6 }}>
-              Điểm trắc nghiệm dưới <b>5.0</b> nên bạn không được làm phần thực hành.
+              Điểm trắc nghiệm dưới <b>{theoryPassThreshold.toFixed(1)}</b> nên bạn không được làm phần thực hành.
               <br />
               <b>Bạn có muốn làm lại phần trắc nghiệm không?</b>
             </p>
@@ -338,152 +375,23 @@ export default function AssessmentRoomPage() {
   }
 
   if (attemptStatus === 'PRACTICAL_IN_PROGRESS') {
-    const activeTask = practicalTasks[activePracticalTab] || practicalTasks[0];
-    const uploadedCount = practicalTasks.filter((t) => t.uploaded).length;
     return (
-      <div className="ca-room-shell">
-        <header className="ca-room-topbar">
-          <div>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#2563eb', textTransform: 'uppercase' }}>
-              Phần 2: Thực hành Office · Đã tải {uploadedCount}/{practicalTasks.length} bài
-            </div>
-            <h1 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>{exam.title}</h1>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <div className={`ca-timer ${remaining !== null && remaining <= 300 ? 'warning' : ''}`}>
-              <i className="fa-regular fa-clock" />
-              <span>{formatClock(remaining)}</span>
-            </div>
-
-            <button type="button" className="btn btn-primary" disabled={submitting} onClick={() => setConfirmOpen(true)} style={{ borderRadius: 10, fontWeight: 700 }}>
-              <i className="fa-solid fa-paper-plane" /> Nộp bài thực hành
-            </button>
-          </div>
-        </header>
-
-        <div style={{ maxWidth: 1080, width: '100%', margin: '20px auto', padding: '0 16px' }}>
-          {/* 3 Tabs: Word / Excel / PowerPoint */}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-            {practicalTasks.map((t, idx) => {
-              const active = idx === activePracticalTab;
-              return (
-                <button
-                  key={t.taskId}
-                  type="button"
-                  onClick={() => setActivePracticalTab(idx)}
-                  style={{
-                    padding: '10px 18px',
-                    borderRadius: 10,
-                    border: active ? '2px solid #2b84d8' : '1px solid #cbd5e1',
-                    background: active ? '#f0f7ff' : '#ffffff',
-                    color: active ? '#165996' : '#334155',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <span>{t.subjectName || t.subjectCode}</span>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                      background: t.uploaded ? '#ecfdf5' : '#f1f5f9',
-                      color: t.uploaded ? '#15803d' : '#64748b',
-                    }}
-                  >
-                    {t.uploaded ? '✓ Đã tải file' : 'Chưa tải file'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {activeTask ? (
-            <div className="ca-panel" style={{ padding: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-                <div>
-                  <span className="ca-badge ca-badge-blue" style={{ marginBottom: 6 }}>{activeTask.subjectName}</span>
-                  <h2 style={{ margin: 0, fontSize: '1.25rem' }}>{activeTask.title}</h2>
-                </div>
-                <span className="ca-badge ca-badge-orange">Điểm tối đa: {activeTask.examScore} đ</span>
-              </div>
-
-              {(activeTask.instructionFileUrl || activeTask.templateFileUrl) && (
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16, paddingBottom: 14, borderBottom: '1px solid #e2e8f0' }}>
-                  {activeTask.instructionFileUrl && (
-                    <a href={activeTask.instructionFileUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-                      <i className="fa-solid fa-file-pdf" style={{ color: '#dc2626', marginRight: 6 }} />
-                      Tải đề bài ({activeTask.instructionFileName || 'Đề bài'})
-                    </a>
-                  )}
-                  {activeTask.templateFileUrl && (
-                    <a href={activeTask.templateFileUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-                      <i className="fa-solid fa-download" style={{ color: '#2563eb', marginRight: 6 }} />
-                      Tải dữ liệu thực hành ({activeTask.templateFileName || 'Dữ liệu mẫu'})
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <div style={{ whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.65, color: '#1e293b', background: '#f8fafc', padding: 16, borderRadius: 10, marginBottom: 18 }}>
-                {activeTask.instructionText || activeTask.description || 'Thực hiện các thao tác trên phần mềm Office theo đề bài và tải lên tệp bài làm hoàn chỉnh bên dưới.'}
-              </div>
-
-              <div style={{ border: '2px dashed #cbd5e1', borderRadius: 12, padding: 20, background: activeTask.uploaded ? '#f0fdf4' : '#ffffff', textAlign: 'center' }}>
-                <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 6 }}>
-                  {activeTask.uploaded
-                    ? `Đã tải lên: ${activeTask.uploadedFileName}`
-                    : `Tải lên tệp bài làm (${activeTask.acceptedExtension || '.docx'})`}
-                </div>
-                <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', marginTop: 6 }}>
-                  <i className={`fa-solid ${uploadingTaskId === activeTask.taskId ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`} style={{ marginRight: 6 }} />
-                  {uploadingTaskId === activeTask.taskId ? 'Đang tải lên...' : activeTask.uploaded ? 'Chọn tệp khác để thay thế' : 'Chọn tệp bài làm'}
-                  <input
-                    type="file"
-                    accept={activeTask.acceptedExtension || '.docx,.xlsx,.pptx'}
-                    style={{ display: 'none' }}
-                    onChange={(e) => handleUploadPractical(activeTask, e.target.files?.[0])}
-                  />
-                </label>
-              </div>
-            </div>
-          ) : (
-            <div className="ca-panel" style={{ textAlign: 'center', padding: 36 }}>Không có bài thực hành trong bộ đề.</div>
-          )}
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-            <button type="button" className="btn btn-primary" disabled={submitting} onClick={() => setConfirmOpen(true)} style={{ padding: '10px 26px', borderRadius: 10, fontWeight: 700 }}>
-              <i className="fa-solid fa-paper-plane" /> Nộp bài thực hành
-            </button>
-          </div>
-        </div>
-
-        {confirmOpen && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-            <div style={{ background: '#fff', borderRadius: 16, maxWidth: 440, width: '100%', padding: 24 }}>
-              <h3 style={{ margin: '0 0 8px' }}>Xác nhận nộp bài thực hành?</h3>
-              <p style={{ color: '#475569', fontSize: 14, lineHeight: 1.6 }}>
-                Bạn đã tải lên <strong>{uploadedCount}/{practicalTasks.length}</strong> tệp bài làm.
-                {uploadedCount < practicalTasks.length && (
-                  <span style={{ display: 'block', color: '#dc2626', fontWeight: 700, marginTop: 6 }}>
-                    Cảnh báo: Còn {practicalTasks.length - uploadedCount} phần chưa tải file bài làm (sẽ tính 0 điểm cho phần thiếu)!
-                  </span>
-                )}
-              </p>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
-                <button type="button" className="btn btn-outline" onClick={() => setConfirmOpen(false)}>Tiếp tục làm bài</button>
-                <button type="button" className="btn btn-primary" disabled={submitting} onClick={() => doSubmit(false)}>
-                  {submitting ? 'Đang chấm điểm...' : 'Xác nhận nộp bài'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      <OfficePracticalRoom
+        exam={exam}
+        practicalTasks={practicalTasks}
+        activePracticalTab={activePracticalTab}
+        setActivePracticalTab={setActivePracticalTab}
+        theoryScore10={theoryScore10}
+        remaining={remaining}
+        formatClock={formatClock}
+        uploadingTaskId={uploadingTaskId}
+        uploadFeedback={uploadFeedback}
+        handleUploadPractical={handleUploadPractical}
+        submitting={submitting}
+        confirmOpen={confirmOpen}
+        setConfirmOpen={setConfirmOpen}
+        doSubmit={doSubmit}
+      />
     );
   }
 

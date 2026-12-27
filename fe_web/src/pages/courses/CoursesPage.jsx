@@ -22,7 +22,7 @@ function getCourseTheme(category = '') {
 }
 
 export default function CoursesPage() {
-  const { user, globalData, isInstructor } = useAuth();
+  const { user, globalData, isStaff } = useAuth();
   const toast = useToast();
   const dialog = useDialog();
   const navigate = useNavigate();
@@ -94,7 +94,7 @@ export default function CoursesPage() {
       return;
     }
 
-    if (course.requirePassword && !isInstructor) {
+    if (course.requirePassword && !isStaff) {
       setPreviewCourse(null);
       setPasswordCourse(course);
       setPasswordInput('');
@@ -237,7 +237,7 @@ export default function CoursesPage() {
               </select>
             </div>
 
-            {isInstructor && (
+            {isStaff && (
               <div style={{ display: 'flex', gap: 8 }}>
                 <Link
                   to="/courses/create"
@@ -430,7 +430,7 @@ export default function CoursesPage() {
                       </div>
                     </div>
 
-                    {isInstructor && canModifyCourse(user, c) && (
+                    {isStaff && canModifyCourse(user, c) && (
                       <div
                         onClick={(e) => e.stopPropagation()}
                         style={{

@@ -116,8 +116,6 @@ public class LearningPathApiController {
         return ResponseEntity.ok(learningPathService.getStudentDashboard(user.id()));
     }
 
-    // ==================== INSTRUCTOR ====================
-
     @GetMapping("/instructor/students")
     public ResponseEntity<?> getInstructorStudents(@AuthenticationPrincipal AuthenticatedUser user) {
         if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Vui lòng đăng nhập."));
@@ -156,8 +154,6 @@ public class LearningPathApiController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", ex.getMessage()));
         }
     }
-
-    // ==================== TEMPLATES (INSTRUCTOR & ADMIN) ====================
 
     @GetMapping("/templates")
     public ResponseEntity<?> listTemplates(@AuthenticationPrincipal AuthenticatedUser user) {
@@ -199,8 +195,6 @@ public class LearningPathApiController {
         learningPathService.deleteTemplate(templateId);
         return ResponseEntity.ok(Map.of("success", true));
     }
-
-    // ==================== ADMIN ====================
 
     @GetMapping("/admin/overview")
     public ResponseEntity<?> getAdminOverview(@AuthenticationPrincipal AuthenticatedUser user) {

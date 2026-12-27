@@ -32,15 +32,9 @@ public class LearningPath {
     @Column(name = "goal_type", length = 40)
     private String goalType;
 
-    /**
-     * NOT_STARTED, IN_PROGRESS, COMPLETED, PAUSED
-     */
     @Column(length = 24)
     private String status = "NOT_STARTED";
 
-    /**
-     * AI_RAG, TEMPLATE_FALLBACK, TEMPLATE
-     */
     @Column(name = "source_type", length = 30)
     private String sourceType = "AI_RAG";
 

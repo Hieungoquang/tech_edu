@@ -26,9 +26,6 @@ public class LearningPathItem {
     @Column(name = "item_order")
     private Integer itemOrder = 1;
 
-    /**
-     * THEORY_LESSON, VIDEO, DOCUMENT, QUIZ, OFFICE_PRACTICE, CODING_PRACTICE, ASSESSMENT
-     */
     @Column(name = "item_type", length = 30)
     private String itemType = "THEORY_LESSON";
 

@@ -100,6 +100,7 @@ export function canDeleteComment(user, comment) {
  */
 export function canModifyCourse(user, course) {
   if (!user || !course) return false;
+  if (isAdminUser(user)) return true;
   if (!isInstructorOnly(user)) return false;
   if (course.canEdit === true || course.canModify === true) return true;
   return isOwner(user, course, ['instructorId', 'createdById', 'userId']);
