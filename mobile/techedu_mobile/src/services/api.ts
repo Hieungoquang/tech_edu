@@ -22,7 +22,8 @@ import type {
 
 const STORAGE_SERVER_URL_KEY = '@techedu_server_url';
 const DEFAULT_BACKEND_PORT = '8081';
-const PRODUCTION_API_URL = (process.env.EXPO_PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+const DEFAULT_CLOUD_API_URL = 'https://techedu-backend-ttt3.onrender.com';
+const PRODUCTION_API_URL = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_CLOUD_API_URL).trim().replace(/\/+$/, '');
 
 export const isDevServerOverrideAllowed =
   (typeof __DEV__ !== 'undefined' && __DEV__) ||
@@ -37,10 +38,11 @@ export function setOnUnauthorizedHandler(handler: ((reason?: string) => void) | 
 }
 
 /**
- * Auto-detect LAN host IP from Expo Metro hostUri when running on physical iPhone / iPad.
+ * Default backend server URL: points to Render Cloud backend so Web (Vercel) & Mobile share 1 single database (Neon).
+ * Developers can still override with a local LAN IP in Settings when needed.
  */
 export function getDefaultServerUrl(): string {
-  if (!isDevServerOverrideAllowed && PRODUCTION_API_URL) {
+  if (PRODUCTION_API_URL) {
     return PRODUCTION_API_URL;
   }
   if (Platform.OS === 'web') {
