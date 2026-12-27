@@ -29,7 +29,58 @@ export default function InstructorAssessmentResultsPage() {
   const [editingCrit, setEditingCrit] = useState(null); // { submissionId, resultId, maxScore, scoreEarned, reason }
   const [savingCrit, setSavingCrit] = useState(false);
   const [previewSubId, setPreviewSubId] = useState(null);
-  const [previewErrorMap, setPreviewErrorMap] = useState({});
+  const [previewBlobMap, setPreviewBlobMap] = useState({}); // { [submissionId]: { loading, url, error } }
+  const [downloadingSubId, setDownloadingSubId] = useState(null);
+
+  const handleTogglePreview = async (submissionId) => {
+    if (previewSubId === submissionId) {
+      setPreviewSubId(null);
+      return;
+    }
+    setPreviewSubId(submissionId);
+    const existing = previewBlobMap[submissionId];
+    if (existing?.url || existing?.loading) return;
+
+    setPreviewBlobMap((prev) => ({ ...prev, [submissionId]: { loading: true, url: null, error: null } }));
+    try {
+      const res = await api.get(`/api/web/certbank/files/submission/${submissionId}/preview-pdf`, {
+        responseType: 'blob',
+      });
+      const contentType = res.headers?.['content-type'] || '';
+      if (!contentType.includes('pdf')) {
+        throw new Error('Không thể tạo bản xem trước PDF cho tệp này.');
+      }
+      const pdfBlob = new Blob([res.data], { type: 'application/pdf' });
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      setPreviewBlobMap((prev) => ({ ...prev, [submissionId]: { loading: false, url: blobUrl, error: null } }));
+    } catch (err) {
+      const msg = err.response?.status === 503
+        ? 'Máy chủ chưa hỗ trợ xem trước trực tiếp tệp Office này. Vui lòng bấm "Tải tệp gốc" để mở bằng Microsoft Office.'
+        : (err.message || 'Không thể tải bản xem trước bài làm.');
+      setPreviewBlobMap((prev) => ({ ...prev, [submissionId]: { loading: false, url: null, error: msg } }));
+    }
+  };
+
+  const handleDownloadSubmission = async (submissionId, fileName) => {
+    setDownloadingSubId(submissionId);
+    try {
+      const res = await api.get(`/api/web/certbank/files/submission/${submissionId}`, {
+        responseType: 'blob',
+      });
+      const blobUrl = URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = fileName || `bai_lam_${submissionId}.docx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể tải tệp bài làm.');
+    } finally {
+      setDownloadingSubId(null);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -63,7 +114,7 @@ export default function InstructorAssessmentResultsPage() {
         setTheoryOpen((res.data.practicalSubmissions || []).length === 0);
         setEditingCrit(null);
         setPreviewSubId(null);
-        setPreviewErrorMap({});
+        setPreviewBlobMap({});
       }
     } catch (err) {
       toast.error(err.response?.data?.error || 'Không thể tải chi tiết bài làm.');
@@ -372,40 +423,47 @@ export default function InstructorAssessmentResultsPage() {
                                         type="button"
                                         className="btn btn-primary btn-sm"
                                         style={{ padding: '5px 11px', fontSize: 12.5 }}
-                                        onClick={() => setPreviewSubId((cur) => (cur === ps.submissionId ? null : ps.submissionId))}
+                                        onClick={() => handleTogglePreview(ps.submissionId)}
                                       >
                                         <i className={`fa-solid ${previewSubId === ps.submissionId ? 'fa-eye-slash' : 'fa-eye'}`} style={{ marginRight: 5 }} />
                                         {previewSubId === ps.submissionId ? 'Ẩn xem trước' : 'Xem bài làm'}
                                       </button>
-                                      <a
-                                        href={`/api/web/certbank/files/submission/${ps.submissionId}`}
-                                        target="_blank"
-                                        rel="noreferrer"
+                                      <button
+                                        type="button"
                                         className="btn btn-outline btn-sm"
-                                        style={{ padding: '5px 11px', fontSize: 12.5, background: '#fff', textDecoration: 'none' }}
+                                        disabled={downloadingSubId === ps.submissionId}
+                                        style={{ padding: '5px 11px', fontSize: 12.5, background: '#fff' }}
+                                        onClick={() => handleDownloadSubmission(ps.submissionId, ps.originalFileName)}
                                       >
-                                        <i className="fa-solid fa-download" style={{ marginRight: 5 }} />
+                                        <i className={`fa-solid ${downloadingSubId === ps.submissionId ? 'fa-spinner fa-spin' : 'fa-download'}`} style={{ marginRight: 5 }} />
                                         Tải tệp gốc
-                                      </a>
+                                      </button>
                                     </div>
                                   </div>
 
-                                  {previewSubId === ps.submissionId && (
-                                    <div style={{ marginTop: 10 }}>
-                                      {previewErrorMap[ps.submissionId] ? (
-                                        <div style={{ padding: 12, borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0', fontSize: 12.5, color: '#475569' }}>
-                                          Không thể chuyển đổi xem trước trực tuyến tệp này. Vui lòng bấm <strong>Tải tệp gốc</strong> ở trên để mở trực tiếp bằng Microsoft Office.
-                                        </div>
-                                      ) : (
-                                        <iframe
-                                          title={`Xem trước ${ps.originalFileName}`}
-                                          src={`/api/web/certbank/files/submission/${ps.submissionId}/preview-pdf`}
-                                          onError={() => setPreviewErrorMap((prev) => ({ ...prev, [ps.submissionId]: true }))}
-                                          style={{ width: '100%', height: 420, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff' }}
-                                        />
-                                      )}
-                                    </div>
-                                  )}
+                                  {previewSubId === ps.submissionId && (() => {
+                                    const pv = previewBlobMap[ps.submissionId] || {};
+                                    return (
+                                      <div style={{ marginTop: 10 }}>
+                                        {pv.loading ? (
+                                          <div style={{ padding: 28, textAlign: 'center', borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0', fontSize: 13, color: '#475569' }}>
+                                            <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: 8, color: '#2b84d8' }} />
+                                            Đang tải bản xem trước bài làm...
+                                          </div>
+                                        ) : pv.error || !pv.url ? (
+                                          <div style={{ padding: 14, borderRadius: 8, background: '#fff', border: '1px solid #fecaca', fontSize: 12.5, color: '#991b1b' }}>
+                                            {pv.error || 'Không thể hiển thị xem trước.'}
+                                          </div>
+                                        ) : (
+                                          <iframe
+                                            title={`Xem trước ${ps.originalFileName}`}
+                                            src={pv.url}
+                                            style={{ width: '100%', height: 440, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff' }}
+                                          />
+                                        )}
+                                      </div>
+                                    );
+                                  })()}
                                 </div>
                               )}
 
@@ -478,7 +536,9 @@ export default function InstructorAssessmentResultsPage() {
                                               type="button"
                                               className="btn btn-outline btn-sm"
                                               style={{ fontSize: 12, padding: '4px 10px' }}
-                                              onClick={() => setPreviewSubId(ps.submissionId)}
+                                              onClick={() => {
+                                                if (previewSubId !== ps.submissionId) handleTogglePreview(ps.submissionId);
+                                              }}
                                             >
                                               <i className="fa-solid fa-eye" style={{ marginRight: 5 }} />
                                               Xem bài trước khi chấm
