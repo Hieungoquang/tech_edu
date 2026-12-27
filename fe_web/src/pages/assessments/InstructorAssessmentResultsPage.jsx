@@ -28,6 +28,8 @@ export default function InstructorAssessmentResultsPage() {
   const [theoryOpen, setTheoryOpen] = useState(false);
   const [editingCrit, setEditingCrit] = useState(null); // { submissionId, resultId, maxScore, scoreEarned, reason }
   const [savingCrit, setSavingCrit] = useState(false);
+  const [previewSubId, setPreviewSubId] = useState(null);
+  const [previewErrorMap, setPreviewErrorMap] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,6 +62,8 @@ export default function InstructorAssessmentResultsPage() {
         setOpenSubs(nextOpen);
         setTheoryOpen((res.data.practicalSubmissions || []).length === 0);
         setEditingCrit(null);
+        setPreviewSubId(null);
+        setPreviewErrorMap({});
       }
     } catch (err) {
       toast.error(err.response?.data?.error || 'Không thể tải chi tiết bài làm.');
@@ -354,7 +358,57 @@ export default function InstructorAssessmentResultsPage() {
                           </button>
 
                           {isOpen && (
-                            <div style={{ padding: 12, display: 'grid', gap: 8 }}>
+                            <div style={{ padding: 12, display: 'grid', gap: 10 }}>
+                              {/* Submission File Preview & Download Bar */}
+                              {ps.originalFileName && (
+                                <div style={{ border: '1px solid #bae0fd', borderRadius: 10, background: '#f0f7ff', padding: '10px 12px' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                                    <div style={{ fontSize: 13, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 7 }}>
+                                      <i className="fa-solid fa-file-lines" style={{ color: '#2b84d8' }} />
+                                      <span>Bài nộp của học viên: <strong>{ps.originalFileName}</strong></span>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                      <button
+                                        type="button"
+                                        className="btn btn-primary btn-sm"
+                                        style={{ padding: '5px 11px', fontSize: 12.5 }}
+                                        onClick={() => setPreviewSubId((cur) => (cur === ps.submissionId ? null : ps.submissionId))}
+                                      >
+                                        <i className={`fa-solid ${previewSubId === ps.submissionId ? 'fa-eye-slash' : 'fa-eye'}`} style={{ marginRight: 5 }} />
+                                        {previewSubId === ps.submissionId ? 'Ẩn xem trước' : 'Xem bài làm'}
+                                      </button>
+                                      <a
+                                        href={`/api/web/certbank/files/submission/${ps.submissionId}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="btn btn-outline btn-sm"
+                                        style={{ padding: '5px 11px', fontSize: 12.5, background: '#fff', textDecoration: 'none' }}
+                                      >
+                                        <i className="fa-solid fa-download" style={{ marginRight: 5 }} />
+                                        Tải tệp gốc
+                                      </a>
+                                    </div>
+                                  </div>
+
+                                  {previewSubId === ps.submissionId && (
+                                    <div style={{ marginTop: 10 }}>
+                                      {previewErrorMap[ps.submissionId] ? (
+                                        <div style={{ padding: 12, borderRadius: 8, background: '#fff', border: '1px solid #e2e8f0', fontSize: 12.5, color: '#475569' }}>
+                                          Không thể chuyển đổi xem trước trực tuyến tệp này. Vui lòng bấm <strong>Tải tệp gốc</strong> ở trên để mở trực tiếp bằng Microsoft Office.
+                                        </div>
+                                      ) : (
+                                        <iframe
+                                          title={`Xem trước ${ps.originalFileName}`}
+                                          src={`/api/web/certbank/files/submission/${ps.submissionId}/preview-pdf`}
+                                          onError={() => setPreviewErrorMap((prev) => ({ ...prev, [ps.submissionId]: true }))}
+                                          style={{ width: '100%', height: 420, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff' }}
+                                        />
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
                               {(ps.results || []).map((r) => {
                                 const st = r.status || (r.passed ? 'PASSED' : 'FAILED');
                                 const bg = st === 'PASSED' ? '#f0fdf4' : st === 'PARTIAL' ? '#f0f7ff' : st === 'NEEDS_REVIEW' ? '#fffbeb' : '#fef2f2';
@@ -418,11 +472,24 @@ export default function InstructorAssessmentResultsPage() {
                                             required
                                           />
                                         </div>
-                                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingCrit(null)}>Hủy</button>
-                                          <button type="submit" className="btn btn-primary btn-sm" disabled={savingCrit}>
-                                            {savingCrit ? 'Đang lưu...' : 'Lưu điểm'}
-                                          </button>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                          {ps.originalFileName ? (
+                                            <button
+                                              type="button"
+                                              className="btn btn-outline btn-sm"
+                                              style={{ fontSize: 12, padding: '4px 10px' }}
+                                              onClick={() => setPreviewSubId(ps.submissionId)}
+                                            >
+                                              <i className="fa-solid fa-eye" style={{ marginRight: 5 }} />
+                                              Xem bài trước khi chấm
+                                            </button>
+                                          ) : <span />}
+                                          <div style={{ display: 'flex', gap: 8 }}>
+                                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingCrit(null)}>Hủy</button>
+                                            <button type="submit" className="btn btn-primary btn-sm" disabled={savingCrit}>
+                                              {savingCrit ? 'Đang lưu...' : 'Lưu điểm'}
+                                            </button>
+                                          </div>
                                         </div>
                                       </form>
                                     )}

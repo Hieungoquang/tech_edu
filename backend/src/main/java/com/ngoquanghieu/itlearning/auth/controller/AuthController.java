@@ -273,21 +273,23 @@ public class AuthController {
                 }
             }
 
-            // Sinh mã OTP 6 chữ số ngẫu nhiên
-            String otp = String.format("%06d", new java.util.Random().nextInt(999999));
+            // Sinh mã OTP 6 chữ số ngẫu nhiên an toàn
+            String otp = String.format("%06d", new java.security.SecureRandom().nextInt(1_000_000));
             user.setOtpCode(otp);
             user.setOtpExpiry(now.plusMinutes(OTP_VALIDITY_MINUTES));
             userRepository.save(user);
 
-            // Gửi email OTP
-            mailService.sendOtpEmail(user.getEmail(), otp);
+            // Gửi email OTP qua EmailSender
+            boolean emailSent = mailService.sendOtpEmail(user.getEmail(), otp);
 
             // Cập nhật lại mốc thời gian sau khi gửi email hoàn tất để đồng hồ đếm ngược bắt đầu đúng 180s
             user.setOtpExpiry(java.time.LocalDateTime.now().plusMinutes(OTP_VALIDITY_MINUTES));
             userRepository.save(user);
 
             session.setAttribute("RESET_OTP_EMAIL", user.getEmail());
-            redirectAttributes.addFlashAttribute("success", "Mã xác nhận (OTP) đã được gửi đến email " + user.getEmail() + ". Vui lòng kiểm tra hộp thư!");
+            redirectAttributes.addFlashAttribute("success", emailSent
+                    ? "Mã xác nhận (OTP) đã được gửi đến email " + user.getEmail() + ". Vui lòng kiểm tra hộp thư!"
+                    : "Mã xác nhận (OTP) đã được tạo (chưa cấu hình SMTP nên mã được ghi tại console Backend).");
             return "redirect:/auth/forgot-password/verify";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi gửi mã OTP: " + e.getMessage());

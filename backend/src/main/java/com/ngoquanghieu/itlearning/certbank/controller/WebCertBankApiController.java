@@ -2638,6 +2638,160 @@ public class WebCertBankApiController {
         }
     }
 
+    /**
+     * Tải tệp bài làm thực hành Office (.docx / .xlsx / .pptx) của học viên để giảng viên mở kiểm tra.
+     */
+    @GetMapping("/files/submission/{submissionId}")
+    public ResponseEntity<Resource> downloadSubmissionFile(@PathVariable Long submissionId,
+                                                           HttpSession session) throws IOException {
+        CertUser user = CertUser.from(session);
+        if (user == null) return ResponseEntity.status(401).build();
+
+        TaskSubmission sub = taskSubmissionRepository.findById(submissionId).orElse(null);
+        if (sub == null || !sub.hasFile()) return ResponseEntity.notFound().build();
+
+        boolean isOwner = sub.getAttempt() != null && user.id().equals(sub.getAttempt().getStudentId());
+        if (!user.isManager() && !isOwner) {
+            return ResponseEntity.status(403).build();
+        }
+
+        byte[] bytes = fileStorageService.read(sub.getStoredPath());
+        String fileName = (sub.getOriginalFileName() != null && !sub.getOriginalFileName().isBlank())
+                ? sub.getOriginalFileName() : ("bai_lam_" + submissionId + ".docx");
+        ContentDisposition disp = ContentDisposition.attachment()
+                .filename(fileName, StandardCharsets.UTF_8)
+                .build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disp.toString())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new ByteArrayResource(bytes));
+    }
+
+    /**
+     * Xem trực tiếp bài làm thực hành Office (.docx / .xlsx / .pptx) dưới dạng PDF inline ngay trong modal chấm bài.
+     */
+    @GetMapping("/files/submission/{submissionId}/preview-pdf")
+    public ResponseEntity<Resource> previewSubmissionPdf(@PathVariable Long submissionId,
+                                                         HttpSession session) throws IOException {
+        CertUser user = CertUser.from(session);
+        if (user == null) return ResponseEntity.status(401).build();
+
+        TaskSubmission sub = taskSubmissionRepository.findById(submissionId).orElse(null);
+        if (sub == null || !sub.hasFile()) return ResponseEntity.notFound().build();
+
+        boolean isOwner = sub.getAttempt() != null && user.id().equals(sub.getAttempt().getStudentId());
+        if (!user.isManager() && !isOwner) {
+            return ResponseEntity.status(403).build();
+        }
+
+        byte[] rawBytes = fileStorageService.read(sub.getStoredPath());
+        String origName = sub.getOriginalFileName() != null ? sub.getOriginalFileName() : "";
+        String lower = origName.toLowerCase(Locale.ROOT);
+        String ext = lower.endsWith(".xlsx") ? ".xlsx"
+                : lower.endsWith(".xls") ? ".xls"
+                : lower.endsWith(".pptx") ? ".pptx"
+                : lower.endsWith(".ppt") ? ".ppt"
+                : lower.endsWith(".doc") ? ".doc"
+                : lower.endsWith(".pdf") ? ".pdf"
+                : ".docx";
+
+        byte[] pdfBytes = ".pdf".equals(ext)
+                ? rawBytes
+                : convertOfficeBytesToPdfCached("sub_" + submissionId, sub.getStoredPath(), rawBytes, ext);
+        if (pdfBytes == null || pdfBytes.length == 0) {
+            return ResponseEntity.status(503).build();
+        }
+
+        String pdfDisplayName = (!origName.isBlank()
+                ? origName.replaceAll("(?i)\\.(docx?|xlsx?|pptx?|pdf)$", "")
+                : ("bai_lam_" + submissionId)) + ".pdf";
+        ContentDisposition disp = ContentDisposition.inline()
+                .filename(pdfDisplayName, StandardCharsets.UTF_8)
+                .build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disp.toString())
+                .header("X-Frame-Options", "SAMEORIGIN")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(new ByteArrayResource(pdfBytes));
+    }
+
+    private byte[] convertOfficeBytesToPdfCached(String prefix, String storedPath, byte[] rawBytes, String ext) {
+        try {
+            Path cacheDir = Paths.get(System.getProperty("java.io.tmpdir"), "techedu-pdf-cache");
+            Files.createDirectories(cacheDir);
+            String key = prefix + "_" + Integer.toHexString((storedPath + "_" + rawBytes.length).hashCode());
+            Path cachedPdf = cacheDir.resolve(key + ".pdf");
+            if (Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                return Files.readAllBytes(cachedPdf);
+            }
+
+            synchronized (PDF_CONVERT_LOCK) {
+                if (Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                    return Files.readAllBytes(cachedPdf);
+                }
+                Path tempInput = cacheDir.resolve(key + ext);
+                Files.write(tempInput, rawBytes);
+
+                boolean isWindows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+                boolean ok = false;
+                if (isWindows) {
+                    String inPath = tempInput.toAbsolutePath().toString().replace("'", "''");
+                    String outPath = cachedPdf.toAbsolutePath().toString().replace("'", "''");
+                    String psScript;
+                    if (".xlsx".equals(ext) || ".xls".equals(ext)) {
+                        psScript = "$ErrorActionPreference='Stop'; $xl = $null; $wb = $null; try { "
+                                + "$xl = New-Object -ComObject Excel.Application; $xl.Visible = $false; $xl.DisplayAlerts = $false; "
+                                + "$wb = $xl.Workbooks.Open('" + inPath + "', 0, $true); "
+                                + "$wb.ExportAsFixedFormat(0, '" + outPath + "'); "
+                                + "} finally { if ($wb -ne $null) { $wb.Close($false) }; if ($xl -ne $null) { $xl.Quit() } }";
+                    } else if (".pptx".equals(ext) || ".ppt".equals(ext)) {
+                        psScript = "$ErrorActionPreference='Stop'; $ppt = $null; $pres = $null; try { "
+                                + "$ppt = New-Object -ComObject PowerPoint.Application; "
+                                + "$pres = $ppt.Presentations.Open('" + inPath + "', -1, 0, 0); "
+                                + "$pres.SaveAs('" + outPath + "', 32); "
+                                + "} finally { if ($pres -ne $null) { $pres.Close() }; if ($ppt -ne $null) { $ppt.Quit() } }";
+                    } else {
+                        psScript = "$ErrorActionPreference='Stop'; $word = $null; $doc = $null; try { "
+                                + "$word = New-Object -ComObject Word.Application; $word.Visible = $false; $word.DisplayAlerts = 0; "
+                                + "$doc = $word.Documents.Open('" + inPath + "', $false, $true); "
+                                + "$doc.ExportAsFixedFormat('" + outPath + "', 17); "
+                                + "} finally { if ($doc -ne $null) { $doc.Close($false) }; if ($word -ne $null) { $word.Quit() } }";
+                    }
+                    ProcessBuilder pb = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", psScript);
+                    pb.redirectErrorStream(true);
+                    Process p = pb.start();
+                    boolean finished = p.waitFor(45, TimeUnit.SECONDS);
+                    if (!finished) {
+                        p.destroyForcibly();
+                    } else if (p.exitValue() == 0 && Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                        ok = true;
+                    }
+                }
+
+                if (!ok) {
+                    ProcessBuilder pb = new ProcessBuilder(
+                            "soffice", "--headless", "--convert-to", "pdf",
+                            "--outdir", cacheDir.toAbsolutePath().toString(),
+                            tempInput.toAbsolutePath().toString()
+                    );
+                    pb.redirectErrorStream(true);
+                    Process p = pb.start();
+                    boolean finished = p.waitFor(45, TimeUnit.SECONDS);
+                    if (!finished) {
+                        p.destroyForcibly();
+                    } else if (Files.exists(cachedPdf) && Files.size(cachedPdf) > 100) {
+                        ok = true;
+                    }
+                }
+
+                Files.deleteIfExists(tempInput);
+                return ok ? Files.readAllBytes(cachedPdf) : null;
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     // =========================================================================
     // DTO MAPPERS & PARSING HELPERS
     // =========================================================================

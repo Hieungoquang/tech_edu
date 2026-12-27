@@ -117,6 +117,9 @@ public class ClassroomController {
     @Autowired
     private NotificationService notificationService;
 
+    @Autowired(required = false)
+    private com.ngoquanghieu.itlearning.common.service.MailService mailService;
+
     private List<User> getActiveInstructors() {
         return userRepository.findAll().stream()
                 .filter(u -> !Boolean.FALSE.equals(u.getIsActive()) &&
@@ -1134,6 +1137,23 @@ public class ClassroomController {
         String title = "📢 Thông báo khẩn từ lớp: " + c.getTitle();
         for (Long uid : recipientUserIds) {
             notificationService.sendNotification(uid, title, message.trim(), "CLASSROOM_BROADCAST", "/classrooms");
+            if (mailService != null) {
+                userRepository.findById(uid).ifPresent(u -> {
+                    if (u.getEmail() != null && !u.getEmail().isBlank()) {
+                        String displayName = (u.getFullName() != null && !u.getFullName().isBlank())
+                                ? u.getFullName()
+                                : u.getUserName();
+                        mailService.sendClassroomAnnouncementEmailAsync(
+                                u.getEmail(),
+                                displayName,
+                                c.getTitle(),
+                                c.getInstructorName(),
+                                message.trim(),
+                                "/classrooms/" + c.getId()
+                        );
+                    }
+                });
+            }
             sentCount++;
         }
 

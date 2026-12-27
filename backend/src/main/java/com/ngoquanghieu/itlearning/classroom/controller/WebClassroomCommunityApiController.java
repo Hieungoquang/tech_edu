@@ -2972,6 +2972,23 @@ public class WebClassroomCommunityApiController {
         int sentCount = 0;
         for (Long uid : recipientUserIds) {
             notificationService.sendNotification(uid, title, message, "CLASSROOM_BROADCAST", "/classrooms/" + c.getId());
+            if (mailService != null) {
+                userRepository.findById(uid).ifPresent(u -> {
+                    if (u.getEmail() != null && !u.getEmail().isBlank()) {
+                        String displayName = (u.getFullName() != null && !u.getFullName().isBlank())
+                                ? u.getFullName()
+                                : u.getUserName();
+                        mailService.sendClassroomAnnouncementEmailAsync(
+                                u.getEmail(),
+                                displayName,
+                                c.getTitle(),
+                                c.getInstructorName(),
+                                message,
+                                "/classrooms/" + c.getId()
+                        );
+                    }
+                });
+            }
             sentCount++;
         }
         return sentCount;

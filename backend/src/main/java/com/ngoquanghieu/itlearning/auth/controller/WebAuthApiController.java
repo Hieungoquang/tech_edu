@@ -160,12 +160,12 @@ public class WebAuthApiController {
                 }
             }
 
-            String otp = String.format("%06d", new Random().nextInt(999999));
+            String otp = String.format("%06d", new java.security.SecureRandom().nextInt(1_000_000));
             user.setOtpCode(otp);
             user.setOtpExpiry(now.plusMinutes(OTP_VALIDITY_MINUTES));
             userRepository.save(user);
 
-            mailService.sendOtpEmail(user.getEmail(), otp);
+            boolean emailSent = mailService.sendOtpEmail(user.getEmail(), otp);
 
             user.setOtpExpiry(LocalDateTime.now().plusMinutes(OTP_VALIDITY_MINUTES));
             userRepository.save(user);
@@ -174,8 +174,11 @@ public class WebAuthApiController {
             return ResponseEntity.ok(Map.of(
                     "success", true,
                     "email", user.getEmail(),
+                    "emailSent", emailSent,
                     "cooldownSeconds", OTP_RESEND_COOLDOWN_SECONDS,
-                    "message", "Mã xác nhận (OTP) đã được gửi đến email " + user.getEmail() + ". Vui lòng kiểm tra hộp thư!"
+                    "message", emailSent
+                            ? "Mã xác nhận (OTP) đã được gửi đến email " + user.getEmail() + ". Vui lòng kiểm tra hộp thư!"
+                            : "Mã xác nhận (OTP) đã được tạo (chưa cấu hình SMTP nên mã được ghi tại console Backend)."
             ));
         } catch (Exception e) {
             return WebApiHelper.badRequest("Lỗi gửi mã OTP: " + e.getMessage());
