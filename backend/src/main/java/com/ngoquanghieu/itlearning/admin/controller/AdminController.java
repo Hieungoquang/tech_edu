@@ -267,7 +267,7 @@ public class AdminController {
             user.setMustChangePassword(true);
             userRepository.save(user);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã tạo tài khoản [" + role.toUpperCase() + "] cho " + cleanFullName + ". Có thể đăng nhập bằng username: " + cleanUsername);
+            redirectAttributes.addFlashAttribute("success", "Đã tạo tài khoản [" + role.toUpperCase() + "] cho " + cleanFullName + ". Có thể đăng nhập bằng username: " + cleanUsername);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo tài khoản: " + e.getMessage());
         }
@@ -343,7 +343,7 @@ public class AdminController {
                 session.setAttribute("userRole", user.getRole());
             }
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã cập nhật thành công thông tin tài khoản: " + user.getUserName() + " (" + cleanFullName + ")");
+            redirectAttributes.addFlashAttribute("success", "Đã cập nhật thành công thông tin tài khoản: " + user.getUserName() + " (" + cleanFullName + ")");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi cập nhật tài khoản: " + e.getMessage());
         }
@@ -420,7 +420,7 @@ public class AdminController {
                 }
 
                 userRepository.deleteById(userId);
-                redirectAttributes.addFlashAttribute("success", "✅ Đã xóa vĩnh viễn tài khoản: " + uName);
+                redirectAttributes.addFlashAttribute("success", "Đã xóa vĩnh viễn tài khoản: " + uName);
             } else {
                 redirectAttributes.addFlashAttribute("error", "Tài khoản không tồn tại!");
             }
@@ -443,7 +443,7 @@ public class AdminController {
                 boolean nextState = Boolean.FALSE.equals(user.getIsActive());
                 user.setIsActive(nextState);
                 userRepository.save(user);
-                redirectAttributes.addFlashAttribute("success", (nextState ? "✅ Đã mở khóa" : "🔒 Đã khóa") + " tài khoản: " + user.getUserName());
+                redirectAttributes.addFlashAttribute("success", (nextState ? "Đã mở khóa" : "Đã khóa") + " tài khoản: " + user.getUserName());
             });
         }
         return "redirect:" + redirect;
@@ -462,7 +462,7 @@ public class AdminController {
             userRepository.findById(userId).ifPresent(user -> {
                 user.setRole(role.trim().toUpperCase());
                 userRepository.save(user);
-                redirectAttributes.addFlashAttribute("success", "✅ Đã đổi vai trò tài khoản " + user.getUserName() + " sang " + role.toUpperCase());
+                redirectAttributes.addFlashAttribute("success", "Đã đổi vai trò tài khoản " + user.getUserName() + " sang " + role.toUpperCase());
             });
         }
         return "redirect:" + redirect;
@@ -567,7 +567,7 @@ public class AdminController {
                 courseRepository.save(savedCourse);
             }
 
-            redirectAttributes.addFlashAttribute("success", "🎉 Đã khởi tạo thành công khóa học mới: " + savedCourse.getTitle() + " (chuẩn CodeLearn)");
+            redirectAttributes.addFlashAttribute("success", "Đã khởi tạo thành công khóa học mới: " + savedCourse.getTitle() + " (chuẩn CodeLearn)");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo khóa học: " + e.getMessage());
         }
@@ -735,7 +735,7 @@ public class AdminController {
             cat.setDisplayOrder((int) (categoryRepository.count() + 1));
             categoryRepository.save(cat);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã tạo mới danh mục chuyên môn: " + cleanName);
+            redirectAttributes.addFlashAttribute("success", "Đã tạo mới danh mục chuyên môn: " + cleanName);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo danh mục: " + e.getMessage());
         }
@@ -787,7 +787,7 @@ public class AdminController {
                     });
                 }
 
-                redirectAttributes.addFlashAttribute("success", "✅ Đã cập nhật thành công danh mục: " + cat.getName());
+                redirectAttributes.addFlashAttribute("success", "Đã cập nhật thành công danh mục: " + cat.getName());
             }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi cập nhật danh mục: " + e.getMessage());
@@ -804,7 +804,7 @@ public class AdminController {
         }
         try {
             categoryRepository.deleteById(id);
-            redirectAttributes.addFlashAttribute("success", "🗑️ Đã xóa danh mục thành công.");
+            redirectAttributes.addFlashAttribute("success", "Đã xóa danh mục thành công.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi xóa danh mục: " + e.getMessage());
         }
@@ -838,7 +838,7 @@ public class AdminController {
             tag.setColor(tagColor);
             tagRepository.save(tag);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã tạo thẻ phân loại nhãn mới: " + cleanName);
+            redirectAttributes.addFlashAttribute("success", "Đã tạo thẻ phân loại nhãn mới: " + cleanName);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo thẻ tag: " + e.getMessage());
         }
@@ -854,7 +854,7 @@ public class AdminController {
         }
         try {
             tagRepository.deleteById(id);
-            redirectAttributes.addFlashAttribute("success", "🗑️ Đã xóa thẻ phân loại.");
+            redirectAttributes.addFlashAttribute("success", "Đã xóa thẻ phân loại.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi xóa tag: " + e.getMessage());
         }
@@ -892,18 +892,18 @@ public class AdminController {
                 if ("toggle-hide".equalsIgnoreCase(action)) {
                     post.setIsHidden(!Boolean.TRUE.equals(post.getIsHidden()));
                     discussionPostRepository.save(post);
-                    redirectAttributes.addFlashAttribute("success", (Boolean.TRUE.equals(post.getIsHidden()) ? "🔒 Đã ẩn bài thảo luận: " : "🔓 Đã hiển thị bài thảo luận: ") + post.getTitle());
+                    redirectAttributes.addFlashAttribute("success", (Boolean.TRUE.equals(post.getIsHidden()) ? "Đã ẩn bài thảo luận: " : "Đã hiển thị bài thảo luận: ") + post.getTitle());
                 } else if ("delete".equalsIgnoreCase(action)) {
                     List<com.ngoquanghieu.itlearning.community.entity.DiscussionComment> comments = discussionCommentRepository.findByPostIdOrderByCreatedAtAsc(postId);
                     if (comments != null && !comments.isEmpty()) {
                         discussionCommentRepository.deleteAll(comments);
                     }
                     discussionPostRepository.deleteById(postId);
-                    redirectAttributes.addFlashAttribute("success", "🗑️ Đã xóa bài thảo luận: " + post.getTitle());
+                    redirectAttributes.addFlashAttribute("success", "Đã xóa bài thảo luận: " + post.getTitle());
                 } else if ("pin".equalsIgnoreCase(action)) {
                     post.setIsPinned(!Boolean.TRUE.equals(post.getIsPinned()));
                     discussionPostRepository.save(post);
-                    redirectAttributes.addFlashAttribute("success", (Boolean.TRUE.equals(post.getIsPinned()) ? "📌 Đã ghim bài thảo luận: " : "📌 Đã bỏ ghim bài thảo luận: ") + post.getTitle());
+                    redirectAttributes.addFlashAttribute("success", (Boolean.TRUE.equals(post.getIsPinned()) ? "Đã ghim bài thảo luận: " : "Đã bỏ ghim bài thảo luận: ") + post.getTitle());
                 }
                 return "redirect:/admin/community/moderation";
             }
@@ -920,7 +920,7 @@ public class AdminController {
     @PostMapping("/community/create-tip")
     public String createCommunityTip(@RequestParam("title") String title,
                                      @RequestParam("content") String content,
-                                     @RequestParam(value = "category", required = false, defaultValue = "💡 Mẹo & Thủ thuật") String category,
+                                     @RequestParam(value = "category", required = false, defaultValue = "Mẹo & Thủ thuật") String category,
                                      @RequestParam(value = "isPinned", required = false, defaultValue = "false") Boolean isPinned,
                                      HttpSession session,
                                      RedirectAttributes redirectAttributes) {
@@ -934,7 +934,7 @@ public class AdminController {
             com.ngoquanghieu.itlearning.community.entity.DiscussionPost post = new com.ngoquanghieu.itlearning.community.entity.DiscussionPost();
             post.setTitle(title.trim());
             post.setContent(content.trim());
-            post.setCategory(category != null && !category.trim().isEmpty() ? category.trim() : "💡 Mẹo & Thủ thuật");
+            post.setCategory(category != null && !category.trim().isEmpty() ? category.trim() : "Mẹo & Thủ thuật");
             post.setUserId(userId != null ? userId : 1L);
             post.setAuthorName(userFullName != null ? userFullName : "Quản trị viên TechEdu");
             post.setAuthorRole("ADMIN");
@@ -946,7 +946,7 @@ public class AdminController {
             post.setUpdatedAt(LocalDateTime.now());
 
             discussionPostRepository.save(post);
-            redirectAttributes.addFlashAttribute("success", "💡 Đã đăng Mẹo / Bài viết mới thành công!");
+            redirectAttributes.addFlashAttribute("success", "Đã đăng Mẹo / Bài viết mới thành công!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi đăng mẹo: " + e.getMessage());
         }
@@ -1315,7 +1315,7 @@ public class AdminController {
             q.setPoints(1);
             questionRepository.save(q);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã thêm câu hỏi mới vào Ngân hàng câu hỏi [Đáp án đúng: " + correctAnswer.toUpperCase() + " (is_correct=true)]!");
+            redirectAttributes.addFlashAttribute("success", "Đã thêm câu hỏi mới vào Ngân hàng câu hỏi [Đáp án đúng: " + correctAnswer.toUpperCase() + " (is_correct=true)]!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi thêm câu hỏi: " + e.getMessage());
         }
@@ -1337,7 +1337,7 @@ public class AdminController {
                 return "redirect:/admin/question-bank";
             }
             questionRepository.saveAll(parsedQuestions);
-            redirectAttributes.addFlashAttribute("success", "🎉 Đã phân tích tự động và thêm thành công " + parsedQuestions.size() + " câu hỏi vào Ngân hàng!");
+            redirectAttributes.addFlashAttribute("success", "Đã phân tích tự động và thêm thành công " + parsedQuestions.size() + " câu hỏi vào Ngân hàng!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi nhập câu hỏi bằng văn bản: " + e.getMessage());
         }
@@ -1399,7 +1399,7 @@ public class AdminController {
                 return "redirect:/admin/question-bank";
             }
             questionRepository.saveAll(toSave);
-            String msg = "🎉 Đã import thành công " + toSave.size() + " câu hỏi trắc nghiệm từ file Excel vào Ngân hàng!";
+            String msg = "Đã import thành công " + toSave.size() + " câu hỏi trắc nghiệm từ file Excel vào Ngân hàng!";
             if (result.errorRows() > 0) {
                 msg += " (Bỏ qua " + result.errorRows() + " dòng thiếu dữ liệu).";
             }
@@ -1458,7 +1458,7 @@ public class AdminController {
                 if (explanation != null) q.setExplanation(explanation.trim());
                 questionRepository.save(q);
 
-                redirectAttributes.addFlashAttribute("success", "✅ Đã cập nhật câu hỏi trong Ngân hàng.");
+                redirectAttributes.addFlashAttribute("success", "Đã cập nhật câu hỏi trong Ngân hàng.");
             }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi cập nhật câu hỏi: " + e.getMessage());
@@ -1476,7 +1476,7 @@ public class AdminController {
         }
         try {
             questionRepository.deleteById(questionId);
-            redirectAttributes.addFlashAttribute("success", "🗑️ Đã xóa câu hỏi khỏi Ngân hàng.");
+            redirectAttributes.addFlashAttribute("success", "Đã xóa câu hỏi khỏi Ngân hàng.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi xóa câu hỏi: " + e.getMessage());
         }
@@ -1554,9 +1554,9 @@ public class AdminController {
                 questionRepository.saveAll(parsedQuestions);
                 exam.setTotalQuestions(parsedQuestions.size());
                 mockExamRepository.save(exam);
-                redirectAttributes.addFlashAttribute("success", "🎉 Đã tạo tự động đề thi '" + title + "' với " + parsedQuestions.size() + " câu hỏi!");
+                redirectAttributes.addFlashAttribute("success", "Đã tạo tự động đề thi '" + title + "' với " + parsedQuestions.size() + " câu hỏi!");
             } else {
-                redirectAttributes.addFlashAttribute("warning", "⚠️ Đã khởi tạo đề thi nhưng không phân tích được câu hỏi từ đoạn văn bản.");
+                redirectAttributes.addFlashAttribute("warning", "Đã khởi tạo đề thi nhưng không phân tích được câu hỏi từ đoạn văn bản.");
             }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo đề thi từ văn bản: " + e.getMessage());
@@ -1635,7 +1635,7 @@ public class AdminController {
             }
             questionRepository.saveAll(newQuestions);
 
-            redirectAttributes.addFlashAttribute("success", "🎲 Đã tạo ngẫu nhiên đề thi '" + title + "' từ Ma trận " + countToPick + " câu hỏi!");
+            redirectAttributes.addFlashAttribute("success", "Đã tạo ngẫu nhiên đề thi '" + title + "' từ Ma trận " + countToPick + " câu hỏi!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo đề ngẫu nhiên: " + e.getMessage());
         }
@@ -1785,7 +1785,7 @@ public class AdminController {
         session.removeAttribute("NEW_MOCK_EXAM_PREVIEW");
         session.removeAttribute("NEW_MOCK_EXAM_FILENAME");
 
-        redirectAttributes.addFlashAttribute("success", "🎉 Đã khởi tạo và xuất bản thành công đề thi '" + exam.getTitle() + "' với " + toSave.size() + " câu hỏi!");
+        redirectAttributes.addFlashAttribute("success", "Đã khởi tạo và xuất bản thành công đề thi '" + exam.getTitle() + "' với " + toSave.size() + " câu hỏi!");
         return "redirect:/admin/mock-exams";
     }
 
@@ -1856,9 +1856,9 @@ public class AdminController {
                 questionRepository.saveAll(toSave);
                 exam.setTotalQuestions(toSave.size());
                 mockExamRepository.save(exam);
-                redirectAttributes.addFlashAttribute("success", "📁 Đã tải lên và tạo đề thi từ tập tin '" + file.getOriginalFilename() + "' với " + toSave.size() + " câu hỏi!");
+                redirectAttributes.addFlashAttribute("success", "Đã tải lên và tạo đề thi từ tập tin '" + file.getOriginalFilename() + "' với " + toSave.size() + " câu hỏi!");
             } else {
-                redirectAttributes.addFlashAttribute("warning", "⚠️ Đã tạo đề thi nhưng chưa bóc tách được câu hỏi từ file. Vui lòng kiểm tra lại định dạng.");
+                redirectAttributes.addFlashAttribute("warning", "Đã tạo đề thi nhưng chưa bóc tách được câu hỏi từ file. Vui lòng kiểm tra lại định dạng.");
             }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi đọc file: " + e.getMessage());
@@ -1975,7 +1975,7 @@ public class AdminController {
             exam.setTotalQuestions(totalQuestionsAdded);
             mockExamRepository.save(exam);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã khởi tạo bài thi / Quiz '" + title + "' (Trạng thái: " + exam.getStatusLabel() + ", " + totalQuestionsAdded + " câu hỏi)!");
+            redirectAttributes.addFlashAttribute("success", "Đã khởi tạo bài thi / Quiz '" + title + "' (Trạng thái: " + exam.getStatusLabel() + ", " + totalQuestionsAdded + " câu hỏi)!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo bài thi: " + e.getMessage());
         }
@@ -2016,7 +2016,7 @@ public class AdminController {
             if (prizeInfo != null) exam.setPrizeInfo(prizeInfo.trim());
             mockExamRepository.save(exam);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã cập nhật thành công: " + title);
+            redirectAttributes.addFlashAttribute("success", "Đã cập nhật thành công: " + title);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi cập nhật: " + e.getMessage());
         }
@@ -2094,7 +2094,7 @@ public class AdminController {
                     examResultRepository.deleteAll(results);
                 }
                 mockExamRepository.deleteById(examId);
-                redirectAttributes.addFlashAttribute("success", "✅ Đã xóa đề thi: " + examTitle);
+                redirectAttributes.addFlashAttribute("success", "Đã xóa đề thi: " + examTitle);
             } else {
                 redirectAttributes.addFlashAttribute("error", "Đề thi không tồn tại!");
             }
@@ -2119,7 +2119,7 @@ public class AdminController {
                 exam.setStatus(nextState ? "PUBLISHED" : "DRAFT");
                 mockExamRepository.save(exam);
                 redirectAttributes.addFlashAttribute("success",
-                        (nextState ? "🚀 Đã Xuất bản (PUBLISHED)" : "📝 Đã chuyển về Nháp (DRAFT)") + " bài thi: " + exam.getTitle());
+                        (nextState ? "Đã Xuất bản (PUBLISHED)" : "Đã chuyển về Nháp (DRAFT)") + " bài thi: " + exam.getTitle());
             });
         }
         return "redirect:" + redirect;
@@ -2249,7 +2249,7 @@ public class AdminController {
         }
 
         session.removeAttribute("MOCK_EXAM_IMPORT_PREVIEW_" + examId);
-        redirectAttributes.addFlashAttribute("success", "🎉 Đã nhập thành công " + toSave.size() + " câu hỏi trắc nghiệm từ file Excel vào đề thi!");
+        redirectAttributes.addFlashAttribute("success", "Đã nhập thành công " + toSave.size() + " câu hỏi trắc nghiệm từ file Excel vào đề thi!");
         return "redirect:/admin/mock-exams/" + examId + "/questions";
     }
 
@@ -2296,7 +2296,7 @@ public class AdminController {
             exam.setTotalQuestions((int) count);
             mockExamRepository.save(exam);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã thêm câu hỏi vào đề thi.");
+            redirectAttributes.addFlashAttribute("success", "Đã thêm câu hỏi vào đề thi.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi thêm câu hỏi: " + e.getMessage());
         }
@@ -2322,7 +2322,7 @@ public class AdminController {
                 mockExamRepository.save(exam);
             });
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã xóa câu hỏi.");
+            redirectAttributes.addFlashAttribute("success", "Đã xóa câu hỏi.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi xóa câu hỏi: " + e.getMessage());
         }
@@ -2359,7 +2359,7 @@ public class AdminController {
             exam.setTotalQuestions((int) count);
             mockExamRepository.save(exam);
 
-            redirectAttributes.addFlashAttribute("success", "🎉 Đã phân tích tự động đoạn văn bản và thêm thành công " + parsedQuestions.size() + " câu hỏi trắc nghiệm vào đề thi!");
+            redirectAttributes.addFlashAttribute("success", "Đã phân tích tự động đoạn văn bản và thêm thành công " + parsedQuestions.size() + " câu hỏi trắc nghiệm vào đề thi!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi nhập câu hỏi bằng văn bản: " + e.getMessage());
         }
@@ -2540,7 +2540,7 @@ public class AdminController {
         try {
             Long effectiveOwnerId = ownerId != null ? ownerId : (Long) session.getAttribute("userId");
             Document doc = documentService.uploadDocument(effectiveOwnerId, title, description, visibility, file, folderId);
-            redirectAttributes.addFlashAttribute("success", "📄 Đã upload thành công tài liệu: " + doc.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Đã upload thành công tài liệu: " + doc.getTitle());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi upload tài liệu: " + e.getMessage());
         }
@@ -2561,7 +2561,7 @@ public class AdminController {
         try {
             Document doc = documentService.updateDocument(documentId, title, description, visibility);
             if (doc != null) {
-                redirectAttributes.addFlashAttribute("success", "✅ Đã cập nhật tài liệu: " + doc.getTitle());
+                redirectAttributes.addFlashAttribute("success", "Đã cập nhật tài liệu: " + doc.getTitle());
             } else {
                 redirectAttributes.addFlashAttribute("error", "Không tìm thấy tài liệu!");
             }
@@ -2584,7 +2584,7 @@ public class AdminController {
             if (opt.isPresent()) {
                 String docTitle = opt.get().getTitle();
                 documentService.deleteDocument(documentId);
-                redirectAttributes.addFlashAttribute("success", "🗑️ Đã xóa tài liệu: " + docTitle);
+                redirectAttributes.addFlashAttribute("success", "Đã xóa tài liệu: " + docTitle);
             } else {
                 redirectAttributes.addFlashAttribute("error", "Tài liệu không tồn tại!");
             }
@@ -2605,7 +2605,7 @@ public class AdminController {
         try {
             Document doc = documentService.toggleVisibility(documentId);
             if (doc != null) {
-                String status = "PUBLIC".equalsIgnoreCase(doc.getVisibility()) ? "🌐 Công khai" : "🔒 Riêng tư";
+                String status = "PUBLIC".equalsIgnoreCase(doc.getVisibility()) ? "Công khai" : "Riêng tư";
                 redirectAttributes.addFlashAttribute("success", "Đã đổi trạng thái tài liệu '" + doc.getTitle() + "' sang: " + status);
             }
         } catch (Exception e) {
@@ -2645,7 +2645,7 @@ public class AdminController {
 
             documentService.shareDocument(documentId, targetUserId, permission);
             String userName = userOpt.get().getFullName() != null ? userOpt.get().getFullName() : userOpt.get().getUserName();
-            redirectAttributes.addFlashAttribute("success", "✅ Đã chia sẻ tài liệu '" + docOpt.get().getTitle() + "' cho " + userName + " (quyền: " + permission.toUpperCase() + ")");
+            redirectAttributes.addFlashAttribute("success", "Đã chia sẻ tài liệu '" + docOpt.get().getTitle() + "' cho " + userName + " (quyền: " + permission.toUpperCase() + ")");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi chia sẻ: " + e.getMessage());
         }
@@ -2662,7 +2662,7 @@ public class AdminController {
         }
         try {
             documentService.revokeShare(shareId);
-            redirectAttributes.addFlashAttribute("success", "✅ Đã thu hồi quyền chia sẻ.");
+            redirectAttributes.addFlashAttribute("success", "Đã thu hồi quyền chia sẻ.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi thu hồi chia sẻ: " + e.getMessage());
         }
@@ -2784,7 +2784,7 @@ public class AdminController {
         try {
             Long currentUserId = (Long) session.getAttribute("userId");
             Document folder = documentService.createFolder(currentUserId, folderName, folderId);
-            redirectAttributes.addFlashAttribute("success", "📁 Đã tạo thư mục mới: " + folder.getTitle());
+            redirectAttributes.addFlashAttribute("success", "Đã tạo thư mục mới: " + folder.getTitle());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo thư mục: " + e.getMessage());
         }
@@ -2803,7 +2803,7 @@ public class AdminController {
         try {
             Long currentUserId = (Long) session.getAttribute("userId");
             int count = documentService.uploadMultipleDocuments(currentUserId, files, folderId);
-            redirectAttributes.addFlashAttribute("success", "📂 Đã tải lên thư mục thành công với " + count + " tập tin!");
+            redirectAttributes.addFlashAttribute("success", "Đã tải lên thư mục thành công với " + count + " tập tin!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tải thư mục: " + e.getMessage());
         }
@@ -2822,7 +2822,7 @@ public class AdminController {
         try {
             Document movedDoc = documentService.moveDocument(docId, targetFolderId);
             if (movedDoc != null) {
-                redirectAttributes.addFlashAttribute("success", "📁 Đã di chuyển tài liệu '" + movedDoc.getTitle() + "' thành công!");
+                redirectAttributes.addFlashAttribute("success", "Đã di chuyển tài liệu '" + movedDoc.getTitle() + "' thành công!");
             }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi di chuyển: " + e.getMessage());

@@ -157,7 +157,7 @@ function buildWelcomeMessage() {
     role: 'assistant',
     isWelcome: true,
     createdAt: new Date().toISOString(),
-    text: `**Xin chào! 👋**\nMình là Clippy, trợ giảng AI của TechEdu. Mình có thể giúp bạn giải thích bài học, luyện tập và ôn thi Tin học văn phòng. Bạn muốn học gì hôm nay?`,
+    text: `**Xin chào! **\nMình là Clippy, trợ giảng AI của TechEdu. Mình có thể giúp bạn giải thích bài học, luyện tập và ôn thi Tin học văn phòng. Bạn muốn học gì hôm nay?`,
   };
 }
 
@@ -837,7 +837,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
       const text = rawText || 'Hãy xem ảnh chụp màn hình này, chỉ ra lỗi và hướng dẫn mình cách sửa từng bước nhé!';
       const fromVoice = Boolean(opts?.fromVoice);
       voiceTutorRef.current?.stopSpeaking();
-      const attachedNote = attachedFile ? `\n\n📎 Đính kèm: ${attachedFile.name}` : '';
+      const attachedNote = attachedFile ? `\n\nĐính kèm: ${attachedFile.name}` : '';
       const fullPrompt = attachedFile ? `${text} (Tệp đính kèm: ${attachedFile.name})` : text;
       setMessages((prev) => [
         ...prev,
@@ -926,7 +926,7 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
         ...prev,
         {
           role: 'user',
-          text: `📎 Đã nộp bài thực hành: **${file.name}**`,
+          text: `Đã nộp bài thực hành: **${file.name}**`,
           createdAt: new Date().toISOString(),
         },
       ]);

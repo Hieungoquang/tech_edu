@@ -1223,7 +1223,7 @@ export default function ClassroomDetailPage() {
                                             <div key={idx} style={{ color: '#334155', marginTop: 2 }}>• {d}</div>
                                           ))}
                                           {report.warnings?.map((w, idx) => (
-                                            <div key={idx} style={{ color: '#b45309', marginTop: 2 }}>⚠ {w}</div>
+                                            <div key={idx} style={{ color: '#b45309', marginTop: 2 }}>{w}</div>
                                           ))}
                                           {report.aiStrengths?.length > 0 && (
                                             <div style={{ marginTop: 6, color: '#15803d' }}>

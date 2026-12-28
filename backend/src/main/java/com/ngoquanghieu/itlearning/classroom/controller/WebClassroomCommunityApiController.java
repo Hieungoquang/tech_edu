@@ -1164,7 +1164,7 @@ public class WebClassroomCommunityApiController {
         if (parentQ.getUserId() != null && !parentQ.getUserId().equals(userId)) {
             notificationService.sendNotification(
                     parentQ.getUserId(),
-                    "💬 " + replierName + " đã trả lời bình luận của bạn",
+                    "" + replierName + " đã trả lời bình luận của bạn",
                     replyText.trim(),
                     "QUESTION_REPLY",
                     "/classrooms/" + id
@@ -1512,7 +1512,7 @@ public class WebClassroomCommunityApiController {
         if (sub.getUserId() != null) {
             notificationService.sendNotification(
                     sub.getUserId(),
-                    "🎯 Bài tập buổi học của bạn đã được chấm điểm: " + score + " điểm",
+                    "Bài tập buổi học của bạn đã được chấm điểm: " + score + " điểm",
                     (feedback != null && !feedback.isBlank() ? "Nhận xét: " + feedback.trim() : "Xem chi tiết kết quả trong trang lớp học."),
                     "ASSIGNMENT_GRADED",
                     "/classrooms/" + id
@@ -1666,7 +1666,7 @@ public class WebClassroomCommunityApiController {
                 if (sub.getUserId() != null) {
                     notificationService.sendNotification(
                             sub.getUserId(),
-                            "🤖 Bài tập của bạn đã được chấm tự động (" + (aiUsed ? "Apache POI + AI" : "Apache POI") + "): " + finalScore + "/" + (int) maxScore + " điểm",
+                            "Bài tập của bạn đã được chấm tự động (" + (aiUsed ? "Apache POI + AI" : "Apache POI") + "): " + finalScore + "/" + (int) maxScore + " điểm",
                             feedback,
                             "ASSIGNMENT_GRADED",
                             "/classrooms/" + id
@@ -1757,7 +1757,7 @@ public class WebClassroomCommunityApiController {
                 : "";
         notificationService.sendNotification(
                 found.getId(),
-                "🎓 Bạn đã được thêm vào lớp học: " + targetCls.getTitle(),
+                "Bạn đã được thêm vào lớp học: " + targetCls.getTitle(),
                 codeNote + "Truy cập trang lớp học để xem tài liệu, bài tập và tham gia buổi học trực tuyến.",
                 "CLASSROOM_INVITE",
                 "/classrooms/" + id
@@ -1888,7 +1888,7 @@ public class WebClassroomCommunityApiController {
         if (cls.getCreatedByUserId() != null) {
             notificationService.sendNotification(
                     cls.getCreatedByUserId(),
-                    "📩 Yêu cầu tham gia lớp: " + cls.getTitle(),
+                    "Yêu cầu tham gia lớp: " + cls.getTitle(),
                     fullName + " (" + email + ") đã gửi yêu cầu tham gia lớp học. Vào tab Thành viên để duyệt.",
                     "CLASSROOM_JOIN_REQUEST",
                     "/classrooms/" + id
@@ -1931,7 +1931,7 @@ public class WebClassroomCommunityApiController {
 
         notificationService.sendNotification(
                 att.getUserId(),
-                "✅ Yêu cầu tham gia lớp đã được duyệt: " + cls.getTitle(),
+                "Yêu cầu tham gia lớp đã được duyệt: " + cls.getTitle(),
                 "Bạn đã được duyệt vào lớp học trực tuyến và có thể xem đầy đủ tài liệu, bài tập.",
                 "CLASSROOM_APPROVED",
                 "/classrooms/" + id
@@ -2087,7 +2087,7 @@ public class WebClassroomCommunityApiController {
 
         List<String> categories = List.of(
                 "Tất cả",
-                "💡 Mẹo & Thủ thuật",
+                "Mẹo & Thủ thuật",
                 "Microsoft Excel",
                 "Microsoft Word",
                 "Microsoft PowerPoint",
@@ -2496,7 +2496,7 @@ public class WebClassroomCommunityApiController {
         if (parentComment != null && parentComment.getUserId() != null && !parentComment.getUserId().equals(userId)) {
             notificationService.sendNotification(
                     parentComment.getUserId(),
-                    "💬 " + userFullName + " đã trả lời bình luận của bạn",
+                    "" + userFullName + " đã trả lời bình luận của bạn",
                     content.trim().length() > 120 ? content.trim().substring(0, 120) + "..." : content.trim(),
                     "COMMUNITY_COMMENT",
                     "/community/post/" + id
@@ -2504,7 +2504,7 @@ public class WebClassroomCommunityApiController {
         } else if (post.getUserId() != null && !post.getUserId().equals(userId)) {
             notificationService.sendNotification(
                     post.getUserId(),
-                    "💬 " + userFullName + " đã bình luận bài viết của bạn",
+                    "" + userFullName + " đã bình luận bài viết của bạn",
                     content.trim().length() > 120 ? content.trim().substring(0, 120) + "..." : content.trim(),
                     "COMMUNITY_COMMENT",
                     "/community/post/" + id
@@ -2968,7 +2968,7 @@ public class WebClassroomCommunityApiController {
         for (ClassroomAttendance att : attendances) {
             if (att.getUserId() != null) recipientUserIds.add(att.getUserId());
         }
-        String title = "📢 Thông báo từ lớp: " + c.getTitle();
+        String title = "Thông báo từ lớp: " + c.getTitle();
         int sentCount = 0;
         for (Long uid : recipientUserIds) {
             notificationService.sendNotification(uid, title, message, "CLASSROOM_BROADCAST", "/classrooms/" + c.getId());

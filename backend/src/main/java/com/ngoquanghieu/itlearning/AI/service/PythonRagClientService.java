@@ -120,7 +120,7 @@ public class PythonRagClientService {
 
         return AiChatResponse.builder()
                 .success(true)
-                .answer("⚠️ **Python RAG Service chưa chạy** tại `" + pythonBaseUrl + "`.\n\nVui lòng khởi động dịch vụ Python RAG (`ai-rag-service/run.bat` hoặc `uvicorn main:app --port 8000`) rồi thử hỏi lại nhé!")
+                .answer("**Python RAG Service chưa chạy** tại `" + pythonBaseUrl + "`.\n\nVui lòng khởi động dịch vụ Python RAG (`ai-rag-service/run.bat` hoặc `uvicorn main:app --port 8000`) rồi thử hỏi lại nhé!")
                 .sources(List.of())
                 .build();
     }
@@ -143,7 +143,7 @@ public class PythonRagClientService {
         } catch (Exception e) {
             log.warn("Failed calling Python RAG /api/rag/explain-error: {}", e.getMessage());
         }
-        return "⚠️ Không thể kết nối Python RAG Service tại " + pythonBaseUrl + " để giải thích câu hỏi.";
+        return "Không thể kết nối Python RAG Service tại " + pythonBaseUrl + " để giải thích câu hỏi.";
     }
 
     public Map<String, Object> gradeOfficeSubmissionWithAi(
@@ -298,7 +298,7 @@ public class PythonRagClientService {
         }
         return ProactiveTipResponse.builder()
                 .success(true)
-                .tip("👋 Chào bạn! Bấm vào mình nếu cần giải đáp bài học hoặc sửa lỗi bài tập nhé.")
+                .tip("Chào bạn! Bấm vào mình nếu cần giải đáp bài học hoặc sửa lỗi bài tập nhé.")
                 .speechBubble("Cần mình giúp gì không?")
                 .emotion("idle")
                 .quickPrompts(List.of("Tóm tắt bài học này giúp mình"))

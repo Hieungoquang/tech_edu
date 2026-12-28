@@ -1219,7 +1219,7 @@ public class WebPracticeExamApiController {
 
         try {
             if (notificationService != null) {
-                String notifTitle = isPassed ? "🎉 Đạt kết quả bài thi thử!" : "📝 Đã nộp bài thi thử";
+                String notifTitle = isPassed ? "Đạt kết quả bài thi thử!" : "Đã nộp bài thi thử";
                 String notifMsg = "Bạn đã hoàn thành bài thi '" + examTitle + "' với số điểm " + scorePercent + "% (" + (isPassed ? "ĐẠT" : "KHÔNG ĐẠT") + ").";
                 notificationService.sendNotification(userId, notifTitle, notifMsg, "EXAM", "/mock-exam/result/" + er.getId());
             }

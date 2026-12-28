@@ -12,7 +12,7 @@ export const FORUM_CATEGORIES = [
     border: '#cbd5e1',
   },
   {
-    key: '💡 Mẹo & Thủ thuật',
+    key: 'Mẹo & Thủ thuật',
     label: 'Mẹo & Thủ thuật',
     icon: 'fa-solid fa-lightbulb',
     color: '#ca8a04',

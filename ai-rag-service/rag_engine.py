@@ -708,13 +708,13 @@ def ask_with_rag(
         if context_blocks:
             bullets = "\n".join(f"- **{s['title']}**: {s['snippet']}" for s in sources[:3])
             answer = (
-                f"💡 **TechEdu AI Tutor**\n\n"
+                f"**TechEdu AI Tutor**\n\n"
                 f"Dựa trên tài liệu tìm thấy trong hệ thống:\n{bullets}\n\n"
                 f"*(Ghi chú: {err})*"
             )
         else:
             answer = (
-                f"💡 **TechEdu AI Tutor**\n\n"
+                f"**TechEdu AI Tutor**\n\n"
                 f"Hệ thống đã nhận câu hỏi của bạn nhưng hiện chưa kết nối được mô hình AI (`{err}`). "
                 f"Vui lòng kiểm tra cấu hình `GEMINI_API_KEY` rồi thử lại!"
             )
@@ -757,7 +757,7 @@ def generate_proactive_tip(page_context: str, title: Optional[str] = None) -> Di
     topic = title or page_context or "học tập"
     system_prompt = "Bạn là trợ giảng TechEdu. Hãy viết 1 mẹo học tập ngắn gọn (1-2 câu tiếng Việt) cực kỳ hữu ích."
     answer, _ = call_gemini(system_prompt, f"Người dùng đang ở màn hình: {topic}. Hãy đưa ra 1 gợi ý nhanh.")
-    tip = answer.strip() if answer else f"💡 Mẹo nhanh: Đừng ngại hỏi TechEdu AI bất kỳ khái niệm hay lỗi bài tập nào ở mục {topic}!"
+    tip = answer.strip() if answer else f"Mẹo nhanh: Đừng ngại hỏi TechEdu AI bất kỳ khái niệm hay lỗi bài tập nào ở mục {topic}!"
     return {
         "tip": tip,
         "suggestedPrompt": f"Tóm tắt kiến thức trọng tâm về {topic} giúp mình nhé!",

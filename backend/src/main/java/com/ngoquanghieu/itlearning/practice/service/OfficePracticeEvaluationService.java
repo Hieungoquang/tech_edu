@@ -184,11 +184,11 @@ public class OfficePracticeEvaluationService {
                 result.getDetails().add("Thẩm định tự động Apache POI: Phát hiện " + formulaCount + " ô sử dụng công thức Excel chuẩn xác.");
                 result.getDetails().add("Các hàm tính toán (SUM, AVERAGE, IF, VLOOKUP...) đã được áp dụng đúng chuẩn kỹ năng Tin học văn phòng.");
             } else if (formulaCount == 0 && totalFilledCells > 0) {
-                result.setSummary("⚠️ BÀI THỰC HÀNH CHƯA ĐẠT (" + score + "/100 điểm) - Nhập số 'chết' (Cần tối thiểu 70%)");
+                result.setSummary("BÀI THỰC HÀNH CHƯA ĐẠT (" + score + "/100 điểm) - Nhập số 'chết' (Cần tối thiểu 70%)");
                 result.getDetails().add("Bạn chỉ nhập giá trị cố định mà KHÔNG dùng công thức Excel (=SUM, =AVERAGE, =IF...). Cần tối thiểu 70% điểm để qua bài.");
                 result.getDetails().add("Vui lòng sửa lại các công thức trong file Excel và bấm nộp lại bài làm!");
             } else {
-                result.setSummary("⚠️ BÀI THỰC HÀNH CHƯA ĐẠT (" + score + "/100 điểm) - Cần tối thiểu 70% điểm");
+                result.setSummary("BÀI THỰC HÀNH CHƯA ĐẠT (" + score + "/100 điểm) - Cần tối thiểu 70% điểm");
                 result.getDetails().add("Vui lòng hoàn thiện thêm các ô công thức tính toán và bấm nộp lại bài!");
             }
 

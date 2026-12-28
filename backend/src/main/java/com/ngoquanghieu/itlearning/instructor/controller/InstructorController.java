@@ -530,7 +530,7 @@ public class InstructorController {
             exam.setIsActive(true);
             mockExamRepository.save(exam);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã tạo đề thi: " + title);
+            redirectAttributes.addFlashAttribute("success", "Đã tạo đề thi: " + title);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi tạo đề thi: " + e.getMessage());
         }
@@ -595,7 +595,7 @@ public class InstructorController {
             exam.setTotalQuestions((int) count);
             mockExamRepository.save(exam);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã thêm câu hỏi.");
+            redirectAttributes.addFlashAttribute("success", "Đã thêm câu hỏi.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi thêm câu hỏi: " + e.getMessage());
         }
@@ -694,7 +694,7 @@ public class InstructorController {
         }
 
         session.removeAttribute("INSTRUCTOR_MOCK_EXAM_PREVIEW_" + examId);
-        redirectAttributes.addFlashAttribute("success", "🎉 Đã nhập thành công " + toSave.size() + " câu hỏi trắc nghiệm từ file Excel vào đề thi!");
+        redirectAttributes.addFlashAttribute("success", "Đã nhập thành công " + toSave.size() + " câu hỏi trắc nghiệm từ file Excel vào đề thi!");
         return "redirect:/instructor/mock-exams/" + examId + "/questions";
     }
 }

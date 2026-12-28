@@ -505,7 +505,7 @@ export default function CodingPracticeWorkspacePage() {
                       <div className="clippy-msg-col">
                         <div className="clippy-msg assistant">
                           <Markdown
-                            text={`**Xin chào! 👋**\nMình là Clippy, trợ giảng lập trình AI của TechEdu. Mình có thể gợi ý từng bước, giải thích lỗi code hoặc tra cứu tài liệu cho bài **${problem.code}** (không thay thế chấm điểm bằng test case).`}
+                            text={`**Xin chào! **\nMình là Clippy, trợ giảng lập trình AI của TechEdu. Mình có thể gợi ý từng bước, giải thích lỗi code hoặc tra cứu tài liệu cho bài **${problem.code}** (không thay thế chấm điểm bằng test case).`}
                           />
                         </div>
                       </div>

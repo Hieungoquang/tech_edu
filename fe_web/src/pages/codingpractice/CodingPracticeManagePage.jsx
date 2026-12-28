@@ -509,7 +509,7 @@ export default function CodingPracticeManagePage() {
                       <td style={{ fontSize: 13 }}>
                         <div><b>{p.testCaseCount || 0}</b> test case (10 đ)</div>
                         <div style={{ fontSize: 12, color: p.referenceVerified ? '#059669' : '#d97706', fontWeight: 600 }}>
-                          {p.referenceVerified ? '✓ Đã kiểm chứng lời giải' : '⚠ Chưa kiểm chứng'}
+                          {p.referenceVerified ? '✓ Đã kiểm chứng lời giải' : 'Chưa kiểm chứng'}
                         </div>
                       </td>
                       <td>

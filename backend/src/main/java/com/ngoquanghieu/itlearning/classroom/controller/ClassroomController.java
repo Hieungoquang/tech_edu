@@ -503,7 +503,7 @@ public class ClassroomController {
                                       HttpSession session,
                                       RedirectAttributes redirectAttributes) {
         if (session == null || session.getAttribute("userId") == null) {
-            redirectAttributes.addFlashAttribute("error", "🔒 Vui lòng đăng nhập tài khoản học viên để tham gia lớp học trực tuyến!");
+            redirectAttributes.addFlashAttribute("error", "Vui lòng đăng nhập tài khoản học viên để tham gia lớp học trực tuyến!");
             return "redirect:/auth/login?redirect=/classrooms";
         }
 
@@ -516,7 +516,7 @@ public class ClassroomController {
         OnlineClassroom classroom = opt.get();
 
         if (Boolean.TRUE.equals(classroom.getIsLocked())) {
-            redirectAttributes.addFlashAttribute("error", "⛔ Phòng học này hiện đang tạm thời bị khóa bởi Quản trị viên!");
+            redirectAttributes.addFlashAttribute("error", "Phòng học này hiện đang tạm thời bị khóa bởi Quản trị viên!");
             return "redirect:/classrooms";
         }
 
@@ -528,7 +528,7 @@ public class ClassroomController {
         if (!isStaff && classroom.getCourseId() != null) {
             boolean isEnrolled = enrollmentRepository.existsByUserIdAndCourseId(userId, classroom.getCourseId());
             if (!isEnrolled) {
-                redirectAttributes.addFlashAttribute("error", "⚠️ Bạn chưa đăng ký khóa học \""
+                redirectAttributes.addFlashAttribute("error", "Bạn chưa đăng ký khóa học \""
                         + (classroom.getCourseTitle() != null ? classroom.getCourseTitle() : "này")
                         + "\". Vui lòng đăng ký khóa học để được tham gia buổi học trực tuyến!");
                 return "redirect:/courses/" + classroom.getCourseId();
@@ -790,7 +790,7 @@ public class ClassroomController {
             // Kiểm tra trùng lịch giảng viên
             String conflictMsg = checkScheduleConflict(finalInstructor, parsedStart, parsedEnd, null);
             if (conflictMsg != null) {
-                redirectAttributes.addFlashAttribute("warning", "⚠️ Chú ý trùng lịch: " + conflictMsg);
+                redirectAttributes.addFlashAttribute("warning", "Chú ý trùng lịch: " + conflictMsg);
             }
 
             String cleanDesc = description != null ? description.trim() : "";
@@ -884,7 +884,7 @@ public class ClassroomController {
                     .build();
 
             onlineClassroomRepository.saveAndFlush(classroom);
-            redirectAttributes.addFlashAttribute("success", "🎉 Đã tạo lớp học \"" + classroom.getTitle() + "\" với phòng Google Meet tự động thành công!");
+            redirectAttributes.addFlashAttribute("success", "Đã tạo lớp học \"" + classroom.getTitle() + "\" với phòng Google Meet tự động thành công!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi tạo lớp học: " + e.getMessage());
         }
@@ -1035,7 +1035,7 @@ public class ClassroomController {
                 c.setEndTime(now.plusHours(2));
             }
             onlineClassroomRepository.saveAndFlush(c);
-            redirectAttributes.addFlashAttribute("success", "🟢 Lớp học \"" + c.getTitle() + "\" đã được mở LIVE ngay lập tức!");
+            redirectAttributes.addFlashAttribute("success", "Lớp học \"" + c.getTitle() + "\" đã được mở LIVE ngay lập tức!");
         }
         return "redirect:" + sanitizeRedirect(redirect);
     }
@@ -1070,7 +1070,7 @@ public class ClassroomController {
                 c.setRecordingUrl(recordingUrl.trim());
             }
             onlineClassroomRepository.saveAndFlush(c);
-            redirectAttributes.addFlashAttribute("success", "🏁 Lớp học \"" + c.getTitle() + "\" đã kết thúc thành công!");
+            redirectAttributes.addFlashAttribute("success", "Lớp học \"" + c.getTitle() + "\" đã kết thúc thành công!");
         }
         return "redirect:" + sanitizeRedirect(redirect);
     }
@@ -1096,7 +1096,7 @@ public class ClassroomController {
             boolean newLock = !Boolean.TRUE.equals(c.getIsLocked());
             c.setIsLocked(newLock);
             onlineClassroomRepository.saveAndFlush(c);
-            redirectAttributes.addFlashAttribute("success", (newLock ? "🔒 Đã khóa phòng học \"" : "🔓 Đã mở khóa phòng học \"") + c.getTitle() + "\"!");
+            redirectAttributes.addFlashAttribute("success", (newLock ? "Đã khóa phòng học \"" : "Đã mở khóa phòng học \"") + c.getTitle() + "\"!");
         }
         return "redirect:" + sanitizeRedirect(redirect);
     }
@@ -1134,7 +1134,7 @@ public class ClassroomController {
         }
 
         int sentCount = 0;
-        String title = "📢 Thông báo khẩn từ lớp: " + c.getTitle();
+        String title = "Thông báo khẩn từ lớp: " + c.getTitle();
         for (Long uid : recipientUserIds) {
             notificationService.sendNotification(uid, title, message.trim(), "CLASSROOM_BROADCAST", "/classrooms");
             if (mailService != null) {
@@ -1157,7 +1157,7 @@ public class ClassroomController {
             sentCount++;
         }
 
-        redirectAttributes.addFlashAttribute("success", "📣 Đã gửi thông báo khẩn thành công tới " + sentCount + " học viên!");
+        redirectAttributes.addFlashAttribute("success", "Đã gửi thông báo khẩn thành công tới " + sentCount + " học viên!");
         return "redirect:" + sanitizeRedirect(redirect);
     }
 
@@ -1302,7 +1302,7 @@ public class ClassroomController {
         if (parentQ.getUserId() != null && !parentQ.getUserId().equals(userId)) {
             notificationService.sendNotification(
                     parentQ.getUserId(),
-                    "💬 " + replierName + " đã trả lời bình luận của bạn",
+                    "" + replierName + " đã trả lời bình luận của bạn",
                     replyText.trim(),
                     "QUESTION_REPLY",
                     "/classrooms/" + id + "#section-qna"
@@ -1414,10 +1414,10 @@ public class ClassroomController {
             if (recordingFile != null && !recordingFile.isEmpty()) {
                 String savedUrl = storeClassroomFile(recordingFile, "recordings");
                 cls.setRecordingUrl(savedUrl);
-                redirectAttributes.addFlashAttribute("success", "🎙️ Đã tải lên và cập nhật file Ghi âm / Video buổi học thành công!");
+                redirectAttributes.addFlashAttribute("success", "Đã tải lên và cập nhật file Ghi âm / Video buổi học thành công!");
             } else if (recordingUrl != null && !recordingUrl.isBlank()) {
                 cls.setRecordingUrl(recordingUrl.trim());
-                redirectAttributes.addFlashAttribute("success", "🎬 Đã cập nhật liên kết Ghi âm / Video xem lại buổi học thành công!");
+                redirectAttributes.addFlashAttribute("success", "Đã cập nhật liên kết Ghi âm / Video xem lại buổi học thành công!");
             } else {
                 cls.setRecordingUrl(null);
                 redirectAttributes.addFlashAttribute("success", "Đã gỡ đường dẫn bản ghi buổi học.");
@@ -1541,7 +1541,7 @@ public class ClassroomController {
                     .createdAt(LocalDateTime.now())
                     .build();
             classroomMaterialRepository.save(mat);
-            redirectAttributes.addFlashAttribute("success", "📚 Đã thêm tài liệu \"" + mat.getTitle() + "\" vào buổi học!");
+            redirectAttributes.addFlashAttribute("success", "Đã thêm tài liệu \"" + mat.getTitle() + "\" vào buổi học!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi thêm tài liệu: " + e.getMessage());
         }
@@ -1623,7 +1623,7 @@ public class ClassroomController {
                     .createdAt(LocalDateTime.now())
                     .build();
             classroomAssignmentRepository.save(assign);
-            redirectAttributes.addFlashAttribute("success", "📝 Đã giao bài tập \"" + assign.getTitle() + "\" cho buổi học!");
+            redirectAttributes.addFlashAttribute("success", "Đã giao bài tập \"" + assign.getTitle() + "\" cho buổi học!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi tạo bài tập: " + e.getMessage());
         }
@@ -1703,7 +1703,7 @@ public class ClassroomController {
             sub.setSubmittedAt(LocalDateTime.now());
             classroomSubmissionRepository.save(sub);
 
-            redirectAttributes.addFlashAttribute("success", "✅ Đã nộp bài tập thành công! Giảng viên sẽ chấm điểm và phản hồi sớm.");
+            redirectAttributes.addFlashAttribute("success", "Đã nộp bài tập thành công! Giảng viên sẽ chấm điểm và phản hồi sớm.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi nộp bài tập: " + e.getMessage());
         }
@@ -1735,7 +1735,7 @@ public class ClassroomController {
             if (sub.getUserId() != null) {
                 notificationService.sendNotification(
                         sub.getUserId(),
-                        "🎯 Bài tập buổi học của bạn đã được chấm điểm: " + score + " điểm",
+                        "Bài tập buổi học của bạn đã được chấm điểm: " + score + " điểm",
                         (feedback != null && !feedback.isBlank() ? "Nhận xét: " + feedback.trim() : "Xem chi tiết kết quả trong trang lớp học."),
                         "ASSIGNMENT_GRADED",
                         "/classrooms/" + id
@@ -1857,7 +1857,7 @@ public class ClassroomController {
                     : "Theo lịch trực tuyến";
             notificationService.sendNotification(
                     userId,
-                    "📅 Đã thêm vào Lịch học hệ thống",
+                    "Đã thêm vào Lịch học hệ thống",
                     "Lớp học \"" + cls.getTitle() + "\" (" + schedule + ") đã được lưu vào Thời khóa biểu của bạn.",
                     "CLASSROOM_REMINDER",
                     "/classrooms?view=timetable"

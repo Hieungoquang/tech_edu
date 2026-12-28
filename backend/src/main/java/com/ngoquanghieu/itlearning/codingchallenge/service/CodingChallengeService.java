@@ -393,7 +393,7 @@ public class CodingChallengeService {
         }
         try {
             if (notificationService != null) {
-                notificationService.sendNotification(userId, "🎉 Accepted!",
+                notificationService.sendNotification(userId, "Accepted!",
                         "Bạn đã giải thành công bài tập '" + c.getTitle() + "'.", "CHALLENGE",
                         "/challenges/" + c.getId());
             }

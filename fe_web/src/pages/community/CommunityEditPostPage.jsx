@@ -8,7 +8,7 @@ import { useDialog } from '../../context/DialogContext';
 import { canEditPost } from '../../utils/permissions';
 
 const POST_CATEGORIES = [
-  '💡 Mẹo & Thủ thuật',
+  'Mẹo & Thủ thuật',
   'Microsoft Excel',
   'Microsoft Word',
   'Microsoft PowerPoint',

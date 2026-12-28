@@ -211,7 +211,7 @@ public class AutoGradingService {
 
                 // Send notification
                 try {
-                    String statusText = outcome.isPassed() ? "✓ ĐẠT (" + outcome.getTotalScore() + "/10 điểm)" : "⚠️ CHƯA ĐẠT (" + outcome.getTotalScore() + "/10 điểm)";
+                    String statusText = outcome.isPassed() ? "✓ ĐẠT (" + outcome.getTotalScore() + "/10 điểm)" : "CHƯA ĐẠT (" + outcome.getTotalScore() + "/10 điểm)";
                     notificationService.sendNotification(
                             userId,
                             "Kết quả chấm bài thực hành: " + statusText,

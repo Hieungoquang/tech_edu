@@ -301,7 +301,7 @@ public class CertExamManageController {
                 }
             }
 
-            ra.addFlashAttribute("success", "🎉 Đã khởi tạo và xuất bản thành công đề thi thử '" + exam.getTitle() + "' (" 
+            ra.addFlashAttribute("success", "Đã khởi tạo và xuất bản thành công đề thi thử '" + exam.getTitle() + "' (" 
                     + (savedQuestions > 0 ? savedQuestions + " câu trắc nghiệm" : "") 
                     + (savedQuestions > 0 && savedTasks > 0 ? " + " : "")
                     + (savedTasks > 0 ? savedTasks + " bài thực hành Office" : "") + ")!");
