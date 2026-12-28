@@ -3,10 +3,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install Tesseract OCR (with Vietnamese language pack) for pytesseract and libpq for psycopg2
+# Install Tesseract OCR (with Vietnamese language pack), OpenJDK (for Java coding runner), and libpq for psycopg2
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-vie \
+    default-jdk-headless \
     libpq-dev \
     gcc \
     && rm -rf /var/lib/apt/lists/*

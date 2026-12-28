@@ -549,6 +549,18 @@ async def voice_websocket_endpoint(websocket: WebSocket):
             pass
 
 
+@app.post("/api/rag/code-exec")
+def execute_code_fallback(payload: Dict[str, Any]):
+    import code_runner
+    return code_runner.execute_code(
+        language_id=int(payload.get("language_id") or 71),
+        source_code=str(payload.get("source_code") or ""),
+        stdin=str(payload.get("stdin") or ""),
+        time_limit_sec=float(payload.get("time_limit_sec") or 3.0),
+        memory_limit_kb=int(payload.get("memory_limit_kb") or 262144),
+    )
+
+
 if __name__ == "__main__":
     import uvicorn
 

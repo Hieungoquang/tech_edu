@@ -48,6 +48,9 @@ public class Judge0ClientService {
     @Value("${judge0.max-output-bytes:65536}")
     private int maxOutputBytes;
 
+    @Value("${ai.python.base-url:http://localhost:8000}")
+    private String pythonServiceBaseUrl;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public record ExecutionResult(
@@ -72,6 +75,28 @@ public class Judge0ClientService {
                     .GET();
             applyAuthHeaders(req);
             HttpResponse<String> resp = client.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return isFallbackRunnerHealthy();
+    }
+
+    private boolean isFallbackRunnerHealthy() {
+        try {
+            String pyBase = cleanPythonBaseUrl();
+            if (pyBase.isEmpty()) return false;
+            HttpClient client = HttpClient.newBuilder()
+                    .version(HttpClient.Version.HTTP_1_1)
+                    .connectTimeout(Duration.ofSeconds(3))
+                    .build();
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(pyBase + "/health"))
+                    .timeout(Duration.ofSeconds(3))
+                    .GET()
+                    .build();
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             return resp.statusCode() >= 200 && resp.statusCode() < 300;
         } catch (Exception e) {
             return false;
@@ -119,7 +144,9 @@ public class Judge0ClientService {
 
             HttpResponse<String> resp = client.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-                log.error("[Judge0] HTTP {} khi thực thi code", resp.statusCode());
+                log.warn("[Judge0] HTTP {} khi thực thi code, thử chuyển sang Cloud Runner...", resp.statusCode());
+                ExecutionResult fallback = executeViaCloudRunner(judge0LanguageId, sourceCode, stdin, timeLimitMs, memoryLimitKb);
+                if (fallback != null) return fallback;
                 return new ExecutionResult(
                         CodingPracticeConstants.STATUS_INTERNAL_ERROR,
                         "", "", "", null, null,
@@ -148,13 +175,64 @@ public class Judge0ClientService {
                     message != null && !message.isBlank() ? message : statusDesc);
 
         } catch (Exception e) {
-            log.error("[Judge0] Không thể kết nối dịch vụ Judge0: {}", e.getMessage());
+            log.warn("[Judge0] Không thể kết nối Judge0 ({}), tự động chuyển sang Cloud Runner...", e.getMessage());
+            ExecutionResult fallback = executeViaCloudRunner(judge0LanguageId, sourceCode, stdin, timeLimitMs, memoryLimitKb);
+            if (fallback != null) return fallback;
             return new ExecutionResult(
                     CodingPracticeConstants.STATUS_INTERNAL_ERROR,
                     "", "", "", null, null,
-                    "Không thể kết nối máy chủ chấm code Judge0 CE. Vui lòng khởi động Docker Judge0 (docker compose -f docker-compose.judge0.yml up -d)."
+                    "Không thể kết nối máy chủ chấm code. Vui lòng thử lại sau ít phút."
             );
         }
+    }
+
+    private ExecutionResult executeViaCloudRunner(int judge0LanguageId, String sourceCode, String stdin,
+                                                  int timeLimitMs, int memoryLimitKb) {
+        try {
+            String pyBase = cleanPythonBaseUrl();
+            if (pyBase.isEmpty()) return null;
+
+            double cpuLimitSec = Math.max(1.0, Math.min(8.0, timeLimitMs / 1000.0));
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("language_id", judge0LanguageId);
+            payload.put("source_code", sourceCode != null ? sourceCode : "");
+            payload.put("stdin", stdin != null ? stdin : "");
+            payload.put("time_limit_sec", cpuLimitSec);
+            payload.put("memory_limit_kb", memoryLimitKb);
+
+            HttpClient client = HttpClient.newBuilder()
+                    .version(HttpClient.Version.HTTP_1_1)
+                    .connectTimeout(Duration.ofMillis(Math.max(connectTimeoutMs, 5000)))
+                    .build();
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(pyBase + "/api/rag/code-exec"))
+                    .timeout(Duration.ofMillis(Math.max(readTimeoutMs, 25000)))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload), StandardCharsets.UTF_8))
+                    .build();
+
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+                log.error("[CloudRunner] HTTP {}", resp.statusCode());
+                return null;
+            }
+            JsonNode root = objectMapper.readTree(resp.body());
+            String status = root.path("status").asText(CodingPracticeConstants.STATUS_INTERNAL_ERROR);
+            String stdout = truncate(root.path("stdout").asText(""));
+            String stderr = truncate(root.path("stderr").asText(""));
+            String compileOut = truncate(root.path("compile_output").asText(""));
+            Integer timeMs = root.path("time_ms").isNumber() ? root.path("time_ms").asInt() : null;
+            Integer memKb = root.path("memory_kb").isNumber() ? root.path("memory_kb").asInt() : null;
+            String message = root.path("message").asText("");
+            return new ExecutionResult(status, stdout, stderr, compileOut, timeMs, memKb, message);
+        } catch (Exception ex) {
+            log.error("[CloudRunner] Lỗi gọi Cloud Runner: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    private String cleanPythonBaseUrl() {
+        return pythonServiceBaseUrl != null ? pythonServiceBaseUrl.trim().replaceAll("/+$", "") : "";
     }
 
     public static String mapJudge0Status(int statusId, Integer memKb, int memLimitKb, String stderr, String message) {
