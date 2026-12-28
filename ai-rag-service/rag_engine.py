@@ -3,6 +3,7 @@ import json
 import math
 import os
 import re
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -167,6 +168,42 @@ def clean_latex_symbols(text: str) -> str:
     return cleaned
 
 
+DEFAULT_GEMINI_FALLBACK_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
+]
+
+
+def _get_candidate_gemini_models() -> List[str]:
+    primary = get_gemini_model()
+    raw_env = (os.getenv("GEMINI_FALLBACK_MODELS") or "").strip()
+    extras = [m.strip() for m in raw_env.split(",") if m.strip()] if raw_env else DEFAULT_GEMINI_FALLBACK_MODELS
+    ordered: List[str] = []
+    for m in [primary, *extras]:
+        if m and m not in ordered:
+            ordered.append(m)
+    return ordered
+
+
+def _format_gemini_http_error(status_code: int, body_text: str) -> str:
+    if status_code == 503:
+        return "Hệ thống AI đang quá tải tạm thời (503). Vui lòng thử lại sau ít phút."
+    if status_code == 429:
+        return "Hệ thống AI đang chạm giới hạn lượt gọi (429). Vui lòng thử lại sau ít giây."
+    if status_code in (401, 403):
+        return f"Khóa API AI không hợp lệ hoặc bị từ chối quyền truy cập ({status_code})."
+    try:
+        parsed = json.loads(body_text or "{}")
+        msg = (parsed.get("error") or {}).get("message")
+        if msg:
+            return f"Lỗi AI (HTTP {status_code}): {msg[:160]}"
+    except Exception:
+        pass
+    return f"Lỗi kết nối AI (HTTP {status_code})."
+
+
 def call_gemini(
     system_prompt: str,
     user_prompt: str,
@@ -176,9 +213,8 @@ def call_gemini(
 ) -> Tuple[Optional[str], Optional[str]]:
     api_key = get_gemini_key()
     if not api_key:
-        return None, "GEMINI_API_KEY chưa được cấu hình trong Python RAG service (.env)"
-    model = get_gemini_model()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        return None, "GEMINI_API_KEY chưa được cấu hình trong dịch vụ AI (.env)"
+
     headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
     gen_config: Dict[str, Any] = {
         "temperature": temperature,
@@ -191,22 +227,45 @@ def call_gemini(
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": gen_config,
     }
-    try:
-        resp = requests.post(url, headers=headers, json=payload, timeout=45)
-        if resp.status_code == 200:
-            data = resp.json()
-            candidates = data.get("candidates") or []
-            if candidates:
-                parts = candidates[0].get("content", {}).get("parts") or []
-                text_parts = [p.get("text", "") for p in parts if p.get("text") and not p.get("thought")]
-                if text_parts:
-                    return "\n".join(text_parts), None
-                if parts and parts[0].get("text"):
-                    return parts[0]["text"], None
-            return None, "Gemini trả về phản hồi rỗng"
-        return None, f"HTTP {resp.status_code}: {resp.text[:200]}"
-    except Exception as exc:
-        return None, str(exc)
+
+    models = _get_candidate_gemini_models()
+    last_error = "Không thể kết nối tới dịch vụ AI."
+
+    for idx, model in enumerate(models):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=45)
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates") or []
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts") or []
+                    text_parts = [p.get("text", "") for p in parts if p.get("text") and not p.get("thought")]
+                    if text_parts:
+                        return "\n".join(text_parts), None
+                    if parts and parts[0].get("text"):
+                        return parts[0]["text"], None
+                last_error = "AI trả về phản hồi rỗng."
+                continue
+
+            last_error = _format_gemini_http_error(resp.status_code, resp.text)
+            # Chỉ fallback sang model khác khi quá tải, rate-limit, lỗi tạm thời hoặc model không tồn tại
+            if resp.status_code in (404, 429, 500, 502, 503, 504) and idx < len(models) - 1:
+                time.sleep(0.6)
+                continue
+            return None, last_error
+        except requests.Timeout:
+            last_error = "Hết thời gian chờ phản hồi từ dịch vụ AI."
+            if idx < len(models) - 1:
+                continue
+            return None, last_error
+        except Exception as exc:
+            last_error = f"Không thể kết nối dịch vụ AI: {exc}"
+            if idx < len(models) - 1:
+                continue
+            return None, last_error
+
+    return None, last_error
 
 
 def index_lesson(lesson_id: int) -> int:
@@ -649,15 +708,15 @@ def ask_with_rag(
         if context_blocks:
             bullets = "\n".join(f"- **{s['title']}**: {s['snippet']}" for s in sources[:3])
             answer = (
-                f"💡 **TechEdu AI Tutor (Python RAG - Chế độ trích xuất ngữ cảnh)**\n\n"
+                f"💡 **TechEdu AI Tutor**\n\n"
                 f"Dựa trên tài liệu tìm thấy trong hệ thống:\n{bullets}\n\n"
                 f"*(Ghi chú: {err})*"
             )
         else:
             answer = (
-                f"💡 **TechEdu AI Tutor (Python RAG)**\n\n"
-                f"Hệ thống Python RAG đã nhận câu hỏi của bạn nhưng chưa gọi được Gemini API (`{err}`). "
-                f"Vui lòng thiết lập `GEMINI_API_KEY` trong `ai-rag-service/.env` rồi thử lại!"
+                f"💡 **TechEdu AI Tutor**\n\n"
+                f"Hệ thống đã nhận câu hỏi của bạn nhưng hiện chưa kết nối được mô hình AI (`{err}`). "
+                f"Vui lòng kiểm tra cấu hình `GEMINI_API_KEY` rồi thử lại!"
             )
 
     return {

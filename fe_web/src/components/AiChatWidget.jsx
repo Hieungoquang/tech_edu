@@ -42,6 +42,31 @@ const WELCOMED_KEY = 'techedu_clippy_welcomed';
 const ONBOARDING_DONE_PREFIX = 'techedu_onboarding_done_';
 const JUST_REGISTERED_KEY = 'techedu_just_registered_email';
 const WAKE_WORD_KEY = 'techedu_hey_clippy_enabled';
+const POSITION_KEY = 'techedu_clippy_pos_v1';
+
+const MASCOT_SIZE = 54;
+const VIEWPORT_MARGIN = 12;
+
+function clampMascotPos(pos) {
+  if (typeof window === 'undefined') return { right: 22, bottom: 18 };
+  const maxRight = Math.max(VIEWPORT_MARGIN, window.innerWidth - MASCOT_SIZE - VIEWPORT_MARGIN);
+  const maxBottom = Math.max(VIEWPORT_MARGIN, window.innerHeight - MASCOT_SIZE - VIEWPORT_MARGIN);
+  const right = Math.min(Math.max(Number(pos?.right ?? 22), VIEWPORT_MARGIN), maxRight);
+  const bottom = Math.min(Math.max(Number(pos?.bottom ?? 18), VIEWPORT_MARGIN), maxBottom);
+  return { right: Math.round(right), bottom: Math.round(bottom) };
+}
+
+function loadSavedMascotPos() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(POSITION_KEY) || 'null');
+    if (raw && typeof raw.right === 'number' && typeof raw.bottom === 'number') {
+      return clampMascotPos(raw);
+    }
+  } catch {
+    /* ignore */
+  }
+  return clampMascotPos({ right: 22, bottom: 18 });
+}
 
 const WAKE_WORD_REGEX =
   /(?:(?:hey|hây|hê|hay|hãy|ê|ok|okay|này|ơi|chào)\s*(?:clippy|clipy|clip\s*py|clip\s*bi|clip\s*pi|clip\s*đi|cờ\s*líp\s*pi|cờ\s*líp\s*bi|cờ\s*líp|líp\s*pi|líp\s*bi|creepy|grippy|lippy|clip)|(?:clippy|clipy|clip\s*py|clip\s*bi|clip\s*pi|cờ\s*líp\s*pi|cờ\s*líp\s*bi|clip\s+ơi))(?:\s+ơi)?[\s,.:!?-]*/i;
@@ -501,6 +526,112 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   const [wakeListening, setWakeListening] = useState(false);
   const [attachedFile, setAttachedFile] = useState(null);
   const [attachedImage, setAttachedImage] = useState(null);
+  const [mascotPos, setMascotPos] = useState(() => loadSavedMascotPos());
+  const [dragging, setDragging] = useState(false);
+
+  const dragStateRef = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    startRight: 22,
+    startBottom: 18,
+  });
+  const suppressClickRef = useRef(false);
+
+  useEffect(() => {
+    const onResize = () => {
+      setMascotPos((prev) => clampMascotPos(prev));
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const handleMascotPointerDown = useCallback((e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragStateRef.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      startRight: mascotPos.right,
+      startBottom: mascotPos.bottom,
+    };
+
+    const onPointerMove = (moveEvt) => {
+      const st = dragStateRef.current;
+      if (!st.active) return;
+      const dx = moveEvt.clientX - st.startX;
+      const dy = moveEvt.clientY - st.startY;
+      if (!st.moved && Math.hypot(dx, dy) > 5) {
+        st.moved = true;
+        setDragging(true);
+      }
+      if (st.moved) {
+        moveEvt.preventDefault();
+        const next = clampMascotPos({
+          right: st.startRight - dx,
+          bottom: st.startBottom - dy,
+        });
+        setMascotPos(next);
+      }
+    };
+
+    const onPointerUp = () => {
+      const st = dragStateRef.current;
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      if (st.moved) {
+        suppressClickRef.current = true;
+        setDragging(false);
+        setMascotPos((latest) => {
+          try {
+            localStorage.setItem(POSITION_KEY, JSON.stringify(latest));
+          } catch {
+            /* ignore */
+          }
+          return latest;
+        });
+        setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 60);
+      }
+      st.active = false;
+      st.moved = false;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+  }, [mascotPos.right, mascotPos.bottom]);
+
+  const isOnLeftHalf =
+    typeof window !== 'undefined' && mascotPos.right > window.innerWidth / 2;
+
+  const panelPositionStyle = useMemo(() => {
+    if (typeof window === 'undefined') return undefined;
+    const panelWidth = Math.min(expanded ? 680 : 390, window.innerWidth - 24);
+    const panelHeight = Math.min(expanded ? window.innerHeight - 124 : 640, window.innerHeight - 124);
+    const mascotLeft = window.innerWidth - mascotPos.right - MASCOT_SIZE;
+    const mascotTop = window.innerHeight - mascotPos.bottom - MASCOT_SIZE;
+
+    let left = isOnLeftHalf ? mascotLeft : mascotLeft + MASCOT_SIZE - panelWidth;
+    left = Math.min(Math.max(left, VIEWPORT_MARGIN), Math.max(VIEWPORT_MARGIN, window.innerWidth - panelWidth - VIEWPORT_MARGIN));
+
+    let top = mascotTop - panelHeight - 14;
+    if (top < VIEWPORT_MARGIN) {
+      top = mascotTop + MASCOT_SIZE + 14;
+    }
+    top = Math.min(Math.max(top, VIEWPORT_MARGIN), Math.max(VIEWPORT_MARGIN, window.innerHeight - panelHeight - VIEWPORT_MARGIN));
+
+    return {
+      left: `${Math.round(left)}px`,
+      top: `${Math.round(top)}px`,
+      right: 'auto',
+      bottom: 'auto',
+    };
+  }, [expanded, isOnLeftHalf, mascotPos.bottom, mascotPos.right]);
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
@@ -1402,7 +1533,12 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
   return (
     <>
       {open && (
-        <div className={`clippy-panel${expanded ? ' is-expanded' : ''}`} role="dialog" aria-label="Clippy AI">
+        <div
+          className={`clippy-panel${expanded ? ' is-expanded' : ''}`}
+          style={panelPositionStyle}
+          role="dialog"
+          aria-label="Clippy AI"
+        >
           {/* Header */}
           <div className="clippy-header">
             <div className="clippy-header-avatar">
@@ -2207,7 +2343,10 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
         </div>
       )}
 
-      <div className="clippy-launcher">
+      <div
+        className={`clippy-launcher${dragging ? ' is-dragging' : ''}${isOnLeftHalf ? ' is-left-side' : ''}`}
+        style={{ right: `${mascotPos.right}px`, bottom: `${mascotPos.bottom}px` }}
+      >
         {!open && onboardingStep !== null && onboardingSteps[onboardingStep] && (
           <div className="clippy-bubble" style={{ maxWidth: 345, padding: '14px 16px' }}>
             <button
@@ -2411,7 +2550,14 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
             </div>
           </div>
         )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            flexDirection: isOnLeftHalf ? 'row-reverse' : 'row',
+          }}
+        >
           {!open && (
             <button
               type="button"
@@ -2448,9 +2594,13 @@ export default function AiChatWidget({ lessonId = null, courseId = null, context
           )}
           <button
             type="button"
-            className={`clippy-mascot-btn${loading ? ' is-thinking' : ''}`}
-            onClick={() => setOpen((o) => !o)}
-            title={open ? 'Đóng trợ lý AI' : 'Hỏi Clippy – Trợ lý AI'}
+            className={`clippy-mascot-btn${loading ? ' is-thinking' : ''}${dragging ? ' is-dragging' : ''}`}
+            onPointerDown={handleMascotPointerDown}
+            onClick={() => {
+              if (suppressClickRef.current) return;
+              setOpen((o) => !o);
+            }}
+            title={open ? 'Kéo để di chuyển • Bấm để đóng trợ lý AI' : 'Kéo để di chuyển • Bấm để hỏi Clippy AI'}
             aria-label="Trợ lý AI Clippy"
           >
             <img src={CLIPPY_SRC} alt="Clippy" draggable={false} />

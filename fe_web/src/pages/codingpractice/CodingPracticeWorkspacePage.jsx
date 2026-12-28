@@ -5,7 +5,7 @@ import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { useDialog } from '../../context/DialogContext';
 import { formatScore10 } from '../../utils/scoreFormat';
-import AiChatWidget, { Markdown } from '../../components/AiChatWidget';
+import { Markdown } from '../../components/AiChatWidget';
 import { formatRecDuration, useVoiceTutor } from '../../components/voice/useVoiceTutor';
 import '../../components/AiChatWidget.css';
 import './CodingPractice.css';
@@ -1129,12 +1129,6 @@ export default function CodingPracticeWorkspacePage() {
           </div>
         </div>
       </div>
-
-      {/* Floating Clippy AI Assistant */}
-      <AiChatWidget
-        courseId={problem?.courseId || null}
-        contextTitle={problem ? `${problem.code} - ${problem.title}` : ''}
-      />
     </div>
   );
 }

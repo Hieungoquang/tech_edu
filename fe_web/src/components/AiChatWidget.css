@@ -10,6 +10,12 @@
   gap: 10px;
   pointer-events: none;
 }
+.clippy-launcher.is-left-side {
+  align-items: flex-start;
+}
+.clippy-launcher.is-dragging {
+  user-select: none;
+}
 .clippy-launcher > * { pointer-events: auto; }
 
 .clippy-mascot-btn {
@@ -19,7 +25,8 @@
   border-radius: 50%;
   background: #dbeafe;
   padding: 0;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   position: relative;
   box-shadow: 0 8px 20px rgba(43, 132, 216, 0.28), 0 3px 8px rgba(15, 23, 42, 0.12);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -27,6 +34,13 @@
 .clippy-mascot-btn:hover {
   transform: scale(1.07);
   box-shadow: 0 12px 24px rgba(43, 132, 216, 0.36), 0 5px 12px rgba(15, 23, 42, 0.16);
+}
+.clippy-mascot-btn.is-dragging,
+.clippy-mascot-btn.is-dragging:hover {
+  cursor: grabbing;
+  transform: scale(1.08);
+  transition: none;
+  box-shadow: 0 14px 28px rgba(43, 132, 216, 0.42), 0 6px 14px rgba(15, 23, 42, 0.2);
 }
 .clippy-mascot-btn img {
   width: 100%;
@@ -92,6 +106,14 @@
   border-right: 1.5px solid #f5d77a;
   border-bottom: 1.5px solid #f5d77a;
   transform: rotate(45deg);
+}
+.clippy-launcher.is-left-side .clippy-bubble {
+  margin-right: 0;
+  margin-left: 10px;
+}
+.clippy-launcher.is-left-side .clippy-bubble::after {
+  right: auto;
+  left: 20px;
 }
 .clippy-bubble-close {
   position: absolute;

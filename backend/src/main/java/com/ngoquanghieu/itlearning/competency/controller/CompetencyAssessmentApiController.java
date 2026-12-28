@@ -1390,8 +1390,10 @@ public class CompetencyAssessmentApiController {
                 : List.of();
 
         List<TaskSubmission> subs = taskSubmissionRepository.findByAttemptIdOrderByIdAsc(attemptId);
+        List<BigDecimal> normalizedRoomScores = normalizePracticalScoresToScale10(subs);
         List<Map<String, Object>> practicalItems = new ArrayList<>();
-        for (TaskSubmission sub : subs) {
+        for (int i = 0; i < subs.size(); i++) {
+            TaskSubmission sub = subs.get(i);
             PracticalTask pt = sub.getTask();
             if (pt == null) continue;
             String subjCode = pt.getSubject() != null ? pt.getSubject().getCode() : null;
@@ -1413,7 +1415,7 @@ public class CompetencyAssessmentApiController {
             pm.put("templateFileName", pt.getTemplateFileName());
             pm.put("templateFileUrl", pt.getTemplateFile() != null && !pt.getTemplateFile().isBlank()
                     ? "/api/web/certbank/files/task/" + pt.getId() + "/template" : null);
-            pm.put("examScore", sub.getExamScore());
+            pm.put("examScore", normalizedRoomScores.get(i));
             pm.put("acceptedExtension", CertConstants.allowedSubmissionExtension(subjCode, subjName, pt.getTitle(), pt.getTemplateFileName()));
             pm.put("uploaded", sub.hasFile());
             pm.put("uploadedFileName", sub.getOriginalFileName());
@@ -1742,10 +1744,21 @@ public class CompetencyAssessmentApiController {
                 : List.of();
 
         List<TaskSubmission> practicalSubs = taskSubmissionRepository.findByAttemptIdOrderByIdAsc(attemptId);
+        List<BigDecimal> normalizedResultMaxScores = normalizePracticalScoresToScale10(practicalSubs);
         List<Map<String, Object>> practicalDtos = new ArrayList<>();
         List<String> errorKeywords = new ArrayList<>();
-        for (TaskSubmission sub : practicalSubs) {
+        for (int i = 0; i < practicalSubs.size(); i++) {
+            TaskSubmission sub = practicalSubs.get(i);
             PracticalTask pt = sub.getTask();
+            BigDecimal displayExamScore = normalizedResultMaxScores.get(i);
+            BigDecimal rawExamScore = sub.getExamScore() != null ? sub.getExamScore() : BigDecimal.ZERO;
+            BigDecimal displayScaledScore = sub.getScaledScore() != null ? sub.getScaledScore() : BigDecimal.ZERO;
+            if (rawExamScore.compareTo(BigDecimal.ZERO) > 0
+                    && displayExamScore.subtract(rawExamScore).abs().compareTo(new BigDecimal("0.01")) > 0) {
+                displayScaledScore = displayScaledScore.multiply(displayExamScore)
+                        .divide(rawExamScore, 2, RoundingMode.HALF_UP)
+                        .min(displayExamScore);
+            }
             Map<String, Object> pm = new LinkedHashMap<>();
             pm.put("submissionId", sub.getId());
             pm.put("taskId", pt != null ? pt.getId() : null);
@@ -1753,8 +1766,8 @@ public class CompetencyAssessmentApiController {
             pm.put("subjectCode", pt != null && pt.getSubject() != null ? pt.getSubject().getCode() : "WORD");
             pm.put("subjectName", pt != null && pt.getSubject() != null ? pt.getSubject().getName() : "");
             pm.put("originalFileName", sub.getOriginalFileName());
-            pm.put("scaledScore", sub.getScaledScore());
-            pm.put("examScore", sub.getExamScore());
+            pm.put("scaledScore", displayScaledScore);
+            pm.put("examScore", displayExamScore);
             pm.put("gradingStatus", sub.getGradingStatus());
             pm.put("needsReviewCount", sub.getNeedsReviewCount());
             pm.put("gradingSummary", sub.getGradingSummary());
@@ -2281,6 +2294,41 @@ public class CompetencyAssessmentApiController {
     }
 
     /** DTO câu hỏi trong phòng làm bài — TUYỆT ĐỐI KHÔNG chứa đáp án đúng. */
+    /**
+     * Chuẩn hóa điểm tối đa của các bài thực hành về tổng đúng bằng 10.00 theo đúng tỉ lệ
+     * (Lý thuyết thang 10 riêng, Thực hành thang 10 riêng).
+     */
+    private List<BigDecimal> normalizePracticalScoresToScale10(List<TaskSubmission> subs) {
+        List<BigDecimal> out = new ArrayList<>(subs.size());
+        if (subs.isEmpty()) return out;
+        BigDecimal sum = BigDecimal.ZERO;
+        for (TaskSubmission s : subs) {
+            if (s.getExamScore() != null) sum = sum.add(s.getExamScore());
+        }
+        BigDecimal ten = CertConstants.MAX_SCORE_SCALE_10;
+        if (sum.compareTo(BigDecimal.ZERO) > 0 && sum.subtract(ten).abs().compareTo(new BigDecimal("0.05")) <= 0) {
+            for (TaskSubmission s : subs) {
+                out.add(s.getExamScore() != null ? s.getExamScore().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO);
+            }
+            return out;
+        }
+        BigDecimal allocated = BigDecimal.ZERO;
+        for (int i = 0; i < subs.size(); i++) {
+            TaskSubmission s = subs.get(i);
+            BigDecimal val;
+            if (i == subs.size() - 1) {
+                val = ten.subtract(allocated).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+            } else if (sum.compareTo(BigDecimal.ZERO) > 0 && s.getExamScore() != null) {
+                val = s.getExamScore().multiply(ten).divide(sum, 2, RoundingMode.HALF_UP);
+            } else {
+                val = ten.divide(BigDecimal.valueOf(subs.size()), 2, RoundingMode.HALF_UP);
+            }
+            allocated = allocated.add(val);
+            out.add(val);
+        }
+        return out;
+    }
+
     private Map<String, Object> toActiveRoomQuestionDto(StudentAnswer sa) {
         BankQuestion q = sa.getQuestion();
         Map<String, Object> m = new LinkedHashMap<>();

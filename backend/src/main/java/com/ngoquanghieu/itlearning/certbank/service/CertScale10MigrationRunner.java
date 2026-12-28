@@ -60,6 +60,7 @@ public class CertScale10MigrationRunner implements CommandLineRunner {
         relaxPassScoreNotNullConstraint();
         migrateLegacyExams();
         migrateLegacyAttempts();
+        repairInProgressPracticalSubmissionsScale10();
     }
 
     private void relaxPassScoreNotNullConstraint() {
@@ -115,7 +116,8 @@ public class CertScale10MigrationRunner implements CommandLineRunner {
                 changed = true;
             }
 
-            // Kiểm tra xem đề đang dùng thang > 10 (vd: 1000 điểm) không
+            // Kiểm tra xem đề đang dùng thang > 10 (vd: 1000 điểm) không.
+            // Lưu ý: Lý thuyết (thang 10) và Thực hành (thang 10) tính độc lập nên KHÔNG cộng gộp mcq + pracSum để so với 10.
             BigDecimal mcq = exam.getMcqTotalScore() != null ? exam.getMcqTotalScore() : BigDecimal.ZERO;
             BigDecimal pracSum = BigDecimal.ZERO;
             List<ExamPracticalTask> tasks = exam.getExamTasks();
@@ -127,12 +129,15 @@ public class CertScale10MigrationRunner implements CommandLineRunner {
             BigDecimal oldPass = exam.getPassScore() != null ? exam.getPassScore() : BigDecimal.ZERO;
             BigDecimal oldTotal = mcq.add(pracSum);
 
-            boolean needsScale = oldTotal.compareTo(TEN) > 0
-                    || mcq.compareTo(TEN) > 0
+            boolean needsLegacyScale = mcq.compareTo(TEN) > 0
                     || pracSum.compareTo(TEN) > 0
                     || oldPass.compareTo(TEN) > 0;
 
-            if (needsScale) {
+            boolean needsPracticalNormalize10 = tasks != null && !tasks.isEmpty()
+                    && pracSum.compareTo(BigDecimal.ZERO) > 0
+                    && pracSum.subtract(TEN).abs().compareTo(new BigDecimal("0.05")) > 0;
+
+            if (needsLegacyScale) {
                 BigDecimal baseMax = oldTotal.compareTo(BigDecimal.ZERO) > 0 ? oldTotal : new BigDecimal("1000.00");
                 if (baseMax.compareTo(oldPass) < 0) baseMax = oldPass;
 
@@ -146,16 +151,11 @@ public class CertScale10MigrationRunner implements CommandLineRunner {
                         scaleTasksToTarget(tasks, TEN);
                     }
                 } else {
-                    BigDecimal newMcq = scale(mcq, baseMax);
-                    BigDecimal newPrac = TEN.subtract(newMcq).setScale(2, RoundingMode.HALF_UP);
-                    if (newPrac.compareTo(BigDecimal.ZERO) < 0) {
-                        newMcq = CertConstants.DEFAULT_COMBINED_THEORY;
-                        newPrac = CertConstants.DEFAULT_COMBINED_PRACTICAL;
-                    }
-                    exam.setMcqTotalScore(newMcq);
-                    exam.setPracticalTotalScoreConfig(newPrac);
+                    // Đề kết hợp: Lý thuyết thang 10 riêng, Thực hành thang 10 riêng
+                    exam.setMcqTotalScore(TEN);
+                    exam.setPracticalTotalScoreConfig(TEN);
                     if (tasks != null && !tasks.isEmpty()) {
-                        scaleTasksToTarget(tasks, newPrac);
+                        scaleTasksToTarget(tasks, TEN);
                     }
                 }
 
@@ -168,14 +168,20 @@ public class CertScale10MigrationRunner implements CommandLineRunner {
 
                 changed = true;
                 migrated++;
+            } else if (needsPracticalNormalize10) {
+                // Khôi phục các đề kết hợp từng bị chia đôi (vd tổng thực hành = 5.0) về đúng thang 10 độc lập
+                if (!exam.isPracticeOnly()) {
+                    exam.setMcqTotalScore(TEN);
+                }
+                exam.setPracticalTotalScoreConfig(TEN);
+                scaleTasksToTarget(tasks, TEN);
+                changed = true;
+                migrated++;
             } else if (exam.getPracticalTotalScoreConfig() == null) {
                 if (exam.isTheoryOnly()) {
                     exam.setPracticalTotalScoreConfig(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
-                } else if (exam.isPracticeOnly()) {
-                    exam.setPracticalTotalScoreConfig(TEN);
                 } else {
-                    BigDecimal remaining = TEN.subtract(mcq).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-                    exam.setPracticalTotalScoreConfig(remaining);
+                    exam.setPracticalTotalScoreConfig(TEN);
                 }
                 changed = true;
             }
@@ -264,6 +270,56 @@ public class CertScale10MigrationRunner implements CommandLineRunner {
             log.info("[CertScale10Migration] Đã quy đổi {} lượt làm bài lịch sử sang thang điểm 10.", migrated);
         }
         return migrated;
+    }
+
+    /**
+     * Đồng bộ lại điểm từng bài thực hành về tổng 10.00 cho các lượt thi đang dở dang
+     * nếu trước đó bị khởi tạo với tổng thực hành khác 10 (vd 5.00).
+     */
+    public int repairInProgressPracticalSubmissionsScale10() {
+        List<ExamAttempt> attempts = attemptRepository.findAll();
+        int repaired = 0;
+        for (ExamAttempt a : attempts) {
+            String st = a.getStatus();
+            boolean inProgress = CertConstants.ATTEMPT_IN_PROGRESS.equals(st)
+                    || CertConstants.ATTEMPT_THEORY_IN_PROGRESS.equals(st)
+                    || CertConstants.ATTEMPT_THEORY_SUBMITTED.equals(st)
+                    || CertConstants.ATTEMPT_PRACTICAL_IN_PROGRESS.equals(st);
+            if (!inProgress) continue;
+
+            List<TaskSubmission> subs = taskSubmissionRepository.findByAttemptIdOrderByIdAsc(a.getId());
+            if (subs.isEmpty()) continue;
+
+            BigDecimal sum = BigDecimal.ZERO;
+            for (TaskSubmission sub : subs) {
+                if (sub.getExamScore() != null) sum = sum.add(sub.getExamScore());
+            }
+            if (sum.compareTo(BigDecimal.ZERO) <= 0
+                    || sum.subtract(TEN).abs().compareTo(new BigDecimal("0.05")) <= 0) {
+                continue;
+            }
+
+            BigDecimal allocated = BigDecimal.ZERO;
+            for (int i = 0; i < subs.size(); i++) {
+                TaskSubmission sub = subs.get(i);
+                BigDecimal nextScore;
+                if (i == subs.size() - 1) {
+                    nextScore = TEN.subtract(allocated).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+                } else if (sub.getExamScore() != null) {
+                    nextScore = sub.getExamScore().multiply(TEN).divide(sum, 2, RoundingMode.HALF_UP);
+                } else {
+                    nextScore = TEN.divide(BigDecimal.valueOf(subs.size()), 2, RoundingMode.HALF_UP);
+                }
+                sub.setExamScore(nextScore);
+                allocated = allocated.add(nextScore);
+                taskSubmissionRepository.save(sub);
+            }
+            repaired++;
+        }
+        if (repaired > 0) {
+            log.info("[CertScale10Migration] Đã chuẩn hóa thang điểm 10 phần thực hành cho {} lượt thi đang làm.", repaired);
+        }
+        return repaired;
     }
 
     public static BigDecimal scale(BigDecimal value, BigDecimal baseMax) {
