@@ -79,6 +79,18 @@ public class Lesson {
     @Column(nullable = true)
     private Boolean useForRag = true;
 
+    /** Bắt buộc học viên vượt qua bài kiểm tra cuối bài mới được mở khóa bài tiếp theo. */
+    @Column(name = "require_checkpoint", nullable = true)
+    private Boolean requireCheckpoint = false;
+
+    /** Ngưỡng phần trăm tối thiểu để đạt bài kiểm tra cuối bài (mặc định 70%). */
+    @Column(name = "checkpoint_pass_percent", nullable = true)
+    private Integer checkpointPassPercent = 70;
+
+    /** Danh sách câu hỏi kiểm tra cuối bài dạng JSON (hỗ trợ MCQ và SHORT_ANSWER). */
+    @Column(name = "checkpoint_questions_json", columnDefinition = "TEXT", nullable = true)
+    private String checkpointQuestionsJson;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 

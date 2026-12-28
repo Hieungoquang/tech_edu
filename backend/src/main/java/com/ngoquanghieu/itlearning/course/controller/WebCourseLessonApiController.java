@@ -1,5 +1,7 @@
 package com.ngoquanghieu.itlearning.course.controller;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ngoquanghieu.itlearning.AI.service.AsyncAiIndexingService;
 import com.ngoquanghieu.itlearning.course.util.LessonContentSanitizer;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,6 +48,8 @@ import com.ngoquanghieu.itlearning.practice.service.QuizFileParserService;
 @RestController
 @RequestMapping("/api/web")
 public class WebCourseLessonApiController {
+
+    private static final ObjectMapper CHECKPOINT_MAPPER = new ObjectMapper();
 
     @Autowired
     private CourseRepository courseRepository;
@@ -740,11 +744,46 @@ public class WebCourseLessonApiController {
 
         Certificate cert = certificateRepository.findByUserIdAndCourseId(userId, course.getId()).orElse(null);
 
+        List<Map<String, Object>> parsedCheckpoint = currentLesson != null
+                ? parseCheckpointQuestions(currentLesson.getCheckpointQuestionsJson())
+                : List.of();
+        boolean hasCheckpoint = currentLesson != null
+                && Boolean.TRUE.equals(currentLesson.getRequireCheckpoint())
+                && !parsedCheckpoint.isEmpty();
+        int checkpointPassPercent = (currentLesson != null && currentLesson.getCheckpointPassPercent() != null)
+                ? Math.max(1, Math.min(100, currentLesson.getCheckpointPassPercent()))
+                : 70;
+        boolean viewerIsStaff = WebApiHelper.isInstructorOrAdmin(session);
+        List<Map<String, Object>> publicCheckpointQuestions = parsedCheckpoint.stream().map(q -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", q.get("id"));
+            item.put("type", q.get("type"));
+            item.put("questionText", q.get("questionText"));
+            item.put("optionA", q.get("optionA"));
+            item.put("optionB", q.get("optionB"));
+            item.put("optionC", q.get("optionC"));
+            item.put("optionD", q.get("optionD"));
+            if (viewerIsStaff || isCompleted) {
+                item.put("correctAnswer", q.get("correctAnswer"));
+                item.put("explanation", q.get("explanation"));
+            }
+            return item;
+        }).collect(Collectors.toList());
+
+        Map<String, Object> currentLessonDto = requirePassword ? null : WebApiHelper.toLessonDto(currentLesson);
+        if (currentLessonDto != null && !viewerIsStaff) {
+            currentLessonDto.remove("checkpointQuestionsJson");
+        }
+
         Map<String, Object> res = new LinkedHashMap<>();
         res.put("success", true);
         res.put("course", WebApiHelper.toCourseDto(course, session));
-        res.put("lesson", requirePassword ? null : WebApiHelper.toLessonDto(currentLesson));
-        res.put("lessons", lessons.stream().map(WebApiHelper::toLessonDto).collect(Collectors.toList()));
+        res.put("lesson", currentLessonDto);
+        res.put("lessons", lessons.stream().map(l -> {
+            Map<String, Object> dto = WebApiHelper.toLessonDto(l);
+            if (!viewerIsStaff && dto != null) dto.remove("checkpointQuestionsJson");
+            return dto;
+        }).collect(Collectors.toList()));
         res.put("prevLesson", prevLesson != null ? WebApiHelper.toLessonDto(prevLesson) : null);
         res.put("nextLesson", nextLesson != null ? WebApiHelper.toLessonDto(nextLesson) : null);
         res.put("isFirstLesson", isFirstLesson);
@@ -758,6 +797,10 @@ public class WebCourseLessonApiController {
         res.put("hasQuiz", hasQuiz);
         res.put("hasPractice", hasPractice);
         res.put("hasExercise", hasExercise);
+        res.put("hasCheckpoint", hasCheckpoint);
+        res.put("requireCheckpoint", hasCheckpoint);
+        res.put("checkpointPassPercent", checkpointPassPercent);
+        res.put("checkpointQuestions", publicCheckpointQuestions);
         res.put("linkedExam", linkedExamDto);
         res.put("linkedQuestions", linkedQuestions);
         res.put("commentsCount", commentsCount);
@@ -780,6 +823,101 @@ public class WebCourseLessonApiController {
         }
 
         Lesson lesson = lessonOpt.get();
+        boolean isStaff = WebApiHelper.isInstructorOrAdmin(session);
+        List<Map<String, Object>> checkpointQs = parseCheckpointQuestions(lesson.getCheckpointQuestionsJson());
+        boolean requiresCheckpoint = !isStaff
+                && Boolean.TRUE.equals(lesson.getRequireCheckpoint())
+                && !checkpointQs.isEmpty();
+
+        if (requiresCheckpoint && !lessonCompletionRepository.existsByUserIdAndLessonId(userId, lessonId)) {
+            int passPct = lesson.getCheckpointPassPercent() != null ? lesson.getCheckpointPassPercent() : 70;
+            return WebApiHelper.badRequest(
+                    "Bài giảng này yêu cầu vượt qua bài kiểm tra cuối bài (đạt tối thiểu " + passPct + "%) mới được qua bài tiếp theo.");
+        }
+
+        Map<String, Object> res = recordLessonCompletionAndBuildProgress(userId, lesson);
+        return ResponseEntity.ok(res);
+    }
+
+    @PostMapping("/lessons/{lessonId}/checkpoint/submit")
+    public ResponseEntity<Map<String, Object>> submitLessonCheckpoint(
+            @PathVariable("lessonId") Long lessonId,
+            @RequestBody(required = false) Map<String, Object> body,
+            HttpSession session) {
+        Long userId = WebApiHelper.getUserId(session);
+        if (userId == null) return WebApiHelper.unauthorized();
+
+        Optional<Lesson> lessonOpt = lessonRepository.findById(lessonId);
+        if (lessonOpt.isEmpty()) {
+            return WebApiHelper.notFound("Không tìm thấy bài học.");
+        }
+
+        Lesson lesson = lessonOpt.get();
+        List<Map<String, Object>> questions = parseCheckpointQuestions(lesson.getCheckpointQuestionsJson());
+        if (questions.isEmpty()) {
+            return WebApiHelper.badRequest("Bài giảng này chưa có câu hỏi kiểm tra cuối bài.");
+        }
+
+        Map<String, Object> rawAnswers = new HashMap<>();
+        if (body != null && body.get("answers") instanceof Map<?, ?> m) {
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                if (e.getKey() != null) {
+                    rawAnswers.put(String.valueOf(e.getKey()), e.getValue() != null ? String.valueOf(e.getValue()) : "");
+                }
+            }
+        }
+
+        int correctCount = 0;
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Map<String, Object> q : questions) {
+            String qId = String.valueOf(q.get("id"));
+            String qType = String.valueOf(q.getOrDefault("type", "SHORT_ANSWER")).toUpperCase();
+            String expected = String.valueOf(q.getOrDefault("correctAnswer", "")).trim();
+            String userAnswer = rawAnswers.getOrDefault(qId, "").toString().trim();
+
+            boolean isRight;
+            if ("MCQ".equals(qType)) {
+                isRight = !userAnswer.isEmpty() && userAnswer.equalsIgnoreCase(expected);
+            } else {
+                isRight = matchesShortAnswer(userAnswer, expected);
+            }
+            if (isRight) correctCount++;
+
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("id", qId);
+            r.put("correct", isRight);
+            r.put("userAnswer", userAnswer);
+            r.put("correctAnswer", expected);
+            r.put("explanation", q.getOrDefault("explanation", ""));
+            results.add(r);
+        }
+
+        int total = questions.size();
+        int percent = total > 0 ? (int) Math.round((correctCount * 100.0) / total) : 0;
+        int passPercent = lesson.getCheckpointPassPercent() != null
+                ? Math.max(1, Math.min(100, lesson.getCheckpointPassPercent()))
+                : 70;
+        boolean passed = percent >= passPercent;
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        if (passed) {
+            res.putAll(recordLessonCompletionAndBuildProgress(userId, lesson));
+            res.put("message", "Đạt yêu cầu (" + correctCount + "/" + total + " câu đúng - " + percent + "%). Bài học tiếp theo đã được mở khóa!");
+        } else {
+            res.put("success", true);
+            res.put("message", "Chưa đạt (" + correctCount + "/" + total + " câu đúng - " + percent + "%). Cần đạt tối thiểu " + passPercent + "% để qua bài tiếp theo.");
+        }
+        res.put("passed", passed);
+        res.put("correct", correctCount);
+        res.put("total", total);
+        res.put("percent", percent);
+        res.put("passPercent", passPercent);
+        res.put("results", results);
+        return ResponseEntity.ok(res);
+    }
+
+    private Map<String, Object> recordLessonCompletionAndBuildProgress(Long userId, Lesson lesson) {
+        Long lessonId = lesson.getId();
         Map<String, Object> res = new LinkedHashMap<>();
 
         if (!lessonCompletionRepository.existsByUserIdAndLessonId(userId, lessonId)) {
@@ -791,7 +929,7 @@ public class WebCourseLessonApiController {
             lessonCompletionRepository.save(lc);
 
             try {
-                String notifTitle = "✓ Hoàn thành bài học!";
+                String notifTitle = "Hoàn thành bài học!";
                 String notifMsg = "Bạn đã hoàn thành bài học '" + lesson.getTitle() + "'. Tiếp tục phát huy nhé!";
                 notificationService.sendNotification(userId, notifTitle, notifMsg, "LESSON",
                         "/courses/lesson?courseId=" + lesson.getCourseId() + "&lessonId=" + lesson.getId());
@@ -808,7 +946,6 @@ public class WebCourseLessonApiController {
             } catch (Exception ignored) {}
         }
 
-        // Recalculate course progress & next lesson
         List<Lesson> siblingLessons = lessonRepository.findByCourseIdOrderByOrderIndex(lesson.getCourseId());
         Set<Long> completedIds = lessonCompletionRepository.findByUserIdAndCourseId(userId, lesson.getCourseId())
                 .stream().map(LessonCompletion::getLessonId).collect(Collectors.toSet());
@@ -839,7 +976,63 @@ public class WebCourseLessonApiController {
         res.put("courseCompleted", courseCompleted);
         res.put("nextLesson", nextLesson != null ? WebApiHelper.toLessonDto(nextLesson) : null);
         res.put("certificate", existingCert.map(this::toCertificateDto).orElse(null));
-        return ResponseEntity.ok(res);
+        return res;
+    }
+
+    private List<Map<String, Object>> parseCheckpointQuestions(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            List<Map<String, Object>> raw = CHECKPOINT_MAPPER.readValue(json, new TypeReference<>() {});
+            List<Map<String, Object>> clean = new ArrayList<>();
+            int idx = 1;
+            for (Map<String, Object> item : raw) {
+                if (item == null) continue;
+                String qText = item.get("questionText") != null ? String.valueOf(item.get("questionText")).trim() : "";
+                String ans = item.get("correctAnswer") != null ? String.valueOf(item.get("correctAnswer")).trim() : "";
+                if (qText.isEmpty() || ans.isEmpty()) continue;
+                String id = item.get("id") != null && !String.valueOf(item.get("id")).isBlank()
+                        ? String.valueOf(item.get("id")).trim()
+                        : ("cp_" + idx);
+                String type = item.get("type") != null ? String.valueOf(item.get("type")).trim().toUpperCase() : "SHORT_ANSWER";
+                if (!"MCQ".equals(type) && !"SHORT_ANSWER".equals(type)) type = "SHORT_ANSWER";
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", id);
+                m.put("type", type);
+                m.put("questionText", qText);
+                m.put("optionA", item.get("optionA") != null ? String.valueOf(item.get("optionA")).trim() : "");
+                m.put("optionB", item.get("optionB") != null ? String.valueOf(item.get("optionB")).trim() : "");
+                m.put("optionC", item.get("optionC") != null ? String.valueOf(item.get("optionC")).trim() : "");
+                m.put("optionD", item.get("optionD") != null ? String.valueOf(item.get("optionD")).trim() : "");
+                m.put("correctAnswer", ans);
+                m.put("explanation", item.get("explanation") != null ? String.valueOf(item.get("explanation")).trim() : "");
+                clean.add(m);
+                idx++;
+            }
+            return clean;
+        } catch (Exception ignored) {
+            return List.of();
+        }
+    }
+
+    private String normalizeShortAnswer(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim().toLowerCase(Locale.ROOT);
+        s = s.replaceAll("\\s*\\+\\s*", "+");
+        s = s.replaceAll("\\s+", " ");
+        return s;
+    }
+
+    private boolean matchesShortAnswer(String userAnswer, String expectedRaw) {
+        String normUser = normalizeShortAnswer(userAnswer);
+        if (normUser.isEmpty() || expectedRaw == null || expectedRaw.isBlank()) return false;
+        String[] candidates = expectedRaw.split("\\|");
+        for (String c : candidates) {
+            String normCand = normalizeShortAnswer(c);
+            if (!normCand.isEmpty() && normUser.equals(normCand)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final long MAX_LESSON_IMAGE_BYTES = 10L * 1024 * 1024; // 10 MB
@@ -975,6 +1168,9 @@ public class WebCourseLessonApiController {
             @RequestParam(value = "isRequired", required = false, defaultValue = "true") Boolean isRequired,
             @RequestParam(value = "allowNotesComments", required = false, defaultValue = "true") Boolean allowNotesComments,
             @RequestParam(value = "useForRag", required = false, defaultValue = "true") Boolean useForRag,
+            @RequestParam(value = "requireCheckpoint", required = false, defaultValue = "false") Boolean requireCheckpoint,
+            @RequestParam(value = "checkpointPassPercent", required = false, defaultValue = "70") Integer checkpointPassPercent,
+            @RequestParam(value = "checkpointQuestionsJson", required = false) String checkpointQuestionsJson,
             @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
             @RequestParam(value = "documentFile", required = false) MultipartFile documentFile,
             @RequestParam(value = "contentFile", required = false) MultipartFile contentFile,
@@ -1030,6 +1226,10 @@ public class WebCourseLessonApiController {
             lesson.setIsRequired(isRequired == null || Boolean.TRUE.equals(isRequired));
             lesson.setAllowNotesComments(allowNotesComments == null || Boolean.TRUE.equals(allowNotesComments));
             lesson.setUseForRag(useForRag == null || Boolean.TRUE.equals(useForRag));
+            List<Map<String, Object>> cleanedCheckpointCreate = parseCheckpointQuestions(checkpointQuestionsJson);
+            lesson.setRequireCheckpoint(Boolean.TRUE.equals(requireCheckpoint) && !cleanedCheckpointCreate.isEmpty());
+            lesson.setCheckpointPassPercent(checkpointPassPercent != null ? Math.max(1, Math.min(100, checkpointPassPercent)) : 70);
+            lesson.setCheckpointQuestionsJson(cleanedCheckpointCreate.isEmpty() ? null : CHECKPOINT_MAPPER.writeValueAsString(cleanedCheckpointCreate));
 
             if (videoFile != null && !videoFile.isEmpty()) {
                 String orig = videoFile.getOriginalFilename() != null ? videoFile.getOriginalFilename().toLowerCase() : "";
@@ -1151,6 +1351,9 @@ public class WebCourseLessonApiController {
             @RequestParam(value = "isRequired", required = false) Boolean isRequired,
             @RequestParam(value = "allowNotesComments", required = false) Boolean allowNotesComments,
             @RequestParam(value = "useForRag", required = false) Boolean useForRag,
+            @RequestParam(value = "requireCheckpoint", required = false) Boolean requireCheckpoint,
+            @RequestParam(value = "checkpointPassPercent", required = false) Integer checkpointPassPercent,
+            @RequestParam(value = "checkpointQuestionsJson", required = false) String checkpointQuestionsJson,
             @RequestParam(value = "videoFile", required = false) MultipartFile videoFile,
             @RequestParam(value = "documentFile", required = false) MultipartFile documentFile,
             @RequestParam(value = "contentFile", required = false) MultipartFile contentFile,
@@ -1211,6 +1414,18 @@ public class WebCourseLessonApiController {
             if (isRequired != null) lesson.setIsRequired(isRequired);
             if (allowNotesComments != null) lesson.setAllowNotesComments(allowNotesComments);
             if (useForRag != null) lesson.setUseForRag(useForRag);
+            if (checkpointQuestionsJson != null) {
+                List<Map<String, Object>> cleanedCheckpointUpdate = parseCheckpointQuestions(checkpointQuestionsJson);
+                lesson.setCheckpointQuestionsJson(cleanedCheckpointUpdate.isEmpty() ? null : CHECKPOINT_MAPPER.writeValueAsString(cleanedCheckpointUpdate));
+                if (requireCheckpoint != null) {
+                    lesson.setRequireCheckpoint(Boolean.TRUE.equals(requireCheckpoint) && !cleanedCheckpointUpdate.isEmpty());
+                }
+            } else if (requireCheckpoint != null) {
+                lesson.setRequireCheckpoint(Boolean.TRUE.equals(requireCheckpoint));
+            }
+            if (checkpointPassPercent != null) {
+                lesson.setCheckpointPassPercent(Math.max(1, Math.min(100, checkpointPassPercent)));
+            }
 
             if (videoFile != null && !videoFile.isEmpty()) {
                 String orig = videoFile.getOriginalFilename() != null ? videoFile.getOriginalFilename().toLowerCase() : "";

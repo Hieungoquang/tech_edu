@@ -105,6 +105,9 @@ export default function LessonPlayerPage() {
   // Quiz & Practice
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizResult, setQuizResult] = useState(null);
+  const [checkpointAnswers, setCheckpointAnswers] = useState({});
+  const [checkpointResult, setCheckpointResult] = useState(null);
+  const [submittingCheckpoint, setSubmittingCheckpoint] = useState(false);
   const [practiceFile, setPracticeFile] = useState(null);
   const [gradingPractice, setGradingPractice] = useState(false);
   const [practiceResult, setPracticeResult] = useState(null);
@@ -220,6 +223,8 @@ export default function LessonPlayerPage() {
       setData(res.data);
       setQuizAnswers({});
       setQuizResult(null);
+      setCheckpointAnswers({});
+      setCheckpointResult(null);
       setPracticeFile(null);
       setPracticeResult(null);
     } catch (err) {
@@ -306,6 +311,52 @@ export default function LessonPlayerPage() {
       toast.error(err.response?.data?.error || 'Không thể đánh dấu hoàn thành.');
     } finally {
       setCompleting(false);
+    }
+  };
+
+  const handleSubmitCheckpoint = async (e) => {
+    e.preventDefault();
+    if (!currentLessonId || submittingCheckpoint) return;
+    const qs = data?.checkpointQuestions || [];
+    if (qs.length === 0) return;
+
+    const unanswered = qs.filter((q) => !String(checkpointAnswers[q.id] || '').trim());
+    if (unanswered.length > 0) {
+      toast.warning(`Vui lòng trả lời đầy đủ tất cả ${qs.length} câu hỏi trước khi nộp bài kiểm tra cuối bài.`);
+      return;
+    }
+
+    setSubmittingCheckpoint(true);
+    try {
+      const res = await api.post(`/api/web/lessons/${currentLessonId}/checkpoint/submit`, {
+        answers: checkpointAnswers,
+      });
+      const d = res.data;
+      setCheckpointResult(d);
+      if (d?.passed) {
+        toast.success(d.message || 'Đạt yêu cầu! Bài học tiếp theo đã được mở khóa.');
+        if (d?.newBadges?.length > 0) {
+          toast.info(`Bạn vừa nhận huy hiệu mới: ${d.newBadges.join(', ')}`);
+        }
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                isCompleted: true,
+                completedLessonIds: d.completedLessonIds || prev.completedLessonIds,
+                completedLessonsCount: d.completedLessonsCount ?? prev.completedLessonsCount,
+                courseProgressPercent: d.courseProgressPercent ?? prev.courseProgressPercent,
+                canClaimCertificate: Boolean(d.courseCompleted) || prev.canClaimCertificate,
+              }
+            : prev
+        );
+      } else {
+        toast.warning(d?.message || 'Chưa đạt yêu cầu. Vui lòng xem lại bài giảng và làm lại!');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Không thể chấm bài kiểm tra cuối bài.');
+    } finally {
+      setSubmittingCheckpoint(false);
     }
   };
 
@@ -552,9 +603,14 @@ export default function LessonPlayerPage() {
     hasQuiz,
     hasPractice,
     hasExercise,
+    hasCheckpoint,
+    checkpointPassPercent = 70,
+    checkpointQuestions = [],
     linkedQuestions = [],
     canClaimCertificate,
   } = data;
+
+  const mustPassCheckpoint = Boolean(hasCheckpoint && checkpointQuestions.length > 0 && !isCompleted && !isStaff);
 
   const completedSet = new Set(completedLessonIds);
   const videoEmbed = getVideoEmbedInfo(lesson?.videoUrl);
@@ -569,6 +625,10 @@ export default function LessonPlayerPage() {
 
   const handlePrimaryBottomAction = () => {
     if (!lesson) return;
+    if (mustPassCheckpoint) {
+      toast.warning(`Bạn cần vượt qua bài kiểm tra cuối bài (đạt tối thiểu ${checkpointPassPercent}%) mới được qua bài tiếp theo!`);
+      return;
+    }
     if (!isCompleted) {
       handleCompleteLesson(Boolean(nextLesson));
     } else if (nextLesson?.id) {
@@ -1349,6 +1409,185 @@ export default function LessonPlayerPage() {
                     </div>
                   )}
 
+                  {/* Kiểm tra cuối bài (Bắt buộc đạt mới cho qua bài tiếp theo) */}
+                  {hasCheckpoint && checkpointQuestions.length > 0 && (
+                    <section
+                      id="lesson-checkpoint-box"
+                      style={{
+                        marginTop: 22,
+                        padding: 20,
+                        borderRadius: 14,
+                        border: isCompleted ? '1.5px solid #86efac' : '1.5px solid #93c5fd',
+                        background: isCompleted ? '#f0fdf4' : '#f8fbff',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+                        <div>
+                          <div style={{ fontSize: 16, fontWeight: 800, color: isCompleted ? '#166534' : '#1e3a8a', display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <i className={`fa-solid ${isCompleted ? 'fa-circle-check' : 'fa-clipboard-check'}`} />
+                            Kiểm tra cuối bài
+                          </div>
+                          <div style={{ fontSize: 13, color: '#475569', marginTop: 3 }}>
+                            {isCompleted
+                              ? 'Bạn đã vượt qua bài kiểm tra cuối bài và mở khóa bài tiếp theo.'
+                              : `Hoàn thành đạt tối thiểu ${checkpointPassPercent}% để mở khóa bài giảng tiếp theo.`}
+                          </div>
+                        </div>
+                        <span
+                          style={{
+                            padding: '4px 12px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            background: isCompleted ? '#dcfce7' : '#dbeafe',
+                            color: isCompleted ? '#15803d' : '#1d4ed8',
+                          }}
+                        >
+                          {isCompleted ? 'Đã đạt' : `Bắt buộc • Cần ≥ ${checkpointPassPercent}%`}
+                        </span>
+                      </div>
+
+                      {checkpointResult && (
+                        <div
+                          style={{
+                            padding: '11px 14px',
+                            borderRadius: 10,
+                            marginBottom: 14,
+                            background: checkpointResult.passed ? '#dcfce7' : '#fef2f2',
+                            border: `1px solid ${checkpointResult.passed ? '#86efac' : '#fecaca'}`,
+                            color: checkpointResult.passed ? '#166534' : '#991b1b',
+                            fontSize: 13.5,
+                            fontWeight: 700,
+                          }}
+                        >
+                          Kết quả: {checkpointResult.correct}/{checkpointResult.total} câu đúng ({checkpointResult.percent}%) —{' '}
+                          {checkpointResult.passed
+                            ? 'ĐẠT YÊU CẦU! Bạn đã có thể chuyển sang bài tiếp theo.'
+                            : `CHƯA ĐẠT (cần ≥ ${checkpointResult.passPercent}%). Không thể qua bài tiếp theo — hãy ôn lại và làm lại!`}
+                        </div>
+                      )}
+
+                      <form onSubmit={handleSubmitCheckpoint} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        {checkpointQuestions.map((q, idx) => {
+                          const qRes = (checkpointResult?.results || []).find((r) => String(r.id) === String(q.id));
+                          return (
+                            <div
+                              key={q.id || idx}
+                              style={{
+                                background: '#ffffff',
+                                border: qRes
+                                  ? `1.5px solid ${qRes.correct ? '#86efac' : '#fca5a5'}`
+                                  : '1px solid #dbeafe',
+                                borderRadius: 10,
+                                padding: 14,
+                              }}
+                            >
+                              <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a', marginBottom: 10 }}>
+                                Câu {idx + 1}: {q.questionText}
+                              </div>
+
+                              {q.type === 'MCQ' ? (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                  {['A', 'B', 'C', 'D'].map((opt) => {
+                                    const text = q[`option${opt}`];
+                                    if (!text) return null;
+                                    const checked = String(checkpointAnswers[q.id] || '').toUpperCase() === opt;
+                                    return (
+                                      <label
+                                        key={opt}
+                                        style={{
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          gap: 10,
+                                          padding: '8px 12px',
+                                          borderRadius: 8,
+                                          border: checked ? '1.5px solid #2563eb' : '1px solid #e2e8f0',
+                                          background: checked ? '#eff6ff' : '#fff',
+                                          cursor: 'pointer',
+                                          fontSize: 13.5,
+                                        }}
+                                      >
+                                        <input
+                                          type="radio"
+                                          name={`cp_${q.id}`}
+                                          value={opt}
+                                          checked={checked}
+                                          onChange={() => setCheckpointAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                                        />
+                                        <span>
+                                          <strong>{opt}.</strong> {text}
+                                        </span>
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={checkpointAnswers[q.id] || ''}
+                                  onChange={(e) => setCheckpointAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                                  placeholder="Nhập câu trả lời của bạn..."
+                                  style={{
+                                    width: '100%',
+                                    padding: '10px 12px',
+                                    borderRadius: 8,
+                                    border: '1.5px solid #cbd5e1',
+                                    fontSize: 14,
+                                    outline: 'none',
+                                    boxSizing: 'border-box',
+                                  }}
+                                />
+                              )}
+
+                              {qRes && (
+                                <div
+                                  style={{
+                                    marginTop: 8,
+                                    fontSize: 12.5,
+                                    fontWeight: 600,
+                                    color: qRes.correct ? '#15803d' : '#b91c1c',
+                                  }}
+                                >
+                                  {qRes.correct ? 'Chính xác!' : 'Chưa chính xác — hãy kiểm tra lại kiến thức trong bài học.'}
+                                  {(qRes.correct || checkpointResult?.passed) && qRes.explanation && (
+                                    <div style={{ marginTop: 4, color: '#1e40af', fontWeight: 500 }}>
+                                      Giải thích: {qRes.explanation}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          <button
+                            type="submit"
+                            className="btn btn-primary"
+                            disabled={submittingCheckpoint}
+                            style={{ padding: '10px 20px', borderRadius: 10, fontWeight: 700 }}
+                          >
+                            <i className={`fa-solid ${submittingCheckpoint ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} style={{ marginRight: 6 }} />
+                            {submittingCheckpoint ? 'Đang chấm...' : checkpointResult && !checkpointResult.passed ? 'Làm lại kiểm tra' : 'Nộp bài kiểm tra'}
+                          </button>
+                          {checkpointResult && !checkpointResult.passed && (
+                            <button
+                              type="button"
+                              className="btn btn-outline"
+                              onClick={() => {
+                                setCheckpointAnswers({});
+                                setCheckpointResult(null);
+                              }}
+                              style={{ padding: '10px 16px', borderRadius: 10, fontWeight: 600 }}
+                            >
+                              Xóa đáp án để làm lại
+                            </button>
+                          )}
+                        </div>
+                      </form>
+                    </section>
+                  )}
+
                   {/* Bottom Navigation Footer (Bài trước | Hoàn thành và tiếp tục) */}
                   <div
                     style={{
@@ -1383,30 +1622,41 @@ export default function LessonPlayerPage() {
 
                     <button
                       type="button"
-                      disabled={completing || (isCompleted && !nextLesson)}
+                      disabled={completing || mustPassCheckpoint || (isCompleted && !nextLesson)}
                       onClick={handlePrimaryBottomAction}
+                      title={
+                        mustPassCheckpoint
+                          ? `Cần đạt bài kiểm tra cuối bài (≥ ${checkpointPassPercent}%) để mở khóa bài tiếp theo`
+                          : undefined
+                      }
                       style={{
                         minWidth: 210,
                         padding: '11px 26px',
                         borderRadius: 12,
                         border: 'none',
-                        background: isCompleted && !nextLesson ? '#16a34a' : 'linear-gradient(135deg, #4f46e5, #3b82f6)',
+                        background: mustPassCheckpoint
+                          ? '#94a3b8'
+                          : isCompleted && !nextLesson
+                            ? '#16a34a'
+                            : 'linear-gradient(135deg, #4f46e5, #3b82f6)',
                         color: '#fff',
                         fontSize: 14.5,
                         fontWeight: 700,
-                        cursor: completing || (isCompleted && !nextLesson) ? 'default' : 'pointer',
-                        boxShadow: '0 8px 20px rgba(79, 70, 229, 0.28)',
+                        cursor: completing || mustPassCheckpoint || (isCompleted && !nextLesson) ? 'not-allowed' : 'pointer',
+                        boxShadow: mustPassCheckpoint ? 'none' : '0 8px 20px rgba(79, 70, 229, 0.28)',
                       }}
                     >
                       {completing
                         ? 'Đang lưu...'
-                        : isCompleted
-                          ? nextLesson
-                            ? 'Bài tiếp theo'
-                            : 'Đã hoàn thành khóa học ✓'
-                          : isLastLesson || !nextLesson
-                            ? 'Hoàn thành bài giảng'
-                            : 'Hoàn thành và tiếp tục'}
+                        : mustPassCheckpoint
+                          ? 'Cần đạt kiểm tra cuối bài'
+                          : isCompleted
+                            ? nextLesson
+                              ? 'Bài tiếp theo'
+                              : 'Đã hoàn thành khóa học'
+                            : isLastLesson || !nextLesson
+                              ? 'Hoàn thành bài giảng'
+                              : 'Hoàn thành và tiếp tục'}
                     </button>
                   </div>
                 </>

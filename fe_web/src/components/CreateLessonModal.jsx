@@ -100,7 +100,51 @@ export default function CreateLessonModal({
   const [allowNotesComments, setAllowNotesComments] = useState(true);
   const [useForRag, setUseForRag] = useState(true);
 
+  const [requireCheckpoint, setRequireCheckpoint] = useState(false);
+  const [checkpointPassPercent, setCheckpointPassPercent] = useState(70);
+  const [checkpointQuestions, setCheckpointQuestions] = useState([]);
+
   const [submitting, setSubmitting] = useState(false);
+
+  const createEmptyCheckpointQuestion = (idx = 1) => ({
+    id: `cp_${Date.now()}_${idx}`,
+    type: 'SHORT_ANSWER',
+    questionText: '',
+    optionA: '',
+    optionB: '',
+    optionC: '',
+    optionD: '',
+    correctAnswer: '',
+    explanation: '',
+  });
+
+  const handleToggleCheckpoint = (checked) => {
+    setRequireCheckpoint(checked);
+    if (checked && checkpointQuestions.length === 0) {
+      setCheckpointQuestions([createEmptyCheckpointQuestion(1)]);
+    }
+  };
+
+  const handleAddCheckpointQuestion = () => {
+    setCheckpointQuestions((prev) => [...prev, createEmptyCheckpointQuestion(prev.length + 1)]);
+  };
+
+  const handleUpdateCheckpointQuestion = (index, field, value) => {
+    setCheckpointQuestions((prev) =>
+      prev.map((q, idx) => {
+        if (idx !== index) return q;
+        const next = { ...q, [field]: value };
+        if (field === 'type' && value === 'MCQ' && !['A', 'B', 'C', 'D'].includes(String(next.correctAnswer || '').toUpperCase())) {
+          next.correctAnswer = 'A';
+        }
+        return next;
+      })
+    );
+  };
+
+  const handleRemoveCheckpointQuestion = (index) => {
+    setCheckpointQuestions((prev) => prev.filter((_, idx) => idx !== index));
+  };
 
   useEffect(() => {
     if (fixedCourseId) setCourseId(String(fixedCourseId));
@@ -140,6 +184,16 @@ export default function CreateLessonModal({
     setIsRequired(initialLesson.isRequired !== false);
     setAllowNotesComments(initialLesson.allowNotesComments !== false);
     setUseForRag(initialLesson.useForRag !== false);
+    setRequireCheckpoint(Boolean(initialLesson.requireCheckpoint));
+    setCheckpointPassPercent(Number(initialLesson.checkpointPassPercent) || 70);
+    try {
+      const parsed = initialLesson.checkpointQuestionsJson
+        ? JSON.parse(initialLesson.checkpointQuestionsJson)
+        : [];
+      setCheckpointQuestions(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setCheckpointQuestions([]);
+    }
   }, [initialLesson]);
 
   useEffect(() => {
@@ -424,6 +478,25 @@ export default function CreateLessonModal({
       return;
     }
 
+    const validCheckpointQuestions = checkpointQuestions
+      .map((q, i) => ({
+        id: q.id || `cp_${i + 1}`,
+        type: q.type === 'MCQ' ? 'MCQ' : 'SHORT_ANSWER',
+        questionText: String(q.questionText || '').trim(),
+        optionA: String(q.optionA || '').trim(),
+        optionB: String(q.optionB || '').trim(),
+        optionC: String(q.optionC || '').trim(),
+        optionD: String(q.optionD || '').trim(),
+        correctAnswer: String(q.correctAnswer || '').trim(),
+        explanation: String(q.explanation || '').trim(),
+      }))
+      .filter((q) => q.questionText && q.correctAnswer);
+
+    if (requireCheckpoint && validCheckpointQuestions.length === 0) {
+      toast.error('Vui lòng thêm ít nhất 1 câu hỏi kiểm tra cuối bài (đủ nội dung và đáp án đúng)!');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const fd = new FormData();
@@ -444,6 +517,9 @@ export default function CreateLessonModal({
       fd.append('isRequired', String(isRequired));
       fd.append('allowNotesComments', String(allowNotesComments));
       fd.append('useForRag', String(useForRag));
+      fd.append('requireCheckpoint', String(requireCheckpoint && validCheckpointQuestions.length > 0));
+      fd.append('checkpointPassPercent', String(Math.max(1, Math.min(100, Number(checkpointPassPercent) || 70))));
+      fd.append('checkpointQuestionsJson', JSON.stringify(validCheckpointQuestions));
 
       if (lessonType === 'VIDEO') {
         if (videoUrl.trim()) fd.append('videoUrl', videoUrl.trim());
@@ -1414,6 +1490,200 @@ export default function CreateLessonModal({
                 Sử dụng nội dung làm nguồn tri thức RAG
               </label>
             </div>
+          </div>
+
+          {/* Kiểm tra cuối bài (Điều kiện mở khóa bài tiếp theo) */}
+          <div
+            style={{
+              marginTop: 18,
+              padding: 16,
+              borderRadius: 12,
+              border: requireCheckpoint ? '1.5px solid #4a9dec' : '1px solid #e2e8f0',
+              background: requireCheckpoint ? '#f0f7ff' : '#f8fafc',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={requireCheckpoint}
+                  onChange={(e) => handleToggleCheckpoint(e.target.checked)}
+                  style={{ width: 18, height: 18, accentColor: '#2563eb' }}
+                />
+                <span>
+                  <i className="fa-solid fa-shield-halved" style={{ color: '#2563eb', marginRight: 6 }} />
+                  Kiểm tra cuối bài (Bắt buộc đạt mới cho qua bài tiếp theo)
+                </span>
+              </label>
+
+              {requireCheckpoint && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: '#334155' }}>Ngưỡng đạt (%):</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={checkpointPassPercent}
+                    onChange={(e) => setCheckpointPassPercent(e.target.value)}
+                    style={{
+                      width: 74,
+                      padding: '5px 8px',
+                      borderRadius: 8,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      textAlign: 'center',
+                      background: '#fff',
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {requireCheckpoint && (
+              <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ fontSize: 12.5, color: '#475569' }}>
+                  Học viên phải trả lời đạt tối thiểu <strong>{checkpointPassPercent || 70}%</strong> các câu hỏi bên dưới thì hệ thống mới mở khóa bài giảng tiếp theo.
+                </div>
+
+                {checkpointQuestions.map((q, idx) => (
+                  <div
+                    key={q.id || idx}
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: 10,
+                      padding: 12,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: 13, color: '#1e3a8a' }}>Câu hỏi #{idx + 1}</strong>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <select
+                          value={q.type || 'SHORT_ANSWER'}
+                          onChange={(e) => handleUpdateCheckpointQuestion(idx, 'type', e.target.value)}
+                          style={{
+                            padding: '5px 8px',
+                            borderRadius: 7,
+                            border: '1px solid #cbd5e1',
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            background: '#f8fafc',
+                          }}
+                        >
+                          <option value="SHORT_ANSWER">Điền đáp án ngắn</option>
+                          <option value="MCQ">Trắc nghiệm (A/B/C/D)</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCheckpointQuestion(idx)}
+                          style={{
+                            padding: '4px 9px',
+                            borderRadius: 7,
+                            border: '1px solid #fecaca',
+                            background: '#fef2f2',
+                            color: '#dc2626',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <i className="fa-solid fa-trash-can" /> Xóa
+                        </button>
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={q.questionText}
+                      onChange={(e) => handleUpdateCheckpointQuestion(idx, 'questionText', e.target.value)}
+                      placeholder="VD: Phím tắt nào giúp mở nhanh hộp thoại định dạng Font nâng cao trong Word?"
+                      style={{ ...inputStyle, padding: '8px 10px', fontSize: 13 }}
+                    />
+
+                    {q.type === 'MCQ' ? (
+                      <>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                          {['A', 'B', 'C', 'D'].map((opt) => (
+                            <input
+                              key={opt}
+                              type="text"
+                              value={q[`option${opt}`] || ''}
+                              onChange={(e) => handleUpdateCheckpointQuestion(idx, `option${opt}`, e.target.value)}
+                              placeholder={`Đáp án ${opt}...`}
+                              style={{ ...inputStyle, padding: '7px 10px', fontSize: 12.5 }}
+                            />
+                          ))}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#334155' }}>Đáp án đúng:</span>
+                          {['A', 'B', 'C', 'D'].map((opt) => (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => handleUpdateCheckpointQuestion(idx, 'correctAnswer', opt)}
+                              style={{
+                                padding: '4px 12px',
+                                borderRadius: 7,
+                                fontSize: 12.5,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                border: String(q.correctAnswer).toUpperCase() === opt ? '1.5px solid #16a34a' : '1px solid #cbd5e1',
+                                background: String(q.correctAnswer).toUpperCase() === opt ? '#dcfce7' : '#fff',
+                                color: String(q.correctAnswer).toUpperCase() === opt ? '#15803d' : '#475569',
+                              }}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <input
+                          type="text"
+                          value={q.correctAnswer}
+                          onChange={(e) => handleUpdateCheckpointQuestion(idx, 'correctAnswer', e.target.value)}
+                          placeholder="Đáp án đúng (VD: Ctrl + D — nhiều đáp án cách nhau bằng dấu |)"
+                          style={{ ...inputStyle, padding: '8px 10px', fontSize: 13 }}
+                        />
+                      </div>
+                    )}
+
+                    <input
+                      type="text"
+                      value={q.explanation || ''}
+                      onChange={(e) => handleUpdateCheckpointQuestion(idx, 'explanation', e.target.value)}
+                      placeholder="Giải thích ngắn gọn sau khi học viên nộp (tùy chọn)..."
+                      style={{ ...inputStyle, padding: '7px 10px', fontSize: 12.5 }}
+                    />
+                  </div>
+                ))}
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={handleAddCheckpointQuestion}
+                    style={{
+                      padding: '7px 14px',
+                      borderRadius: 8,
+                      border: '1.5px dashed #3b82f6',
+                      background: '#ffffff',
+                      color: '#2563eb',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <i className="fa-solid fa-plus" style={{ marginRight: 6 }} />
+                    Thêm câu hỏi kiểm tra cuối bài
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

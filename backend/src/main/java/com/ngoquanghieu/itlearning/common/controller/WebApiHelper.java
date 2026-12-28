@@ -320,6 +320,9 @@ public final class WebApiHelper {
         m.put("isRequired", l.getIsRequired());
         m.put("allowNotesComments", l.getAllowNotesComments());
         m.put("useForRag", l.getUseForRag());
+        m.put("requireCheckpoint", Boolean.TRUE.equals(l.getRequireCheckpoint()));
+        m.put("checkpointPassPercent", l.getCheckpointPassPercent() != null ? l.getCheckpointPassPercent() : 70);
+        m.put("checkpointQuestionsJson", l.getCheckpointQuestionsJson());
         m.put("createdAt", l.getCreatedAt());
         m.put("updatedAt", l.getUpdatedAt());
         return m;
