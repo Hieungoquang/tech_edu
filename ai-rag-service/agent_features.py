@@ -403,7 +403,7 @@ def ask_gemini_with_image(
 
     primary_model = get_model_fn()
     models_to_try = []
-    for m in (primary_model, "gemini-2.5-flash", "gemini-2.0-flash"):
+    for m in (primary_model, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"):
         if m and m not in models_to_try:
             models_to_try.append(m)
 

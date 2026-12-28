@@ -184,7 +184,7 @@ def _transcribe_with_gemini(audio_bytes: bytes, mime_type: str, language: str = 
 
     primary_model = os.getenv("GEMINI_VOICE_MODEL", "").strip() or rag_engine.get_gemini_model()
     candidate_models = []
-    for m in (primary_model, "gemini-2.5-flash", "gemini-2.0-flash"):
+    for m in (primary_model, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"):
         if m and m not in candidate_models:
             candidate_models.append(m)
 
