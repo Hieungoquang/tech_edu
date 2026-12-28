@@ -938,7 +938,10 @@ public class WebCourseLessonApiController {
             try {
                 List<String> newBadges = gamificationService.onLessonCompleted(userId, lessonId, lesson.getCourseId());
                 if (newBadges != null && !newBadges.isEmpty()) {
-                    res.put("newBadges", newBadges);
+                    List<String> badgeNames = newBadges.stream()
+                            .map(gamificationService::getBadgeDisplayName)
+                            .collect(Collectors.toList());
+                    res.put("newBadges", badgeNames);
                 }
                 res.put("streak", gamificationService.calculateStreak(userId));
                 res.put("totalXp", gamificationService.getUserTotalXp(userId));

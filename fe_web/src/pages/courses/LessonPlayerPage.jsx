@@ -9,6 +9,33 @@ import { useDialog } from '../../context/DialogContext';
 import { handlePreviewImgError, sanitizeLessonHtml } from '../../utils/lessonHtmlUtils';
 import { canModifyCourse, canDeleteComment } from '../../utils/permissions';
 
+const BADGE_LABELS = {
+  FIRST_LESSON: 'Bước đầu tiên',
+  LESSON_10: 'Học viên chăm chỉ',
+  LESSON_25: 'Kỷ luật sắt đá',
+  LESSON_50: 'Bậc thầy kiến thức',
+  COURSE_COMPLETE: 'Tốt nghiệp khóa học',
+  FIRST_EXAM: 'Chiến binh thi thử',
+  EXAM_PASS: 'Vượt ải thành công',
+  EXAM_PERFECT: 'Thợ săn điểm 10',
+  EXAM_5_PASS: '5 lần chiến thắng',
+  STREAK_3: 'Ngọn lửa nhỏ',
+  STREAK_7: 'Tuần lễ rực cháy',
+  STREAK_14: 'Chiến binh 2 tuần',
+  STREAK_30: 'Huyền thoại 30 ngày',
+  FIRST_COMMENT: 'Phát biểu đầu tiên',
+  COMMENT_10: 'Thành viên tích cực',
+  FIRST_ENROLL: 'Nhà khám phá',
+  ENROLL_3: 'Ham học hỏi',
+  PATH_STAGE_1: 'Đúng hướng',
+  MISTAKE_FIRST_FIXED: 'Học từ lỗi sai',
+  MISTAKE_10_FIXED: 'Vượt qua thử thách',
+  COMPETENCY_MASTER: 'Làm chủ kiến thức',
+};
+
+const formatBadgeNames = (list = []) =>
+  list.map((code) => BADGE_LABELS[String(code || '').trim()] || code).join(', ');
+
 function getVideoEmbedInfo(url) {
   if (!url) return null;
   const trimmed = url.trim();
@@ -300,7 +327,7 @@ export default function LessonPlayerPage() {
       const d = res.data;
       toast.success(d?.message || 'Đã hoàn thành bài học!');
       if (d?.newBadges?.length > 0) {
-        toast.info(`Bạn vừa nhận huy hiệu mới: ${d.newBadges.join(', ')}`);
+        toast.info(`Bạn vừa nhận huy hiệu mới: ${formatBadgeNames(d.newBadges)}`);
       }
       if (goNext && d?.nextLesson?.id) {
         goToLesson(currentCourseId, d.nextLesson.id);

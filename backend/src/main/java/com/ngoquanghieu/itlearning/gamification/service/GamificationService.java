@@ -155,6 +155,17 @@ public class GamificationService {
     // PUBLIC API METHODS
     // =============================
 
+    /** Chuyển mã huy hiệu nội bộ (vd: FIRST_LESSON) sang tên hiển thị tiếng Việt. */
+    public String getBadgeDisplayName(String badgeCode) {
+        if (badgeCode == null || badgeCode.isBlank()) return "";
+        for (BadgeDef bd : ALL_BADGES) {
+            if (bd.code.equalsIgnoreCase(badgeCode.trim())) {
+                return bd.name;
+            }
+        }
+        return badgeCode;
+    }
+
     /** Get the user's current XP total */
     public int getUserTotalXp(Long userId) {
         return userXpLogRepository.getTotalXpByUserId(userId);
