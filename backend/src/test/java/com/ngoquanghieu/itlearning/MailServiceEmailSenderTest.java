@@ -103,4 +103,25 @@ class MailServiceEmailSenderTest {
         assertNotNull(smtpSender.getLastError());
         assertTrue(smtpSender.getLastError().contains("Chưa cấu hình"));
     }
+
+    @Test
+    void smtpEmailSenderReportsConfiguredWhenBrevoApiKeyAndSenderPresent() {
+        SmtpEmailSender smtpSender = new SmtpEmailSender();
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("brevo.api-key", "xkeysib-test-key")
+                .withProperty("brevo.sender-email", "sender@gmail.com");
+        ReflectionTestUtils.setField(smtpSender, "env", env);
+
+        assertTrue(smtpSender.isConfigured());
+    }
+
+    @Test
+    void smtpEmailSenderReportsConfiguredWhenWebhookUrlPresent() {
+        SmtpEmailSender smtpSender = new SmtpEmailSender();
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("mail.webhook.url", "https://script.google.com/macros/s/test/exec");
+        ReflectionTestUtils.setField(smtpSender, "env", env);
+
+        assertTrue(smtpSender.isConfigured());
+    }
 }
