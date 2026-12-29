@@ -65,9 +65,7 @@ export default function AdminDocumentsPage() {
       fd.append('description', uploadDesc);
       fd.append('visibility', uploadVisibility);
       if (folderId) fd.append('folderId', folderId);
-      const res = await api.post('/api/web/admin/documents/upload', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const res = await api.post('/api/web/admin/documents/upload', fd);
       toast.success(res.data.message);
       setUploadOpen(false);
       setUploadTitle('');
@@ -75,7 +73,7 @@ export default function AdminDocumentsPage() {
       setUploadFile(null);
       fetchDocuments();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Upload tài liệu thất bại.');
+      toast.error(err.response?.data?.error || err.response?.data?.message || 'Upload tài liệu thất bại.');
     } finally {
       setUploading(false);
     }

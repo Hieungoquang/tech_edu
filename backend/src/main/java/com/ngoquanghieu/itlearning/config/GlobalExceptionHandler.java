@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -21,6 +22,18 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "success", false,
                         "error", ex.getReason() != null ? ex.getReason() : "Yêu cầu không hợp lệ."
+                ));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex) {
+        String msg = "Tệp tải lên vượt quá dung lượng tối đa cho phép (50MB).";
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "success", false,
+                        "error", msg,
+                        "message", msg
                 ));
     }
 
@@ -40,11 +53,13 @@ public class GlobalExceptionHandler {
                 || "XMLHttpRequest".equalsIgnoreCase(requestedWith);
 
         if (isApiRequest) {
+            String msg = ex.getMessage() != null ? ex.getMessage() : "Lỗi hệ thống";
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of(
                             "success", false,
-                            "message", ex.getMessage() != null ? ex.getMessage() : "Lỗi hệ thống"
+                            "error", msg,
+                            "message", msg
                     ));
         }
 

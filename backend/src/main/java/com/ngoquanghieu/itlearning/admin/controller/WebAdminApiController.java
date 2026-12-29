@@ -1472,7 +1472,6 @@ public class WebAdminApiController {
     }
 
     @PostMapping("/documents/upload")
-    @Transactional
     public ResponseEntity<Map<String, Object>> uploadDocument(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "title", required = false) String title,

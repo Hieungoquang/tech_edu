@@ -10,6 +10,8 @@ import com.ngoquanghieu.itlearning.document.repository.DocumentShareRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -79,7 +81,8 @@ public class DocumentService {
         if (asyncAiIndexingService != null && originalFileName != null) {
             String lower = originalFileName.toLowerCase();
             if (lower.endsWith(".pdf") || lower.endsWith(".docx") || lower.endsWith(".doc")) {
-                asyncAiIndexingService.indexDocumentAsync(saved.getId());
+                Long savedId = saved.getId();
+                runAfterCommit(() -> asyncAiIndexingService.indexDocumentAsync(savedId));
             }
         }
         return saved;
@@ -262,7 +265,7 @@ public class DocumentService {
                 documentChunkRepository.deleteByDocumentId(documentId);
             }
             if (asyncAiIndexingService != null) {
-                asyncAiIndexingService.deleteDocumentChunksAsync(documentId);
+                runAfterCommit(() -> asyncAiIndexingService.deleteDocumentChunksAsync(documentId));
             }
             documentRepository.deleteById(documentId);
         }
@@ -323,5 +326,26 @@ public class DocumentService {
             idx++;
         }
         return String.format("%.1f %s", size, units[idx]);
+    }
+
+    private void runAfterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    try {
+                        action.run();
+                    } catch (Exception ignored) {
+                        // Background indexing should never break the main document operation
+                    }
+                }
+            });
+        } else {
+            try {
+                action.run();
+            } catch (Exception ignored) {
+                // Background indexing should never break the main document operation
+            }
+        }
     }
 }
