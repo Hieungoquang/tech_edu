@@ -427,6 +427,38 @@ public class PythonRagClientService {
         return 0;
     }
 
+    public int indexDocumentWithFile(Long documentId, byte[] fileBytes, String filename) {
+        if (fileBytes == null || fileBytes.length == 0) {
+            return indexDocument(documentId);
+        }
+        try {
+            String boundary = "----TechEduDocIndex" + System.currentTimeMillis();
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+            java.nio.charset.Charset utf8 = java.nio.charset.StandardCharsets.UTF_8;
+            String safeName = (filename != null && !filename.isBlank()) ? filename.replace("\"", "_") : "document.pdf";
+            baos.write(("--" + boundary + "\r\n").getBytes(utf8));
+            baos.write(("Content-Disposition: form-data; name=\"file\"; filename=\"" + safeName + "\"\r\n").getBytes(utf8));
+            baos.write(("Content-Type: application/octet-stream\r\n\r\n").getBytes(utf8));
+            baos.write(fileBytes);
+            baos.write(("\r\n--" + boundary + "--\r\n").getBytes(utf8));
+
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint("/api/rag/index-document/" + documentId + "/file")))
+                    .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                    .timeout(Duration.ofSeconds(180))
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(baos.toByteArray()))
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(utf8));
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                return objectMapper.readTree(resp.body()).path("chunksCreated").asInt(0);
+            }
+            log.warn("Python RAG indexDocumentWithFile({}) returned HTTP {}: {}", documentId, resp.statusCode(), resp.body());
+        } catch (Exception e) {
+            log.warn("Python RAG indexDocumentWithFile({}) failed: {}", documentId, e.getMessage());
+        }
+        return indexDocument(documentId);
+    }
+
     public void deleteLessonChunks(Long lessonId) {
         sendDelete("/api/rag/lesson/" + lessonId);
     }

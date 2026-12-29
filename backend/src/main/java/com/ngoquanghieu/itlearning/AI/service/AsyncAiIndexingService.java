@@ -26,10 +26,18 @@ public class AsyncAiIndexingService {
 
     @Async("aiTaskExecutor")
     public void indexDocumentAsync(Long documentId) {
+        indexDocumentAsync(documentId, null, null);
+    }
+
+    @Async("aiTaskExecutor")
+    public void indexDocumentAsync(Long documentId, byte[] fileBytes, String filename) {
         if (documentId == null) return;
         try {
-            log.info("[Async-AI] Starting background indexing via Python RAG for document id={}", documentId);
-            int count = pythonRagClient.indexDocument(documentId);
+            log.info("[Async-AI] Starting background indexing via Python RAG for document id={} (bytes={})",
+                    documentId, fileBytes != null ? fileBytes.length : 0);
+            int count = (fileBytes != null && fileBytes.length > 0)
+                    ? pythonRagClient.indexDocumentWithFile(documentId, fileBytes, filename)
+                    : pythonRagClient.indexDocument(documentId);
             log.info("[Async-AI] Completed background indexing for document id={}, generated {} chunks.", documentId, count);
         } catch (Exception e) {
             log.error("[Async-AI] Failed background indexing for document id={}: {}", documentId, e.getMessage());

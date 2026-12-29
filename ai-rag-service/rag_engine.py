@@ -3,6 +3,7 @@ import json
 import math
 import os
 import re
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -359,32 +360,68 @@ def extract_file_text_with_pages(path: Path) -> List[Tuple[Optional[int], str]]:
     return []
 
 
-def index_document(document_id: int) -> int:
+def extract_bytes_text_with_pages(file_bytes: bytes, filename: str) -> List[Tuple[Optional[int], str]]:
+    if not file_bytes:
+        return []
+    ext = Path(filename or "").suffix.lower() or ".pdf"
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+            tmp.write(file_bytes)
+            tmp_path = Path(tmp.name)
+        return extract_file_text_with_pages(tmp_path)
+    except Exception as exc:
+        print(f"[Python-RAG] Bytes extract error ({filename}): {exc}")
+        return []
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+
+def index_document(
+    document_id: int,
+    file_bytes: Optional[bytes] = None,
+    filename: Optional[str] = None,
+) -> int:
     doc = db.fetch_document(document_id)
     if not doc:
         return 0
     db.delete_document_chunks(document_id)
     source_title = doc.get("title") or doc.get("file_name") or f"Tài liệu #{document_id}"
-    resolved = resolve_document_path(doc.get("file_path"))
+
+    extracted_pages: List[Tuple[Optional[int], str]] = []
+    if file_bytes:
+        extracted_pages = extract_bytes_text_with_pages(file_bytes, filename or doc.get("file_name") or "")
+    if not extracted_pages:
+        resolved = resolve_document_path(doc.get("file_path"))
+        if resolved:
+            extracted_pages = extract_file_text_with_pages(resolved)
 
     rows = []
     chunk_idx = 0
-    if resolved:
-        for page_num, page_text in extract_file_text_with_pages(resolved):
-            for piece in chunk_text(page_text):
-                rows.append(
-                    {
-                        "course_id": None,
-                        "lesson_id": None,
-                        "document_id": document_id,
-                        "source_title": source_title,
-                        "content": piece,
-                        "chunk_index": chunk_idx,
-                        "page_number": page_num,
-                        "embedding": embed_text(piece),
-                    }
-                )
-                chunk_idx += 1
+    max_chunks = 250
+    for page_num, page_text in extracted_pages:
+        for piece in chunk_text(page_text):
+            if chunk_idx >= max_chunks:
+                break
+            rows.append(
+                {
+                    "course_id": None,
+                    "lesson_id": None,
+                    "document_id": document_id,
+                    "source_title": source_title,
+                    "content": piece,
+                    "chunk_index": chunk_idx,
+                    "page_number": page_num,
+                    "embedding": embed_text(piece),
+                }
+            )
+            chunk_idx += 1
+        if chunk_idx >= max_chunks:
+            break
 
     if not rows:
         meta_text = "\n".join(

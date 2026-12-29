@@ -64,7 +64,8 @@ public class DocumentService {
                 (originalFileName != null ? originalFileName : "document");
 
         Path filePath = uploadPath.resolve(uniqueFileName);
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        byte[] fileBytes = file.getBytes();
+        Files.write(filePath, fileBytes);
 
         Document doc = new Document();
         doc.setOwnerId(ownerId);
@@ -80,9 +81,11 @@ public class DocumentService {
         Document saved = documentRepository.save(doc);
         if (asyncAiIndexingService != null && originalFileName != null) {
             String lower = originalFileName.toLowerCase();
-            if (lower.endsWith(".pdf") || lower.endsWith(".docx") || lower.endsWith(".doc")) {
+            if (lower.endsWith(".pdf") || lower.endsWith(".docx") || lower.endsWith(".doc")
+                    || lower.endsWith(".txt") || lower.endsWith(".md")) {
                 Long savedId = saved.getId();
-                runAfterCommit(() -> asyncAiIndexingService.indexDocumentAsync(savedId));
+                String finalFileName = originalFileName;
+                runAfterCommit(() -> asyncAiIndexingService.indexDocumentAsync(savedId, fileBytes, finalFileName));
             }
         }
         return saved;

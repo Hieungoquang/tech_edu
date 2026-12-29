@@ -214,12 +214,18 @@ def fetch_chunks(course_id: Optional[int] = None, lesson_id: Optional[int] = Non
     with get_conn() as conn:
         with conn.cursor() as cur:
             if lesson_id is not None:
-                cur.execute(f"SELECT c.* FROM document_chunks c WHERE c.lesson_id = %s AND {valid_filter}", (lesson_id,))
+                cur.execute(
+                    f"SELECT c.* FROM document_chunks c WHERE (c.lesson_id = %s OR c.document_id IS NOT NULL) AND {valid_filter}",
+                    (lesson_id,),
+                )
                 rows = [dict(r) for r in cur.fetchall()]
                 if rows:
                     return rows
             if course_id is not None:
-                cur.execute(f"SELECT c.* FROM document_chunks c WHERE c.course_id = %s AND {valid_filter}", (course_id,))
+                cur.execute(
+                    f"SELECT c.* FROM document_chunks c WHERE (c.course_id = %s OR c.document_id IS NOT NULL) AND {valid_filter}",
+                    (course_id,),
+                )
                 rows = [dict(r) for r in cur.fetchall()]
                 if rows:
                     return rows

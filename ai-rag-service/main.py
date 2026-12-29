@@ -202,6 +202,13 @@ def index_document(document_id: int):
     return {"success": True, "chunksCreated": count}
 
 
+@app.post("/api/rag/index-document/{document_id}/file")
+async def index_document_file(document_id: int, file: UploadFile = File(...)):
+    file_bytes = await file.read()
+    count = rag_engine.index_document(document_id, file_bytes=file_bytes, filename=file.filename)
+    return {"success": True, "chunksCreated": count}
+
+
 @app.delete("/api/rag/lesson/{lesson_id}")
 def delete_lesson_chunks(lesson_id: int):
     db.delete_lesson_chunks(lesson_id)
